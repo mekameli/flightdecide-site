@@ -83,7 +83,7 @@
 
     /* MEMBERS: the way back in for people who already pay (Mehdi 2026-11-19:
        "visual elements ... visible for existing members to sign in to FW").
-       The fan is this page's Issue 01 cover in front of two lesson sheets; the
+       The fan is the latest issue's cover in front of two lesson sheets; the
        button is outlined so it never competes with Join. It sits at the top of
        the cover column, so the title, the plans and Join keep their place; on
        phones it comes right after the title. The Facebook line lives here too,
@@ -166,7 +166,7 @@
     .half .half-more { font-size: 15px; margin-top: auto; padding-top: 16px; }
     .includes-foot { font-size: 15px; margin-top: 18px; }
 
-    /* INSIDE ISSUE 01 */
+    /* INSIDE THE LATEST ISSUE */
     .contents { column-gap: 40px; columns: 2; list-style: none; margin: 14px 0 40px; padding: 0; }
     .contents li { border-bottom: 1px solid var(--border); break-inside: avoid; color: var(--text); font-size: 16px; line-height: 1.5; padding: 11px 0 11px 24px; position: relative; }
     .contents li::before { background: var(--accent-green); border-radius: 50%; content: ''; height: 7px; left: 4px; position: absolute; top: 20px; width: 7px; }
@@ -188,6 +188,8 @@
     .issue-tag + .issue-name { margin-top: 3px; }
     .issue-row { align-items: center; display: flex; gap: 10px; justify-content: space-between; margin-top: 6px; }
     .issue-price { color: var(--text-muted); font-size: 14px; font-variant-numeric: tabular-nums; }
+    /* An issue members have before it goes on sale on its own: a line in place of the price and Buy. */
+    .issue-note { color: var(--text-muted); display: block; font-size: 14px; line-height: 1.45; margin-top: 6px; }
     a.issue-buy { background: rgba(34,197,94,0.12); border-radius: 100px; border: 1px solid rgba(34,197,94,0.45); color: var(--accent-green); font-size: 14px; font-weight: 700; padding: 5px 14px; text-decoration: none; }
     /* The whole card opens the issue; the Buy link is its one tab stop. */
     a.issue-buy::after { content: ''; inset: 0; position: absolute; }
@@ -332,17 +334,17 @@
 
   <main class="mag">
 
-  <section class="product" aria-label="FlightDecide Magazine Issue 01">
+  <section class="product" aria-label="FlightDecide Magazine Issue 02">
     <div class="wrap pb">
       <div class="pb-media">
         <aside class="member" aria-label="For members">
-          <span class="member-fan" aria-hidden="true"><img src="/assets/magazine/member-sheet-spin.webp" alt="" width="130" height="168" decoding="async"><img src="/assets/magazine/member-sheet-magnetos.webp" alt="" width="130" height="168" decoding="async"><img src="/assets/magazine/member-cover.webp" alt="" width="134" height="168" decoding="async"></span>
+          <span class="member-fan" aria-hidden="true"><img src="/assets/magazine/member-sheet-spin.webp" alt="" width="130" height="168" decoding="async"><img src="/assets/magazine/member-sheet-magnetos.webp" alt="" width="130" height="168" decoding="async"><img src="/assets/magazine/member-cover-issue-02.webp" alt="" width="134" height="168" decoding="async"></span>
           <p class="member-h">Already a member?</p>
           <a class="member-btn" href="https://flightdecide-shop.fourthwall.com/supporters/sign_in?utm_source=flightdecide.com&amp;utm_medium=website&amp;utm_campaign=magazine-member-signin">Sign in on our shop <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
           <p class="member-fb">Subscribed on Facebook? Every issue comes to the subscriber group the day it's out.</p>
         </aside>
         <a class="cover" href="#inside">
-          <span class="cover-img"><img src="/assets/magazine/issue-01-cover.jpg" alt="Cover of FlightDecide Magazine Issue 01: a high-altitude jet over mountains, headlined The Coffin Corner" width="720" height="900" fetchpriority="high"></span>
+          <span class="cover-img"><img src="/assets/magazine/issue-02-cover.jpg" alt="Cover of FlightDecide Magazine Issue 02: a Cessna 172 in flight, headlined Engine Fire" width="720" height="900" fetchpriority="high"></span>
           <span class="look-inside"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2"/></svg>Look inside</span>
         </a>
       </div>
@@ -351,7 +353,7 @@
         <div class="pb-head">
           <h1>FlightDecide Magazine</h1>
           <p class="pb-tagline">For pilots, from student to commercial</p>
-          <p class="pb-issue"><span>Issue 01 &middot; December 2026</span><span class="sep"> &middot; </span><span>21 pages &middot; PDF</span></p>
+          <p class="pb-issue"><span>Issue 02 &middot; December 2026</span><span class="sep"> &middot; </span><span>25 pages &middot; PDF</span></p>
         </div>
         <div class="pb-desc">
           <p class="pb-key">Membership brings every issue of FlightDecide Magazine, plus a <span class="nowrap">one-page</span> lesson sheet for every new lesson.</p>
@@ -387,7 +389,7 @@
               <label class="opt-card" for="plan-single">
                 <input type="radio" name="plan" id="plan-single" value="single" aria-describedby="fine-single">
                 <span class="opt-text">
-                  <span class="opt-name">This issue only</span>
+                  <span class="opt-name">Issue 01 only</span>
                   <span class="opt-sub">Issue 01 as a PDF, <span class="nowrap">yours to keep.</span> Lesson sheets come with membership.</span>
                 </span>
                 <span class="opt-price">US$2.99 <small>one time</small></span>
@@ -401,7 +403,7 @@
           <div class="buy-fine">
             <p class="fine-plan fine-monthly" id="fine-monthly"><strong class="fine-name">Monthly: </strong>Renews monthly. Cancel any time from your account.</p>
             <p class="fine-plan fine-yearly" id="fine-yearly"><strong class="fine-name">Yearly: </strong>17% less than 12 monthly payments. On our shop, choose the yearly plan. It renews yearly, and we email you a week before.</p>
-            <p class="fine-plan fine-single" id="fine-single"><strong class="fine-name">This issue only: </strong>One payment, and nothing renews. The PDF downloads right after checkout.</p>
+            <p class="fine-plan fine-single" id="fine-single"><strong class="fine-name">Issue 01 only: </strong>One payment, and nothing renews. The PDF downloads right after checkout.</p>
             <p class="fine-tax">Prices in US dollars. Tax or VAT is added at checkout where it applies.</p>
           </div>
         </div>
@@ -416,8 +418,8 @@
       <div class="halves">
         <div class="half">
           <ul class="prev prev-mag">
-            <li><a href="/assets/magazine/issue-01-cover.jpg"><img src="/assets/magazine/issue-01-cover.jpg" alt="Cover of Issue 01, headlined The Coffin Corner" width="720" height="900" loading="lazy"></a><span class="cap">Issue 01</span></li>
-            <li><a href="/assets/magazine/issue-01-p05-full.jpg"><img src="/assets/magazine/issue-01-p05.jpg" alt="Cover story page: how each edge of a jet's speed window moves, with a chart" width="540" height="675" loading="lazy"></a><span class="cap">A page inside</span></li>
+            <li><a href="/assets/magazine/issue-02-cover.jpg"><img src="/assets/magazine/issue-02-cover.jpg" alt="Cover of Issue 02, headlined Engine Fire" width="720" height="900" loading="lazy"></a><span class="cap">Issue 02</span></li>
+            <li><a href="/assets/magazine/issue-02-p12-full.jpg"><img src="/assets/magazine/issue-02-p12.jpg" alt="Feature page: which gyros to believe when the suction drops, with a table and a panel showing a false bank" width="540" height="675" loading="lazy"></a><span class="cap">A page inside</span></li>
           </ul>
           <h3><span class="inc-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5 9-5z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M3 12.5l9 5 9-5M3 17l9 5 9-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>The magazine</h3>
           <p class="half-lead">Every issue of FlightDecide Magazine.</p>
@@ -425,7 +427,7 @@
             <li>Each new issue the day it's out, a week before it goes on sale</li>
             <li>Every back issue, for as long as you're a&nbsp;member</li>
           </ul>
-          <p class="half-more"><a href="#inside">See inside Issue 01</a></p>
+          <p class="half-more"><a href="#inside">See inside Issue 02</a></p>
         </div>
         <div class="half">
           <ul class="prev prev-sheets">
@@ -448,23 +450,23 @@
 
   <section class="sect tint" id="inside" aria-labelledby="inside-h">
     <div class="wrap">
-      <h2 id="inside-h">Inside Issue 01</h2>
+      <h2 id="inside-h">Inside Issue 02</h2>
       <ul class="contents">
-        <li>The coffin corner: where a jet's stall speed meets its Mach limit</li>
-        <li>The stall warning that runs on air</li>
-        <li>Why losing the left engine is worse</li>
-        <li>Carburetor ice on a hot day</li>
-        <li>Engine out at 400 feet: the turn back</li>
-        <li>Hangar talk: what pilots argued about</li>
+        <li>Engine fire: the emergency descent, and why you bank on the way down</li>
+        <li>Inside the 172 engine: what low oil pressure means</li>
+        <li>Full tanks, starved engine: three checks that keep it fed</li>
+        <li>When the suction drops: which gyros to believe</li>
+        <li>Below VMC: the engine-out roll in a twin</li>
+        <li>Hangar talk: a go-around in an earthquake, a pilot singing on tower frequency, the old winds-aloft code</li>
         <li>Eight questions to check yourself, with the answers</li>
       </ul>
       <h3 class="pages-head">Look inside</h3>
       <p class="pages-sub">Four pages from the issue. Open a page to see it full size.</p>
       <ul class="pages">
-        <li><a href="/assets/magazine/issue-01-p02-full.jpg"><img src="/assets/magazine/issue-01-p02.jpg" alt="Issue 01 contents page" width="540" height="675" loading="lazy"><span>The contents</span></a></li>
-        <li><a href="/assets/magazine/issue-01-p05-full.jpg"><img src="/assets/magazine/issue-01-p05.jpg" alt="Cover story page: how each edge of a jet's speed window moves, with a chart" width="540" height="675" loading="lazy"><span>Cover story: the speed window</span></a></li>
-        <li><a href="/assets/magazine/issue-01-p08-full.jpg"><img src="/assets/magazine/issue-01-p08.jpg" alt="Feature page: Lose the left one, a Diamond DA42 flying on one engine" width="540" height="675" loading="lazy"><span>Feature: why losing the left engine is worse</span></a></li>
-        <li><a href="/assets/magazine/issue-01-p18-full.jpg"><img src="/assets/magazine/issue-01-p18.jpg" alt="Hangar talk page: every airport on hold, with air traffic controllers at work" width="540" height="675" loading="lazy"><span>Hangar talk: every airport on hold</span></a></li>
+        <li><a href="/assets/magazine/issue-02-p02-full.jpg"><img src="/assets/magazine/issue-02-p02.jpg" alt="Issue 02 contents page" width="540" height="675" loading="lazy"><span>The contents</span></a></li>
+        <li><a href="/assets/magazine/issue-02-p04-full.jpg"><img src="/assets/magazine/issue-02-p04.jpg" alt="Cover story opener: Fire in Flight, a Cessna 172 seen from below, asking why you bank 30 to 45 degrees on the way down" width="540" height="675" loading="lazy"><span>Cover story: fire in flight</span></a></li>
+        <li><a href="/assets/magazine/issue-02-p12-full.jpg"><img src="/assets/magazine/issue-02-p12.jpg" alt="Feature page: which gyros to believe when the suction drops, with a table and a panel showing a false bank" width="540" height="675" loading="lazy"><span>Feature: which gyros to believe</span></a></li>
+        <li><a href="/assets/magazine/issue-02-p18-full.jpg"><img src="/assets/magazine/issue-02-p18.jpg" alt="Hangar talk page: Go around, big earthquake, with LAX from the air" width="540" height="675" loading="lazy"><span>Hangar talk: the go-around in an earthquake</span></a></li>
       </ul>
     </div>
   </section>
@@ -475,8 +477,13 @@
       <p class="sect-sub">Back issues appear here as new issues come out. Members get every one.</p>
       <ul class="issues">
         <li class="issue-card">
-          <img src="/assets/magazine/issue-01-cover.jpg" alt="Issue 01 cover" width="720" height="900" loading="lazy">
+          <img src="/assets/magazine/issue-02-cover.jpg" alt="Issue 02 cover" width="720" height="900" loading="lazy">
           <span class="issue-tag">Latest</span>
+          <span class="issue-name">Issue 02 &middot; <span class="nowrap">December 2026</span></span>
+          <span class="issue-note">Members have it now. It goes on sale on its own a week after release.</span>
+        </li>
+        <li class="issue-card">
+          <img src="/assets/magazine/issue-01-cover.jpg" alt="Issue 01 cover" width="720" height="900" loading="lazy">
           <span class="issue-name">Issue 01 &middot; <span class="nowrap">December 2026</span></span>
           <span class="issue-row"><span class="issue-price">US$2.99</span><a class="issue-buy" href="https://flightdecide-shop.fourthwall.com/products/issue-01-december-2026?utm_source=flightdecide.com&amp;utm_medium=website&amp;utm_campaign=magazine-issue01">Buy<span class="sr-only"> Issue 01</span></a></span>
         </li>
@@ -524,7 +531,7 @@
         </div>
         <div>
           <h3>What is an issue like?</h3>
-          <p>A PDF of about 20 pages; Issue 01 has 21 pages and is 13 MB. The pages are 8 by 10 inches: easy to read on a tablet, and they print on US Letter. On a phone, zoom in to read.</p>
+          <p>A PDF of 20 to 25 pages. Issue 02 has 25 pages and is about 6 MB; Issue 01 has 21 pages. The pages are 8 by 10 inches: easy to read on a tablet, and they print on US Letter. On a phone, zoom in to read.</p>
         </div>
         <div>
           <h3>How do members get each issue?</h3>
@@ -532,7 +539,7 @@
         </div>
         <div>
           <h3>When do new issues come out?</h3>
-          <p>When each issue is ready, not on a fixed date. Issue 02 is planned for early December. Lesson sheets don't wait for an issue: each new lesson brings its own sheet.</p>
+          <p>When each issue is ready, not on a fixed date. Lesson sheets don't wait for an issue: each new lesson brings its own sheet.</p>
         </div>
         <div>
           <h3>What happens if I cancel?</h3>
@@ -561,7 +568,7 @@
   <section class="sect end" aria-labelledby="end-h">
     <div class="wrap">
       <div class="cta-band">
-        <h2 id="end-h">Start with Issue 01</h2>
+        <h2 id="end-h">Start reading today</h2>
         <div class="end-plan end-monthly">
           <p>Every issue of the magazine, plus a lesson sheet for every new lesson. US$1.99 a month. Cancel any time.</p>
           <a class="btn-primary cta" href="https://flightdecide-shop.fourthwall.com/supporters/pricing?utm_source=flightdecide.com&amp;utm_medium=website&amp;utm_campaign=magazine-membership">Join monthly <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
