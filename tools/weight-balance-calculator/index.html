@@ -26,6 +26,7 @@
   <meta name="twitter:description" content="Gross weight, total moment, and CG from your loading, checked against your limits, plus a weight-shift solver." />
   <meta name="twitter:image" content="https://flightdecide.com/assets/brand/og-tools.png" />
   <link rel="stylesheet" href="/assets/pages.css" />
+  <link rel="stylesheet" href="/assets/tools-ui.css" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -67,7 +68,7 @@
             "name": "How much does fuel weigh?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Avgas weighs 6.0 pounds per US gallon, jet fuel 6.84, and oil 7.5 (four quarts to the gallon). Forty gallons of avgas is 240 pounds, which is most of a passenger, and it burns off in flight, so check the CG at landing fuel as well as at takeoff."
+              "text": "Avgas weighs 6.0 pounds per US gallon, Jet A 6.7 (FAA-H-8083-1), and oil 7.5 (four quarts to the gallon). Forty gallons of avgas is 240 pounds, which is most of a passenger, and it burns off in flight, so check the CG at landing fuel as well as at takeoff."
             }
           }
         ]
@@ -85,7 +86,7 @@
   </script>
 <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "052aa7e70649434e9da87205a8d1898e"}'></script>
 <script defer src="/assets/meta-pixel.js"></script>
-  <script defer src="/assets/sale-banner.js"></script>
+<script defer src="/assets/tools-ui.js"></script>
 </head>
 <body>
 
@@ -107,23 +108,57 @@
     </div>
   </nav>
 
-  <nav class="tool-switcher" aria-label="Pilot tools">
-    <div class="tool-switcher-inner">
-      <a class="tool-pill" href="/tools/crosswind-calculator/">Crosswind</a>
-      <a class="tool-pill" href="/tools/density-altitude-calculator/">Density Altitude</a>
-      <a class="tool-pill" href="/tools/cloud-base-calculator/">Cloud Base</a>
-      <a class="tool-pill" href="/tools/metar-decoder/">METAR Decoder</a>
-      <a class="tool-pill" href="/tools/true-airspeed-calculator/">True Airspeed</a>
-      <a class="tool-pill" href="/tools/flight-time-calculator/">Time-Speed-Distance</a>
-      <a class="tool-pill" href="/tools/fuel-burn-calculator/">Fuel &amp; Endurance</a>
-      <a class="tool-pill" href="/tools/wind-correction-calculator/">Heading &amp; Groundspeed</a>
-      <a class="tool-pill" href="/tools/navlog-generator/">Nav Log</a>
-      <a class="tool-pill active" aria-current="page" href="/tools/weight-balance-calculator/">Weight &amp; Balance</a>
-      <a class="tool-pill" href="/tools/descent-glide-calculator/">Descent &amp; Glide</a>
-      <a class="tool-pill" href="/tools/climb-gradient-calculator/">Climb Gradient</a>
-      <a class="tool-pill" href="/tools/holding-pattern-calculator/">Holding Entry</a>
-      <a class="tool-pill" href="/tools/ifr-alternate-minimums-checker/">IFR Alternate</a>
-      <a class="tool-pill" href="/tools/personal-minimums-worksheet/">Personal Minimums</a>
+  <nav class="tool-bar" aria-label="Pilot tools">
+    <div class="tool-bar-inner">
+      <details class="tool-menu">
+        <summary class="tool-menu-btn"><span class="tool-menu-label">Weight & Balance</span><svg class="tool-menu-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 9L12 15L18 9" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
+        <div class="tool-menu-panel">
+          <div class="tool-menu-group">
+            <p class="tool-menu-title">Wind and runway</p>
+            <ul>
+              <li><a href="/tools/crosswind-calculator/">Crosswind</a></li>
+              <li><a href="/tools/wind-correction-calculator/">Heading & Groundspeed</a></li>
+              <li><a href="/tools/holding-pattern-calculator/">Holding Entry</a></li>
+            </ul>
+          </div>
+          <div class="tool-menu-group">
+            <p class="tool-menu-title">Altitude and airspeed</p>
+            <ul>
+              <li><a href="/tools/density-altitude-calculator/">Density Altitude</a></li>
+              <li><a href="/tools/true-airspeed-calculator/">True Airspeed</a></li>
+              <li><a href="/tools/descent-glide-calculator/">Descent & Glide</a></li>
+              <li><a href="/tools/climb-gradient-calculator/">Climb Gradient</a></li>
+              <li><a href="/tools/cloud-base-calculator/">Cloud Base</a></li>
+            </ul>
+          </div>
+          <div class="tool-menu-group">
+            <p class="tool-menu-title">Time, fuel and loading</p>
+            <ul>
+              <li><a href="/tools/flight-time-calculator/">Time, Speed, Distance</a></li>
+              <li><a href="/tools/fuel-burn-calculator/">Fuel & Endurance</a></li>
+              <li><a href="/tools/navlog-generator/">Nav Log</a></li>
+              <li><a href="/tools/weight-balance-calculator/" aria-current="page">Weight & Balance</a></li>
+              <li><a href="/tools/aviation-unit-converter/">Conversions</a></li>
+            </ul>
+          </div>
+          <div class="tool-menu-group">
+            <p class="tool-menu-title">Weather and the go/no-go</p>
+            <ul>
+              <li><a href="/tools/metar-decoder/">METAR Decoder</a></li>
+              <li><a href="/tools/ifr-alternate-minimums-checker/">IFR Alternate</a></li>
+              <li><a href="/tools/personal-minimums-worksheet/">Personal Minimums</a></li>
+            </ul>
+          </div>
+          <div class="tool-menu-foot">
+            <a href="/tools/e6b-flight-computer/">Classic E6-B</a>
+            <a href="/tools/">All tools</a>
+          </div>
+        </div>
+      </details>
+      <div class="mode-switch" role="group" aria-label="Calculator style">
+        <span class="mode-opt active" aria-current="true">Visual</span>
+        <a class="mode-opt" href="/tools/e6b-flight-computer/#wb" data-classic-fn="wb">Classic</a>
+      </div>
     </div>
   </nav>
 
@@ -139,66 +174,73 @@
 
 
 
-    <div class="calc-card" id="calculator">
-      <span class="section-label" style="margin-bottom:12px">Loading</span>
-      <div id="items"></div>
-      <div class="tool-toolbar">
-        <button type="button" class="btn-secondary-sm" id="add-item">+ Add item</button>
-        <button type="button" class="btn-secondary-sm" id="load-example">Load the worked example</button>
-        <span class="save-status" id="save-status"></span>
-      </div>
-      <p class="calc-hint" style="margin-bottom:20px">Enter weight plus either arm or moment; the third value fills in. Fuel: avgas 6.0 lb/gal, jet fuel 6.84, oil 7.5.</p>
-
-      <span class="section-label" style="margin-bottom:12px">Limits (from your POH, optional)</span>
-      <div class="calc-grid" style="margin-bottom:20px">
-        <div class="calc-field">
-          <label for="lim-gw">Max gross weight (lb)</label>
-          <div class="stepper" data-step="50">
-            <button type="button" class="step-dn" aria-label="Decrease">&#8722;</button>
-            <input type="number" id="lim-gw" inputmode="numeric" min="0" step="1" placeholder="&ndash;" />
-            <button type="button" class="step-up" aria-label="Increase">+</button>
+    <div class="calc-card tv" id="calculator">
+      <div class="tv-grid">
+        <div class="tv-picture">
+          <div class="tool-visual">
+            <svg id="cgbar" viewBox="0 0 300 90" width="300" height="90" role="img" aria-label="CG position relative to the forward and aft limits">
+              <g id="cg-els"></g>
+            </svg>
           </div>
-        </div>
-        <div class="calc-field">
-          <label for="lim-fwd">Forward CG limit (in)</label>
-          <div class="stepper" data-step="0.5">
-            <button type="button" class="step-dn" aria-label="Decrease">&#8722;</button>
-            <input type="number" id="lim-fwd" inputmode="decimal" step="0.1" placeholder="&ndash;" />
-            <button type="button" class="step-up" aria-label="Increase">+</button>
+          <div class="calc-results" aria-live="polite">
+            <div class="result-tile" id="tile-gw">
+              <span class="result-label">Gross weight</span>
+              <span class="result-value" id="gw-val">&ndash;</span>
+              <span class="result-note">lb</span>
+            </div>
+            <div class="result-tile">
+              <span class="result-label">Total moment</span>
+              <span class="result-value" id="mom-val">&ndash;</span>
+              <span class="result-note">lb-in</span>
+            </div>
+            <div class="result-tile result-blue" id="tile-cg">
+              <span class="result-label">Center of gravity</span>
+              <span class="result-value" id="cg-val">&ndash;</span>
+              <span class="result-note">inches aft of datum</span>
+            </div>
           </div>
+          <div class="verdict-line v-dim" id="verdict" aria-live="polite">Enter your loading to see the CG.</div>
         </div>
-        <div class="calc-field">
-          <label for="lim-aft">Aft CG limit (in)</label>
-          <div class="stepper" data-step="0.5">
-            <button type="button" class="step-dn" aria-label="Decrease">&#8722;</button>
-            <input type="number" id="lim-aft" inputmode="decimal" step="0.1" placeholder="&ndash;" />
-            <button type="button" class="step-up" aria-label="Increase">+</button>
+        <div class="tv-entries">
+          <span class="section-label" style="margin-bottom:12px">Loading</span>
+          <div id="items"></div>
+          <div class="tool-toolbar">
+            <button type="button" class="btn-secondary-sm" id="add-item">+ Add item</button>
+            <button type="button" class="btn-secondary-sm" id="load-example">Load the worked example</button>
+            <span class="save-status" id="save-status"></span>
           </div>
-        </div>
-      </div>
+          <p class="calc-hint" style="margin-bottom:20px">Enter weight plus either arm or moment; the third value fills in. Fuel: avgas 6.0 lb/gal, Jet A 6.7, oil 7.5.</p>
 
-      <div class="tool-visual" style="margin-bottom:18px">
-        <svg id="cgbar" viewBox="0 0 300 90" width="300" height="90" role="img" aria-label="CG position relative to the forward and aft limits">
-          <g id="cg-els"></g>
-        </svg>
-        <div class="verdict-line v-dim" id="verdict" aria-live="polite">Enter your loading to see the CG.</div>
-      </div>
-
-      <div class="calc-results" aria-live="polite">
-        <div class="result-tile" id="tile-gw">
-          <span class="result-label">Gross weight</span>
-          <span class="result-value" id="gw-val">&ndash;</span>
-          <span class="result-note">lb</span>
-        </div>
-        <div class="result-tile">
-          <span class="result-label">Total moment</span>
-          <span class="result-value" id="mom-val">&ndash;</span>
-          <span class="result-note">lb-in</span>
-        </div>
-        <div class="result-tile result-blue" id="tile-cg">
-          <span class="result-label">Center of gravity</span>
-          <span class="result-value" id="cg-val">&ndash;</span>
-          <span class="result-note">inches aft of datum</span>
+          <span class="section-label" style="margin-bottom:12px">Limits (from your POH, optional)</span>
+          <div class="tool-inputs">
+            <div class="calc-field">
+              <label for="lim-gw">Max gross weight</label>
+              <div class="stepper" data-step="50">
+                <button type="button" class="step-dn" aria-label="Decrease">&#8722;</button>
+                <input type="number" id="lim-gw" inputmode="numeric" min="0" step="1" placeholder="&ndash;" />
+                <span class="step-unit">lb</span>
+                <button type="button" class="step-up" aria-label="Increase">+</button>
+              </div>
+            </div>
+            <div class="calc-field">
+              <label for="lim-fwd">Forward CG limit</label>
+              <div class="stepper" data-step="0.5">
+                <button type="button" class="step-dn" aria-label="Decrease">&#8722;</button>
+                <input type="number" id="lim-fwd" inputmode="decimal" step="0.1" placeholder="&ndash;" />
+                <span class="step-unit">in</span>
+                <button type="button" class="step-up" aria-label="Increase">+</button>
+              </div>
+            </div>
+            <div class="calc-field">
+              <label for="lim-aft">Aft CG limit</label>
+              <div class="stepper" data-step="0.5">
+                <button type="button" class="step-dn" aria-label="Decrease">&#8722;</button>
+                <input type="number" id="lim-aft" inputmode="decimal" step="0.1" placeholder="&ndash;" />
+                <span class="step-unit">in</span>
+                <button type="button" class="step-up" aria-label="Increase">+</button>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
       <div class="tool-share">
@@ -242,37 +284,42 @@
 
     <h2>Weight-shift solver</h2>
     <p>When the CG lands outside the envelope, the fix is moving something. The formula: <strong>weight to move = total weight × required CG change ÷ distance the weight moves</strong>.</p>
-    <div class="calc-card">
-      <div class="calc-grid">
-        <div class="calc-field">
-          <label for="ws-tw">Total weight (lb)</label>
-          <div class="stepper" data-step="100">
-            <button type="button" class="step-dn" aria-label="Decrease">&#8722;</button>
-            <input type="number" id="ws-tw" inputmode="numeric" min="1" step="1" value="7500" />
-            <button type="button" class="step-up" aria-label="Increase">+</button>
-          </div>
-        </div>
-        <div class="calc-field">
-          <label for="ws-dcg">CG change needed (in)</label>
-          <div class="stepper" data-step="0.5">
-            <button type="button" class="step-dn" aria-label="Decrease">&#8722;</button>
-            <input type="number" id="ws-dcg" inputmode="decimal" step="0.1" value="1" />
-            <button type="button" class="step-up" aria-label="Increase">+</button>
-          </div>
-        </div>
-        <div class="calc-field">
-          <label for="ws-darm">Distance the item moves (in)</label>
-          <div class="stepper" data-step="5">
-            <button type="button" class="step-dn" aria-label="Decrease">&#8722;</button>
-            <input type="number" id="ws-darm" inputmode="decimal" step="1" value="120" />
-            <button type="button" class="step-up" aria-label="Increase">+</button>
-          </div>
-          <p class="calc-hint">e.g., baggage compartment A to compartment B</p>
-        </div>
-        <div class="calc-field">
-          <label>Weight to move</label>
-          <div class="result-tile result-blue" style="padding:10px">
-            <span class="result-value" id="ws-out" style="font-size:24px">&ndash;</span>
+    <div class="calc-card tv tv-narrow" id="weight-shift">
+      <div class="tv-grid">
+        <div class="tv-entries">
+          <div class="tool-inputs">
+            <div class="calc-field">
+              <label for="ws-tw">Total weight</label>
+              <div class="stepper" data-step="100">
+                <button type="button" class="step-dn" aria-label="Decrease">&#8722;</button>
+                <input type="number" id="ws-tw" inputmode="numeric" min="1" step="1" value="7500" />
+                <span class="step-unit">lb</span>
+                <button type="button" class="step-up" aria-label="Increase">+</button>
+              </div>
+            </div>
+            <div class="calc-field">
+              <label for="ws-dcg">CG change needed</label>
+              <div class="stepper" data-step="0.5">
+                <button type="button" class="step-dn" aria-label="Decrease">&#8722;</button>
+                <input type="number" id="ws-dcg" inputmode="decimal" step="0.1" value="1" />
+                <span class="step-unit">in</span>
+                <button type="button" class="step-up" aria-label="Increase">+</button>
+              </div>
+            </div>
+            <div class="calc-field">
+              <label for="ws-darm">Distance the item moves</label>
+              <div class="stepper" data-step="5">
+                <button type="button" class="step-dn" aria-label="Decrease">&#8722;</button>
+                <input type="number" id="ws-darm" inputmode="decimal" step="1" value="120" />
+                <span class="step-unit">in</span>
+                <button type="button" class="step-up" aria-label="Increase">+</button>
+              </div>
+              <p class="calc-hint">e.g., baggage compartment A to compartment B</p>
+            </div>
+            <div class="calc-field">
+              <label>Weight to move</label>
+              <div class="tv-answer"><span class="tv-answer-eq">=</span><span class="result-value" id="ws-out">&ndash;</span></div>
+            </div>
           </div>
         </div>
       </div>
@@ -324,6 +371,12 @@
 
   </div>
 
+  <aside class="tools-app-bar" aria-label="FlightDecide for iPhone and iPad" hidden>
+    <img class="tools-app-bar-icon" src="/assets/brand/apple-touch-icon.png" alt="" width="40" height="40" loading="lazy" decoding="async" />
+    <p class="tools-app-bar-text"><strong>Take the tools flying.</strong> <span class="tools-app-bar-long">Eleven calculators and a Classic E6-B, offline, in the FlightDecide app for iPhone and iPad.</span><span class="tools-app-bar-short">The app's tools work offline.</span></p>
+    <a class="tools-app-bar-cta" href="https://apps.apple.com/app/flightdecide/id6761793626?ct=website-tools-bar">Get the app</a>
+    <button type="button" class="tools-app-bar-close" aria-label="Hide this for two weeks">&times;</button>
+  </aside>
   <footer class="site-footer">
     <ul class="footer-links">
       <li><a href="/">Home</a></li>

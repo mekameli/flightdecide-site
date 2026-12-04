@@ -4,8 +4,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Online E6B Flight Computer: Wind Side and Computer Side | FlightDecide</title>
-  <meta name="description" content="A free online E6B flight computer. The wind side's jobs (wind correction, crosswind, true airspeed) and the computer side's (time, speed and distance, fuel, density and pressure altitude, climb and descent), each as its own calculator. No sign-up." />
+  <title>Online E6B Flight Computer: Classic E6-B with a Keypad | FlightDecide</title>
+  <meta name="description" content="A free online E6B flight computer with an LCD and a keypad, like the electronic ones: seventeen flight functions from wind correction to density altitude, a trip plan, timers and weight and balance. It solves the line you leave blank. No sign-up." />
   <link rel="canonical" href="https://flightdecide.com/tools/e6b-flight-computer/" />
   <link rel="icon" href="/favicon.ico" sizes="any" />
   <link rel="icon" type="image/png" sizes="48x48" href="/assets/brand/favicon-48.png" />
@@ -14,28 +14,34 @@
   <link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="FlightDecide" />
-  <meta property="og:title" content="Online E6B Flight Computer" />
-  <meta property="og:description" content="Both sides of the E6B as free calculators: the wind triangle and crosswind, then time, speed, distance, fuel, true airspeed and density altitude." />
+  <meta property="og:title" content="Online E6B Flight Computer: Classic E6-B" />
+  <meta property="og:description" content="An E6B flight computer in your browser, with an LCD and a keypad: seventeen flight functions, a trip plan, timers and weight and balance." />
   <meta property="og:url" content="https://flightdecide.com/tools/e6b-flight-computer/" />
   <meta property="og:image" content="https://flightdecide.com/assets/brand/og-tools.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta property="og:image:alt" content="FlightDecide online E6B flight computer" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Online E6B Flight Computer" />
-  <meta name="twitter:description" content="Both sides of the E6B as free calculators, in your browser." />
+  <meta name="twitter:title" content="Online E6B Flight Computer: Classic E6-B" />
+  <meta name="twitter:description" content="An E6B flight computer in your browser, with an LCD and a keypad." />
   <meta name="twitter:image" content="https://flightdecide.com/assets/brand/og-tools.png" />
   <link rel="stylesheet" href="/assets/pages.css" />
+  <link rel="stylesheet" href="/assets/tools-ui.css" />
+  <link rel="stylesheet" href="/assets/classic-e6b.css" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@graph": [
       {
-        "@type": "CollectionPage",
-        "@id": "https://flightdecide.com/tools/e6b-flight-computer/#page",
-        "name": "Online E6B Flight Computer",
+        "@type": "WebApplication",
+        "@id": "https://flightdecide.com/tools/e6b-flight-computer/#app",
+        "name": "Classic E6-B Flight Computer",
         "url": "https://flightdecide.com/tools/e6b-flight-computer/",
-        "description": "The jobs of both sides of an E6B flight computer, each as a free browser calculator: wind correction, crosswind and true airspeed; time, speed and distance, fuel, density and pressure altitude, climb and descent.",
+        "applicationCategory": "UtilitiesApplication",
+        "operatingSystem": "Any (web browser)",
+        "browserRequirements": "Requires JavaScript",
+        "description": "An online E6B flight computer with an LCD and a keypad: seventeen flight functions (unit conversions, altitude, cloud base, standard atmosphere, airspeed, fuel, ground speed, glide, climb and descent, top of descent, wind component, heading and groundspeed, wind correction, ETA, to and from, compass heading, holding pattern), a trip plan, timers, a calculator and weight and balance.",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
         "publisher": { "@type": "Organization", "name": "FlightDecide", "url": "https://flightdecide.com" }
       },
       {
@@ -66,7 +72,7 @@
   </script>
 <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "052aa7e70649434e9da87205a8d1898e"}'></script>
 <script defer src="/assets/meta-pixel.js"></script>
-  <script defer src="/assets/sale-banner.js"></script>
+<script defer src="/assets/tools-ui.js"></script>
 </head>
 <body>
 
@@ -88,19 +94,111 @@
     </div>
   </nav>
 
+  <nav class="tool-bar" aria-label="Pilot tools">
+    <div class="tool-bar-inner">
+      <details class="tool-menu">
+        <summary class="tool-menu-btn"><span class="tool-menu-label">Classic E6-B</span><svg class="tool-menu-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 9L12 15L18 9" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
+        <div class="tool-menu-panel">
+          <div class="tool-menu-group">
+            <p class="tool-menu-title">Wind and runway</p>
+            <ul>
+              <li><a href="/tools/crosswind-calculator/">Crosswind</a></li>
+              <li><a href="/tools/wind-correction-calculator/">Heading & Groundspeed</a></li>
+              <li><a href="/tools/holding-pattern-calculator/">Holding Entry</a></li>
+            </ul>
+          </div>
+          <div class="tool-menu-group">
+            <p class="tool-menu-title">Altitude and airspeed</p>
+            <ul>
+              <li><a href="/tools/density-altitude-calculator/">Density Altitude</a></li>
+              <li><a href="/tools/true-airspeed-calculator/">True Airspeed</a></li>
+              <li><a href="/tools/descent-glide-calculator/">Descent & Glide</a></li>
+              <li><a href="/tools/climb-gradient-calculator/">Climb Gradient</a></li>
+              <li><a href="/tools/cloud-base-calculator/">Cloud Base</a></li>
+            </ul>
+          </div>
+          <div class="tool-menu-group">
+            <p class="tool-menu-title">Time, fuel and loading</p>
+            <ul>
+              <li><a href="/tools/flight-time-calculator/">Time, Speed, Distance</a></li>
+              <li><a href="/tools/fuel-burn-calculator/">Fuel & Endurance</a></li>
+              <li><a href="/tools/navlog-generator/">Nav Log</a></li>
+              <li><a href="/tools/weight-balance-calculator/">Weight & Balance</a></li>
+              <li><a href="/tools/aviation-unit-converter/">Conversions</a></li>
+            </ul>
+          </div>
+          <div class="tool-menu-group">
+            <p class="tool-menu-title">Weather and the go/no-go</p>
+            <ul>
+              <li><a href="/tools/metar-decoder/">METAR Decoder</a></li>
+              <li><a href="/tools/ifr-alternate-minimums-checker/">IFR Alternate</a></li>
+              <li><a href="/tools/personal-minimums-worksheet/">Personal Minimums</a></li>
+            </ul>
+          </div>
+          <div class="tool-menu-foot">
+            <a href="/tools/e6b-flight-computer/" aria-current="page">Classic E6-B</a>
+            <a href="/tools/">All tools</a>
+          </div>
+        </div>
+      </details>
+      <div class="mode-switch" role="group" aria-label="Calculator style">
+        <a class="mode-opt" href="/tools/" data-visual-link>Visual</a>
+        <span class="mode-opt active" aria-current="true">Classic</span>
+      </div>
+    </div>
+  </nav>
+
   <div class="page-hero tool-hero">
     <div class="hero-inner">
     <span class="page-label">Free Pilot Tools</span>
     <h1>Online E6B Flight Computer</h1>
-    <p class="page-sub">The E6B's two sides, taken apart: every job the wind side and the computer side do, as a calculator that shows its working.</p>
+    <p class="page-sub">The app's Classic mode in your browser: an E6-B style computer with an LCD and a keypad. Pick a function, type the numbers you know, and it works out the line you leave blank.</p>
     </div>
   </div>
 
   <div class="page-wrap prose">
 
+    <div class="classic-stage">
+      <div class="classic-face" id="classic-e6b" data-app-bar-yields tabindex="0">
+        <noscript><p class="classic-noscript">The Classic E6-B needs JavaScript. Every calculation it does is also on the <a href="/tools/">Visual calculators</a>.</p></noscript>
+      </div>
+      <aside class="classic-guide">
+        <h2>How it works</h2>
+        <ul class="classic-steps">
+          <li><strong>FLT</strong> lists the seventeen flight functions. <strong>PLAN</strong>, <strong>TIMER</strong>, <strong>CALC</strong> and <strong>W/B</strong> open theirs.</li>
+          <li><strong>&#9650; &#9660;</strong> move between lines. Type a number and press <strong>ENTER</strong>.</li>
+          <li><span class="classic-ic ic-missing">?</span> waits for a number, <span class="classic-ic ic-entered">&#10003;</span> is one you entered, <span class="classic-ic ic-calc">=</span> is calculated.</li>
+          <li>Type over a calculated line and Classic solves another one instead. <strong>C</strong> clears a line, and <strong>ENTER</strong> brings its number back.</li>
+          <li><strong>SET UNIT</strong> changes the unit you type in; <strong>CONV UNIT</strong> converts the number shown. Times take a colon: 1:30 is an hour and a half.</li>
+          <li>With a keyboard, while the computer has focus (click it): digits, + &minus; &times; &divide;, Enter, Backspace, Esc for C, and the arrow keys.</li>
+        </ul>
+        <h3>Jump to a function</h3>
+        <ul class="classic-jump">
+          <li><a href="#conversions">Unit Conversions</a></li>
+          <li><a href="#altitude">Altitude</a></li>
+          <li><a href="#cloud-base">Cloud Base</a></li>
+          <li><a href="#std-atmosphere">Standard Atmosphere</a></li>
+          <li><a href="#airspeed">Airspeed</a></li>
+          <li><a href="#fuel">Fuel</a></li>
+          <li><a href="#ground-speed">Ground Speed</a></li>
+          <li><a href="#glide">Glide</a></li>
+          <li><a href="#climb-descent">Climb &amp; Descent</a></li>
+          <li><a href="#top-of-descent">Top of Descent</a></li>
+          <li><a href="#wind-component">Wind Component</a></li>
+          <li><a href="#heading-gs">Heading &amp; GS</a></li>
+          <li><a href="#wind-correction">Wind Correction</a></li>
+          <li><a href="#eta">Estimated Time Arrival</a></li>
+          <li><a href="#to-from">To - From</a></li>
+          <li><a href="#compass-heading">Compass Heading</a></li>
+          <li><a href="#holding">Holding Pattern</a></li>
+        </ul>
+        <p class="classic-saved">Your numbers stay on this device. The Visual calculators offer the ones you work out here with one tap.</p>
+      </aside>
+    </div>
+
     <p class="crumbs"><a href="/">Home</a> › <a href="/tools/">Free Pilot Tools</a> › Online E6B</p>
 
-    <p>An E6B is a circular slide rule with a wind grid on the back. The <strong>wind side</strong> solves the wind triangle: slide the grid to your true airspeed, mark the wind, and read the correction angle and groundspeed. The <strong>computer side</strong> is a slide rule for anything that is a rate times a time (distance, fuel, climb, descent), with small windows for true airspeed and density altitude. Each job below is one of our calculators.</p>
+    <p>An E6B is a circular slide rule with a wind grid on the back. The <strong>wind side</strong> solves the wind triangle: slide the grid to your true airspeed, mark the wind, and read the correction angle and groundspeed. The <strong>computer side</strong> is a slide rule for anything that is a rate times a time (distance, fuel, climb, descent), with small windows for true airspeed and density altitude. The electronic flight computers that replaced it for most students keep the same jobs and put them on a menu, which is how the Classic above works. Each job is also one of our Visual calculators, with a picture and the formula:</p>
 
     <h2>The wind side</h2>
     <div class="card-list">
@@ -127,10 +225,16 @@
       <a href="https://apps.apple.com/app/flightdecide/id6761793626?ct=website-tools" class="btn-primary">Get FlightDecide on the App Store</a>
     </div>
 
-    <p class="advisory-note">Educational tools for flight-planning practice. They are advisory only and not a substitute for your POH, an official briefing, or your own judgment as pilot in command (<a href="/disclaimer.html">14 CFR 91.3</a>). Sources are cited on each calculator's page. Last reviewed: September 26, 2026.</p>
+    <p class="advisory-note">Educational tools for flight-planning practice. They are advisory only and not a substitute for your POH, an official briefing, or your own judgment as pilot in command (<a href="/disclaimer.html">14 CFR 91.3</a>). Sources are cited on each calculator's page. Last reviewed: December 4, 2026.</p>
 
   </div>
 
+  <aside class="tools-app-bar" aria-label="FlightDecide for iPhone and iPad" hidden>
+    <img class="tools-app-bar-icon" src="/assets/brand/apple-touch-icon.png" alt="" width="40" height="40" loading="lazy" decoding="async" />
+    <p class="tools-app-bar-text"><strong>Take the tools flying.</strong> <span class="tools-app-bar-long">Eleven calculators and a Classic E6-B, offline, in the FlightDecide app for iPhone and iPad.</span><span class="tools-app-bar-short">The app's tools work offline.</span></p>
+    <a class="tools-app-bar-cta" href="https://apps.apple.com/app/flightdecide/id6761793626?ct=website-tools-bar">Get the app</a>
+    <button type="button" class="tools-app-bar-close" aria-label="Hide this for two weeks">&times;</button>
+  </aside>
   <footer class="site-footer">
     <ul class="footer-links">
       <li><a href="/">Home</a></li>
@@ -179,6 +283,52 @@
     <!-- social-links:end -->
     <p class="footer-copy">2026 FlightDecide. All rights reserved.</p>
   </footer>
+
+  <script src="/assets/tools.js"></script>
+  <script src="/assets/classic-e6b.js"></script>
+  <script>
+    (function () {
+      // The Visual link in the tool bar follows the function on screen.
+      function visual(info) {
+        if (window.FDToolsUI && info && info.visualHref) window.FDToolsUI.setVisualHref(info.visualHref);
+      }
+      function start() {
+        var host = document.getElementById('classic-e6b');
+        if (!host || !window.FDClassic) return;
+        var last = null;
+        // Scroll to the computer only for a pilot who came from a Visual page
+        // (its Classic switch) or a link with values; a reload or a shared
+        // address keeps the page's header (code review r2 C3). Reached any
+        // other way, the page the Visual link would return to is forgotten.
+        var arrived = /&/.test(window.location.hash || '');
+        try {
+          if (window.sessionStorage.getItem('fd-classic-arrive') === '1') arrived = true;
+          else window.sessionStorage.removeItem('fd-classic-from');
+          window.sessionStorage.removeItem('fd-classic-arrive');
+        } catch (e) { /* no storage */ }
+        window.FDClassic.mount(host, { onScreen: function (info) { last = info; visual(info); } });
+        // Typing goes to the computer from the start; a link to a function (a
+        // Visual page's Classic switch) also brings the computer into view.
+        try { host.focus({ preventScroll: true }); } catch (e) { /* old browsers */ }
+        if (arrived) host.scrollIntoView({ block: 'start' });
+        // A jump link opens its function (the hash) and brings the computer into view.
+        document.querySelectorAll('.classic-jump a').forEach(function (a) {
+          a.addEventListener('click', function () {
+            try { host.focus({ preventScroll: true }); } catch (e) { /* old browsers */ }
+            var r = host.getBoundingClientRect();
+            if (r.top < 0 || r.top > window.innerHeight * 0.5) {
+              var smooth = !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+              host.scrollIntoView({ block: 'start', behavior: smooth ? 'smooth' : 'auto' });
+            }
+          });
+        });
+        // tools-ui.js is deferred; it may arrive after the first screen.
+        window.addEventListener('load', function () { visual(last); });
+      }
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+      else start();
+    })();
+  </script>
 
 </body>
 </html>

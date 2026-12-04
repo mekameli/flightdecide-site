@@ -26,6 +26,7 @@
   <meta name="twitter:description" content="Convert a required climb gradient (ft/NM) to rate of climb (fpm) at your groundspeed, or check the gradient you're achieving." />
   <meta name="twitter:image" content="https://flightdecide.com/assets/brand/og-tools.png" />
   <link rel="stylesheet" href="/assets/pages.css" />
+  <link rel="stylesheet" href="/assets/tools-ui.css" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -93,7 +94,7 @@
   </script>
 <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "052aa7e70649434e9da87205a8d1898e"}'></script>
 <script defer src="/assets/meta-pixel.js"></script>
-  <script defer src="/assets/sale-banner.js"></script>
+<script defer src="/assets/tools-ui.js"></script>
 </head>
 <body>
 
@@ -115,23 +116,57 @@
     </div>
   </nav>
 
-  <nav class="tool-switcher" aria-label="Pilot tools">
-    <div class="tool-switcher-inner">
-      <a class="tool-pill" href="/tools/crosswind-calculator/">Crosswind</a>
-      <a class="tool-pill" href="/tools/density-altitude-calculator/">Density Altitude</a>
-      <a class="tool-pill" href="/tools/cloud-base-calculator/">Cloud Base</a>
-      <a class="tool-pill" href="/tools/metar-decoder/">METAR Decoder</a>
-      <a class="tool-pill" href="/tools/true-airspeed-calculator/">True Airspeed</a>
-      <a class="tool-pill" href="/tools/flight-time-calculator/">Time-Speed-Distance</a>
-      <a class="tool-pill" href="/tools/fuel-burn-calculator/">Fuel &amp; Endurance</a>
-      <a class="tool-pill" href="/tools/wind-correction-calculator/">Heading &amp; Groundspeed</a>
-      <a class="tool-pill" href="/tools/navlog-generator/">Nav Log</a>
-      <a class="tool-pill" href="/tools/weight-balance-calculator/">Weight &amp; Balance</a>
-      <a class="tool-pill" href="/tools/descent-glide-calculator/">Descent &amp; Glide</a>
-      <a class="tool-pill active" aria-current="page" href="/tools/climb-gradient-calculator/">Climb Gradient</a>
-      <a class="tool-pill" href="/tools/holding-pattern-calculator/">Holding Entry</a>
-      <a class="tool-pill" href="/tools/ifr-alternate-minimums-checker/">IFR Alternate</a>
-      <a class="tool-pill" href="/tools/personal-minimums-worksheet/">Personal Minimums</a>
+  <nav class="tool-bar" aria-label="Pilot tools">
+    <div class="tool-bar-inner">
+      <details class="tool-menu">
+        <summary class="tool-menu-btn"><span class="tool-menu-label">Climb Gradient</span><svg class="tool-menu-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 9L12 15L18 9" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
+        <div class="tool-menu-panel">
+          <div class="tool-menu-group">
+            <p class="tool-menu-title">Wind and runway</p>
+            <ul>
+              <li><a href="/tools/crosswind-calculator/">Crosswind</a></li>
+              <li><a href="/tools/wind-correction-calculator/">Heading & Groundspeed</a></li>
+              <li><a href="/tools/holding-pattern-calculator/">Holding Entry</a></li>
+            </ul>
+          </div>
+          <div class="tool-menu-group">
+            <p class="tool-menu-title">Altitude and airspeed</p>
+            <ul>
+              <li><a href="/tools/density-altitude-calculator/">Density Altitude</a></li>
+              <li><a href="/tools/true-airspeed-calculator/">True Airspeed</a></li>
+              <li><a href="/tools/descent-glide-calculator/">Descent & Glide</a></li>
+              <li><a href="/tools/climb-gradient-calculator/" aria-current="page">Climb Gradient</a></li>
+              <li><a href="/tools/cloud-base-calculator/">Cloud Base</a></li>
+            </ul>
+          </div>
+          <div class="tool-menu-group">
+            <p class="tool-menu-title">Time, fuel and loading</p>
+            <ul>
+              <li><a href="/tools/flight-time-calculator/">Time, Speed, Distance</a></li>
+              <li><a href="/tools/fuel-burn-calculator/">Fuel & Endurance</a></li>
+              <li><a href="/tools/navlog-generator/">Nav Log</a></li>
+              <li><a href="/tools/weight-balance-calculator/">Weight & Balance</a></li>
+              <li><a href="/tools/aviation-unit-converter/">Conversions</a></li>
+            </ul>
+          </div>
+          <div class="tool-menu-group">
+            <p class="tool-menu-title">Weather and the go/no-go</p>
+            <ul>
+              <li><a href="/tools/metar-decoder/">METAR Decoder</a></li>
+              <li><a href="/tools/ifr-alternate-minimums-checker/">IFR Alternate</a></li>
+              <li><a href="/tools/personal-minimums-worksheet/">Personal Minimums</a></li>
+            </ul>
+          </div>
+          <div class="tool-menu-foot">
+            <a href="/tools/e6b-flight-computer/">Classic E6-B</a>
+            <a href="/tools/">All tools</a>
+          </div>
+        </div>
+      </details>
+      <div class="mode-switch" role="group" aria-label="Calculator style">
+        <span class="mode-opt active" aria-current="true">Visual</span>
+        <a class="mode-opt" href="/tools/e6b-flight-computer/#climb-descent" data-classic-fn="climb-descent">Classic</a>
+      </div>
     </div>
   </nav>
 
@@ -145,79 +180,90 @@
 
   <div class="page-wrap prose">
 
-    <div class="calc-card" id="calculator">
-      <h2 style="margin-top:0">Required rate of climb</h2>
-      <div class="tool-layout">
-        <div class="tool-inputs">
-          <div class="calc-field">
-            <label for="grad">Required gradient (ft/NM)</label>
-            <div class="stepper" data-step="10">
-              <button type="button" class="step-dn" aria-label="Decrease">&#8722;</button>
-              <input type="number" id="grad" inputmode="numeric" min="0" max="2000" step="10" value="200" />
-              <button type="button" class="step-up" aria-label="Increase">+</button>
-            </div>
-            <p class="calc-hint">From the ODP, SID, or missed approach; 200 is the TERPS standard</p>
-          </div>
-          <div class="calc-field">
-            <label for="gs">Groundspeed in the climb (kt)</label>
-            <div class="stepper" data-step="5">
-              <button type="button" class="step-dn" aria-label="Decrease">&#8722;</button>
-              <input type="number" id="gs" inputmode="numeric" min="1" max="600" step="1" value="90" />
-              <button type="button" class="step-up" aria-label="Increase">+</button>
-            </div>
-            <p class="calc-hint">Groundspeed, not indicated airspeed: wind changes this number</p>
-          </div>
-        </div>
-        <div class="tool-visual">
-          <svg id="profile" viewBox="0 0 320 140" width="100%" role="img" aria-label="Climb profile: enter a gradient and groundspeed." style="display:block;margin-bottom:12px"></svg>
-          <div class="calc-results" aria-live="polite" style="grid-template-columns:1fr 1fr">
-            <div class="result-tile result-blue" id="tile-fpm">
-              <span class="result-label">Required climb</span>
-              <span class="result-value" id="fpm-val">&ndash;</span>
-              <span class="result-note">feet per minute</span>
-            </div>
-            <div class="result-tile" id="tile-pct">
-              <span class="result-label">Grade</span>
-              <span class="result-value" id="pct-val">&ndash;</span>
-              <span class="result-note">percent slope</span>
+    <div class="calc-card tv" id="calculator">
+      <div class="tv-grid">
+        <div class="tv-picture">
+          <div class="tool-visual">
+            <svg id="profile" viewBox="0 0 320 140" width="100%" role="img" aria-label="Climb profile: enter a gradient and groundspeed." style="display:block;margin-bottom:12px"></svg>
+            <div class="calc-results" aria-live="polite" style="grid-template-columns:1fr 1fr">
+              <div class="result-tile result-blue" id="tile-fpm">
+                <span class="result-label">Required climb</span>
+                <span class="result-value" id="fpm-val">&ndash;</span>
+                <span class="result-note">feet per minute</span>
+              </div>
+              <div class="result-tile" id="tile-pct">
+                <span class="result-label">Grade</span>
+                <span class="result-value" id="pct-val">&ndash;</span>
+                <span class="result-note">percent slope</span>
+              </div>
             </div>
           </div>
           <div class="verdict-line v-dim" id="verdict" aria-live="polite">Enter a gradient and groundspeed.</div>
         </div>
-      </div>
-    </div>
-
-    <div class="calc-card" id="achieved">
-      <h2 style="margin-top:0">Gradient you're achieving</h2>
-      <div class="tool-layout">
-        <div class="tool-inputs">
-          <div class="calc-field">
-            <label for="fpm2">Rate of climb (fpm)</label>
-            <div class="stepper" data-step="50">
-              <button type="button" class="step-dn" aria-label="Decrease">&#8722;</button>
-              <input type="number" id="fpm2" inputmode="numeric" min="0" max="10000" step="50" value="500" />
-              <button type="button" class="step-up" aria-label="Increase">+</button>
+        <div class="tv-entries">
+          <div class="tool-inputs">
+            <div class="calc-field">
+              <label for="grad">Required gradient</label>
+              <div class="stepper" data-step="10">
+                <button type="button" class="step-dn" aria-label="Decrease">&#8722;</button>
+                <input type="number" id="grad" inputmode="numeric" min="0" max="2000" step="10" value="200" />
+                <span class="step-unit">ft/NM</span>
+                <button type="button" class="step-up" aria-label="Increase">+</button>
+              </div>
+              <p class="calc-hint">From the ODP, SID, or missed approach; 200 is the TERPS standard</p>
             </div>
-            <p class="calc-hint">From the POH climb chart at your weight and density altitude</p>
-          </div>
-          <div class="calc-field">
-            <label for="gs2">Groundspeed (kt)</label>
-            <div class="stepper" data-step="5">
-              <button type="button" class="step-dn" aria-label="Decrease">&#8722;</button>
-              <input type="number" id="gs2" inputmode="numeric" min="1" max="600" step="1" value="90" />
-              <button type="button" class="step-up" aria-label="Increase">+</button>
+            <div class="calc-field">
+              <label for="gs">Groundspeed in the climb</label>
+              <div class="stepper" data-step="5">
+                <button type="button" class="step-dn" aria-label="Decrease">&#8722;</button>
+                <input type="number" id="gs" inputmode="numeric" min="1" max="600" step="1" value="90" />
+                <span class="step-unit">kt</span>
+                <button type="button" class="step-up" aria-label="Increase">+</button>
+              </div>
+              <p class="calc-hint">Groundspeed, not indicated airspeed: wind changes this number</p>
             </div>
           </div>
         </div>
-        <div class="tool-visual">
-          <div class="calc-results" aria-live="polite" style="grid-template-columns:1fr">
-            <div class="result-tile result-blue" id="tile-grad2">
-              <span class="result-label">Achieved gradient</span>
-              <span class="result-value" id="grad2-val">&ndash;</span>
-              <span class="result-note">feet per nautical mile</span>
+      </div>
+    </div>
+
+    <div class="calc-card tv" id="achieved">
+      <h2 style="margin-top:0">Gradient you're achieving</h2>
+      <div class="tv-grid">
+        <div class="tv-picture">
+          <div class="tool-visual">
+            <div class="calc-results" aria-live="polite" style="grid-template-columns:1fr">
+              <div class="result-tile result-blue" id="tile-grad2">
+                <span class="result-label">Achieved gradient</span>
+                <span class="result-value" id="grad2-val">&ndash;</span>
+                <span class="result-note">feet per nautical mile</span>
+              </div>
             </div>
           </div>
           <div class="verdict-line v-dim" id="verdict2" aria-live="polite">Enter your climb rate and groundspeed.</div>
+        </div>
+        <div class="tv-entries">
+          <div class="tool-inputs">
+            <div class="calc-field">
+              <label for="fpm2">Rate of climb</label>
+              <div class="stepper" data-step="50">
+                <button type="button" class="step-dn" aria-label="Decrease">&#8722;</button>
+                <input type="number" id="fpm2" inputmode="numeric" min="0" max="10000" step="50" value="500" />
+                <span class="step-unit">fpm</span>
+                <button type="button" class="step-up" aria-label="Increase">+</button>
+              </div>
+              <p class="calc-hint">From the POH climb chart at your weight and density altitude</p>
+            </div>
+            <div class="calc-field">
+              <label for="gs2">Groundspeed</label>
+              <div class="stepper" data-step="5">
+                <button type="button" class="step-dn" aria-label="Decrease">&#8722;</button>
+                <input type="number" id="gs2" inputmode="numeric" min="1" max="600" step="1" value="90" />
+                <span class="step-unit">kt</span>
+                <button type="button" class="step-up" aria-label="Increase">+</button>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
       <div class="tool-share">
@@ -310,6 +356,12 @@
 
   </div>
 
+  <aside class="tools-app-bar" aria-label="FlightDecide for iPhone and iPad" hidden>
+    <img class="tools-app-bar-icon" src="/assets/brand/apple-touch-icon.png" alt="" width="40" height="40" loading="lazy" decoding="async" />
+    <p class="tools-app-bar-text"><strong>Take the tools flying.</strong> <span class="tools-app-bar-long">Eleven calculators and a Classic E6-B, offline, in the FlightDecide app for iPhone and iPad.</span><span class="tools-app-bar-short">The app's tools work offline.</span></p>
+    <a class="tools-app-bar-cta" href="https://apps.apple.com/app/flightdecide/id6761793626?ct=website-tools-bar">Get the app</a>
+    <button type="button" class="tools-app-bar-close" aria-label="Hide this for two weeks">&times;</button>
+  </aside>
   <footer class="site-footer">
     <ul class="footer-links">
       <li><a href="/">Home</a></li>
@@ -378,15 +430,18 @@
         if (!isNaN(reqG) && reqG > 0) {
           const col = reqFpm > 700 ? '#EAB308' : '#22C55E';
           const yr = yFor(reqG);
+          // The slopes are named in a legend in the empty top-left corner (the
+          // lines rise to the right), so the two labels never sit on each other
+          // or on a line, whatever the gradients (UX review F13).
           parts.push('<line x1="60" y1="122" x2="304" y2="' + yr + '" stroke="' + col + '" stroke-width="2"/>');
-          parts.push('<text x="304" y="' + (yr - 6) + '" text-anchor="end" font-size="12" fill="#94A3B8">' + fmt(reqG) + ' ft/NM required</text>');
+          parts.push('<line x1="12" y1="13" x2="32" y2="13" stroke="' + col + '" stroke-width="2"/>');
+          parts.push('<text x="38" y="17" font-size="12" fill="#94A3B8">' + fmt(reqG) + ' ft/NM required</text>');
           label = 'Side profile of the climb: required slope of ' + fmt(reqG) + ' feet per nautical mile from the runway end';
           if (!isNaN(achG) && achG > 0) {
             const ya = yFor(achG);
-            let ty = ya + 14;
-            if (Math.abs(ty - (yr - 6)) < 13) ty = ya + 26;
             parts.push('<line x1="60" y1="122" x2="304" y2="' + ya + '" stroke="#3B82F6" stroke-width="2" stroke-dasharray="5 4"/>');
-            parts.push('<text x="304" y="' + ty + '" text-anchor="end" font-size="12" fill="#3B82F6">' + fmt(achG) + ' ft/NM achieved</text>');
+            parts.push('<line x1="12" y1="31" x2="32" y2="31" stroke="#3B82F6" stroke-width="2" stroke-dasharray="5 4"/>');
+            parts.push('<text x="38" y="35" font-size="12" fill="#3B82F6">' + fmt(achG) + ' ft/NM achieved</text>');
             label += '; dashed line shows the achieved slope of ' + fmt(achG) + ' feet per nautical mile';
           }
           label += '.';

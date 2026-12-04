@@ -26,6 +26,7 @@
   <meta name="twitter:description" content="Gallons burned, total endurance, and fuel remaining after the reserve, from fuel flow, usable fuel, and leg time." />
   <meta name="twitter:image" content="https://flightdecide.com/assets/brand/og-tools.png" />
   <link rel="stylesheet" href="/assets/pages.css" />
+  <link rel="stylesheet" href="/assets/tools-ui.css" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -85,7 +86,7 @@
   </script>
 <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "052aa7e70649434e9da87205a8d1898e"}'></script>
 <script defer src="/assets/meta-pixel.js"></script>
-  <script defer src="/assets/sale-banner.js"></script>
+<script defer src="/assets/tools-ui.js"></script>
 </head>
 <body>
 
@@ -107,23 +108,57 @@
     </div>
   </nav>
 
-  <nav class="tool-switcher" aria-label="Pilot tools">
-    <div class="tool-switcher-inner">
-      <a class="tool-pill" href="/tools/crosswind-calculator/">Crosswind</a>
-      <a class="tool-pill" href="/tools/density-altitude-calculator/">Density Altitude</a>
-      <a class="tool-pill" href="/tools/cloud-base-calculator/">Cloud Base</a>
-      <a class="tool-pill" href="/tools/metar-decoder/">METAR Decoder</a>
-      <a class="tool-pill" href="/tools/true-airspeed-calculator/">True Airspeed</a>
-      <a class="tool-pill" href="/tools/flight-time-calculator/">Time-Speed-Distance</a>
-      <a class="tool-pill active" aria-current="page" href="/tools/fuel-burn-calculator/">Fuel &amp; Endurance</a>
-      <a class="tool-pill" href="/tools/wind-correction-calculator/">Heading &amp; Groundspeed</a>
-      <a class="tool-pill" href="/tools/navlog-generator/">Nav Log</a>
-      <a class="tool-pill" href="/tools/weight-balance-calculator/">Weight &amp; Balance</a>
-      <a class="tool-pill" href="/tools/descent-glide-calculator/">Descent &amp; Glide</a>
-      <a class="tool-pill" href="/tools/climb-gradient-calculator/">Climb Gradient</a>
-      <a class="tool-pill" href="/tools/holding-pattern-calculator/">Holding Entry</a>
-      <a class="tool-pill" href="/tools/ifr-alternate-minimums-checker/">IFR Alternate</a>
-      <a class="tool-pill" href="/tools/personal-minimums-worksheet/">Personal Minimums</a>
+  <nav class="tool-bar" aria-label="Pilot tools">
+    <div class="tool-bar-inner">
+      <details class="tool-menu">
+        <summary class="tool-menu-btn"><span class="tool-menu-label">Fuel & Endurance</span><svg class="tool-menu-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 9L12 15L18 9" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
+        <div class="tool-menu-panel">
+          <div class="tool-menu-group">
+            <p class="tool-menu-title">Wind and runway</p>
+            <ul>
+              <li><a href="/tools/crosswind-calculator/">Crosswind</a></li>
+              <li><a href="/tools/wind-correction-calculator/">Heading & Groundspeed</a></li>
+              <li><a href="/tools/holding-pattern-calculator/">Holding Entry</a></li>
+            </ul>
+          </div>
+          <div class="tool-menu-group">
+            <p class="tool-menu-title">Altitude and airspeed</p>
+            <ul>
+              <li><a href="/tools/density-altitude-calculator/">Density Altitude</a></li>
+              <li><a href="/tools/true-airspeed-calculator/">True Airspeed</a></li>
+              <li><a href="/tools/descent-glide-calculator/">Descent & Glide</a></li>
+              <li><a href="/tools/climb-gradient-calculator/">Climb Gradient</a></li>
+              <li><a href="/tools/cloud-base-calculator/">Cloud Base</a></li>
+            </ul>
+          </div>
+          <div class="tool-menu-group">
+            <p class="tool-menu-title">Time, fuel and loading</p>
+            <ul>
+              <li><a href="/tools/flight-time-calculator/">Time, Speed, Distance</a></li>
+              <li><a href="/tools/fuel-burn-calculator/" aria-current="page">Fuel & Endurance</a></li>
+              <li><a href="/tools/navlog-generator/">Nav Log</a></li>
+              <li><a href="/tools/weight-balance-calculator/">Weight & Balance</a></li>
+              <li><a href="/tools/aviation-unit-converter/">Conversions</a></li>
+            </ul>
+          </div>
+          <div class="tool-menu-group">
+            <p class="tool-menu-title">Weather and the go/no-go</p>
+            <ul>
+              <li><a href="/tools/metar-decoder/">METAR Decoder</a></li>
+              <li><a href="/tools/ifr-alternate-minimums-checker/">IFR Alternate</a></li>
+              <li><a href="/tools/personal-minimums-worksheet/">Personal Minimums</a></li>
+            </ul>
+          </div>
+          <div class="tool-menu-foot">
+            <a href="/tools/e6b-flight-computer/">Classic E6-B</a>
+            <a href="/tools/">All tools</a>
+          </div>
+        </div>
+      </details>
+      <div class="mode-switch" role="group" aria-label="Calculator style">
+        <span class="mode-opt active" aria-current="true">Visual</span>
+        <a class="mode-opt" href="/tools/e6b-flight-computer/#fuel" data-classic-fn="fuel" data-classic-seed="{&quot;rate&quot;:&quot;rate&quot;,&quot;vol&quot;:&quot;fuel&quot;}">Classic</a>
+      </div>
     </div>
   </nav>
 
@@ -139,77 +174,84 @@
 
 
 
-    <div class="calc-card" id="calculator">
-      <div class="tool-layout">
-        <div class="tool-inputs">
-          <div class="calc-field">
-            <label for="rate">Fuel flow (GPH)</label>
-            <div class="stepper" data-step="0.5">
-              <button type="button" class="step-dn" aria-label="Decrease">&#8722;</button>
-              <input type="number" id="rate" inputmode="decimal" min="1" max="200" step="0.1" value="9.5" />
-              <button type="button" class="step-up" aria-label="Increase">+</button>
-            </div>
-            <p class="calc-hint">POH cruise figure for your power setting, or your measured burn if higher</p>
+    <div class="calc-card tv" id="calculator">
+      <div class="tv-grid">
+        <div class="tv-picture">
+          <div class="tool-visual">
+            <svg id="fuelbar" viewBox="0 0 300 150" width="300" height="150" role="img" aria-label="Fuel on board split into leg burn, margin, and reserve">
+              <g id="fbars"></g>
+              <g id="flabels" font-size="12" fill="#94A3B8" font-weight="650"></g>
+            </svg>
+            <p class="calc-hint" id="weight-note" style="margin-top:10px"></p>
           </div>
-          <div class="calc-field">
-            <label for="fuel">Usable fuel on board (US gal)</label>
-            <div class="stepper" data-step="1">
-              <button type="button" class="step-dn" aria-label="Decrease">&#8722;</button>
-              <input type="number" id="fuel" inputmode="decimal" min="0" max="500" step="0.5" value="38" />
-              <button type="button" class="step-up" aria-label="Increase">+</button>
+          <div class="calc-results" aria-live="polite">
+            <div class="result-tile">
+              <span class="result-label">Endurance (dry tanks)</span>
+              <span class="result-value" id="end-val">&ndash;</span>
+              <span class="result-note">never plan to this number</span>
             </div>
-            <p class="calc-hint">Usable, not total: check the POH fuel-system section</p>
-          </div>
-          <div class="calc-field">
-            <label for="leg">Leg time (minutes, optional)</label>
-            <div class="stepper" data-step="5">
-              <button type="button" class="step-dn" aria-label="Decrease">&#8722;</button>
-              <input type="number" id="leg" inputmode="numeric" min="0" max="900" step="1" value="150" />
-              <button type="button" class="step-up" aria-label="Increase">+</button>
+            <div class="result-tile result-blue">
+              <span class="result-label">Planning endurance</span>
+              <span class="result-value" id="plan-val">&ndash;</span>
+              <span class="result-note" id="plan-note">after reserve</span>
             </div>
-            <p class="calc-hint">ETE from the <a href="/tools/flight-time-calculator/">time-speed-distance calculator</a>, plus taxi and climb allowance</p>
-          </div>
-          <div class="calc-field">
-            <label for="resv">Required reserve</label>
-            <div class="field-row">
-              <select id="resv" style="flex:1">
-                <option value="30">VFR day: 30 min (91.151)</option>
-                <option value="45" selected>VFR night / IFR: 45 min</option>
-                <option value="60">Personal: 60 min</option>
-              </select>
+            <div class="result-tile" id="tile-burn">
+              <span class="result-label">Leg burn</span>
+              <span class="result-value" id="burn-val">&ndash;</span>
+              <span class="result-note">US gal</span>
             </div>
-            <p class="calc-hint" id="resv-hint">At normal cruise consumption</p>
+            <div class="result-tile" id="tile-margin">
+              <span class="result-label">Margin at landing</span>
+              <span class="result-value" id="margin-val">&ndash;</span>
+              <span class="result-note">flight time beyond the reserve</span>
+            </div>
           </div>
-        </div>
-        <div class="tool-visual">
-          <svg id="fuelbar" viewBox="0 0 300 150" width="300" height="150" role="img" aria-label="Fuel on board split into leg burn, margin, and reserve">
-            <g id="fbars"></g>
-            <g id="flabels" font-size="12" fill="#94A3B8" font-weight="650"></g>
-          </svg>
-          <p class="calc-hint" id="weight-note" style="margin-top:10px"></p>
           <div class="verdict-line v-dim" id="verdict" aria-live="polite">Enter your numbers to see the margin.</div>
         </div>
-      </div>
-      <div class="calc-results" aria-live="polite">
-        <div class="result-tile">
-          <span class="result-label">Endurance (dry tanks)</span>
-          <span class="result-value" id="end-val">&ndash;</span>
-          <span class="result-note">never plan to this number</span>
-        </div>
-        <div class="result-tile result-blue">
-          <span class="result-label">Planning endurance</span>
-          <span class="result-value" id="plan-val">&ndash;</span>
-          <span class="result-note" id="plan-note">after reserve</span>
-        </div>
-        <div class="result-tile" id="tile-burn">
-          <span class="result-label">Leg burn</span>
-          <span class="result-value" id="burn-val">&ndash;</span>
-          <span class="result-note">US gal</span>
-        </div>
-        <div class="result-tile" id="tile-margin">
-          <span class="result-label">Margin at landing</span>
-          <span class="result-value" id="margin-val">&ndash;</span>
-          <span class="result-note">flight time beyond the reserve</span>
+        <div class="tv-entries">
+          <div class="tool-inputs">
+            <div class="calc-field">
+              <label for="rate">Fuel flow</label>
+              <div class="stepper" data-step="0.5">
+                <button type="button" class="step-dn" aria-label="Decrease">&#8722;</button>
+                <input type="number" id="rate" inputmode="decimal" min="1" max="200" step="0.1" value="9.5" />
+                <span class="step-unit">GPH</span>
+                <button type="button" class="step-up" aria-label="Increase">+</button>
+              </div>
+              <p class="calc-hint">POH cruise figure for your power setting, or your measured burn if higher</p>
+            </div>
+            <div class="calc-field">
+              <label for="fuel">Usable fuel on board</label>
+              <div class="stepper" data-step="1">
+                <button type="button" class="step-dn" aria-label="Decrease">&#8722;</button>
+                <input type="number" id="fuel" inputmode="decimal" min="0" max="500" step="0.5" value="38" />
+                <span class="step-unit">gal</span>
+                <button type="button" class="step-up" aria-label="Increase">+</button>
+              </div>
+              <p class="calc-hint">Usable, not total: check the POH fuel-system section</p>
+            </div>
+            <div class="calc-field">
+              <label for="leg">Leg time (optional)</label>
+              <div class="stepper" data-step="5">
+                <button type="button" class="step-dn" aria-label="Decrease">&#8722;</button>
+                <input type="number" id="leg" inputmode="numeric" min="0" max="900" step="1" value="150" />
+                <span class="step-unit">min</span>
+                <button type="button" class="step-up" aria-label="Increase">+</button>
+              </div>
+              <p class="calc-hint">ETE from the <a href="/tools/flight-time-calculator/">time-speed-distance calculator</a>, plus taxi and climb allowance</p>
+            </div>
+            <div class="calc-field">
+              <label for="resv">Required reserve</label>
+              <div class="field-row">
+                <select id="resv" style="flex:1">
+                  <option value="30">VFR day: 30 min (91.151)</option>
+                  <option value="45" selected>VFR night / IFR: 45 min</option>
+                  <option value="60">Personal: 60 min</option>
+                </select>
+              </div>
+              <p class="calc-hint" id="resv-hint">At normal cruise consumption</p>
+            </div>
+          </div>
         </div>
       </div>
       <div class="tool-share">
@@ -254,7 +296,7 @@
     <p>Legal, and reasonable by day. Add an unforecast 15-knot headwind and a 20-minute reroute, and the margin is gone; that is why the calculator flags anything under an hour.</p>
 
     <h2>Fuel weight for W&amp;B</h2>
-    <p>Standard aviation weights: <strong>avgas 6.0 lb/gal</strong>, jet fuel 6.84 lb/gal, oil 7.5 lb/gal. This calculator shows the weight of your fuel load so you can carry it straight into a weight-and-balance problem.</p>
+    <p>Standard aviation weights: <strong>avgas 6.0 lb/gal</strong>, Jet A 6.7 lb/gal (FAA-H-8083-1), oil 7.5 lb/gal. This calculator shows the weight of your fuel load so you can carry it straight into a weight-and-balance problem.</p>
 
     <span class="section-label" style="margin-top:44px">Common Questions</span>
     <div class="faq-list">
@@ -301,6 +343,12 @@
 
   </div>
 
+  <aside class="tools-app-bar" aria-label="FlightDecide for iPhone and iPad" hidden>
+    <img class="tools-app-bar-icon" src="/assets/brand/apple-touch-icon.png" alt="" width="40" height="40" loading="lazy" decoding="async" />
+    <p class="tools-app-bar-text"><strong>Take the tools flying.</strong> <span class="tools-app-bar-long">Eleven calculators and a Classic E6-B, offline, in the FlightDecide app for iPhone and iPad.</span><span class="tools-app-bar-short">The app's tools work offline.</span></p>
+    <a class="tools-app-bar-cta" href="https://apps.apple.com/app/flightdecide/id6761793626?ct=website-tools-bar">Get the app</a>
+    <button type="button" class="tools-app-bar-close" aria-label="Hide this for two weeks">&times;</button>
+  </aside>
   <footer class="site-footer">
     <ul class="footer-links">
       <li><a href="/">Home</a></li>

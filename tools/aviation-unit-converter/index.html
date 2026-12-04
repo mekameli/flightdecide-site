@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<!-- Built by scripts/build_site.py from site/content/tools__aviation-unit-converter__index.html.j2. Edit that file, not this one (FD-748). -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aviation Unit Converter: Knots, inHg to hPa, Fuel Weight | FlightDecide</title>
+  <meta name="description" content="Free aviation unit converter: temperature, distance, speed, altitude, pressure (inHg and hPa), fuel volume and flow, weight and vertical speed, plus avgas and Jet A fuel weight. Type into any row and the rest follow. No sign-up." />
+  <link rel="canonical" href="https://flightdecide.com/tools/aviation-unit-converter/" />
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="48x48" href="/assets/brand/favicon-48.png" />
+  <link rel="icon" type="image/png" sizes="96x96" href="/assets/brand/favicon-96.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/assets/brand/favicon-192.png" />
+  <link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="FlightDecide" />
+  <meta property="og:title" content="Aviation Unit Converter" />
+  <meta property="og:description" content="Every unit a pilot converts, in one place: knots and km/h, inHg and hPa, feet and meters, gallons and liters, and fuel weight for avgas and Jet A." />
+  <meta property="og:url" content="https://flightdecide.com/tools/aviation-unit-converter/" />
+  <meta property="og:image" content="https://flightdecide.com/assets/brand/og-tools.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="FlightDecide aviation unit converter" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Aviation Unit Converter" />
+  <meta name="twitter:description" content="Knots, inHg and hPa, feet and meters, gallons and liters, and fuel weight, converted as you type." />
+  <meta name="twitter:image" content="https://flightdecide.com/assets/brand/og-tools.png" />
+  <link rel="stylesheet" href="/assets/pages.css" />
+  <link rel="stylesheet" href="/assets/tools-ui.css" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "@id": "https://flightdecide.com/tools/aviation-unit-converter/#app",
+        "name": "Aviation Unit Converter",
+        "url": "https://flightdecide.com/tools/aviation-unit-converter/",
+        "applicationCategory": "UtilitiesApplication",
+        "operatingSystem": "Any (web browser)",
+        "browserRequirements": "Requires JavaScript",
+        "description": "Converts the units pilots meet: temperature, distance, speed, altitude, pressure, fuel volume, fuel flow, weight and vertical speed, plus fuel weight for avgas and Jet A.",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+        "publisher": { "@type": "Organization", "name": "FlightDecide", "url": "https://flightdecide.com" }
+      },
+      {
+        "@type": "FAQPage",
+        "@id": "https://flightdecide.com/tools/aviation-unit-converter/#faq",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "How do you convert inches of mercury to hectopascals?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Multiply inches of mercury by 33.8639. A standard 29.92 inHg is 1013.2 hPa, and 30.12 inHg is 1020 hPa. To go the other way, divide hectopascals by 33.8639." }
+          },
+          {
+            "@type": "Question",
+            "name": "How much does a gallon of avgas weigh?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Use 6.0 pounds per US gallon for avgas and 6.7 for Jet A, the figures in the FAA Aircraft Weight and Balance Handbook (FAA-H-8083-1). Fuel gets lighter as it warms, so use your POH figure where it gives one." }
+          },
+          {
+            "@type": "Question",
+            "name": "Is a knot faster than a mile per hour?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Yes. A knot is one nautical mile (1,852 m) per hour, and a statute mile is 1,609.344 m, so 1 knot is about 1.151 mph. 100 knots is 115 mph or 185 km/h." }
+          }
+        ]
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://flightdecide.com/" },
+          { "@type": "ListItem", "position": 2, "name": "Free Pilot Tools", "item": "https://flightdecide.com/tools/" },
+          { "@type": "ListItem", "position": 3, "name": "Aviation Unit Converter", "item": "https://flightdecide.com/tools/aviation-unit-converter/" }
+        ]
+      }
+    ]
+  }
+  </script>
+<script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "052aa7e70649434e9da87205a8d1898e"}'></script>
+<script defer src="/assets/meta-pixel.js"></script>
+<script defer src="/assets/tools-ui.js"></script>
+</head>
+<body>
+
+  <nav class="site-nav" aria-label="Main">
+    <div class="nav-inner">
+      <a href="/" class="nav-logo">
+        <img class="nav-logo-icon" src="/assets/brand/logo-mark.svg" width="28" height="28" alt="" />
+        FlightDecide
+      </a>
+      <!-- site-nav:start -->
+      <a href="/aircraft/" class="nav-site">Aircraft</a>
+      <a href="/explainers/" class="nav-site">Explainers</a>
+      <a href="/magazine/" class="nav-site">Magazine</a>
+      <!-- site-nav:end -->
+      <a href="/tools/" class="nav-back">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15 18L9 12L15 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        All Free Tools
+      </a>
+    </div>
+  </nav>
+
+  <nav class="tool-bar" aria-label="Pilot tools">
+    <div class="tool-bar-inner">
+      <details class="tool-menu">
+        <summary class="tool-menu-btn"><span class="tool-menu-label">Conversions</span><svg class="tool-menu-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 9L12 15L18 9" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
+        <div class="tool-menu-panel">
+          <div class="tool-menu-group">
+            <p class="tool-menu-title">Wind and runway</p>
+            <ul>
+              <li><a href="/tools/crosswind-calculator/">Crosswind</a></li>
+              <li><a href="/tools/wind-correction-calculator/">Heading & Groundspeed</a></li>
+              <li><a href="/tools/holding-pattern-calculator/">Holding Entry</a></li>
+            </ul>
+          </div>
+          <div class="tool-menu-group">
+            <p class="tool-menu-title">Altitude and airspeed</p>
+            <ul>
+              <li><a href="/tools/density-altitude-calculator/">Density Altitude</a></li>
+              <li><a href="/tools/true-airspeed-calculator/">True Airspeed</a></li>
+              <li><a href="/tools/descent-glide-calculator/">Descent & Glide</a></li>
+              <li><a href="/tools/climb-gradient-calculator/">Climb Gradient</a></li>
+              <li><a href="/tools/cloud-base-calculator/">Cloud Base</a></li>
+            </ul>
+          </div>
+          <div class="tool-menu-group">
+            <p class="tool-menu-title">Time, fuel and loading</p>
+            <ul>
+              <li><a href="/tools/flight-time-calculator/">Time, Speed, Distance</a></li>
+              <li><a href="/tools/fuel-burn-calculator/">Fuel & Endurance</a></li>
+              <li><a href="/tools/navlog-generator/">Nav Log</a></li>
+              <li><a href="/tools/weight-balance-calculator/">Weight & Balance</a></li>
+              <li><a href="/tools/aviation-unit-converter/" aria-current="page">Conversions</a></li>
+            </ul>
+          </div>
+          <div class="tool-menu-group">
+            <p class="tool-menu-title">Weather and the go/no-go</p>
+            <ul>
+              <li><a href="/tools/metar-decoder/">METAR Decoder</a></li>
+              <li><a href="/tools/ifr-alternate-minimums-checker/">IFR Alternate</a></li>
+              <li><a href="/tools/personal-minimums-worksheet/">Personal Minimums</a></li>
+            </ul>
+          </div>
+          <div class="tool-menu-foot">
+            <a href="/tools/e6b-flight-computer/">Classic E6-B</a>
+            <a href="/tools/">All tools</a>
+          </div>
+        </div>
+      </details>
+      <div class="mode-switch" role="group" aria-label="Calculator style">
+        <span class="mode-opt active" aria-current="true">Visual</span>
+        <a class="mode-opt" href="/tools/e6b-flight-computer/#conversions" data-classic-fn="conversions" data-classic-seed="{&quot;temp&quot;:&quot;cv-celsius&quot;,&quot;dist&quot;:&quot;cv-nauticalMile&quot;,&quot;spd&quot;:&quot;cv-knot&quot;,&quot;alt&quot;:&quot;cv-foot&quot;,&quot;pres&quot;:&quot;cv-inchHg&quot;,&quot;vol&quot;:&quot;cv-usGallon&quot;,&quot;rate&quot;:&quot;cv-gallonPerHour&quot;,&quot;wt&quot;:&quot;cv-pound&quot;,&quot;roc&quot;:&quot;cv-footPerMinute&quot;}">Classic</a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="page-hero tool-hero">
+    <div class="hero-inner">
+    <span class="page-label">Free Pilot Tools</span>
+    <h1>Aviation Unit Converter</h1>
+    <p class="page-sub">Pick what you're converting, then type into any row: the others follow. Knots and km/h, inHg and hPa, feet and meters, gallons and liters, and fuel weight for avgas and Jet A, from gallons or liters.</p>
+    </div>
+  </div>
+
+  <div class="page-wrap prose">
+
+    <div class="calc-card tv conv" id="calculator">
+      <div class="conv-chips" role="group" aria-label="What to convert">
+        <button type="button" class="conv-chip" data-dim="temperature" aria-pressed="false">Temperature</button>
+        <button type="button" class="conv-chip" data-dim="distance" aria-pressed="false">Distance</button>
+        <button type="button" class="conv-chip" data-dim="speed" aria-pressed="false">Speed</button>
+        <button type="button" class="conv-chip" data-dim="altitude" aria-pressed="false">Altitude</button>
+        <button type="button" class="conv-chip" data-dim="pressure" aria-pressed="false">Pressure</button>
+        <button type="button" class="conv-chip" data-dim="volume" aria-pressed="false">Volume</button>
+        <button type="button" class="conv-chip" data-dim="fuelFlow" aria-pressed="false">Fuel flow</button>
+        <button type="button" class="conv-chip" data-dim="weight" aria-pressed="false">Weight</button>
+        <button type="button" class="conv-chip" data-dim="verticalSpeed" aria-pressed="false">Vertical speed</button>
+        <button type="button" class="conv-chip" data-dim="fuelWeight" aria-pressed="false">Fuel weight</button>
+      </div>
+      <div class="tv-entries">
+        <p class="conv-summary" id="conv-summary" aria-live="polite"></p>
+        <div class="tool-inputs conv-card" data-dim="temperature" hidden>
+          <div class="calc-field">
+            <label for="cv-celsius">Celsius</label>
+            <div class="stepper" data-step="1">
+              <button type="button" class="step-dn" aria-label="Decrease">&#8722;</button>
+              <input type="number" id="cv-celsius" inputmode="decimal" step="any" data-decimals="1" data-unit="celsius" />
+              <span class="step-unit">°C</span>
+              <button type="button" class="step-up" aria-label="Increase">+</button>
+            </div>
+          </div>
+          <div class="calc-field">
+            <label for="cv-fahrenheit">Fahrenheit</label>
+            <div class="stepper" data-step="1">
+              <button type="button" class="step-dn" aria-label="Decrease">&#8722;</button>
+              <input type="number" id="cv-fahrenheit" inputmode="decimal" step="any" data-decimals="1" data-unit="fahrenheit" />
+              <span class="step-unit">°F</span>
+              <button type="button" class="step-up" aria-label="Increase">+</button>
+            </div>
+          </div>
+        </div>
+        <div class="tool-inputs conv-card" data-dim="distance" hidden>
+          <div class="calc-field">
+            <label for="cv-nauticalMile">Nautical miles</label>
+            <div class="stepper" data-step="1">
+              <button type="button" class="step-dn" aria-label="Decrease">&#8722;</button>
+              <input type="number" id="cv-nauticalMile" inputmode="decimal" step="any" data-decimals="2" data-unit="nauticalMile" />
+              <span class="step-unit">NM</span>
+              <button type="button" class="step-up" aria-label="Increase">+</button>
+            </div>
+          </div>
+          <div class="calc-field">
+            <label for="cv-statuteMile">Statute miles</label>
+            <div class="stepper" data-step="1">
+              <button type="button" class="step-dn" aria-label="Decrease">&#8722;</button>
+              <input type="number" id="cv-statuteMile" inputmode="decimal" step="any" data-decimals="2" data-unit="statuteMile" />
+              <span class="step-unit">SM</span>
+              <button type="button" class="step-up" aria-label="Increase">+</button>
+            </div>
+          </div>
+          <div class="calc-field">
+            <label for="cv-kilometer">Kilometers</label>
+            <div class="stepper" data-step="1">
+              <button type="button" class="step-dn" aria-label="Decrease">&#8722;</button>
+              <input type="number" id="cv-kilometer" inputmode="decimal" step="any" data-decimals="2" data-unit="kilometer" />
+              <span class="step-unit">km</span>
+              <button type="button" class="step-up" aria-label="Increase">+</button>
+            </div>
+          </div>
+        </div>
+        <div class="tool-inputs conv-card" data-dim="speed" hidden>
+          <div class="calc-field">
+            <label for="cv-knot">Knots</label>
+            <div class="stepper" data-step="1">
+              <button type="button" class="step-dn" aria-label="Decrease">&#8722;</button>
+              <input type="number" id="cv-knot" inputmode="decimal" step="any" data-decimals="2" data-unit="knot" />
+              <span class="step-unit">kt</span>
+              <button type="button" class="step-up" aria-label="Increase">+</button>
+            </div>
+          </div>
+          <div class="calc-field">
+            <label for="cv-milePerHour">Miles per hour</label>
+            <div class="stepper" data-step="1">
+              <button type="button" class="step-dn" aria-label="Decrease">&#8722;</button>
+              <input type="number" id="cv-milePerHour" inputmode="decimal" step="any" data-decimals="2" data-unit="milePerHour" />
+              <span class="step-unit">mph</span>
+              <button type="button" class="step-up" aria-label="Increase">+</button>
+            </div>
+          </div>
+          <div class="calc-field">
+            <label for="cv-kilometerPerHour">Kilometers per hour</label>
+            <div class="stepper" data-step="1">
+              <button type="button" class="step-dn" aria-label="Decrease">&#8722;</button>
+              <input type="number" id="cv-kilometerPerHour" inputmode="decimal" step="any" data-decimals="2" data-unit="kilometerPerHour" />
+              <span class="step-unit">km/h</span>
+              <button type="button" class="step-up" aria-label="Increase">+</button>
+            </div>
+          </div>
+        </div>
+        <div class="tool-inputs conv-card" data-dim="altitude" hidden>
+          <div class="calc-field">
+            <label for="cv-foot">Feet</label>
+            <div class="stepper" data-step="100">
+              <button type="button" class="step-dn" aria-label="Decrease">&#8722;</button>
+              <input type="number" id="cv-foot" inputmode="decimal" step="any" data-decimals="0" data-unit="foot" />
+              <span class="step-unit">ft</span>
+              <button type="button" class="step-up" aria-label="Increase">+</button>
+            </div>
+          </div>
+          <div class="calc-field">
+            <label for="cv-meter">Meters</label>
+            <div class="stepper" data-step="10">
+              <button type="button" class="step-dn" aria-label="Decrease">&#8722;</button>
+              <input type="number" id="cv-meter" inputmode="decimal" step="any" data-decimals="0" data-unit="meter" />
+              <span class="step-unit">m</span>
+              <button type="button" class="step-up" aria-label="Increase">+</button>
+            </div>
+          </div>
+        </div>
+        <div class="tool-inputs conv-card" data-dim="pressure" hidden>
+          <div class="calc-field">
+            <label for="cv-inchHg">Inches of mercury</label>
+            <div class="stepper" data-step="0.01">
+              <button type="button" class="step-dn" aria-label="Decrease">&#8722;</button>
+              <input type="number" id="cv-inchHg" inputmode="decimal" step="any" data-decimals="2" data-unit="inchHg" />
+              <span class="step-unit">inHg</span>
+              <button type="button" class="step-up" aria-label="Increase">+</button>
+            </div>
+          </div>
+          <div class="calc-field">
+            <label for="cv-hectopascal">Hectopascals</label>
+            <div class="stepper" data-step="1">
+              <button type="button" class="step-dn" aria-label="Decrease">&#8722;</button>
+              <input type="number" id="cv-hectopascal" inputmode="decimal" step="any" data-decimals="1" data-unit="hectopascal" />
+              <span class="step-unit">hPa</span>
+              <button type="button" class="step-up" aria-label="Increase">+</button>
+            </div>
+          </div>
+        </div>
+        <div class="tool-inputs conv-card" data-dim="volume" hidden>
+          <div class="calc-field">
+            <label for="cv-usGallon">US gallons</label>
+            <div class="stepper" data-step="0.1">
+              <button type="button" class="step-dn" aria-label="Decrease">&#8722;</button>
+              <input type="number" id="cv-usGallon" inputmode="decimal" step="any" data-decimals="2" data-unit="usGallon" />
+              <span class="step-unit">US gal</span>
+              <button type="button" class="step-up" aria-label="Increase">+</button>
+            </div>
+          </div>
+          <div class="calc-field">
+            <label for="cv-liter">Liters</label>
+            <div class="stepper" data-step="0.1">
+              <button type="button" class="step-dn" aria-label="Decrease">&#8722;</button>
+              <input type="number" id="cv-liter" inputmode="decimal" step="any" data-decimals="2" data-unit="liter" />
+              <span class="step-unit">L</span>
+              <button type="button" class="step-up" aria-label="Increase">+</button>
+            </div>
+          </div>
+          <div class="calc-field">
+            <label for="cv-imperialGallon">Imperial gallons</label>
+            <div class="stepper" data-step="0.1">
+              <button type="button" class="step-dn" aria-label="Decrease">&#8722;</button>
+              <input type="number" id="cv-imperialGallon" inputmode="decimal" step="any" data-decimals="2" data-unit="imperialGallon" />
+              <span class="step-unit">imp gal</span>
+              <button type="button" class="step-up" aria-label="Increase">+</button>
+            </div>
+          </div>
+        </div>
+        <div class="tool-inputs conv-card" data-dim="fuelFlow" hidden>
+          <div class="calc-field">
+            <label for="cv-gallonPerHour">Gallons per hour</label>
+            <div class="stepper" data-step="0.1">
+              <button type="button" class="step-dn" aria-label="Decrease">&#8722;</button>
+              <input type="number" id="cv-gallonPerHour" inputmode="decimal" step="any" data-decimals="2" data-unit="gallonPerHour" />
+              <span class="step-unit">GPH</span>
+              <button type="button" class="step-up" aria-label="Increase">+</button>
+            </div>
+          </div>
+          <div class="calc-field">
+            <label for="cv-literPerHour">Liters per hour</label>
+            <div class="stepper" data-step="0.1">
+              <button type="button" class="step-dn" aria-label="Decrease">&#8722;</button>
+              <input type="number" id="cv-literPerHour" inputmode="decimal" step="any" data-decimals="2" data-unit="literPerHour" />
+              <span class="step-unit">L/h</span>
+              <button type="button" class="step-up" aria-label="Increase">+</button>
+            </div>
+          </div>
+        </div>
+        <div class="tool-inputs conv-card" data-dim="weight" hidden>
+          <div class="calc-field">
+            <label for="cv-pound">Pounds</label>
+            <div class="stepper" data-step="1">
+              <button type="button" class="step-dn" aria-label="Decrease">&#8722;</button>
+              <input type="number" id="cv-pound" inputmode="decimal" step="any" data-decimals="2" data-unit="pound" />
+              <span class="step-unit">lb</span>
+              <button type="button" class="step-up" aria-label="Increase">+</button>
+            </div>
+          </div>
+          <div class="calc-field">
+            <label for="cv-kilogram">Kilograms</label>
+            <div class="stepper" data-step="1">
+              <button type="button" class="step-dn" aria-label="Decrease">&#8722;</button>
+              <input type="number" id="cv-kilogram" inputmode="decimal" step="any" data-decimals="2" data-unit="kilogram" />
+              <span class="step-unit">kg</span>
+              <button type="button" class="step-up" aria-label="Increase">+</button>
+            </div>
+          </div>
+        </div>
+        <div class="tool-inputs conv-card" data-dim="verticalSpeed" hidden>
+          <div class="calc-field">
+            <label for="cv-footPerMinute">Feet per minute</label>
+            <div class="stepper" data-step="50">
+              <button type="button" class="step-dn" aria-label="Decrease">&#8722;</button>
+              <input type="number" id="cv-footPerMinute" inputmode="decimal" step="any" data-decimals="0" data-unit="footPerMinute" />
+              <span class="step-unit">fpm</span>
+              <button type="button" class="step-up" aria-label="Increase">+</button>
+            </div>
+          </div>
+          <div class="calc-field">
+            <label for="cv-meterPerSecond">Meters per second</label>
+            <div class="stepper" data-step="0.1">
+              <button type="button" class="step-dn" aria-label="Decrease">&#8722;</button>
+              <input type="number" id="cv-meterPerSecond" inputmode="decimal" step="any" data-decimals="2" data-unit="meterPerSecond" />
+              <span class="step-unit">m/s</span>
+              <button type="button" class="step-up" aria-label="Increase">+</button>
+            </div>
+          </div>
+        </div>
+        <div class="tool-inputs conv-card" data-dim="fuelWeight" hidden>
+          <div class="solve-pills conv-fuel" role="group" aria-label="Fuel">
+            <button type="button" data-fuel="avgas" class="active">Avgas</button>
+            <button type="button" data-fuel="jetA">Jet A</button>
+          </div>
+          <div class="calc-field">
+            <label for="cv-fuel-gal">US gallons</label>
+            <div class="stepper" data-step="1">
+              <button type="button" class="step-dn" aria-label="Decrease">&#8722;</button>
+              <input type="number" id="cv-fuel-gal" inputmode="decimal" step="any" data-decimals="1" />
+              <span class="step-unit">US gal</span>
+              <button type="button" class="step-up" aria-label="Increase">+</button>
+            </div>
+          </div>
+          <div class="calc-field">
+            <label for="cv-fuel-l">Liters</label>
+            <div class="stepper" data-step="1">
+              <button type="button" class="step-dn" aria-label="Decrease">&#8722;</button>
+              <input type="number" id="cv-fuel-l" inputmode="decimal" step="any" data-decimals="1" />
+              <span class="step-unit">L</span>
+              <button type="button" class="step-up" aria-label="Increase">+</button>
+            </div>
+          </div>
+          <div class="calc-field">
+            <label for="cv-fuel-imp">Imperial gallons</label>
+            <div class="stepper" data-step="1">
+              <button type="button" class="step-dn" aria-label="Decrease">&#8722;</button>
+              <input type="number" id="cv-fuel-imp" inputmode="decimal" step="any" data-decimals="1" />
+              <span class="step-unit">imp gal</span>
+              <button type="button" class="step-up" aria-label="Increase">+</button>
+            </div>
+          </div>
+          <div class="calc-field">
+            <label for="cv-fuel-lb">Pounds</label>
+            <div class="stepper" data-step="1">
+              <button type="button" class="step-dn" aria-label="Decrease">&#8722;</button>
+              <input type="number" id="cv-fuel-lb" inputmode="decimal" step="any" data-decimals="0" />
+              <span class="step-unit">lb</span>
+              <button type="button" class="step-up" aria-label="Increase">+</button>
+            </div>
+          </div>
+          <div class="calc-field">
+            <label for="cv-fuel-kg">Kilograms</label>
+            <div class="stepper" data-step="1">
+              <button type="button" class="step-dn" aria-label="Decrease">&#8722;</button>
+              <input type="number" id="cv-fuel-kg" inputmode="decimal" step="any" data-decimals="0" />
+              <span class="step-unit">kg</span>
+              <button type="button" class="step-up" aria-label="Increase">+</button>
+            </div>
+          </div>
+          <p class="calc-hint conv-note">Avgas 6.0 lb per US gallon, Jet A 6.7 (FAA-H-8083-1). Use your POH figure where it differs.</p>
+        </div>
+      </div>
+    </div>
+
+    <p class="lede"><strong>The factors are the defined ones.</strong> 1 nautical mile is 1,852 m, 1 foot is 0.3048 m, 1 pound is 0.45359237 kg and 1 US gallon is 3.785411784 L, all exact by definition, and 1 inHg is 33.8639 hPa. They're the same numbers the app's Conversions tool and its Classic E6-B use, so a value converted here matches the one in your pocket.</p>
+
+    <h2>The conversions that come up in a cockpit</h2>
+    <div class="table-scroll"><table>
+      <thead><tr><th>You have</th><th>You need</th><th>Rule</th><th>Example</th></tr></thead>
+      <tbody>
+        <tr><td>Altimeter in inHg</td><td>QNH in hPa</td><td>× 33.8639</td><td>29.92 inHg = 1013.2 hPa</td></tr>
+        <tr><td>Temperature in °C</td><td>°F</td><td>× 9 ÷ 5 + 32</td><td>-20 °C = -4 °F</td></tr>
+        <tr><td>Knots</td><td>mph</td><td>× 1.1508</td><td>120 kt = 138 mph</td></tr>
+        <tr><td>Knots</td><td>km/h</td><td>× 1.852</td><td>200 kt = 370.4 km/h</td></tr>
+        <tr><td>Meters (a European chart)</td><td>Feet</td><td>÷ 0.3048</td><td>1,500 m = 4,921 ft</td></tr>
+        <tr><td>Liters of fuel</td><td>US gallons</td><td>÷ 3.7854</td><td>150 L = 39.6 US gal</td></tr>
+        <tr><td>US gallons of avgas</td><td>Pounds</td><td>× 6.0</td><td>40 US gal = 240 lb</td></tr>
+        <tr><td>Feet per minute</td><td>Meters per second</td><td>× 0.00508</td><td>500 fpm = 2.54 m/s</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2>Fuel weight: gallons are what you buy, pounds are what you load</h2>
+    <p>Weight and balance runs on pounds, but the fuel truck and the gauges speak gallons. Avgas is planned at 6.0 lb per US gallon and Jet A at 6.7, the figures in the FAA <em>Aircraft Weight and Balance Handbook</em> (FAA-H-8083-1). Both change with temperature: fuel is lighter on a hot ramp, so a POH that gives its own figure wins. The <a href="/tools/weight-balance-calculator/">weight and balance calculator</a> takes the pounds straight from here.</p>
+
+    <h2>Metric countries, metric numbers</h2>
+    <p>Most of the world gives the altimeter setting as QNH in hectopascals, and some countries give visibility in meters and winds in kilometers per hour or meters per second. Altitudes on charts in a few countries are in meters. When the altimeter subscale is in inHg and the ATIS says "QNH 1020," set 30.12. Each 0.01 inHg is about 10 ft, so a slip of a tenth puts you 100 ft off.</p>
+
+    <span class="section-label" style="margin-top:44px">Common Questions</span>
+    <div class="faq-list">
+      <div class="faq-item">
+        <button class="faq-question" aria-expanded="false">How do you convert inches of mercury to hectopascals?
+          <svg class="faq-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M6 9L12 15L18 9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div class="faq-answer"><div class="faq-answer-inner">
+          <p>Multiply inches of mercury by 33.8639. A standard 29.92 inHg is 1013.2 hPa, and 30.12 inHg is 1020 hPa. To go the other way, divide hectopascals by 33.8639.</p>
+        </div></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-question" aria-expanded="false">How much does a gallon of avgas weigh?
+          <svg class="faq-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M6 9L12 15L18 9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div class="faq-answer"><div class="faq-answer-inner">
+          <p>Use 6.0 pounds per US gallon for avgas and 6.7 for Jet A, the figures in the FAA <em>Aircraft Weight and Balance Handbook</em> (FAA-H-8083-1). Fuel gets lighter as it warms, so use your POH figure where it gives one.</p>
+        </div></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-question" aria-expanded="false">Is a knot faster than a mile per hour?
+          <svg class="faq-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M6 9L12 15L18 9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div class="faq-answer"><div class="faq-answer-inner">
+          <p>Yes. A knot is one nautical mile (1,852 m) per hour, and a statute mile is 1,609.344 m, so 1 knot is about 1.151 mph. 100 knots is 115 mph or 185 km/h.</p>
+        </div></div>
+      </div>
+    </div>
+
+    <h2>Related tools</h2>
+    <div class="card-list">
+      <a class="card-link" href="/tools/e6b-flight-computer/"><h3>Classic E6-B</h3><p>Unit Conversions is its first function, with SET UNIT and CONV UNIT on the keypad.</p></a>
+      <a class="card-link" href="/tools/density-altitude-calculator/"><h3>Density Altitude Calculator</h3><p>Takes the altimeter in inHg; convert a QNH here first.</p></a>
+      <a class="card-link" href="/tools/fuel-burn-calculator/"><h3>Fuel Burn &amp; Endurance</h3><p>Burn, endurance and the reserve, in US gallons and GPH.</p></a>
+    </div>
+
+    <p class="advisory-note">Educational tool for flight-planning practice. It is advisory only and not a substitute for your POH or your own judgment as pilot in command (<a href="/disclaimer.html">14 CFR 91.3</a>). Sources: NIST SP 811 (exact unit definitions); FAA <em>Aircraft Weight and Balance Handbook</em> (FAA-H-8083-1). Last reviewed: December 4, 2026.</p>
+
+  </div>
+
+  <aside class="tools-app-bar" aria-label="FlightDecide for iPhone and iPad" hidden>
+    <img class="tools-app-bar-icon" src="/assets/brand/apple-touch-icon.png" alt="" width="40" height="40" loading="lazy" decoding="async" />
+    <p class="tools-app-bar-text"><strong>Take the tools flying.</strong> <span class="tools-app-bar-long">Eleven calculators and a Classic E6-B, offline, in the FlightDecide app for iPhone and iPad.</span><span class="tools-app-bar-short">The app's tools work offline.</span></p>
+    <a class="tools-app-bar-cta" href="https://apps.apple.com/app/flightdecide/id6761793626?ct=website-tools-bar">Get the app</a>
+    <button type="button" class="tools-app-bar-close" aria-label="Hide this for two weeks">&times;</button>
+  </aside>
+  <footer class="site-footer">
+    <ul class="footer-links">
+      <li><a href="/">Home</a></li>
+      <li><a href="/tools/">Free Web Tools</a></li>
+      <li><a href="/learn/">Pilot Guides</a></li>
+      <li><a href="/explainers/">Explainers</a></li>
+      <li><a href="/aircraft/">Aircraft</a></li>
+      <li><a href="/magazine/">Magazine</a></li>
+      <li><a href="/guide.html">App Guide</a></li>
+      <li><a href="/support.html">Support</a></li>
+      <li><a href="/press.html">Press</a></li>
+      <li><a href="/privacy.html">Privacy</a></li>
+      <li><a href="/terms.html">Terms</a></li>
+      <li><a href="/disclaimer.html">Disclaimer</a></li>
+    </ul>
+    <!-- social-links:start -->
+    <ul class="social-links" role="list">
+      <li>
+        <a class="social-link social-instagram" href="https://www.instagram.com/flightdecide/"
+           target="_blank" rel="me noopener"
+           aria-label="FlightDecide on Instagram (opens in a new tab)">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
+            <path d="M12 0C8.74 0 8.333.015 7.053.072 5.775.132 4.905.333 4.14.63c-.789.306-1.459.717-2.126 1.384S.935 3.35.63 4.14C.333 4.905.131 5.775.072 7.053.012 8.333 0 8.74 0 12s.015 3.667.072 4.947c.06 1.277.261 2.148.558 2.913.306.788.717 1.459 1.384 2.126.667.666 1.336 1.079 2.126 1.384.766.296 1.636.499 2.913.558C8.333 23.988 8.74 24 12 24s3.667-.015 4.947-.072c1.277-.06 2.148-.262 2.913-.558.788-.306 1.459-.718 2.126-1.384.666-.667 1.079-1.335 1.384-2.126.296-.765.499-1.636.558-2.913.06-1.28.072-1.687.072-4.947s-.015-3.667-.072-4.947c-.06-1.277-.262-2.149-.558-2.913-.306-.789-.718-1.459-1.384-2.126C21.319 1.347 20.651.935 19.86.63c-.765-.297-1.636-.499-2.913-.558C15.667.012 15.26 0 12 0zm0 2.16c3.203 0 3.585.016 4.85.071 1.17.055 1.805.249 2.227.415.562.217.96.477 1.382.896.419.42.679.819.896 1.381.164.422.36 1.057.413 2.227.057 1.266.07 1.646.07 4.85s-.015 3.585-.074 4.85c-.061 1.17-.256 1.805-.421 2.227-.224.562-.479.96-.899 1.382-.419.419-.824.679-1.38.896-.42.164-1.065.36-2.235.413-1.274.057-1.649.07-4.859.07-3.211 0-3.586-.015-4.859-.074-1.171-.061-1.816-.256-2.236-.421-.569-.224-.96-.479-1.379-.899-.421-.419-.69-.824-.9-1.38-.165-.42-.359-1.065-.42-2.235-.045-1.26-.061-1.649-.061-4.844 0-3.196.016-3.586.061-4.861.061-1.17.255-1.814.42-2.234.21-.57.479-.96.9-1.381.419-.419.81-.689 1.379-.898.42-.166 1.051-.361 2.221-.421 1.275-.045 1.65-.06 4.859-.06l.045.03zm0 3.678a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16c-2.21 0-4-1.79-4-4s1.79-4 4-4 4 1.79 4 4-1.79 4-4 4zm7.846-10.405a1.441 1.441 0 01-2.88 0 1.44 1.44 0 012.88 0z" fill="currentColor"/>
+          </svg>
+        </a>
+      </li>
+      <li>
+        <a class="social-link social-facebook" href="https://www.facebook.com/flightdecide"
+           target="_blank" rel="me noopener"
+           aria-label="FlightDecide on Facebook (opens in a new tab)">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
+            <path d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 011.141.195v3.325a8.623 8.623 0 00-.653-.036 26.805 26.805 0 00-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 00-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647z" fill="currentColor"/>
+          </svg>
+        </a>
+      </li>
+      <li>
+        <a class="social-link social-youtube" href="https://www.youtube.com/@FlightDecide"
+           target="_blank" rel="me noopener"
+           aria-label="FlightDecide on YouTube (opens in a new tab)">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
+            <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" fill="currentColor"/>
+          </svg>
+        </a>
+      </li>
+    </ul>
+    <!-- social-links:end -->
+    <p class="footer-copy">2026 FlightDecide. All rights reserved.</p>
+  </footer>
+
+  <script src="/assets/tools.js"></script>
+  <script>
+    (function () {
+      // The app's Conversions tool (FD-1049): one stored value per quantity, in
+      // its base unit, so the rows never drift against each other. The exact
+      // factors are PilotToolsMath.Units' (NIST SP 811).
+      const NM = 1852, SM = 1609.344, FT = 0.3048, HPA = 33.8638866667, L = 3.785411784, IMP = 4.54609, KG = 0.45359237;
+      const TO = {      // value in the unit -> base unit
+        celsius: (v) => v, fahrenheit: (v) => (v - 32) * 5 / 9,
+        nauticalMile: (v) => v, statuteMile: (v) => v * SM / NM, kilometer: (v) => v * 1000 / NM,
+        knot: (v) => v, milePerHour: (v) => v * SM / NM, kilometerPerHour: (v) => v * 1000 / NM,
+        foot: (v) => v, meter: (v) => v / FT,
+        inchHg: (v) => v, hectopascal: (v) => v / HPA,
+        usGallon: (v) => v, liter: (v) => v / L, imperialGallon: (v) => v * IMP / L,
+        gallonPerHour: (v) => v, literPerHour: (v) => v / L,
+        pound: (v) => v, kilogram: (v) => v / KG,
+        footPerMinute: (v) => v, meterPerSecond: (v) => v * 60 / FT
+      };
+      const FROM = {    // base unit -> the unit
+        celsius: (v) => v, fahrenheit: (v) => v * 9 / 5 + 32,
+        nauticalMile: (v) => v, statuteMile: (v) => v * NM / SM, kilometer: (v) => v * NM / 1000,
+        knot: (v) => v, milePerHour: (v) => v * NM / SM, kilometerPerHour: (v) => v * NM / 1000,
+        foot: (v) => v, meter: (v) => v * FT,
+        inchHg: (v) => v, hectopascal: (v) => v * HPA,
+        usGallon: (v) => v, liter: (v) => v * L, imperialGallon: (v) => v * L / IMP,
+        gallonPerHour: (v) => v, literPerHour: (v) => v * L,
+        pound: (v) => v, kilogram: (v) => v * KG,
+        footPerMinute: (v) => v, meterPerSecond: (v) => v * FT / 60
+      };
+      // Each quantity's span in its base unit (the app's baseRange) and starting value.
+      const SPAN = {
+        temperature: [-100, 150, 15], distance: [0, 10000, 100], speed: [0, 1000, 120], altitude: [0, 60000, 5000],
+        pressure: [0, 40, 29.92], volume: [0, 10000, 10], fuelFlow: [0, 1000, 9.5], weight: [0, 100000, 1000],
+        verticalSpeed: [0, 10000, 500]
+      };
+      const LB_PER_GAL = { avgas: 6.0, jetA: 6.7 };
+      const KEY = 'fd.tools.conv.';
+
+      function load(k, d) {
+        try { const v = localStorage.getItem(KEY + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; }
+      }
+      function save(k, v) { try { localStorage.setItem(KEY + k, JSON.stringify(v)); } catch (e) { /* fine */ } }
+      function trimmed(v, dec) {
+        if (!isFinite(v)) return '';
+        let t = v.toFixed(dec);
+        if (t.indexOf('.') !== -1) t = t.replace(/0+$/, '').replace(/\.$/, '');
+        return t === '-0' ? '0' : t;
+      }
+      function clamp(v, lo, hi) { return Math.min(hi, Math.max(lo, v)); }
+
+      const own = (o, k) => typeof k === 'string' && Object.prototype.hasOwnProperty.call(o, k);
+      const num = (v, lo, hi, d) => (typeof v === 'number' && isFinite(v) && v >= lo && v <= hi ? v : d);
+      const state = {};
+      Object.keys(SPAN).forEach((d) => { state[d] = num(load(d, SPAN[d][2]), SPAN[d][0], SPAN[d][1], SPAN[d][2]); });
+      let fuel = load('fuelType', 'avgas');
+      if (!own(LB_PER_GAL, fuel)) fuel = 'avgas';
+      let fuelGal = num(load('fuelGal', 40), 0, 10000, 40);
+      let dim = load('dim', 'temperature');
+
+      const cards = Array.from(document.querySelectorAll('.conv-card'));
+      const chips = Array.from(document.querySelectorAll('.conv-chip'));
+      const summary = document.getElementById('conv-summary');
+
+      function rowsOf(d) { return Array.from(document.querySelectorAll('.conv-card[data-dim="' + d + '"] input[data-unit]')); }
+
+      function paint(d, except) {
+        rowsOf(d).forEach((inp) => {
+          if (inp === except) return;
+          inp.value = trimmed(FROM[inp.dataset.unit](state[d]), +inp.dataset.decimals);
+        });
+      }
+      function paintFuel(except) {
+        const lb = fuelGal * LB_PER_GAL[fuel];
+        const map = { 'cv-fuel-gal': [fuelGal, 1], 'cv-fuel-l': [fuelGal * L, 1], 'cv-fuel-imp': [fuelGal * L / IMP, 1],
+          'cv-fuel-lb': [lb, 0], 'cv-fuel-kg': [lb * KG, 0] };
+        Object.keys(map).forEach((id) => {
+          const el = document.getElementById(id);
+          if (el !== except) el.value = trimmed(map[id][0], map[id][1]);
+        });
+        document.querySelectorAll('.conv-fuel button').forEach((b) => b.classList.toggle('active', b.dataset.fuel === fuel));
+      }
+      // The summary starts from the row typed in last (UX review r2 R2-6): "150 L of avgas = 238 lb".
+      const lastRow = {};
+      const unitOf = (inp) => inp.parentNode.querySelector('.step-unit').textContent;
+      function say() {
+        if (dim === 'fuelWeight') {
+          const from = document.getElementById(lastRow.fuelWeight || 'cv-fuel-gal');
+          const isWeight = from.id === 'cv-fuel-lb' || from.id === 'cv-fuel-kg';
+          const to = document.getElementById(isWeight ? 'cv-fuel-gal' : 'cv-fuel-lb');
+          summary.textContent = from.value + ' ' + unitOf(from) + (isWeight ? '' : ' of ' + (fuel === 'jetA' ? 'Jet A' : 'avgas')) +
+            ' = ' + to.value + ' ' + unitOf(to) + (isWeight ? ' of ' + (fuel === 'jetA' ? 'Jet A' : 'avgas') : '');
+          return;
+        }
+        const r = rowsOf(dim);
+        if (r.length < 2) return;
+        const first = r.find((x) => x.dataset.unit === lastRow[dim]) || r[0];
+        const second = r.find((x) => x !== first);
+        summary.textContent = trimmed(FROM[first.dataset.unit](state[dim]), +first.dataset.decimals) + ' ' + unitOf(first) +
+          ' = ' + trimmed(FROM[second.dataset.unit](state[dim]), +second.dataset.decimals) + ' ' + unitOf(second);
+      }
+      function select(d) {
+        if (d !== 'fuelWeight' && !own(SPAN, d)) d = 'temperature';
+        dim = d;
+        save('dim', d);
+        cards.forEach((c) => { c.hidden = c.dataset.dim !== d; });
+        chips.forEach((c) => {
+          const on = c.dataset.dim === d;
+          c.classList.toggle('active', on);
+          c.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
+        say();
+      }
+
+      Object.keys(SPAN).forEach((d) => {
+        paint(d);
+        rowsOf(d).forEach((inp) => {
+          const u = inp.dataset.unit;
+          inp.min = FROM[u](SPAN[d][0]);
+          inp.max = FROM[u](SPAN[d][1]);
+          inp.addEventListener('input', () => {
+            const v = parseFloat(inp.value);
+            if (!isFinite(v)) return;
+            lastRow[d] = u;
+            const base = TO[u](v);
+            state[d] = clamp(base, SPAN[d][0], SPAN[d][1]);
+            save(d, state[d]);
+            paint(d, state[d] === base ? inp : null);   // a clamped entry shows the limit in its own row too
+            say();
+          });
+          inp.addEventListener('blur', () => paint(d));
+        });
+      });
+      const MAX_GAL = 10000;
+      [['cv-fuel-gal', (v) => v], ['cv-fuel-l', (v) => v / L], ['cv-fuel-imp', (v) => v * IMP / L],
+        ['cv-fuel-lb', (v) => v / LB_PER_GAL[fuel]], ['cv-fuel-kg', (v) => v / KG / LB_PER_GAL[fuel]]].forEach(([id, toGal]) => {
+        const el = document.getElementById(id);
+        el.min = 0;
+        el.addEventListener('input', () => {
+          const v = parseFloat(el.value);
+          if (!isFinite(v)) return;
+          lastRow.fuelWeight = id;
+          const gal = toGal(v);
+          fuelGal = clamp(gal, 0, MAX_GAL);
+          save('fuelGal', fuelGal);
+          paintFuel(fuelGal === gal ? el : null);
+          say();
+        });
+        el.addEventListener('blur', () => paintFuel());
+      });
+      document.querySelectorAll('.conv-fuel button').forEach((b) => b.addEventListener('click', () => {
+        // A weight the pilot typed stays put; the gallons follow the new fuel (code review r3).
+        const pounds = fuelGal * LB_PER_GAL[fuel];
+        fuel = b.dataset.fuel;
+        if (lastRow.fuelWeight === 'cv-fuel-lb' || lastRow.fuelWeight === 'cv-fuel-kg') {
+          fuelGal = clamp(pounds / LB_PER_GAL[fuel], 0, MAX_GAL);
+          save('fuelGal', fuelGal);
+        }
+        save('fuelType', fuel);
+        paintFuel();
+        say();
+      }));
+      chips.forEach((c) => c.addEventListener('click', () => select(c.dataset.dim)));
+      paintFuel();
+      select(dim);
+    })();
+  </script>
+
+</body>
+</html>

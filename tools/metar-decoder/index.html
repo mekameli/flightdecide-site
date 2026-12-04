@@ -26,6 +26,7 @@
   <meta name="twitter:description" content="Paste a METAR and read every group in plain English, with the ceiling and the flight category." />
   <meta name="twitter:image" content="https://flightdecide.com/assets/brand/og-tools.png" />
   <link rel="stylesheet" href="/assets/pages.css" />
+  <link rel="stylesheet" href="/assets/tools-ui.css" />
   <style>
     /* METAR decoder (2026-09-26). Flight categories in the chart colors the
        Aviation Weather Center uses (VFR green, MVFR blue, IFR red, LIFR
@@ -132,7 +133,7 @@
   </script>
 <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "052aa7e70649434e9da87205a8d1898e"}'></script>
 <script defer src="/assets/meta-pixel.js"></script>
-  <script defer src="/assets/sale-banner.js"></script>
+<script defer src="/assets/tools-ui.js"></script>
 </head>
 <body>
 
@@ -154,23 +155,57 @@
     </div>
   </nav>
 
-  <nav class="tool-switcher" aria-label="Pilot tools">
-    <div class="tool-switcher-inner">
-      <a class="tool-pill" href="/tools/crosswind-calculator/">Crosswind</a>
-      <a class="tool-pill" href="/tools/density-altitude-calculator/">Density Altitude</a>
-      <a class="tool-pill" href="/tools/cloud-base-calculator/">Cloud Base</a>
-      <a class="tool-pill active" aria-current="page" href="/tools/metar-decoder/">METAR Decoder</a>
-      <a class="tool-pill" href="/tools/true-airspeed-calculator/">True Airspeed</a>
-      <a class="tool-pill" href="/tools/flight-time-calculator/">Time-Speed-Distance</a>
-      <a class="tool-pill" href="/tools/fuel-burn-calculator/">Fuel &amp; Endurance</a>
-      <a class="tool-pill" href="/tools/wind-correction-calculator/">Heading &amp; Groundspeed</a>
-      <a class="tool-pill" href="/tools/navlog-generator/">Nav Log</a>
-      <a class="tool-pill" href="/tools/weight-balance-calculator/">Weight &amp; Balance</a>
-      <a class="tool-pill" href="/tools/descent-glide-calculator/">Descent &amp; Glide</a>
-      <a class="tool-pill" href="/tools/climb-gradient-calculator/">Climb Gradient</a>
-      <a class="tool-pill" href="/tools/holding-pattern-calculator/">Holding Entry</a>
-      <a class="tool-pill" href="/tools/ifr-alternate-minimums-checker/">IFR Alternate</a>
-      <a class="tool-pill" href="/tools/personal-minimums-worksheet/">Personal Minimums</a>
+  <nav class="tool-bar" aria-label="Pilot tools">
+    <div class="tool-bar-inner">
+      <details class="tool-menu">
+        <summary class="tool-menu-btn"><span class="tool-menu-label">METAR Decoder</span><svg class="tool-menu-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 9L12 15L18 9" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
+        <div class="tool-menu-panel">
+          <div class="tool-menu-group">
+            <p class="tool-menu-title">Wind and runway</p>
+            <ul>
+              <li><a href="/tools/crosswind-calculator/">Crosswind</a></li>
+              <li><a href="/tools/wind-correction-calculator/">Heading & Groundspeed</a></li>
+              <li><a href="/tools/holding-pattern-calculator/">Holding Entry</a></li>
+            </ul>
+          </div>
+          <div class="tool-menu-group">
+            <p class="tool-menu-title">Altitude and airspeed</p>
+            <ul>
+              <li><a href="/tools/density-altitude-calculator/">Density Altitude</a></li>
+              <li><a href="/tools/true-airspeed-calculator/">True Airspeed</a></li>
+              <li><a href="/tools/descent-glide-calculator/">Descent & Glide</a></li>
+              <li><a href="/tools/climb-gradient-calculator/">Climb Gradient</a></li>
+              <li><a href="/tools/cloud-base-calculator/">Cloud Base</a></li>
+            </ul>
+          </div>
+          <div class="tool-menu-group">
+            <p class="tool-menu-title">Time, fuel and loading</p>
+            <ul>
+              <li><a href="/tools/flight-time-calculator/">Time, Speed, Distance</a></li>
+              <li><a href="/tools/fuel-burn-calculator/">Fuel & Endurance</a></li>
+              <li><a href="/tools/navlog-generator/">Nav Log</a></li>
+              <li><a href="/tools/weight-balance-calculator/">Weight & Balance</a></li>
+              <li><a href="/tools/aviation-unit-converter/">Conversions</a></li>
+            </ul>
+          </div>
+          <div class="tool-menu-group">
+            <p class="tool-menu-title">Weather and the go/no-go</p>
+            <ul>
+              <li><a href="/tools/metar-decoder/" aria-current="page">METAR Decoder</a></li>
+              <li><a href="/tools/ifr-alternate-minimums-checker/">IFR Alternate</a></li>
+              <li><a href="/tools/personal-minimums-worksheet/">Personal Minimums</a></li>
+            </ul>
+          </div>
+          <div class="tool-menu-foot">
+            <a href="/tools/e6b-flight-computer/">Classic E6-B</a>
+            <a href="/tools/">All tools</a>
+          </div>
+        </div>
+      </details>
+      <div class="mode-switch" role="group" aria-label="Calculator style">
+        <span class="mode-opt active" aria-current="true">Visual</span>
+        <a class="mode-opt" href="/tools/e6b-flight-computer/#flt" data-classic-fn="flt">Classic</a>
+      </div>
     </div>
   </nav>
 
@@ -338,6 +373,12 @@
 
   </div>
 
+  <aside class="tools-app-bar" aria-label="FlightDecide for iPhone and iPad" hidden>
+    <img class="tools-app-bar-icon" src="/assets/brand/apple-touch-icon.png" alt="" width="40" height="40" loading="lazy" decoding="async" />
+    <p class="tools-app-bar-text"><strong>Take the tools flying.</strong> <span class="tools-app-bar-long">Eleven calculators and a Classic E6-B, offline, in the FlightDecide app for iPhone and iPad.</span><span class="tools-app-bar-short">The app's tools work offline.</span></p>
+    <a class="tools-app-bar-cta" href="https://apps.apple.com/app/flightdecide/id6761793626?ct=website-tools-bar">Get the app</a>
+    <button type="button" class="tools-app-bar-close" aria-label="Hide this for two weeks">&times;</button>
+  </aside>
   <footer class="site-footer">
     <ul class="footer-links">
       <li><a href="/">Home</a></li>

@@ -26,6 +26,7 @@
   <meta name="twitter:description" content="Recommended holding entry, inbound course, and what to fly next, with the AIM entry sectors drawn around your heading." />
   <meta name="twitter:image" content="https://flightdecide.com/assets/brand/og-tools.png" />
   <link rel="stylesheet" href="/assets/pages.css" />
+  <link rel="stylesheet" href="/assets/tools-ui.css" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -85,7 +86,7 @@
   </script>
 <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "052aa7e70649434e9da87205a8d1898e"}'></script>
 <script defer src="/assets/meta-pixel.js"></script>
-  <script defer src="/assets/sale-banner.js"></script>
+<script defer src="/assets/tools-ui.js"></script>
 </head>
 <body>
 
@@ -107,23 +108,57 @@
     </div>
   </nav>
 
-  <nav class="tool-switcher" aria-label="Pilot tools">
-    <div class="tool-switcher-inner">
-      <a class="tool-pill" href="/tools/crosswind-calculator/">Crosswind</a>
-      <a class="tool-pill" href="/tools/density-altitude-calculator/">Density Altitude</a>
-      <a class="tool-pill" href="/tools/cloud-base-calculator/">Cloud Base</a>
-      <a class="tool-pill" href="/tools/metar-decoder/">METAR Decoder</a>
-      <a class="tool-pill" href="/tools/true-airspeed-calculator/">True Airspeed</a>
-      <a class="tool-pill" href="/tools/flight-time-calculator/">Time-Speed-Distance</a>
-      <a class="tool-pill" href="/tools/fuel-burn-calculator/">Fuel &amp; Endurance</a>
-      <a class="tool-pill" href="/tools/wind-correction-calculator/">Heading &amp; Groundspeed</a>
-      <a class="tool-pill" href="/tools/navlog-generator/">Nav Log</a>
-      <a class="tool-pill" href="/tools/weight-balance-calculator/">Weight &amp; Balance</a>
-      <a class="tool-pill" href="/tools/descent-glide-calculator/">Descent &amp; Glide</a>
-      <a class="tool-pill" href="/tools/climb-gradient-calculator/">Climb Gradient</a>
-      <a class="tool-pill active" aria-current="page" href="/tools/holding-pattern-calculator/">Holding Entry</a>
-      <a class="tool-pill" href="/tools/ifr-alternate-minimums-checker/">IFR Alternate</a>
-      <a class="tool-pill" href="/tools/personal-minimums-worksheet/">Personal Minimums</a>
+  <nav class="tool-bar" aria-label="Pilot tools">
+    <div class="tool-bar-inner">
+      <details class="tool-menu">
+        <summary class="tool-menu-btn"><span class="tool-menu-label">Holding Entry</span><svg class="tool-menu-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 9L12 15L18 9" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
+        <div class="tool-menu-panel">
+          <div class="tool-menu-group">
+            <p class="tool-menu-title">Wind and runway</p>
+            <ul>
+              <li><a href="/tools/crosswind-calculator/">Crosswind</a></li>
+              <li><a href="/tools/wind-correction-calculator/">Heading & Groundspeed</a></li>
+              <li><a href="/tools/holding-pattern-calculator/" aria-current="page">Holding Entry</a></li>
+            </ul>
+          </div>
+          <div class="tool-menu-group">
+            <p class="tool-menu-title">Altitude and airspeed</p>
+            <ul>
+              <li><a href="/tools/density-altitude-calculator/">Density Altitude</a></li>
+              <li><a href="/tools/true-airspeed-calculator/">True Airspeed</a></li>
+              <li><a href="/tools/descent-glide-calculator/">Descent & Glide</a></li>
+              <li><a href="/tools/climb-gradient-calculator/">Climb Gradient</a></li>
+              <li><a href="/tools/cloud-base-calculator/">Cloud Base</a></li>
+            </ul>
+          </div>
+          <div class="tool-menu-group">
+            <p class="tool-menu-title">Time, fuel and loading</p>
+            <ul>
+              <li><a href="/tools/flight-time-calculator/">Time, Speed, Distance</a></li>
+              <li><a href="/tools/fuel-burn-calculator/">Fuel & Endurance</a></li>
+              <li><a href="/tools/navlog-generator/">Nav Log</a></li>
+              <li><a href="/tools/weight-balance-calculator/">Weight & Balance</a></li>
+              <li><a href="/tools/aviation-unit-converter/">Conversions</a></li>
+            </ul>
+          </div>
+          <div class="tool-menu-group">
+            <p class="tool-menu-title">Weather and the go/no-go</p>
+            <ul>
+              <li><a href="/tools/metar-decoder/">METAR Decoder</a></li>
+              <li><a href="/tools/ifr-alternate-minimums-checker/">IFR Alternate</a></li>
+              <li><a href="/tools/personal-minimums-worksheet/">Personal Minimums</a></li>
+            </ul>
+          </div>
+          <div class="tool-menu-foot">
+            <a href="/tools/e6b-flight-computer/">Classic E6-B</a>
+            <a href="/tools/">All tools</a>
+          </div>
+        </div>
+      </details>
+      <div class="mode-switch" role="group" aria-label="Calculator style">
+        <span class="mode-opt active" aria-current="true">Visual</span>
+        <a class="mode-opt" href="/tools/e6b-flight-computer/#holding" data-classic-fn="holding" data-classic-seed="{&quot;turn&quot;:&quot;turns&quot;,&quot;head&quot;:&quot;hdg&quot;,&quot;radial&quot;:&quot;radial&quot;}">Classic</a>
+      </div>
     </div>
   </nav>
 
@@ -137,73 +172,79 @@
 
   <div class="page-wrap prose">
 
-    <div class="calc-card" id="calculator">
-      <div class="tool-layout">
-        <div class="tool-inputs">
-          <div class="calc-field">
-            <label for="hdg">Your heading at the fix (°)</label>
-            <div class="stepper" data-step="5">
-              <button type="button" class="step-dn" aria-label="Decrease">&#8722;</button>
-              <input type="number" id="hdg" inputmode="numeric" min="0" max="360" step="1" value="155" />
-              <button type="button" class="step-up" aria-label="Increase">+</button>
+    <div class="calc-card tv" id="calculator">
+      <div class="tv-grid">
+        <div class="tv-picture">
+          <div class="tool-visual">
+            <svg id="compass" viewBox="0 0 300 300" width="300" height="300" role="img" aria-label="Holding pattern entry sector diagram">
+              <circle cx="150" cy="150" r="140" fill="rgba(255,255,255,0.02)" stroke="rgba(255,255,255,0.15)" stroke-width="1.5"/>
+              <g id="sectors" opacity="0.85"></g>
+              <g id="ticks" stroke="rgba(255,255,255,0.25)" stroke-width="1.5"></g>
+              <text x="150" y="26" text-anchor="middle" fill="#94A3B8" font-size="13" font-weight="700">N</text>
+              <g id="raceGroup">
+                <path id="racetrack" d="" fill="none" stroke="rgba(240,240,245,0.85)" stroke-width="2.5"/>
+                <polygon id="race-arrow" points="0,0" fill="rgba(240,240,245,0.85)"/>
+              </g>
+              <g id="hdgGroup">
+                <line x1="150" y1="150" x2="150" y2="60" stroke="transparent" stroke-width="30"/>
+                <line x1="150" y1="150" x2="150" y2="66" stroke="#22C55E" stroke-width="3.5" stroke-linecap="round"/>
+                <polygon points="150,54 142,72 158,72" fill="#22C55E"/>
+              </g>
+              <circle cx="150" cy="150" r="5" fill="#F0F0F5"/>
+            </svg>
+            <p class="dial-hint" style="margin-top:8px">Drag the green arrow to your heading. Sectors: <span style="color:#4ADE80">direct</span> · <span style="color:#FBBF24">teardrop</span> · <span style="color:#F87171">parallel</span></p>
+          </div>
+          <div class="calc-results" aria-live="polite">
+            <div class="result-tile result-blue">
+              <span class="result-label">Entry</span>
+              <span class="result-value" id="entry-val">&ndash;</span>
+              <span class="result-note" id="entry-note"></span>
             </div>
-            <p class="calc-hint">The direction you'll be flying when you cross the fix</p>
-          </div>
-          <div class="calc-field">
-            <label for="radial">Holding radial (°)</label>
-            <div class="stepper" data-step="5">
-              <button type="button" class="step-dn" aria-label="Decrease">&#8722;</button>
-              <input type="number" id="radial" inputmode="numeric" min="0" max="360" step="1" value="270" />
-              <button type="button" class="step-up" aria-label="Increase">+</button>
+            <div class="result-tile">
+              <span class="result-label">Inbound course</span>
+              <span class="result-value" id="inbound-val">&ndash;</span>
+              <span class="result-note">reciprocal of the radial</span>
             </div>
-            <p class="calc-hint">"Hold on the 270 radial" &rarr; enter 270. The inbound course is its reciprocal.</p>
+            <div class="result-tile">
+              <span class="result-label">Outbound heading</span>
+              <span class="result-value" id="outbound-val">&ndash;</span>
+              <span class="result-note" id="outbound-note">after crossing the fix</span>
+            </div>
           </div>
-          <div class="calc-field">
-            <label for="turns">Turns</label>
-            <select id="turns" style="max-width:196px">
-              <option value="R" selected>Standard (right)</option>
-              <option value="L">Nonstandard (left)</option>
-            </select>
-            <p class="calc-hint">Left turns only when the clearance or chart says so</p>
-          </div>
-          <div class="verdict-line v-dim" id="next-steps" aria-live="polite" style="margin-top:6px">&nbsp;</div>
-        </div>
-        <div class="tool-visual">
-          <svg id="compass" viewBox="0 0 300 300" width="300" height="300" role="img" aria-label="Holding pattern entry sector diagram">
-            <circle cx="150" cy="150" r="140" fill="rgba(255,255,255,0.02)" stroke="rgba(255,255,255,0.15)" stroke-width="1.5"/>
-            <g id="sectors" opacity="0.85"></g>
-            <g id="ticks" stroke="rgba(255,255,255,0.25)" stroke-width="1.5"></g>
-            <text x="150" y="26" text-anchor="middle" fill="#94A3B8" font-size="13" font-weight="700">N</text>
-            <g id="raceGroup">
-              <path id="racetrack" d="" fill="none" stroke="rgba(240,240,245,0.85)" stroke-width="2.5"/>
-              <polygon id="race-arrow" points="0,0" fill="rgba(240,240,245,0.85)"/>
-            </g>
-            <g id="hdgGroup">
-              <line x1="150" y1="150" x2="150" y2="60" stroke="transparent" stroke-width="30"/>
-              <line x1="150" y1="150" x2="150" y2="66" stroke="#22C55E" stroke-width="3.5" stroke-linecap="round"/>
-              <polygon points="150,54 142,72 158,72" fill="#22C55E"/>
-            </g>
-            <circle cx="150" cy="150" r="5" fill="#F0F0F5"/>
-          </svg>
-          <p class="dial-hint" style="margin-top:8px">Drag the green arrow to your heading. Sectors: <span style="color:#4ADE80">direct</span> · <span style="color:#FBBF24">teardrop</span> · <span style="color:#F87171">parallel</span></p>
           <div class="verdict-line v-dim" id="verdict" aria-live="polite">Enter your heading and the radial.</div>
         </div>
-      </div>
-      <div class="calc-results" aria-live="polite">
-        <div class="result-tile result-blue">
-          <span class="result-label">Entry</span>
-          <span class="result-value" id="entry-val">&ndash;</span>
-          <span class="result-note" id="entry-note"></span>
-        </div>
-        <div class="result-tile">
-          <span class="result-label">Inbound course</span>
-          <span class="result-value" id="inbound-val">&ndash;</span>
-          <span class="result-note">reciprocal of the radial</span>
-        </div>
-        <div class="result-tile">
-          <span class="result-label">Outbound heading</span>
-          <span class="result-value" id="outbound-val">&ndash;</span>
-          <span class="result-note" id="outbound-note">after crossing the fix</span>
+        <div class="tv-entries">
+          <div class="tool-inputs">
+            <div class="calc-field">
+              <label for="hdg">Your heading at the fix</label>
+              <div class="stepper" data-step="5">
+                <button type="button" class="step-dn" aria-label="Decrease">&#8722;</button>
+                <input type="number" id="hdg" inputmode="numeric" min="0" max="360" step="1" value="155" />
+                <span class="step-unit deg">°</span>
+                <button type="button" class="step-up" aria-label="Increase">+</button>
+              </div>
+              <p class="calc-hint">The direction you'll be flying when you cross the fix</p>
+            </div>
+            <div class="calc-field">
+              <label for="radial">Holding radial</label>
+              <div class="stepper" data-step="5">
+                <button type="button" class="step-dn" aria-label="Decrease">&#8722;</button>
+                <input type="number" id="radial" inputmode="numeric" min="0" max="360" step="1" value="270" />
+                <span class="step-unit deg">°</span>
+                <button type="button" class="step-up" aria-label="Increase">+</button>
+              </div>
+              <p class="calc-hint">"Hold on the 270 radial" &rarr; enter 270. The inbound course is its reciprocal.</p>
+            </div>
+            <div class="calc-field">
+              <label for="turns">Turns</label>
+              <select id="turns" style="max-width:196px">
+                <option value="R" selected>Standard (right)</option>
+                <option value="L">Nonstandard (left)</option>
+              </select>
+              <p class="calc-hint">Left turns only when the clearance or chart says so</p>
+            </div>
+            <div class="verdict-line v-dim" id="next-steps" aria-live="polite" style="margin-top:6px">&nbsp;</div>
+          </div>
         </div>
       </div>
       <div class="tool-share">
@@ -293,6 +334,12 @@
 
   </div>
 
+  <aside class="tools-app-bar" aria-label="FlightDecide for iPhone and iPad" hidden>
+    <img class="tools-app-bar-icon" src="/assets/brand/apple-touch-icon.png" alt="" width="40" height="40" loading="lazy" decoding="async" />
+    <p class="tools-app-bar-text"><strong>Take the tools flying.</strong> <span class="tools-app-bar-long">Eleven calculators and a Classic E6-B, offline, in the FlightDecide app for iPhone and iPad.</span><span class="tools-app-bar-short">The app's tools work offline.</span></p>
+    <a class="tools-app-bar-cta" href="https://apps.apple.com/app/flightdecide/id6761793626?ct=website-tools-bar">Get the app</a>
+    <button type="button" class="tools-app-bar-close" aria-label="Hide this for two weeks">&times;</button>
+  </aside>
   <footer class="site-footer">
     <ul class="footer-links">
       <li><a href="/">Home</a></li>

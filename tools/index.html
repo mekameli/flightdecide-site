@@ -5,7 +5,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Free Pilot Tools &amp; Preflight Planning Calculators (Online E6B) | FlightDecide</title>
-  <meta name="description" content="Free preflight planning tools and an online E6B flight computer that run in your browser, no sign-up: crosswind, density altitude, cloud base, true airspeed, time-speed-distance, fuel &amp; endurance, wind triangle, a cross-country planner with a printable VFR nav log, weight &amp; balance, descent &amp; glide, climb gradient, holding-entry, and IFR-alternate calculators, a METAR decoder, plus a printable personal minimums worksheet, built by the FlightDecide team." />
+  <meta name="description" content="Free preflight planning tools and an online E6B flight computer with a keypad that run in your browser, no sign-up: crosswind, density altitude, cloud base, true airspeed, time-speed-distance, fuel &amp; endurance, wind triangle, a cross-country planner with a printable VFR nav log, weight &amp; balance, descent &amp; glide, climb gradient, holding-entry, and IFR-alternate calculators, a unit converter, a METAR decoder, plus a printable personal minimums worksheet, built by the FlightDecide team." />
   <link rel="canonical" href="https://flightdecide.com/tools/" />
   <link rel="icon" href="/favicon.ico" sizes="any" />
   <link rel="icon" type="image/png" sizes="48x48" href="/assets/brand/favicon-48.png" />
@@ -15,7 +15,7 @@
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="FlightDecide" />
   <meta property="og:title" content="Free Pilot Tools &amp; Preflight Planning Calculators (Online E6B)" />
-  <meta property="og:description" content="A free online E6B flight computer and preflight planning suite: thirteen flight-planning calculators and a printable personal minimums worksheet, no sign-up." />
+  <meta property="og:description" content="A free online E6B flight computer and preflight planning suite: a Classic E6-B with a keypad, thirteen flight-planning calculators, a unit converter, a METAR decoder and a printable personal minimums worksheet, no sign-up." />
   <meta property="og:url" content="https://flightdecide.com/tools/" />
   <meta property="og:image" content="https://flightdecide.com/assets/brand/og-tools.png" />
   <meta property="og:image:width" content="1200" />
@@ -23,9 +23,10 @@
   <meta property="og:image:alt" content="FlightDecide free pilot tools: calculators and worksheets" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Free Pilot Tools &amp; Preflight Planning Calculators (Online E6B)" />
-  <meta name="twitter:description" content="A free online E6B flight computer and preflight planning suite: thirteen flight-planning calculators and a printable personal minimums worksheet, no sign-up." />
+  <meta name="twitter:description" content="A free online E6B flight computer and preflight planning suite: a Classic E6-B with a keypad, thirteen flight-planning calculators, a unit converter, a METAR decoder and a printable personal minimums worksheet, no sign-up." />
   <meta name="twitter:image" content="https://flightdecide.com/assets/brand/og-tools.png" />
   <link rel="stylesheet" href="/assets/pages.css" />
+  <link rel="stylesheet" href="/assets/tools-ui.css" />
   <style>
     /* Tools index — scoped enhancements (this page only) */
     .hero-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 24px; }
@@ -180,6 +181,18 @@
             "position": 15,
             "name": "METAR Decoder",
             "url": "https://flightdecide.com/tools/metar-decoder/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 16,
+            "name": "Classic E6-B Flight Computer",
+            "url": "https://flightdecide.com/tools/e6b-flight-computer/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 17,
+            "name": "Aviation Unit Converter",
+            "url": "https://flightdecide.com/tools/aviation-unit-converter/"
           }
         ]
       },
@@ -195,7 +208,7 @@
   </script>
 <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "052aa7e70649434e9da87205a8d1898e"}'></script>
 <script defer src="/assets/meta-pixel.js"></script>
-  <script defer src="/assets/sale-banner.js"></script>
+<script defer src="/assets/tools-ui.js"></script>
 </head>
 <body>
 
@@ -217,13 +230,67 @@
     </div>
   </nav>
 
+  <nav class="tool-bar" aria-label="Pilot tools">
+    <div class="tool-bar-inner">
+      <details class="tool-menu">
+        <summary class="tool-menu-btn"><span class="tool-menu-label">Jump to a tool</span><svg class="tool-menu-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 9L12 15L18 9" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
+        <div class="tool-menu-panel">
+          <div class="tool-menu-group">
+            <p class="tool-menu-title">Wind and runway</p>
+            <ul>
+              <li><a href="/tools/crosswind-calculator/">Crosswind</a></li>
+              <li><a href="/tools/wind-correction-calculator/">Heading & Groundspeed</a></li>
+              <li><a href="/tools/holding-pattern-calculator/">Holding Entry</a></li>
+            </ul>
+          </div>
+          <div class="tool-menu-group">
+            <p class="tool-menu-title">Altitude and airspeed</p>
+            <ul>
+              <li><a href="/tools/density-altitude-calculator/">Density Altitude</a></li>
+              <li><a href="/tools/true-airspeed-calculator/">True Airspeed</a></li>
+              <li><a href="/tools/descent-glide-calculator/">Descent & Glide</a></li>
+              <li><a href="/tools/climb-gradient-calculator/">Climb Gradient</a></li>
+              <li><a href="/tools/cloud-base-calculator/">Cloud Base</a></li>
+            </ul>
+          </div>
+          <div class="tool-menu-group">
+            <p class="tool-menu-title">Time, fuel and loading</p>
+            <ul>
+              <li><a href="/tools/flight-time-calculator/">Time, Speed, Distance</a></li>
+              <li><a href="/tools/fuel-burn-calculator/">Fuel & Endurance</a></li>
+              <li><a href="/tools/navlog-generator/">Nav Log</a></li>
+              <li><a href="/tools/weight-balance-calculator/">Weight & Balance</a></li>
+              <li><a href="/tools/aviation-unit-converter/">Conversions</a></li>
+            </ul>
+          </div>
+          <div class="tool-menu-group">
+            <p class="tool-menu-title">Weather and the go/no-go</p>
+            <ul>
+              <li><a href="/tools/metar-decoder/">METAR Decoder</a></li>
+              <li><a href="/tools/ifr-alternate-minimums-checker/">IFR Alternate</a></li>
+              <li><a href="/tools/personal-minimums-worksheet/">Personal Minimums</a></li>
+            </ul>
+          </div>
+          <div class="tool-menu-foot">
+            <a href="/tools/e6b-flight-computer/">Classic E6-B</a>
+            <a href="/tools/" aria-current="page">All tools</a>
+          </div>
+        </div>
+      </details>
+      <div class="mode-switch" role="group" aria-label="Calculator style">
+        <span class="mode-opt active" aria-current="true">Visual</span>
+        <a class="mode-opt" href="/tools/e6b-flight-computer/#flt" data-classic-fn="flt">Classic</a>
+      </div>
+    </div>
+  </nav>
+
   <div class="page-hero tool-hero hub-hero">
     <div class="hero-inner">
       <span class="page-label">FlightDecide</span>
       <h1>Free Pilot Tools &amp; Preflight Planning Calculators</h1>
       <p class="page-sub">An online E6B flight computer and preflight planning suite: the calculators and worksheets for the numbers every flight-planning and go/no-go decision runs on. No sign-up, no download. They work right in your browser.</p>
       <div class="hero-chips">
-        <span class="hero-chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>15 free tools</span>
+        <span class="hero-chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>17 free tools</span>
         <span class="hero-chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>Runs in your browser</span>
         <span class="hero-chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>No sign-up</span>
         <span class="hero-chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>Free</span>
@@ -247,57 +314,62 @@
 
     <p class="crumbs"><a href="/">Home</a> › Free Pilot Tools</p>
 
-    <span class="section-label">Calculators</span>
+    <a class="classic-feature" href="/tools/e6b-flight-computer/">
+      <svg class="classic-feature-art" viewBox="0 0 120 150" width="120" height="150" aria-hidden="true">
+        <rect x="1" y="1" width="118" height="148" rx="14" fill="#0B1220" stroke="rgba(255,255,255,0.14)"/>
+        <rect x="9" y="9" width="102" height="46" rx="6" fill="#05080F" stroke="rgba(255,255,255,0.1)"/>
+        <rect x="13" y="13" width="94" height="6" rx="2" fill="rgba(255,255,255,0.12)"/>
+        <rect x="13" y="24" width="94" height="9" rx="2" fill="#178A3E"/>
+        <rect x="16" y="27" width="22" height="3" rx="1.5" fill="#E8FBEF"/><rect x="80" y="27" width="22" height="3" rx="1.5" fill="#E8FBEF"/>
+        <rect x="16" y="38" width="18" height="3" rx="1.5" fill="rgba(255,255,255,0.5)"/><rect x="84" y="38" width="18" height="3" rx="1.5" fill="rgba(255,255,255,0.5)"/>
+        <rect x="16" y="46" width="22" height="3" rx="1.5" fill="rgba(255,255,255,0.5)"/><rect x="80" y="46" width="22" height="3" rx="1.5" fill="rgba(255,255,255,0.5)"/>
+        <g fill="#2B3A5C"><rect x="9" y="62" width="18" height="11" rx="3"/><rect x="30" y="62" width="18" height="11" rx="3"/><rect x="51" y="62" width="18" height="11" rx="3"/><rect x="72" y="62" width="18" height="11" rx="3"/><rect x="93" y="62" width="18" height="11" rx="3"/></g>
+        <g fill="#1A2440"><rect x="9" y="77" width="18" height="11" rx="3"/><rect x="30" y="77" width="18" height="11" rx="3"/><rect x="72" y="77" width="18" height="11" rx="3"/><rect x="93" y="77" width="18" height="11" rx="3"/>
+        <rect x="9" y="92" width="18" height="11" rx="3"/><rect x="30" y="92" width="18" height="11" rx="3"/><rect x="51" y="92" width="18" height="11" rx="3"/><rect x="72" y="92" width="18" height="11" rx="3"/>
+        <rect x="9" y="107" width="18" height="11" rx="3"/><rect x="30" y="107" width="18" height="11" rx="3"/><rect x="51" y="107" width="18" height="11" rx="3"/><rect x="72" y="107" width="18" height="11" rx="3"/>
+        <rect x="9" y="122" width="18" height="11" rx="3"/><rect x="30" y="122" width="18" height="11" rx="3"/><rect x="51" y="122" width="18" height="11" rx="3"/><rect x="72" y="122" width="18" height="11" rx="3"/>
+        <rect x="9" y="137" width="18" height="6" rx="2"/><rect x="30" y="137" width="18" height="6" rx="2"/><rect x="51" y="137" width="18" height="6" rx="2"/><rect x="72" y="137" width="18" height="6" rx="2"/></g>
+        <rect x="51" y="77" width="18" height="11" rx="3" fill="#178A3E"/>
+        <g fill="#0F3A24"><rect x="93" y="92" width="18" height="11" rx="3"/><rect x="93" y="107" width="18" height="11" rx="3"/><rect x="93" y="122" width="18" height="11" rx="3"/><rect x="93" y="137" width="18" height="6" rx="2"/></g>
+      </svg>
+      <span class="classic-feature-body">
+        <span class="classic-feature-eyebrow">New &middot; Classic mode</span>
+        <span class="classic-feature-title">Classic E6-B flight computer</span>
+        <span class="classic-feature-text">The app's Classic mode in your browser: an LCD and a keypad, with seventeen flight functions, a trip plan, timers and weight and balance. Leave a line blank and most functions solve it for you.</span>
+        <span class="classic-feature-cta">Open the Classic E6-B <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 18L15 12L9 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      </span>
+    </a>
+
+    <span class="section-label">Wind and runway</span>
     <div class="tool-grid">
       <a class="tool-tile" href="/tools/crosswind-calculator/">
         <span class="tool-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10a2.5 2.5 0 1 0-2.5-2.5"/><path d="M3 12h15a2.5 2.5 0 1 1-2.5 2.5"/><path d="M3 16h7"/></svg></span>
         <h3>Crosswind Calculator</h3>
         <p>Headwind and crosswind components, gusts included.</p>
       </a>
-      <a class="tool-tile" href="/tools/density-altitude-calculator/">
-        <span class="tool-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18"/><path d="M3 20l5-8 3 4 3.5-6L21 20"/></svg></span>
-        <h3>Density Altitude Calculator</h3>
-        <p>Pressure and density altitude for your conditions.</p>
-      </a>
-      <a class="tool-tile" href="/tools/cloud-base-calculator/">
-        <span class="tool-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 18H7a4 4 0 1 1 .7-7.94A5.5 5.5 0 0 1 18.3 11.6 3.25 3.25 0 0 1 17.5 18z"/></svg></span>
-        <h3>Cloud Base Calculator</h3>
-        <p>Estimated cumulus base from the temp/dew point spread.</p>
-      </a>
-      <a class="tool-tile" href="/tools/metar-decoder/">
-        <span class="tool-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 8l-4 4 4 4"/><path d="M16 8l4 4-4 4"/><path d="M13.5 6l-3 12"/></svg></span>
-        <h3>METAR Decoder</h3>
-        <p>Any METAR in plain English, with the ceiling and flight category.</p>
-      </a>
-      <a class="tool-tile" href="/tools/true-airspeed-calculator/">
-        <span class="tool-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19a8 8 0 1 1 16 0"/><path d="M12 15l4.5-4"/></svg></span>
-        <h3>True Airspeed Calculator</h3>
-        <p>CAS to TAS and Mach at altitude and temperature.</p>
-      </a>
-      <a class="tool-tile" href="/tools/flight-time-calculator/">
-        <span class="tool-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3.5 2"/></svg></span>
-        <h3>Time-Speed-Distance Calculator</h3>
-        <p>Solve time, groundspeed, or distance, plus an ETA.</p>
-      </a>
-      <a class="tool-tile" href="/tools/fuel-burn-calculator/">
-        <span class="tool-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5c3.5 4 5.5 6.7 5.5 9.5a5.5 5.5 0 0 1-11 0c0-2.8 2-5.5 5.5-9.5z"/></svg></span>
-        <h3>Fuel Burn &amp; Endurance Calculator</h3>
-        <p>Burn, endurance, and your reserve margin at landing.</p>
-      </a>
       <a class="tool-tile" href="/tools/wind-correction-calculator/">
         <span class="tool-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M14.5 9.5l-1.8 5.2-3.2 1.8 1.8-5.2z"/></svg></span>
         <h3>Heading &amp; Groundspeed Calculator</h3>
         <p>The wind triangle: heading, WCA, and groundspeed.</p>
       </a>
-      <a class="tool-tile" href="/tools/navlog-generator/">
-        <span class="tool-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M9 7h6M9 11h6M9 15h4"/></svg></span>
-        <h3>VFR Nav Log Generator</h3>
-        <p>The checkride sheet: every column computed, printed with Actual rows.</p>
+      <a class="tool-tile" href="/tools/holding-pattern-calculator/">
+        <span class="tool-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="8" width="17" height="8" rx="4"/><path d="M12 8l-3-4"/></svg></span>
+        <h3>Holding Pattern Entry</h3>
+        <p>Direct, teardrop, or parallel, with the AIM sectors.</p>
       </a>
-      <a class="tool-tile" href="/tools/weight-balance-calculator/">
-        <span class="tool-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16M6 20h12M4 7l8-2 8 2"/><path d="M4 7l-2 5h4zM20 7l-2 5h4z"/></svg></span>
-        <h3>Weight &amp; Balance Calculator</h3>
-        <p>Gross weight, moment, and CG against your limits.</p>
+    </div>
+
+    <span class="section-label">Altitude and airspeed</span>
+    <div class="tool-grid">
+      <a class="tool-tile" href="/tools/density-altitude-calculator/">
+        <span class="tool-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18"/><path d="M3 20l5-8 3 4 3.5-6L21 20"/></svg></span>
+        <h3>Density Altitude Calculator</h3>
+        <p>Pressure and density altitude for your conditions.</p>
+      </a>
+      <a class="tool-tile" href="/tools/true-airspeed-calculator/">
+        <span class="tool-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19a8 8 0 1 1 16 0"/><path d="M12 15l4.5-4"/></svg></span>
+        <h3>True Airspeed Calculator</h3>
+        <p>CAS to TAS and Mach at altitude and temperature.</p>
       </a>
       <a class="tool-tile" href="/tools/descent-glide-calculator/">
         <span class="tool-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6l14 11"/><path d="M19 11v6h-6"/></svg></span>
@@ -309,10 +381,48 @@
         <h3>Climb Gradient Calculator</h3>
         <p>Feet per NM to the fpm your VSI has to show.</p>
       </a>
-      <a class="tool-tile" href="/tools/holding-pattern-calculator/">
-        <span class="tool-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="8" width="17" height="8" rx="4"/><path d="M12 8l-3-4"/></svg></span>
-        <h3>Holding Pattern Entry</h3>
-        <p>Direct, teardrop, or parallel, with the AIM sectors.</p>
+      <a class="tool-tile" href="/tools/cloud-base-calculator/">
+        <span class="tool-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 18H7a4 4 0 1 1 .7-7.94A5.5 5.5 0 0 1 18.3 11.6 3.25 3.25 0 0 1 17.5 18z"/></svg></span>
+        <h3>Cloud Base Calculator</h3>
+        <p>Estimated cumulus base from the temp/dew point spread.</p>
+      </a>
+    </div>
+
+    <span class="section-label">Time, fuel and loading</span>
+    <div class="tool-grid">
+      <a class="tool-tile" href="/tools/flight-time-calculator/">
+        <span class="tool-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3.5 2"/></svg></span>
+        <h3>Time-Speed-Distance Calculator</h3>
+        <p>Solve time, groundspeed, or distance, plus an ETA.</p>
+      </a>
+      <a class="tool-tile" href="/tools/fuel-burn-calculator/">
+        <span class="tool-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5c3.5 4 5.5 6.7 5.5 9.5a5.5 5.5 0 0 1-11 0c0-2.8 2-5.5 5.5-9.5z"/></svg></span>
+        <h3>Fuel Burn &amp; Endurance Calculator</h3>
+        <p>Burn, endurance, and your reserve margin at landing.</p>
+      </a>
+      <a class="tool-tile" href="/tools/navlog-generator/">
+        <span class="tool-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M9 7h6M9 11h6M9 15h4"/></svg></span>
+        <h3>VFR Nav Log Generator</h3>
+        <p>The checkride sheet: every column computed, printed with Actual rows.</p>
+      </a>
+      <a class="tool-tile" href="/tools/weight-balance-calculator/">
+        <span class="tool-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16M6 20h12M4 7l8-2 8 2"/><path d="M4 7l-2 5h4zM20 7l-2 5h4z"/></svg></span>
+        <h3>Weight &amp; Balance Calculator</h3>
+        <p>Gross weight, moment, and CG against your limits.</p>
+      </a>
+      <a class="tool-tile" href="/tools/aviation-unit-converter/">
+        <span class="tool-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h15"/><path d="M15 4l4 4-4 4"/><path d="M20 16H5"/><path d="M9 12l-4 4 4 4"/></svg></span>
+        <h3>Aviation Unit Converter</h3>
+        <p>Knots, inHg and hPa, feet and meters, gallons and fuel weight.</p>
+      </a>
+    </div>
+
+    <span class="section-label">Weather and the go/no-go</span>
+    <div class="tool-grid">
+      <a class="tool-tile" href="/tools/metar-decoder/">
+        <span class="tool-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 8l-4 4 4 4"/><path d="M16 8l4 4-4 4"/><path d="M13.5 6l-3 12"/></svg></span>
+        <h3>METAR Decoder</h3>
+        <p>Any METAR in plain English, with the ceiling and flight category.</p>
       </a>
       <a class="tool-tile" href="/tools/ifr-alternate-minimums-checker/">
         <span class="tool-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 21V13a5 5 0 0 1 5-5h7"/><path d="M15 5l3 3-3 3"/><path d="M6 8V3"/></svg></span>
@@ -376,6 +486,12 @@
 
   </div>
 
+  <aside class="tools-app-bar" aria-label="FlightDecide for iPhone and iPad" hidden>
+    <img class="tools-app-bar-icon" src="/assets/brand/apple-touch-icon.png" alt="" width="40" height="40" loading="lazy" decoding="async" />
+    <p class="tools-app-bar-text"><strong>Take the tools flying.</strong> <span class="tools-app-bar-long">Eleven calculators and a Classic E6-B, offline, in the FlightDecide app for iPhone and iPad.</span><span class="tools-app-bar-short">The app's tools work offline.</span></p>
+    <a class="tools-app-bar-cta" href="https://apps.apple.com/app/flightdecide/id6761793626?ct=website-tools-bar">Get the app</a>
+    <button type="button" class="tools-app-bar-close" aria-label="Hide this for two weeks">&times;</button>
+  </aside>
   <footer class="site-footer">
     <ul class="footer-links">
       <li><a href="/">Home</a></li>

@@ -1,0 +1,767 @@
+/* FlightDecide /tools/ pages, redesigned after the app's Tools tab (FD-1049):
+   the tool bar (grouped menu + Visual / Classic switch), the Visual calculator
+   layout (picture first, then the entries as rows with steppers), and the app
+   bar fixed to the bottom. Loaded after pages.css, so it reuses its tokens.
+   Components inside .prose are scoped as `.prose .x`: .prose p / a / h2 / ul
+   would win otherwise (see the explainer pages' history in pages.css). */
+
+/* ---------- TOOL BAR (sticky under the site nav) ---------- */
+nav.tool-bar {
+  position: sticky;
+  top: 60px;
+  z-index: 90;
+  background: rgba(15,23,42,0.92);
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+}
+.tool-bar-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 8px 40px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.tool-menu { position: relative; min-width: 0; }
+.tool-menu-btn {
+  list-style: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--border-bright);
+  background: rgba(255,255,255,0.05);
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 650;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: background 0.15s, border-color 0.15s;
+}
+.tool-menu-btn::-webkit-details-marker { display: none; }
+.tool-menu-btn:hover { background: var(--bg-card-hover); }
+.tool-menu-btn:focus-visible { outline: 2px solid var(--accent-blue); outline-offset: 2px; }
+.tool-menu-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tool-menu-chev {
+  flex: none;
+  color: var(--text-muted);
+  background: rgba(255,255,255,0.1);
+  border-radius: 50%;
+  padding: 2px;
+  width: 18px;
+  height: 18px;
+  transition: transform 0.2s;
+}
+.tool-menu[open] .tool-menu-chev { transform: rotate(180deg); }
+.tool-menu-panel {
+  position: absolute;
+  left: 0;
+  top: calc(100% + 8px);
+  width: min(640px, calc(100vw - 32px));
+  max-height: calc(100vh - 140px - var(--fd-app-bar-h, 0px));
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 18px;
+  padding: 16px 18px;
+  background: #16203A;
+  border: 1px solid var(--border-bright);
+  border-radius: 16px;
+  box-shadow: 0 18px 48px rgba(0,0,0,0.5);
+}
+.tool-menu-title {
+  margin: 4px 0 4px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+.tool-menu-group ul { list-style: none; margin: 0 0 8px; padding: 0; }
+.tool-menu-group li { margin: 0; }
+.tool-menu-panel a {
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 10px;
+  margin: 0 -10px;
+  border-radius: 10px;
+  color: var(--text);
+  font-size: 15px;
+  text-decoration: none;
+}
+.tool-menu-panel a:hover { background: var(--bg-card-hover); }
+.tool-menu-panel a[aria-current="page"] { color: var(--accent-green); font-weight: 650; }
+.tool-menu-foot {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 24px;
+  border-top: 1px solid var(--border);
+  padding-top: 8px;
+}
+.tool-menu-foot a { margin: 0 -10px; color: var(--link); }
+
+.mode-switch {
+  flex: none;
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 999px;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid var(--border-bright);
+}
+.mode-opt {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 78px;
+  min-height: 34px;
+  padding: 0 14px;
+  border-radius: 999px;
+  color: var(--text-muted);
+  font-size: 14px;
+  font-weight: 650;
+  text-decoration: none;
+  transition: background 0.15s, color 0.15s;
+}
+a.mode-opt:hover { color: var(--text); background: rgba(255,255,255,0.06); }
+.mode-opt.active { background: rgba(255,255,255,0.14); color: var(--text); }
+@media (max-width: 640px) {
+  .tool-bar-inner { padding: 8px 16px; }
+  /* The bar's backdrop blur makes it the containing block of a fixed child, so
+     this spans the bar's width and hangs just under it. */
+  .tool-menu-panel { position: fixed; left: 16px; right: 16px; top: calc(100% + 6px); width: auto; gap: 2px 14px; padding: 12px 16px; max-height: calc(100vh - 140px - var(--fd-app-bar-h, 0px)); }
+  .tool-menu-panel a { font-size: 14px; min-height: 38px; line-height: 1.25; }
+  .mode-opt { min-width: 0; padding: 0 12px; }
+}
+@media (pointer: coarse) { .mode-opt { min-height: 44px; } .tool-menu-btn { min-height: 44px; } .tool-menu-panel a { min-height: 44px; } .mode-switch { padding: 2px; } }
+@media print { nav.tool-bar, .tools-app-bar { display: none !important; } }
+
+/* ---------- VISUAL CALCULATOR (.calc-card.tv) ---------- */
+/* Two cards, as the app draws a tool: the picture (diagram, answers, verdict)
+   first, then the entries as rows. Side by side on a wide screen, where the
+   picture stays in view while the numbers change. */
+.prose .calc-card.tv {
+  background: none;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+}
+.tv-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
+@media (min-width: 1100px) {
+  .prose .calc-card.tv { margin-left: -140px; margin-right: -140px; }
+  body:has(.calc-card.tv:not(.conv)) .tool-hero .hero-inner,
+  body:has(.classic-stage) .tool-hero .hero-inner { max-width: 1000px; }
+  .tv-grid { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 20px; }
+  .tv-picture { position: sticky; top: 132px; }
+}
+.tv-picture, .tv-entries {
+  background: rgba(255,255,255,0.045);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 20px;
+  padding: 20px;
+  min-width: 0;
+}
+.tv-picture { text-align: center; }
+.prose .tv .tool-visual { background: none; border: 0; padding: 0; border-radius: 0; }
+.tv .tool-visual svg { max-height: 300px; width: auto; max-width: 100%; }
+.prose .tv .dial-hint, .prose .tv .tool-visual .calc-hint { margin: 6px 0 0; }
+.prose .tv-picture p { margin-bottom: 0; }
+/* The tiles under the picture. */
+.prose .tv .calc-results {
+  grid-template-columns: repeat(auto-fit, minmax(132px, 1fr));
+  gap: 10px;
+  margin-top: 16px;
+}
+.prose .tv .result-tile {
+  text-align: left;
+  background: rgba(0,0,0,0.28);
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: 14px;
+  padding: 12px 14px;
+  min-width: 0;
+}
+.prose .tv .result-tile .result-label {
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-muted);
+  margin-bottom: 2px;
+}
+.prose .tv .result-tile .result-value { font-size: 26px; letter-spacing: -0.5px; line-height: 1.15; }
+.prose .tv .result-tile .result-note { display: block; font-size: 12px; line-height: 1.35; margin-top: 3px; }
+/* A tile in a state carries the app's mark beside its name, not color alone. */
+.prose .tv .result-tile:is(.result-green, .result-amber, .result-red) .result-label {
+  display: flex;
+  align-items: flex-start;
+}
+.prose .tv .result-tile:is(.result-green, .result-amber, .result-red) .result-label::before {
+  content: "";
+  flex: none;
+  margin-top: 2px;
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  margin-right: 6px;
+  vertical-align: -2px;
+  border-radius: 50%;
+  background: center / 9px 9px no-repeat;
+}
+.prose .tv .result-tile.result-green .result-label::before {
+  background-color: var(--accent-green);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5' fill='none' stroke='%2306240F' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+.prose .tv .result-tile.result-amber .result-label::before {
+  border-radius: 3px;
+  background-color: var(--accent-amber);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 5v9' stroke='%23291A00' stroke-width='3.8' stroke-linecap='round'/%3E%3Ccircle cx='12' cy='19' r='2.2' fill='%23291A00'/%3E%3C/svg%3E");
+}
+.prose .tv .result-tile.result-red .result-label::before {
+  background-color: var(--accent-red);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 7l10 10M17 7L7 17' stroke='%23fff' stroke-width='3.6' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+.prose .tv .result-tile.result-green { background: rgba(34,197,94,0.08); border-color: rgba(34,197,94,0.32); }
+.prose .tv .result-tile.result-amber { background: rgba(234,179,8,0.08); border-color: rgba(234,179,8,0.32); }
+.prose .tv .result-tile.result-red { background: rgba(239,68,68,0.1); border-color: rgba(239,68,68,0.36); }
+/* The verdict, the app's banner: an icon and plain words on a tinted card. */
+.prose .tv .verdict-line {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  text-align: left;
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--text);
+}
+.prose .tv .verdict-line::before {
+  content: "";
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin-top: 1px;
+  border-radius: 50%;
+  background: var(--text-dim) center / 12px 12px no-repeat;
+}
+.prose .tv .verdict-line.v-dim { color: var(--text-muted); font-weight: 500; }
+.prose .tv .verdict-line.v-dim::before { display: none; }
+.prose .tv .verdict-line.v-green { color: var(--text); }
+.prose .tv .verdict-line.v-green::before {
+  background-color: var(--accent-green);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5' fill='none' stroke='%2306240F' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+.prose .tv .verdict-line.v-amber { color: var(--text); }
+.prose .tv .verdict-line.v-amber::before {
+  border-radius: 4px;
+  background-color: var(--accent-amber);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 6v8' stroke='%23291A00' stroke-width='3.2' stroke-linecap='round'/%3E%3Ccircle cx='12' cy='18.5' r='1.9' fill='%23291A00'/%3E%3C/svg%3E");
+}
+.prose .tv .verdict-line.v-red { color: var(--text); }
+.prose .tv .verdict-line.v-red::before {
+  background-color: var(--accent-red);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 7l10 10M17 7L7 17' stroke='%23fff' stroke-width='3.2' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+
+/* The entries: one row per value, the name on the left and the stepper on the
+   right, as the app lays them out. Hints and chips sit under the row. */
+.tv-entries-title {
+  margin: 0 0 6px;
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--text-muted);
+}
+.prose .tv .tool-inputs { display: block; }
+.prose .tv .calc-field:not(.row-grid *) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 14px;
+  padding: 11px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.07);
+}
+.prose .tv .tool-inputs > .calc-field:last-child,
+.prose .tv .tool-inputs > :last-child .calc-field:last-child { border-bottom: 0; }
+.prose .tv .calc-field:not(.row-grid *) > label {
+  grid-column: 1;
+  margin: 0;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--text);
+}
+.prose .tv .calc-field:not(.row-grid *) > :not(label):not(.calc-hint):not(.prefill-chip):not(.field-wide) { grid-column: 2; }
+.prose .tv .calc-field:not(.row-grid *) > .calc-hint { grid-column: 1 / -1; margin: 6px 0 0; line-height: 1.45; }
+.prose .tv .calc-field:not(.row-grid *) > .prefill-chip { grid-column: 1 / -1; justify-self: end; margin-top: 8px; }
+.prose .tv .calc-field:not(.row-grid *).field-stack { grid-template-columns: minmax(0, 1fr); }
+.prose .tv .calc-field:not(.row-grid *).field-stack > * { grid-column: 1 !important; }
+.prose .tv .calc-field:not(.row-grid *).field-stack > label { margin-bottom: 8px; }
+.prose .tv .field-wide { grid-column: 1 / -1; margin-top: 8px; }
+
+/* Steppers: one dark pill, green minus and plus, the value with its unit. */
+.prose :is(.tv, .tv-steppers) .stepper {
+  width: clamp(148px, 40vw, 212px);
+  height: 52px;
+  display: flex;
+  align-items: center;
+  background: rgba(2,6,23,0.55);
+  border: 1px solid rgba(255,255,255,0.13);
+  border-radius: 14px;
+  transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
+}
+.prose :is(.tv, .tv-steppers) .stepper:focus-within { border-color: var(--accent-green); box-shadow: 0 0 0 3px rgba(34,197,94,0.16); background: rgba(34,197,94,0.06); }
+.prose :is(.tv, .tv-steppers) .stepper button {
+  width: 44px;
+  height: 100%;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  color: var(--accent-green);
+  font-size: 24px;
+  font-weight: 500;
+}
+.prose :is(.tv, .tv-steppers) .stepper button:hover { background: rgba(255,255,255,0.05); }
+.prose :is(.tv, .tv-steppers) .stepper button:active { background: rgba(34,197,94,0.18); }
+.prose :is(.tv, .tv-steppers) .stepper .step-dn { border-radius: 13px 0 0 13px; }
+.prose :is(.tv, .tv-steppers) .stepper .step-up { border-radius: 0 13px 13px 0; }
+.prose :is(.tv, .tv-steppers) .stepper input {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: none;
+  width: 0;
+  height: 100%;
+  padding: 0 2px;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  font-size: 21px;
+  font-weight: 700;
+  text-align: center;
+  color: var(--text);
+}
+.prose :is(.tv, .tv-steppers) .stepper input:focus { outline: none; }
+.prose :is(.tv, .tv-steppers) .stepper input::placeholder { color: var(--text-dim); font-weight: 500; }
+/* The number with its unit beside it: sized to the number where the browser
+   can (field-sizing), so the pair sits centered and a long value never clips;
+   elsewhere the number takes the room left of a unit that keeps its own width. */
+.prose :is(.tv, .tv-steppers) .stepper:has(.step-unit) input { text-align: right; }
+.prose :is(.tv, .tv-steppers) .step-unit {
+  flex: 0 0 auto;
+  padding-right: 6px;
+  min-width: 0;
+  padding-left: 4px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-dim);
+  white-space: nowrap;
+  overflow: hidden;
+  pointer-events: none;
+}
+.prose :is(.tv, .tv-steppers) .step-unit.deg { font-size: 21px; font-weight: 700; color: var(--text); padding-left: 0; }
+@supports (field-sizing: content) {
+  .prose :is(.tv, .tv-steppers) .stepper:has(.step-unit) input {
+    field-sizing: content;
+    flex: 0 1 auto;
+    width: auto;
+    min-width: 1.2em;
+    max-width: calc(100% - 100px);
+    margin-left: auto;
+  }
+  .prose :is(.tv, .tv-steppers) .stepper:has(.step-unit) .step-unit { margin-right: auto; padding-right: 0; }
+}
+/* A solved field, as the app shows it: no steppers, a green "=" and the answer. */
+.prose .tv .calc-field:not(.row-grid *).is-output .stepper { background: rgba(34,197,94,0.1); border-color: transparent; }
+.prose .tv .calc-field:not(.row-grid *).is-output .stepper button { visibility: hidden; }
+.prose .tv .calc-field:not(.row-grid *).is-output input { opacity: 1; color: var(--accent-green); }
+.prose .tv .calc-field:not(.row-grid *).is-output .step-unit { color: var(--accent-green); }
+.prose .tv .calc-field:not(.row-grid *).is-output .stepper::before {
+  content: "=";
+  position: absolute;
+  margin-left: 12px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--accent-green);
+  color: #06240F;
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 20px;
+  text-align: center;
+}
+.prose .tv .calc-field:not(.row-grid *).is-output .stepper { position: relative; }
+.prose .tv .calc-field:not(.row-grid *).is-output label::after { content: none; }
+/* Selects and plain inputs on the right of a row. */
+.prose .tv .calc-field:not(.row-grid *) > select,
+.prose .tv .calc-field:not(.row-grid *) > input[type="number"],
+.prose .tv .calc-field:not(.row-grid *) > input[type="text"],
+.prose .tv .calc-field:not(.row-grid *) > input[type="time"],
+.prose :is(.tv, .tv-steppers) .var-row select {
+  height: 52px;
+  background-color: rgba(2,6,23,0.55);
+  border: 1px solid rgba(255,255,255,0.13);
+  border-radius: 14px;
+  font-size: 16px;
+  font-weight: 600;
+  padding: 0 12px;
+}
+.prose .tv .calc-field:not(.row-grid *) > select { width: auto; max-width: 100%; }
+.prose :is(.tv, .tv-steppers) .var-row { gap: 6px; }
+.prose :is(.tv, .tv-steppers) .var-row .stepper { width: clamp(120px, 30vw, 160px); }
+.prose :is(.tv, .tv-steppers) .var-row .stepper input { width: 100%; }
+/* METAR paste: a card of its own at the top of the entries. */
+.prose .tv .calc-field.paste-box:not(.row-grid *) { display: block; padding: 0 0 14px; margin: 0 0 4px !important; border-bottom: 1px solid rgba(255,255,255,0.07); }
+.prose .tv .paste-box textarea { min-height: 76px; }
+.prose .tv .calc-field.paste-box:not(.row-grid *) > label { display: block; font-size: 14px; font-weight: 600; color: var(--text-muted); margin-bottom: 8px; }
+.prose .tv .paste-box textarea { border-radius: 14px; background: rgba(2,6,23,0.55); }
+.prose .tv .paste-box .calc-hint { margin-top: 6px; }
+/* Solve-for: the app's segmented control. */
+.prose .tv .solve-pills {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 0;
+  padding: 3px;
+  margin: 2px 0 10px;
+  border-radius: 12px;
+  background: rgba(255,255,255,0.06);
+}
+.prose .tv .solve-pills .solve-label { display: none; }
+.prose .tv .solve-pills button {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 38px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  color: var(--text-muted);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.prose .tv .solve-pills button.active { background: rgba(255,255,255,0.15); color: var(--text); }
+@media (pointer: coarse) { .prose .tv .solve-pills button { min-height: 44px; } }
+.prose .tv .solve-title { margin: 0 0 6px; font-size: 14px; font-weight: 600; color: var(--text-muted); }
+.prose .tv .prefill-chip { font-size: 13px; }
+/* Narrow phones: keep each row on one line, the stepper a little smaller. */
+@media (max-width: 420px) {
+  .tv-picture, .tv-entries { padding: 16px 14px; border-radius: 18px; }
+  .prose .tv .calc-field:not(.row-grid *) > label { font-size: 15px; }
+  .prose :is(.tv, .tv-steppers) .stepper { width: clamp(156px, 50vw, 196px); height: 48px; }
+  .prose .tv .tv-answer { width: clamp(156px, 50vw, 196px); height: 48px; }
+  .prose :is(.tv, .tv-steppers) .stepper button { width: 44px; font-size: 22px; }
+  .prose :is(.tv, .tv-steppers) .stepper input { font-size: 19px; }
+  .prose :is(.tv, .tv-steppers) .step-unit { font-size: 13px; }
+  .prose :is(.tv, .tv-steppers) .step-unit.deg { font-size: 19px; }
+  .prose .tv .result-tile .result-value { font-size: 23px; }
+}
+/* Variation: a magnitude stepper beside its E/W select, under the name on a phone. */
+@media (max-width: 480px) {
+  .prose .tv .calc-field:not(.row-grid *):has(.var-row) { grid-template-columns: minmax(0, 1fr); }
+  .prose .tv .calc-field:not(.row-grid *):has(.var-row) > .var-row { grid-column: 1; margin-top: 8px; }
+}
+/* A card with entries only (the glide range, the weight shift): one column, and
+   its answers as solved rows, the green "=" the app puts on a calculated line. */
+.prose .calc-card.tv.tv-narrow { max-width: 620px; margin-left: auto; margin-right: auto; }
+.prose .calc-card.tv.tv-narrow .tv-grid { grid-template-columns: minmax(0, 1fr); }
+.prose .tv .tv-answer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: clamp(148px, 40vw, 212px);
+  height: 52px;
+  padding: 0 14px;
+  border-radius: 14px;
+  background: rgba(34,197,94,0.1);
+}
+.prose .tv .tv-answer .result-value { font-size: 21px; font-weight: 700; color: var(--accent-green); letter-spacing: 0; }
+.tv-answer-eq {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--accent-green);
+  color: #06240F;
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 20px;
+  text-align: center;
+}
+/* The item cards inside the entries (W&B items, nav log legs) keep their grid. */
+.prose .tv .row-card { background: rgba(0,0,0,0.22); border-radius: 14px; }
+/* The smallest phones (and larger text): the stepper goes under its name,
+   full width, so no number is ever cut (UX review r1 F2). Same specificity as
+   the two-column rule above, and later, so it wins. */
+@media (max-width: 340px) {
+  .prose .tv .calc-field:not(.row-grid *) { grid-template-columns: minmax(0, 1fr); row-gap: 8px; }
+  .prose .tv .calc-field:not(.row-grid *) > :not(label):not(.calc-hint):not(.prefill-chip):not(.field-wide) { grid-column: 1; justify-self: stretch; }
+  .prose :is(.tv, .tv-steppers) .stepper { width: 100%; max-width: 280px; }
+}
+
+/* ---------- THE APP BAR (fixed to the bottom of every /tools/ page) ---------- */
+.tools-app-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 9000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 10px max(16px, env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  background: rgba(15,23,42,0.97);
+  border-top: 1px solid rgba(34,197,94,0.45);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 -10px 30px rgba(0,0,0,0.35);
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', system-ui, sans-serif;
+  line-height: 1.35;
+  color: var(--text);
+}
+.tools-app-bar[hidden] { display: none; }
+.tools-app-bar { transition: transform 0.25s ease, opacity 0.25s ease; }
+.tools-app-bar.is-yielding { transform: translateY(110%); opacity: 0; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .tools-app-bar { transition: none; } }
+.tools-app-bar-icon { flex: none; width: 40px; height: 40px; border-radius: 10px; box-shadow: 0 0 0 1px rgba(255,255,255,0.12); }
+.tools-app-bar-text { margin: 0; min-width: 0; font-size: 14px; color: var(--text-muted); max-width: 620px; }
+.tools-app-bar-text strong { color: var(--text); font-weight: 750; }
+.tools-app-bar-short { display: none; }
+.tools-app-bar-cta,
+.tools-app-bar-close {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 40px;
+  box-sizing: border-box;
+  font-family: inherit;
+}
+.tools-app-bar-cta {
+  padding: 0 18px;
+  border-radius: 999px;
+  background: var(--accent-green);
+  color: #06240F;
+  font-size: 14px;
+  font-weight: 750;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background 0.2s;
+}
+.tools-app-bar-cta:hover { background: #4ADE80; }
+.tools-app-bar-close {
+  width: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+}
+.tools-app-bar-close:hover { color: var(--text); background: rgba(255,255,255,0.07); }
+@media (pointer: coarse) { .tools-app-bar-cta, .tools-app-bar-close { height: 44px; } .tools-app-bar-close { width: 44px; } }
+/* On a phone: two short lines beside the button, about 60 px in all (UX review r1 F6). */
+@media (max-width: 640px) {
+  .tools-app-bar { gap: 8px; padding-top: 7px; padding-bottom: calc(7px + env(safe-area-inset-bottom)); padding-right: max(6px, env(safe-area-inset-right)); justify-content: space-between; }
+  .tools-app-bar-icon { display: none; }
+  .tools-app-bar-text { font-size: 12.5px; line-height: 1.3; flex: 1 1 auto; }
+  .tools-app-bar-text strong { display: block; font-size: 13.5px; }
+  .tools-app-bar-long { display: none; }
+  .tools-app-bar-short { display: inline; }
+  .tools-app-bar-cta { padding: 0 14px; font-size: 13px; }
+  .tools-app-bar-close { width: 44px; height: 44px; }
+}
+@media (max-width: 359px) { .tools-app-bar-short { display: none; } }
+
+/* ---------- THE HUB: the Classic E6-B card above the groups ---------- */
+.prose a.classic-feature {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  margin: 0 0 30px;
+  padding: 20px 22px;
+  border-radius: 20px;
+  border: 1px solid rgba(34,197,94,0.35);
+  background: linear-gradient(135deg, rgba(34,197,94,0.10), rgba(59,130,246,0.07));
+  color: var(--text);
+  text-decoration: none;
+  transition: border-color 0.15s, background 0.15s, transform 0.15s;
+}
+.prose a.classic-feature:hover { border-color: rgba(34,197,94,0.65); transform: translateY(-1px); }
+.classic-feature-art { flex: none; width: 96px; height: auto; }
+.classic-feature-body { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.classic-feature-eyebrow { font-size: 11px; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase; color: var(--accent-green); }
+.classic-feature-title { font-size: 21px; font-weight: 750; letter-spacing: -0.3px; line-height: 1.25; }
+.classic-feature-text { font-size: 15px; line-height: 1.5; color: var(--text-muted); }
+.classic-feature-cta { display: inline-flex; align-items: center; gap: 6px; margin-top: 6px; font-size: 15px; font-weight: 700; color: var(--accent-green); }
+@media (max-width: 520px) {
+  .prose a.classic-feature { gap: 16px; padding: 16px; align-items: flex-start; }
+  .classic-feature-art { width: 64px; }
+  .classic-feature-title { font-size: 18px; }
+  .classic-feature-text { font-size: 14px; }
+}
+
+/* ---------- THE CLASSIC E6-B PAGE ---------- */
+/* The face (assets/classic-e6b.css, all under .fdc) beside a short guide. */
+.classic-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 440px) minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+  margin: 0 0 40px;
+}
+@media (min-width: 1100px) {
+  .prose .classic-stage { margin-left: -140px; margin-right: -140px; }
+  .classic-guide { position: sticky; top: 132px; }
+}
+@media (max-width: 900px) {
+  .classic-stage { grid-template-columns: minmax(0, 1fr); }
+  .classic-face { width: 100%; max-width: 440px; margin: 0 auto; }
+}
+.classic-face { min-width: 0; scroll-margin-top: 68px; }
+/* On the Classic page the tool bar scrolls away, so the computer has the screen
+   under the site's nav (UX review r1 F1). */
+body:has(.classic-stage) nav.tool-bar { position: relative; top: auto; }
+.prose .classic-noscript { padding: 24px; border: 1px solid var(--border); border-radius: 20px; color: var(--text-muted); }
+.classic-guide {
+  background: rgba(255,255,255,0.045);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 20px;
+  padding: 22px 24px;
+  min-width: 0;
+}
+.prose .classic-guide h2 { margin: 0 0 10px; font-size: 19px; }
+.prose .classic-guide h3 { margin: 18px 0 8px; font-size: 15px; color: var(--text-muted); }
+.prose .classic-steps { list-style: none; margin: 0; padding: 0; }
+.prose .classic-steps li { margin: 0 0 9px; font-size: 15px; line-height: 1.5; color: var(--text-muted); }
+.prose .classic-steps li strong { color: var(--text); font-weight: 650; }
+.classic-ic {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  margin: 0 2px;
+  border-radius: 50%;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1;
+  vertical-align: -3px;
+}
+.classic-ic.ic-missing { background: #EAB308; color: #291A00; }
+.classic-ic.ic-entered { background: var(--accent-green); color: #06240F; }
+.classic-ic.ic-calc { background: var(--accent-green); color: #06240F; }
+.prose .classic-jump {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 16px;
+}
+.prose .classic-jump li { margin: 0; }
+.prose .classic-jump a {
+  display: flex;
+  align-items: center;
+  min-height: 36px;
+  font-size: 14.5px;
+  color: var(--link);
+  text-decoration: none;
+}
+.prose .classic-jump a:hover { color: var(--link-hover); text-decoration: underline; }
+.prose p.classic-saved { margin: 14px 0 0; font-size: 13px; color: var(--text-dim); }
+@media (pointer: coarse) { .prose .classic-jump a { min-height: 44px; } }
+
+/* ---------- CONVERSIONS (the app's Conversions tool) ---------- */
+.prose .calc-card.tv.conv { max-width: 620px; margin-left: auto; margin-right: auto; }
+.conv-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 14px;
+}
+.conv-chip {
+  min-height: 40px;
+  padding: 0 15px;
+  border-radius: 999px;
+  border: 1px solid rgba(255,255,255,0.13);
+  background: rgba(255,255,255,0.05);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+.conv-chip:hover { background: var(--bg-card-hover); }
+.conv-chip.active { background: #15803D; border-color: #15803D; color: #fff; }
+@media (max-width: 640px) {
+  .conv-chips { flex-wrap: nowrap; overflow-x: auto; margin: 0 -20px 14px; padding: 0 20px 4px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .conv-chips::-webkit-scrollbar { display: none; }
+}
+@media (pointer: coarse) { .conv-chip { min-height: 44px; } }
+.prose p.conv-summary {
+  margin: 0 0 6px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(255,255,255,0.07);
+  font-size: 19px;
+  font-weight: 700;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.prose .tv .conv-card .solve-pills { margin-top: 10px; }
+.prose .tv .conv-note { margin: 10px 0 0; }
+.prose .tv .conv-card[hidden] { display: none; }
+
+/* ---------- WIDE BUT SHORT SCREENS (a 1280 x 800 laptop) ---------- */
+/* The answer and its verdict stay above the fold (UX review r1 F11): a smaller
+   picture, compact tiles and header, and the app bar as a card at the bottom
+   right, over the entries column rather than the answer. */
+@media (min-width: 1100px) and (max-height: 920px) {
+  .prose .tv .tool-visual svg { max-height: 200px; }
+  .prose .tv .tool-visual .dial-hint, .prose .tv .tool-visual .calc-hint { margin-top: 4px; }
+  .prose .tv .calc-results { margin-top: 10px; gap: 8px; }
+  .prose .tv .result-tile { padding: 9px 12px; }
+  .prose .tv .result-tile .result-value { font-size: 21px; white-space: nowrap; }
+  .prose .tv .result-tile .result-label { font-size: 12.5px; line-height: 1.25; }
+  .prose .tv .verdict-line { margin-top: 10px; padding: 10px 12px; }
+  body:has(.calc-card.tv) .page-hero.tool-hero { padding-top: 16px; padding-bottom: 12px; }
+  body:has(.calc-card.tv) .tool-hero .page-sub { font-size: 14px; }
+  body:has(.calc-card.tv) .tool-hero + .page-wrap { padding-top: 18px; }
+  .tv-picture, .tv-entries { padding: 16px 18px; }
+}
+@media (min-width: 1100px) {
+  /* Four answer tiles in one row beside the entries. */
+  .prose .tv .calc-results { grid-template-columns: repeat(auto-fit, minmax(116px, 1fr)); }
+  /* The card never reaches left of the entries column, so it can't sit on the
+     answer or the verdict (UX review r2 R2-3): that column starts 74 px right
+     of the middle of the screen. */
+  .tools-app-bar {
+    left: auto;
+    right: 20px;
+    bottom: 16px;
+    max-width: min(560px, calc(50vw - 94px));
+    padding: 10px 10px 10px 14px;
+    border: 1px solid rgba(34,197,94,0.45);
+    border-radius: 16px;
+    justify-content: flex-start;
+  }
+  .tools-app-bar-text { font-size: 13px; }
+}
+@media (min-width: 1100px) and (max-width: 1279px) {
+  .tools-app-bar-long { display: none; }
+  .tools-app-bar-short { display: inline; }
+}

@@ -26,6 +26,7 @@
   <meta name="twitter:description" content="When to start down, what rate to fly, and how far you can glide, with the 3-degree rule and best-glide numbers." />
   <meta name="twitter:image" content="https://flightdecide.com/assets/brand/og-tools.png" />
   <link rel="stylesheet" href="/assets/pages.css" />
+  <link rel="stylesheet" href="/assets/tools-ui.css" />
   <style>
     /* A prefill chip on a solved-output field would be overwritten on the next
        compute, so hide it while the field is an output. */
@@ -90,7 +91,7 @@
   </script>
 <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "052aa7e70649434e9da87205a8d1898e"}'></script>
 <script defer src="/assets/meta-pixel.js"></script>
-  <script defer src="/assets/sale-banner.js"></script>
+<script defer src="/assets/tools-ui.js"></script>
 </head>
 <body>
 
@@ -112,23 +113,57 @@
     </div>
   </nav>
 
-  <nav class="tool-switcher" aria-label="Pilot tools">
-    <div class="tool-switcher-inner">
-      <a class="tool-pill" href="/tools/crosswind-calculator/">Crosswind</a>
-      <a class="tool-pill" href="/tools/density-altitude-calculator/">Density Altitude</a>
-      <a class="tool-pill" href="/tools/cloud-base-calculator/">Cloud Base</a>
-      <a class="tool-pill" href="/tools/metar-decoder/">METAR Decoder</a>
-      <a class="tool-pill" href="/tools/true-airspeed-calculator/">True Airspeed</a>
-      <a class="tool-pill" href="/tools/flight-time-calculator/">Time-Speed-Distance</a>
-      <a class="tool-pill" href="/tools/fuel-burn-calculator/">Fuel &amp; Endurance</a>
-      <a class="tool-pill" href="/tools/wind-correction-calculator/">Heading &amp; Groundspeed</a>
-      <a class="tool-pill" href="/tools/navlog-generator/">Nav Log</a>
-      <a class="tool-pill" href="/tools/weight-balance-calculator/">Weight &amp; Balance</a>
-      <a class="tool-pill active" aria-current="page" href="/tools/descent-glide-calculator/">Descent &amp; Glide</a>
-      <a class="tool-pill" href="/tools/climb-gradient-calculator/">Climb Gradient</a>
-      <a class="tool-pill" href="/tools/holding-pattern-calculator/">Holding Entry</a>
-      <a class="tool-pill" href="/tools/ifr-alternate-minimums-checker/">IFR Alternate</a>
-      <a class="tool-pill" href="/tools/personal-minimums-worksheet/">Personal Minimums</a>
+  <nav class="tool-bar" aria-label="Pilot tools">
+    <div class="tool-bar-inner">
+      <details class="tool-menu">
+        <summary class="tool-menu-btn"><span class="tool-menu-label">Descent & Glide</span><svg class="tool-menu-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 9L12 15L18 9" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
+        <div class="tool-menu-panel">
+          <div class="tool-menu-group">
+            <p class="tool-menu-title">Wind and runway</p>
+            <ul>
+              <li><a href="/tools/crosswind-calculator/">Crosswind</a></li>
+              <li><a href="/tools/wind-correction-calculator/">Heading & Groundspeed</a></li>
+              <li><a href="/tools/holding-pattern-calculator/">Holding Entry</a></li>
+            </ul>
+          </div>
+          <div class="tool-menu-group">
+            <p class="tool-menu-title">Altitude and airspeed</p>
+            <ul>
+              <li><a href="/tools/density-altitude-calculator/">Density Altitude</a></li>
+              <li><a href="/tools/true-airspeed-calculator/">True Airspeed</a></li>
+              <li><a href="/tools/descent-glide-calculator/" aria-current="page">Descent & Glide</a></li>
+              <li><a href="/tools/climb-gradient-calculator/">Climb Gradient</a></li>
+              <li><a href="/tools/cloud-base-calculator/">Cloud Base</a></li>
+            </ul>
+          </div>
+          <div class="tool-menu-group">
+            <p class="tool-menu-title">Time, fuel and loading</p>
+            <ul>
+              <li><a href="/tools/flight-time-calculator/">Time, Speed, Distance</a></li>
+              <li><a href="/tools/fuel-burn-calculator/">Fuel & Endurance</a></li>
+              <li><a href="/tools/navlog-generator/">Nav Log</a></li>
+              <li><a href="/tools/weight-balance-calculator/">Weight & Balance</a></li>
+              <li><a href="/tools/aviation-unit-converter/">Conversions</a></li>
+            </ul>
+          </div>
+          <div class="tool-menu-group">
+            <p class="tool-menu-title">Weather and the go/no-go</p>
+            <ul>
+              <li><a href="/tools/metar-decoder/">METAR Decoder</a></li>
+              <li><a href="/tools/ifr-alternate-minimums-checker/">IFR Alternate</a></li>
+              <li><a href="/tools/personal-minimums-worksheet/">Personal Minimums</a></li>
+            </ul>
+          </div>
+          <div class="tool-menu-foot">
+            <a href="/tools/e6b-flight-computer/">Classic E6-B</a>
+            <a href="/tools/">All tools</a>
+          </div>
+        </div>
+      </details>
+      <div class="mode-switch" role="group" aria-label="Calculator style">
+        <span class="mode-opt active" aria-current="true">Visual</span>
+        <a class="mode-opt" href="/tools/e6b-flight-computer/#top-of-descent" data-classic-fn="top-of-descent" data-classic-seed="{&quot;alt&quot;:&quot;alt&quot;,&quot;gs&quot;:&quot;gs&quot;,&quot;rate&quot;:&quot;rate&quot;,&quot;dist&quot;:&quot;dist&quot;}">Classic</a>
+      </div>
     </div>
   </nav>
 
@@ -142,80 +177,88 @@
 
   <div class="page-wrap prose">
 
-    <div class="calc-card" id="calculator">
-      <div class="solve-pills" role="group" aria-label="Choose what to solve for">
-        <span class="solve-label">Solve for:</span>
-        <button type="button" id="pill-tod" class="active" aria-pressed="true">When to start down</button>
-        <button type="button" id="pill-rate" aria-pressed="false">Required rate</button>
-      </div>
-      <div class="tool-layout">
-        <div class="tool-inputs">
-          <div class="calc-field">
-            <label for="alt">Altitude to lose (ft)</label>
-            <div class="stepper" data-step="500">
-              <button type="button" class="step-dn" aria-label="Decrease">&#8722;</button>
-              <input type="number" id="alt" inputmode="numeric" min="0" max="45000" step="100" value="6000" />
-              <button type="button" class="step-up" aria-label="Increase">+</button>
-            </div>
-            <p class="calc-hint">Cruise altitude minus pattern altitude (or the crossing restriction)</p>
+    <div class="calc-card tv" id="calculator">
+      <div class="tv-grid">
+        <div class="tv-picture">
+          <div class="tool-visual">
+            <svg id="profile" viewBox="0 0 300 170" width="300" height="170" role="img" aria-label="Descent profile from cruise to the airport">
+              <line x1="10" y1="150" x2="290" y2="150" stroke="rgba(255,255,255,0.25)" stroke-width="2"/>
+              <polygon points="278,150 290,150 284,142" fill="#94A3B8"/>
+              <line id="prof-cruise" x1="10" y1="40" x2="110" y2="40" stroke="#3B82F6" stroke-width="3" stroke-linecap="round"/>
+              <line id="prof-desc" x1="110" y1="40" x2="270" y2="148" stroke="#22C55E" stroke-width="3" stroke-linecap="round"/>
+              <circle id="prof-tod" cx="110" cy="40" r="5" fill="#F0F0F5"/>
+              <text id="prof-tod-label" x="110" y="26" text-anchor="middle" fill="#F0F0F5" font-size="12" font-weight="700">TOD</text>
+              <text id="prof-angle" x="290" y="24" text-anchor="end" fill="#94A3B8" font-size="12" font-weight="600"></text>
+              <text x="290" y="166" text-anchor="end" fill="#64748B" font-size="9">vertical scale exaggerated</text>
+            </svg>
           </div>
-          <div class="calc-field">
-            <label for="gs">Groundspeed in the descent (kt)</label>
-            <div class="stepper" data-step="5">
-              <button type="button" class="step-dn" aria-label="Decrease">&#8722;</button>
-              <input type="number" id="gs" inputmode="numeric" min="30" max="600" step="1" value="120" />
-              <button type="button" class="step-up" aria-label="Increase">+</button>
+          <div class="calc-results" aria-live="polite">
+            <div class="result-tile result-blue" id="tile-main">
+              <span class="result-label" id="main-label">Start down</span>
+              <span class="result-value" id="main-val">&ndash;</span>
+              <span class="result-note" id="main-note"></span>
             </div>
-            <p class="calc-hint">Descents usually run faster than cruise; check the GPS on the way down</p>
-          </div>
-          <div class="calc-field" id="field-rate">
-            <label for="rate">Descent rate (fpm)</label>
-            <div class="stepper" data-step="50">
-              <button type="button" class="step-dn" aria-label="Decrease">&#8722;</button>
-              <input type="number" id="rate" inputmode="numeric" min="100" max="4000" step="50" value="500" />
-              <button type="button" class="step-up" aria-label="Increase">+</button>
+            <div class="result-tile">
+              <span class="result-label">Time in descent</span>
+              <span class="result-value" id="time-val">&ndash;</span>
+              <span class="result-note">minutes</span>
             </div>
-            <p class="calc-hint">500 fpm is the comfortable GA standard</p>
-          </div>
-          <div class="calc-field is-output" id="field-dist">
-            <label for="dist">Distance available (NM)</label>
-            <div class="stepper" data-step="1">
-              <button type="button" class="step-dn" aria-label="Decrease">&#8722;</button>
-              <input type="number" id="dist" inputmode="decimal" min="1" max="500" step="1" value="20" />
-              <button type="button" class="step-up" aria-label="Increase">+</button>
+            <div class="result-tile">
+              <span class="result-label">Gradient</span>
+              <span class="result-value" id="grad-val">&ndash;</span>
+              <span class="result-note" id="grad-note">ft per NM</span>
             </div>
-            <p class="calc-hint">Track miles to the airport or the fix</p>
           </div>
-        </div>
-        <div class="tool-visual">
-          <svg id="profile" viewBox="0 0 300 170" width="300" height="170" role="img" aria-label="Descent profile from cruise to the airport">
-            <line x1="10" y1="150" x2="290" y2="150" stroke="rgba(255,255,255,0.25)" stroke-width="2"/>
-            <polygon points="278,150 290,150 284,142" fill="#94A3B8"/>
-            <line id="prof-cruise" x1="10" y1="40" x2="110" y2="40" stroke="#3B82F6" stroke-width="3" stroke-linecap="round"/>
-            <line id="prof-desc" x1="110" y1="40" x2="270" y2="148" stroke="#22C55E" stroke-width="3" stroke-linecap="round"/>
-            <circle id="prof-tod" cx="110" cy="40" r="5" fill="#F0F0F5"/>
-            <text id="prof-tod-label" x="110" y="26" text-anchor="middle" fill="#F0F0F5" font-size="12" font-weight="700">TOD</text>
-            <text id="prof-angle" x="290" y="24" text-anchor="end" fill="#94A3B8" font-size="12" font-weight="600"></text>
-            <text x="290" y="166" text-anchor="end" fill="#64748B" font-size="9">vertical scale exaggerated</text>
-          </svg>
           <div class="verdict-line v-dim" id="verdict" aria-live="polite">Enter the descent to see the profile.</div>
         </div>
-      </div>
-      <div class="calc-results" aria-live="polite">
-        <div class="result-tile result-blue" id="tile-main">
-          <span class="result-label" id="main-label">Start down</span>
-          <span class="result-value" id="main-val">&ndash;</span>
-          <span class="result-note" id="main-note"></span>
-        </div>
-        <div class="result-tile">
-          <span class="result-label">Time in descent</span>
-          <span class="result-value" id="time-val">&ndash;</span>
-          <span class="result-note">minutes</span>
-        </div>
-        <div class="result-tile">
-          <span class="result-label">Gradient</span>
-          <span class="result-value" id="grad-val">&ndash;</span>
-          <span class="result-note" id="grad-note">ft per NM</span>
+        <div class="tv-entries">
+          <div class="solve-pills" role="group" aria-label="Choose what to solve for">
+            <span class="solve-label">Solve for:</span>
+            <button type="button" id="pill-tod" class="active" aria-pressed="true">When to start down</button>
+            <button type="button" id="pill-rate" aria-pressed="false">Required rate</button>
+          </div>
+          <div class="tool-inputs">
+            <div class="calc-field">
+              <label for="alt">Altitude to lose</label>
+              <div class="stepper" data-step="500">
+                <button type="button" class="step-dn" aria-label="Decrease">&#8722;</button>
+                <input type="number" id="alt" inputmode="numeric" min="0" max="45000" step="100" value="6000" />
+                <span class="step-unit">ft</span>
+                <button type="button" class="step-up" aria-label="Increase">+</button>
+              </div>
+              <p class="calc-hint">Cruise altitude minus pattern altitude (or the crossing restriction)</p>
+            </div>
+            <div class="calc-field">
+              <label for="gs">Groundspeed in the descent</label>
+              <div class="stepper" data-step="5">
+                <button type="button" class="step-dn" aria-label="Decrease">&#8722;</button>
+                <input type="number" id="gs" inputmode="numeric" min="30" max="600" step="1" value="120" />
+                <span class="step-unit">kt</span>
+                <button type="button" class="step-up" aria-label="Increase">+</button>
+              </div>
+              <p class="calc-hint">Descents usually run faster than cruise; check the GPS on the way down</p>
+            </div>
+            <div class="calc-field" id="field-rate">
+              <label for="rate">Descent rate</label>
+              <div class="stepper" data-step="50">
+                <button type="button" class="step-dn" aria-label="Decrease">&#8722;</button>
+                <input type="number" id="rate" inputmode="numeric" min="100" max="4000" step="50" value="500" />
+                <span class="step-unit">fpm</span>
+                <button type="button" class="step-up" aria-label="Increase">+</button>
+              </div>
+              <p class="calc-hint">500 fpm is the comfortable GA standard</p>
+            </div>
+            <div class="calc-field is-output" id="field-dist">
+              <label for="dist">Distance available</label>
+              <div class="stepper" data-step="1">
+                <button type="button" class="step-dn" aria-label="Decrease">&#8722;</button>
+                <input type="number" id="dist" inputmode="decimal" min="1" max="500" step="1" value="20" />
+                <span class="step-unit">NM</span>
+                <button type="button" class="step-up" aria-label="Increase">+</button>
+              </div>
+              <p class="calc-hint">Track miles to the airport or the fix</p>
+            </div>
+          </div>
         </div>
       </div>
       <div class="tool-share">
@@ -243,35 +286,37 @@
 
     <h2>Glide range</h2>
     <p>Same triangle, engine out. Distance = glide ratio × height. Enter your POH numbers:</p>
-    <div class="calc-card" id="glide">
-      <div class="calc-grid">
-        <div class="calc-field">
-          <label for="g-ratio">Best glide ratio (X : 1)</label>
-          <div class="stepper" data-step="0.5">
-            <button type="button" class="step-dn" aria-label="Decrease">&#8722;</button>
-            <input type="number" id="g-ratio" inputmode="decimal" min="1" max="60" step="0.1" value="9" />
-            <button type="button" class="step-up" aria-label="Increase">+</button>
-          </div>
-          <p class="calc-hint">From the POH; ~9:1 for a typical trainer</p>
-        </div>
-        <div class="calc-field">
-          <label for="g-agl">Height above terrain (ft AGL)</label>
-          <div class="stepper" data-step="500">
-            <button type="button" class="step-dn" aria-label="Decrease">&#8722;</button>
-            <input type="number" id="g-agl" inputmode="numeric" min="0" max="45000" step="100" value="5000" />
-            <button type="button" class="step-up" aria-label="Increase">+</button>
-          </div>
-        </div>
-        <div class="calc-field">
-          <label>Still-air glide distance</label>
-          <div class="result-tile result-blue" style="padding:10px">
-            <span class="result-value" id="g-dist" style="font-size:24px">&ndash;</span>
-          </div>
-        </div>
-        <div class="calc-field">
-          <label>Time to the ground (at ~70 kt)</label>
-          <div class="result-tile" style="padding:10px">
-            <span class="result-value" id="g-time" style="font-size:24px">&ndash;</span>
+    <div class="calc-card tv tv-narrow" id="glide">
+      <div class="tv-grid">
+        <div class="tv-entries">
+          <div class="tool-inputs">
+            <div class="calc-field">
+              <label for="g-ratio">Best glide ratio</label>
+              <div class="stepper" data-step="0.5">
+                <button type="button" class="step-dn" aria-label="Decrease">&#8722;</button>
+                <input type="number" id="g-ratio" inputmode="decimal" min="1" max="60" step="0.1" value="9" />
+                <span class="step-unit">: 1</span>
+                <button type="button" class="step-up" aria-label="Increase">+</button>
+              </div>
+              <p class="calc-hint">From the POH; ~9:1 for a typical trainer</p>
+            </div>
+            <div class="calc-field">
+              <label for="g-agl">Height above terrain</label>
+              <div class="stepper" data-step="500">
+                <button type="button" class="step-dn" aria-label="Decrease">&#8722;</button>
+                <input type="number" id="g-agl" inputmode="numeric" min="0" max="45000" step="100" value="5000" />
+                <span class="step-unit">ft AGL</span>
+                <button type="button" class="step-up" aria-label="Increase">+</button>
+              </div>
+            </div>
+            <div class="calc-field">
+              <label>Still-air glide distance</label>
+              <div class="tv-answer"><span class="tv-answer-eq">=</span><span class="result-value" id="g-dist">&ndash;</span></div>
+            </div>
+            <div class="calc-field">
+              <label>Time to the ground (at ~70 kt)</label>
+              <div class="tv-answer"><span class="tv-answer-eq">=</span><span class="result-value" id="g-time">&ndash;</span></div>
+            </div>
           </div>
         </div>
       </div>
@@ -332,6 +377,12 @@
 
   </div>
 
+  <aside class="tools-app-bar" aria-label="FlightDecide for iPhone and iPad" hidden>
+    <img class="tools-app-bar-icon" src="/assets/brand/apple-touch-icon.png" alt="" width="40" height="40" loading="lazy" decoding="async" />
+    <p class="tools-app-bar-text"><strong>Take the tools flying.</strong> <span class="tools-app-bar-long">Eleven calculators and a Classic E6-B, offline, in the FlightDecide app for iPhone and iPad.</span><span class="tools-app-bar-short">The app's tools work offline.</span></p>
+    <a class="tools-app-bar-cta" href="https://apps.apple.com/app/flightdecide/id6761793626?ct=website-tools-bar">Get the app</a>
+    <button type="button" class="tools-app-bar-close" aria-label="Hide this for two weeks">&times;</button>
+  </aside>
   <footer class="site-footer">
     <ul class="footer-links">
       <li><a href="/">Home</a></li>

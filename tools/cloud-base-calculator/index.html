@@ -26,6 +26,7 @@
   <meta name="twitter:description" content="Free cloud base calculator for pilots: estimated cumulus base in AGL and MSL from the temperature/dew point spread." />
   <meta name="twitter:image" content="https://flightdecide.com/assets/brand/og-tools.png" />
   <link rel="stylesheet" href="/assets/pages.css" />
+  <link rel="stylesheet" href="/assets/tools-ui.css" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -101,7 +102,7 @@
   </script>
 <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "052aa7e70649434e9da87205a8d1898e"}'></script>
 <script defer src="/assets/meta-pixel.js"></script>
-  <script defer src="/assets/sale-banner.js"></script>
+<script defer src="/assets/tools-ui.js"></script>
 </head>
 <body>
 
@@ -123,23 +124,57 @@
     </div>
   </nav>
 
-  <nav class="tool-switcher" aria-label="Pilot tools">
-    <div class="tool-switcher-inner">
-      <a class="tool-pill" href="/tools/crosswind-calculator/">Crosswind</a>
-      <a class="tool-pill" href="/tools/density-altitude-calculator/">Density Altitude</a>
-      <a class="tool-pill active" aria-current="page" href="/tools/cloud-base-calculator/">Cloud Base</a>
-      <a class="tool-pill" href="/tools/metar-decoder/">METAR Decoder</a>
-      <a class="tool-pill" href="/tools/true-airspeed-calculator/">True Airspeed</a>
-      <a class="tool-pill" href="/tools/flight-time-calculator/">Time-Speed-Distance</a>
-      <a class="tool-pill" href="/tools/fuel-burn-calculator/">Fuel &amp; Endurance</a>
-      <a class="tool-pill" href="/tools/wind-correction-calculator/">Heading &amp; Groundspeed</a>
-      <a class="tool-pill" href="/tools/navlog-generator/">Nav Log</a>
-      <a class="tool-pill" href="/tools/weight-balance-calculator/">Weight &amp; Balance</a>
-      <a class="tool-pill" href="/tools/descent-glide-calculator/">Descent &amp; Glide</a>
-      <a class="tool-pill" href="/tools/climb-gradient-calculator/">Climb Gradient</a>
-      <a class="tool-pill" href="/tools/holding-pattern-calculator/">Holding Entry</a>
-      <a class="tool-pill" href="/tools/ifr-alternate-minimums-checker/">IFR Alternate</a>
-      <a class="tool-pill" href="/tools/personal-minimums-worksheet/">Personal Minimums</a>
+  <nav class="tool-bar" aria-label="Pilot tools">
+    <div class="tool-bar-inner">
+      <details class="tool-menu">
+        <summary class="tool-menu-btn"><span class="tool-menu-label">Cloud Base</span><svg class="tool-menu-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 9L12 15L18 9" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
+        <div class="tool-menu-panel">
+          <div class="tool-menu-group">
+            <p class="tool-menu-title">Wind and runway</p>
+            <ul>
+              <li><a href="/tools/crosswind-calculator/">Crosswind</a></li>
+              <li><a href="/tools/wind-correction-calculator/">Heading & Groundspeed</a></li>
+              <li><a href="/tools/holding-pattern-calculator/">Holding Entry</a></li>
+            </ul>
+          </div>
+          <div class="tool-menu-group">
+            <p class="tool-menu-title">Altitude and airspeed</p>
+            <ul>
+              <li><a href="/tools/density-altitude-calculator/">Density Altitude</a></li>
+              <li><a href="/tools/true-airspeed-calculator/">True Airspeed</a></li>
+              <li><a href="/tools/descent-glide-calculator/">Descent & Glide</a></li>
+              <li><a href="/tools/climb-gradient-calculator/">Climb Gradient</a></li>
+              <li><a href="/tools/cloud-base-calculator/" aria-current="page">Cloud Base</a></li>
+            </ul>
+          </div>
+          <div class="tool-menu-group">
+            <p class="tool-menu-title">Time, fuel and loading</p>
+            <ul>
+              <li><a href="/tools/flight-time-calculator/">Time, Speed, Distance</a></li>
+              <li><a href="/tools/fuel-burn-calculator/">Fuel & Endurance</a></li>
+              <li><a href="/tools/navlog-generator/">Nav Log</a></li>
+              <li><a href="/tools/weight-balance-calculator/">Weight & Balance</a></li>
+              <li><a href="/tools/aviation-unit-converter/">Conversions</a></li>
+            </ul>
+          </div>
+          <div class="tool-menu-group">
+            <p class="tool-menu-title">Weather and the go/no-go</p>
+            <ul>
+              <li><a href="/tools/metar-decoder/">METAR Decoder</a></li>
+              <li><a href="/tools/ifr-alternate-minimums-checker/">IFR Alternate</a></li>
+              <li><a href="/tools/personal-minimums-worksheet/">Personal Minimums</a></li>
+            </ul>
+          </div>
+          <div class="tool-menu-foot">
+            <a href="/tools/e6b-flight-computer/">Classic E6-B</a>
+            <a href="/tools/">All tools</a>
+          </div>
+        </div>
+      </details>
+      <div class="mode-switch" role="group" aria-label="Calculator style">
+        <span class="mode-opt active" aria-current="true">Visual</span>
+        <a class="mode-opt" href="/tools/e6b-flight-computer/#cloud-base" data-classic-fn="cloud-base" data-classic-seed="{&quot;oat&quot;:&quot;temp&quot;,&quot;dewp&quot;:&quot;dew&quot;}">Classic</a>
+      </div>
     </div>
   </nav>
 
@@ -153,68 +188,75 @@
 
   <div class="page-wrap prose">
 
-    <div class="calc-card" id="calculator">
-      <div class="calc-field paste-box" style="margin-bottom:18px">
-        <label for="metar">Paste a METAR to prefill temperature and dew point (optional)</label>
-        <textarea id="metar" rows="2" spellcheck="false" placeholder="KBFI 172053Z 31015G22KT 10SM FEW045 22/09 A3005"></textarea>
-        <p class="calc-hint" id="metar-note">Reads the temperature/dew point group (22/09, M02/M05).</p>
-      </div>
-      <div class="tool-layout">
-        <div class="tool-inputs">
-          <div class="calc-field">
-            <label for="temp">Surface temperature (°C)</label>
-            <div class="stepper" data-step="1">
-              <button type="button" class="step-dn" aria-label="Decrease">&#8722;</button>
-              <input type="number" id="temp" inputmode="numeric" min="-60" max="60" step="1" value="22" />
-              <button type="button" class="step-up" aria-label="Increase">+</button>
-            </div>
-          </div>
-          <div class="calc-field">
-            <label for="dew">Dew point (°C)</label>
-            <div class="stepper" data-step="1">
-              <button type="button" class="step-dn" aria-label="Decrease">&#8722;</button>
-              <input type="number" id="dew" inputmode="numeric" min="-60" max="40" step="1" value="9" />
-              <button type="button" class="step-up" aria-label="Increase">+</button>
-            </div>
-            <p class="calc-hint">Can't exceed the temperature</p>
-          </div>
-          <div class="calc-field">
-            <label for="elev">Field elevation (ft MSL)</label>
-            <div class="stepper" data-step="100">
-              <button type="button" class="step-dn" aria-label="Decrease">&#8722;</button>
-              <input type="number" id="elev" inputmode="numeric" min="-1500" max="15000" step="1" value="0" />
-              <button type="button" class="step-up" aria-label="Increase">+</button>
-            </div>
-            <p class="calc-hint">Only needed for the MSL and freezing-level numbers</p>
-          </div>
-        </div>
-        <div class="tool-visual">
-          <svg id="skychart" viewBox="0 0 300 190" width="300" height="190" role="img" aria-label="Side view of the estimated cumulus cloud base and freezing level above the field">
-            <g id="sky"></g>
-          </svg>
-          <div class="calc-results" aria-live="polite">
-            <div class="result-tile" id="tile-spread">
-              <span class="result-label">Spread</span>
-              <span class="result-value" id="spread-val">&ndash;</span>
-              <span class="result-note">temperature minus dew point</span>
-            </div>
-            <div class="result-tile result-blue" id="tile-agl">
-              <span class="result-label">Estimated base</span>
-              <span class="result-value" id="agl-val">&ndash;</span>
-              <span class="result-note">ft AGL</span>
-            </div>
-            <div class="result-tile" id="tile-msl">
-              <span class="result-label">Estimated base</span>
-              <span class="result-value" id="msl-val">&ndash;</span>
-              <span class="result-note">ft MSL</span>
-            </div>
-            <div class="result-tile" id="tile-frz">
-              <span class="result-label">Freezing level</span>
-              <span class="result-value" id="frz-val">&ndash;</span>
-              <span class="result-note" id="frz-note">ft MSL, approximate</span>
+    <div class="calc-card tv" id="calculator">
+      <div class="tv-grid">
+        <div class="tv-picture">
+          <div class="tool-visual">
+            <svg id="skychart" viewBox="0 0 300 190" width="300" height="190" role="img" aria-label="Side view of the estimated cumulus cloud base and freezing level above the field">
+              <g id="sky"></g>
+            </svg>
+            <div class="calc-results" aria-live="polite">
+              <div class="result-tile" id="tile-spread">
+                <span class="result-label">Spread</span>
+                <span class="result-value" id="spread-val">&ndash;</span>
+                <span class="result-note">temperature minus dew point</span>
+              </div>
+              <div class="result-tile result-blue" id="tile-agl">
+                <span class="result-label">Estimated base</span>
+                <span class="result-value" id="agl-val">&ndash;</span>
+                <span class="result-note">ft AGL</span>
+              </div>
+              <div class="result-tile" id="tile-msl">
+                <span class="result-label">Estimated base</span>
+                <span class="result-value" id="msl-val">&ndash;</span>
+                <span class="result-note">ft MSL</span>
+              </div>
+              <div class="result-tile" id="tile-frz">
+                <span class="result-label">Freezing level</span>
+                <span class="result-value" id="frz-val">&ndash;</span>
+                <span class="result-note" id="frz-note">ft MSL, approximate</span>
+              </div>
             </div>
           </div>
           <div class="verdict-line v-dim" id="verdict" aria-live="polite">Enter temperature and dew point to see the estimate.</div>
+        </div>
+        <div class="tv-entries">
+          <div class="calc-field paste-box" style="margin-bottom:18px">
+            <label for="metar">Paste a METAR to prefill temperature and dew point (optional)</label>
+            <textarea id="metar" rows="2" spellcheck="false" placeholder="KBFI 172053Z 31015G22KT 10SM FEW045 22/09 A3005"></textarea>
+            <p class="calc-hint" id="metar-note">Reads the temperature/dew point group (22/09, M02/M05).</p>
+          </div>
+          <div class="tool-inputs">
+            <div class="calc-field">
+              <label for="temp">Surface temperature</label>
+              <div class="stepper" data-step="1">
+                <button type="button" class="step-dn" aria-label="Decrease">&#8722;</button>
+                <input type="number" id="temp" inputmode="numeric" min="-60" max="60" step="1" value="22" />
+                <span class="step-unit">°C</span>
+                <button type="button" class="step-up" aria-label="Increase">+</button>
+              </div>
+            </div>
+            <div class="calc-field">
+              <label for="dew">Dew point</label>
+              <div class="stepper" data-step="1">
+                <button type="button" class="step-dn" aria-label="Decrease">&#8722;</button>
+                <input type="number" id="dew" inputmode="numeric" min="-60" max="40" step="1" value="9" />
+                <span class="step-unit">°C</span>
+                <button type="button" class="step-up" aria-label="Increase">+</button>
+              </div>
+              <p class="calc-hint">Can't exceed the temperature</p>
+            </div>
+            <div class="calc-field">
+              <label for="elev">Field elevation</label>
+              <div class="stepper" data-step="100">
+                <button type="button" class="step-dn" aria-label="Decrease">&#8722;</button>
+                <input type="number" id="elev" inputmode="numeric" min="-1500" max="15000" step="1" value="0" />
+                <span class="step-unit">ft MSL</span>
+                <button type="button" class="step-up" aria-label="Increase">+</button>
+              </div>
+              <p class="calc-hint">Only needed for the MSL and freezing-level numbers</p>
+            </div>
+          </div>
         </div>
       </div>
       <div class="tool-share">
@@ -302,6 +344,12 @@
 
   </div>
 
+  <aside class="tools-app-bar" aria-label="FlightDecide for iPhone and iPad" hidden>
+    <img class="tools-app-bar-icon" src="/assets/brand/apple-touch-icon.png" alt="" width="40" height="40" loading="lazy" decoding="async" />
+    <p class="tools-app-bar-text"><strong>Take the tools flying.</strong> <span class="tools-app-bar-long">Eleven calculators and a Classic E6-B, offline, in the FlightDecide app for iPhone and iPad.</span><span class="tools-app-bar-short">The app's tools work offline.</span></p>
+    <a class="tools-app-bar-cta" href="https://apps.apple.com/app/flightdecide/id6761793626?ct=website-tools-bar">Get the app</a>
+    <button type="button" class="tools-app-bar-close" aria-label="Hide this for two weeks">&times;</button>
+  </aside>
   <footer class="site-footer">
     <ul class="footer-links">
       <li><a href="/">Home</a></li>

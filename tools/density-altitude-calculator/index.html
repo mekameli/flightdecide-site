@@ -26,6 +26,7 @@
   <meta name="twitter:description" content="Free density altitude calculator: instant pressure altitude and density altitude from field elevation, altimeter setting, and temperature." />
   <meta name="twitter:image" content="https://flightdecide.com/assets/brand/og-tools.png" />
   <link rel="stylesheet" href="/assets/pages.css" />
+  <link rel="stylesheet" href="/assets/tools-ui.css" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -101,7 +102,7 @@
   </script>
 <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "052aa7e70649434e9da87205a8d1898e"}'></script>
 <script defer src="/assets/meta-pixel.js"></script>
-  <script defer src="/assets/sale-banner.js"></script>
+<script defer src="/assets/tools-ui.js"></script>
 </head>
 <body>
 
@@ -123,23 +124,57 @@
     </div>
   </nav>
 
-  <nav class="tool-switcher" aria-label="Pilot tools">
-    <div class="tool-switcher-inner">
-      <a class="tool-pill" href="/tools/crosswind-calculator/">Crosswind</a>
-      <a class="tool-pill active" aria-current="page" href="/tools/density-altitude-calculator/">Density Altitude</a>
-      <a class="tool-pill" href="/tools/cloud-base-calculator/">Cloud Base</a>
-      <a class="tool-pill" href="/tools/metar-decoder/">METAR Decoder</a>
-      <a class="tool-pill" href="/tools/true-airspeed-calculator/">True Airspeed</a>
-      <a class="tool-pill" href="/tools/flight-time-calculator/">Time-Speed-Distance</a>
-      <a class="tool-pill" href="/tools/fuel-burn-calculator/">Fuel &amp; Endurance</a>
-      <a class="tool-pill" href="/tools/wind-correction-calculator/">Heading &amp; Groundspeed</a>
-      <a class="tool-pill" href="/tools/navlog-generator/">Nav Log</a>
-      <a class="tool-pill" href="/tools/weight-balance-calculator/">Weight &amp; Balance</a>
-      <a class="tool-pill" href="/tools/descent-glide-calculator/">Descent &amp; Glide</a>
-      <a class="tool-pill" href="/tools/climb-gradient-calculator/">Climb Gradient</a>
-      <a class="tool-pill" href="/tools/holding-pattern-calculator/">Holding Entry</a>
-      <a class="tool-pill" href="/tools/ifr-alternate-minimums-checker/">IFR Alternate</a>
-      <a class="tool-pill" href="/tools/personal-minimums-worksheet/">Personal Minimums</a>
+  <nav class="tool-bar" aria-label="Pilot tools">
+    <div class="tool-bar-inner">
+      <details class="tool-menu">
+        <summary class="tool-menu-btn"><span class="tool-menu-label">Density Altitude</span><svg class="tool-menu-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 9L12 15L18 9" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
+        <div class="tool-menu-panel">
+          <div class="tool-menu-group">
+            <p class="tool-menu-title">Wind and runway</p>
+            <ul>
+              <li><a href="/tools/crosswind-calculator/">Crosswind</a></li>
+              <li><a href="/tools/wind-correction-calculator/">Heading & Groundspeed</a></li>
+              <li><a href="/tools/holding-pattern-calculator/">Holding Entry</a></li>
+            </ul>
+          </div>
+          <div class="tool-menu-group">
+            <p class="tool-menu-title">Altitude and airspeed</p>
+            <ul>
+              <li><a href="/tools/density-altitude-calculator/" aria-current="page">Density Altitude</a></li>
+              <li><a href="/tools/true-airspeed-calculator/">True Airspeed</a></li>
+              <li><a href="/tools/descent-glide-calculator/">Descent & Glide</a></li>
+              <li><a href="/tools/climb-gradient-calculator/">Climb Gradient</a></li>
+              <li><a href="/tools/cloud-base-calculator/">Cloud Base</a></li>
+            </ul>
+          </div>
+          <div class="tool-menu-group">
+            <p class="tool-menu-title">Time, fuel and loading</p>
+            <ul>
+              <li><a href="/tools/flight-time-calculator/">Time, Speed, Distance</a></li>
+              <li><a href="/tools/fuel-burn-calculator/">Fuel & Endurance</a></li>
+              <li><a href="/tools/navlog-generator/">Nav Log</a></li>
+              <li><a href="/tools/weight-balance-calculator/">Weight & Balance</a></li>
+              <li><a href="/tools/aviation-unit-converter/">Conversions</a></li>
+            </ul>
+          </div>
+          <div class="tool-menu-group">
+            <p class="tool-menu-title">Weather and the go/no-go</p>
+            <ul>
+              <li><a href="/tools/metar-decoder/">METAR Decoder</a></li>
+              <li><a href="/tools/ifr-alternate-minimums-checker/">IFR Alternate</a></li>
+              <li><a href="/tools/personal-minimums-worksheet/">Personal Minimums</a></li>
+            </ul>
+          </div>
+          <div class="tool-menu-foot">
+            <a href="/tools/e6b-flight-computer/">Classic E6-B</a>
+            <a href="/tools/">All tools</a>
+          </div>
+        </div>
+      </details>
+      <div class="mode-switch" role="group" aria-label="Calculator style">
+        <span class="mode-opt active" aria-current="true">Visual</span>
+        <a class="mode-opt" href="/tools/e6b-flight-computer/#altitude" data-classic-fn="altitude" data-classic-seed="{&quot;ialt&quot;:&quot;elev&quot;,&quot;baro&quot;:&quot;altim&quot;,&quot;oat&quot;:&quot;oat&quot;}">Classic</a>
+      </div>
     </div>
   </nav>
 
@@ -155,88 +190,96 @@
 
 
 
-    <div class="calc-card" id="calculator">
-      <div class="calc-field paste-box" style="margin-bottom:18px">
-        <label for="metar">Paste a METAR to prefill (optional)</label>
-        <textarea id="metar" rows="2" spellcheck="false" placeholder="KAPA 172053Z 17008KT 10SM SCT100 32/07 A3012"></textarea>
-        <p class="calc-hint" id="metar-note">Reads the temperature/dew point group and altimeter setting. Elevation still comes from you.</p>
-      </div>
-      <div class="tool-layout">
-        <div class="tool-inputs">
-          <div class="calc-field">
-            <label for="elev">Field elevation (ft)</label>
-            <div class="stepper" data-step="100">
-              <button type="button" class="step-dn" aria-label="Decrease">&#8722;</button>
-              <input type="number" id="elev" inputmode="numeric" min="-1000" max="15000" step="1" value="5000" />
-              <button type="button" class="step-up" aria-label="Increase">+</button>
-            </div>
-            <p class="calc-hint">From the chart supplement or your EFB</p>
+    <div class="calc-card tv" id="calculator">
+      <div class="tv-grid">
+        <div class="tv-picture">
+          <div class="tool-visual">
+            <svg id="dachart" viewBox="0 0 300 260" width="300" height="260" role="img" aria-label="Field elevation, pressure altitude, and density altitude compared as bars">
+              <line x1="40" y1="220" x2="285" y2="220" stroke="rgba(255,255,255,0.25)" stroke-width="1.5"/>
+              <g id="bars"></g>
+              <g id="barlabels" font-size="12" fill="#94A3B8" text-anchor="middle" font-weight="650"></g>
+            </svg>
           </div>
-          <div class="calc-field">
-            <label for="altim">Altimeter setting (inHg)</label>
-            <div class="stepper" data-step="0.01">
-              <button type="button" class="step-dn" aria-label="Decrease">&#8722;</button>
-              <input type="number" id="altim" inputmode="decimal" min="27" max="32" step="0.01" value="29.92" />
-              <button type="button" class="step-up" aria-label="Increase">+</button>
+          <div class="calc-results" aria-live="polite">
+            <div class="result-tile">
+              <span class="result-label">Pressure altitude</span>
+              <span class="result-value" id="pa-val">&ndash;</span>
+              <span class="result-note">ft</span>
             </div>
-            <p class="calc-hint">From the METAR / AWOS ("A2992" &rarr; 29.92)</p>
-          </div>
-          <div class="calc-field">
-            <label for="oat">Temperature (&deg;C)</label>
-            <div class="stepper" data-step="1">
-              <button type="button" class="step-dn" aria-label="Decrease">&#8722;</button>
-              <input type="number" id="oat" inputmode="numeric" min="-60" max="60" step="1" value="30" />
-              <button type="button" class="step-up" aria-label="Increase">+</button>
+            <div class="result-tile">
+              <span class="result-label">ISA temp at that altitude</span>
+              <span class="result-value" id="isa-val">&ndash;</span>
+              <span class="result-note">standard temperature</span>
             </div>
-            <p class="calc-hint">Outside air temperature at the field</p>
-          </div>
-          <div class="calc-field">
-            <label for="dew">Dew point (&deg;C, optional)</label>
-            <div class="stepper" data-step="1">
-              <button type="button" class="step-dn" aria-label="Decrease">&#8722;</button>
-              <input type="number" id="dew" inputmode="numeric" min="-60" max="40" step="1" placeholder="&ndash;" />
-              <button type="button" class="step-up" aria-label="Increase">+</button>
+            <div class="result-tile result-blue" id="tile-da">
+              <span class="result-label">Density altitude</span>
+              <span class="result-value" id="da-val">&ndash;</span>
+              <span class="result-note">ft (use this for performance)</span>
             </div>
-            <p class="calc-hint">Adds the estimated cloud base and flags high humidity</p>
+            <div class="result-tile" id="tile-perf">
+              <span class="result-label">Performance note</span>
+              <span class="result-value" id="perf-val">&ndash;</span>
+              <span class="result-note" id="perf-note">vs. field elevation</span>
+            </div>
+            <div class="result-tile" id="tile-cloud" style="display:none">
+              <span class="result-label">Est. cumulus cloud base</span>
+              <span class="result-value" id="cloud-val">&ndash;</span>
+              <span class="result-note">ft AGL, from the temp/dew-point spread</span>
+            </div>
           </div>
-        </div>
-        <div class="tool-visual">
-          <svg id="dachart" viewBox="0 0 300 260" width="300" height="260" role="img" aria-label="Field elevation, pressure altitude, and density altitude compared as bars">
-            <line x1="40" y1="220" x2="285" y2="220" stroke="rgba(255,255,255,0.25)" stroke-width="1.5"/>
-            <g id="bars"></g>
-            <g id="barlabels" font-size="12" fill="#94A3B8" text-anchor="middle" font-weight="650"></g>
-          </svg>
           <div class="verdict-line v-dim" id="verdict" aria-live="polite">Enter conditions to see the picture.</div>
         </div>
+        <div class="tv-entries">
+          <div class="calc-field paste-box" style="margin-bottom:18px">
+            <label for="metar">Paste a METAR to prefill (optional)</label>
+            <textarea id="metar" rows="2" spellcheck="false" placeholder="KAPA 172053Z 17008KT 10SM SCT100 32/07 A3012"></textarea>
+            <p class="calc-hint" id="metar-note">Reads the temperature/dew point group and altimeter setting. Elevation still comes from you.</p>
+          </div>
+          <div class="tool-inputs">
+            <div class="calc-field">
+              <label for="elev">Field elevation</label>
+              <div class="stepper" data-step="100">
+                <button type="button" class="step-dn" aria-label="Decrease">&#8722;</button>
+                <input type="number" id="elev" inputmode="numeric" min="-1000" max="15000" step="1" value="5000" />
+                <span class="step-unit">ft</span>
+                <button type="button" class="step-up" aria-label="Increase">+</button>
+              </div>
+              <p class="calc-hint">From the chart supplement or your EFB</p>
+            </div>
+            <div class="calc-field">
+              <label for="altim">Altimeter setting</label>
+              <div class="stepper" data-step="0.01">
+                <button type="button" class="step-dn" aria-label="Decrease">&#8722;</button>
+                <input type="number" id="altim" inputmode="decimal" min="27" max="32" step="0.01" value="29.92" />
+                <span class="step-unit">inHg</span>
+                <button type="button" class="step-up" aria-label="Increase">+</button>
+              </div>
+              <p class="calc-hint">From the METAR / AWOS ("A2992" &rarr; 29.92)</p>
+            </div>
+            <div class="calc-field">
+              <label for="oat">Temperature</label>
+              <div class="stepper" data-step="1">
+                <button type="button" class="step-dn" aria-label="Decrease">&#8722;</button>
+                <input type="number" id="oat" inputmode="numeric" min="-60" max="60" step="1" value="30" />
+                <span class="step-unit">°C</span>
+                <button type="button" class="step-up" aria-label="Increase">+</button>
+              </div>
+              <p class="calc-hint">Outside air temperature at the field</p>
+            </div>
+            <div class="calc-field">
+              <label for="dew">Dew point (optional)</label>
+              <div class="stepper" data-step="1">
+                <button type="button" class="step-dn" aria-label="Decrease">&#8722;</button>
+                <input type="number" id="dew" inputmode="numeric" min="-60" max="40" step="1" placeholder="&ndash;" />
+                <span class="step-unit">°C</span>
+                <button type="button" class="step-up" aria-label="Increase">+</button>
+              </div>
+              <p class="calc-hint">Adds the estimated cloud base and flags high humidity</p>
+            </div>
+          </div>
+        </div>
       </div>
-      <div class="calc-results" aria-live="polite">
-        <div class="result-tile">
-          <span class="result-label">Pressure altitude</span>
-          <span class="result-value" id="pa-val">&ndash;</span>
-          <span class="result-note">ft</span>
-        </div>
-        <div class="result-tile">
-          <span class="result-label">ISA temp at that altitude</span>
-          <span class="result-value" id="isa-val">&ndash;</span>
-          <span class="result-note">standard temperature</span>
-        </div>
-        <div class="result-tile result-blue" id="tile-da">
-          <span class="result-label">Density altitude</span>
-          <span class="result-value" id="da-val">&ndash;</span>
-          <span class="result-note">ft (use this for performance)</span>
-        </div>
-        <div class="result-tile" id="tile-perf">
-          <span class="result-label">Performance note</span>
-          <span class="result-value" id="perf-val">&ndash;</span>
-          <span class="result-note" id="perf-note">vs. field elevation</span>
-        </div>
-        <div class="result-tile" id="tile-cloud" style="display:none">
-          <span class="result-label">Est. cumulus cloud base</span>
-          <span class="result-value" id="cloud-val">&ndash;</span>
-          <span class="result-note">ft AGL, from the temp/dew-point spread</span>
-        </div>
-      </div>
-      <p class="calc-hint" style="margin-top:14px" id="humid-note"></p>
+<p class="calc-hint" style="margin-top:14px" id="humid-note"></p>
       <div class="tool-share">
         <button type="button" class="btn-secondary-sm share-copy" data-share-copy>
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M10 13.5a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.2 1.2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 10.5a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.2-1.2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -356,6 +399,12 @@
 
   </div>
 
+  <aside class="tools-app-bar" aria-label="FlightDecide for iPhone and iPad" hidden>
+    <img class="tools-app-bar-icon" src="/assets/brand/apple-touch-icon.png" alt="" width="40" height="40" loading="lazy" decoding="async" />
+    <p class="tools-app-bar-text"><strong>Take the tools flying.</strong> <span class="tools-app-bar-long">Eleven calculators and a Classic E6-B, offline, in the FlightDecide app for iPhone and iPad.</span><span class="tools-app-bar-short">The app's tools work offline.</span></p>
+    <a class="tools-app-bar-cta" href="https://apps.apple.com/app/flightdecide/id6761793626?ct=website-tools-bar">Get the app</a>
+    <button type="button" class="tools-app-bar-close" aria-label="Hide this for two weeks">&times;</button>
+  </aside>
   <footer class="site-footer">
     <ul class="footer-links">
       <li><a href="/">Home</a></li>

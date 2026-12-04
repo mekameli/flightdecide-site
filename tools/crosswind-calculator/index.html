@@ -26,6 +26,7 @@
   <meta name="twitter:description" content="Free crosswind component calculator for pilots: instant headwind and crosswind components with gust handling." />
   <meta name="twitter:image" content="https://flightdecide.com/assets/brand/og-tools.png" />
   <link rel="stylesheet" href="/assets/pages.css" />
+  <link rel="stylesheet" href="/assets/tools-ui.css" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -101,7 +102,7 @@
   </script>
 <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "052aa7e70649434e9da87205a8d1898e"}'></script>
 <script defer src="/assets/meta-pixel.js"></script>
-  <script defer src="/assets/sale-banner.js"></script>
+<script defer src="/assets/tools-ui.js"></script>
 </head>
 <body>
 
@@ -123,23 +124,57 @@
     </div>
   </nav>
 
-  <nav class="tool-switcher" aria-label="Pilot tools">
-    <div class="tool-switcher-inner">
-      <a class="tool-pill active" aria-current="page" href="/tools/crosswind-calculator/">Crosswind</a>
-      <a class="tool-pill" href="/tools/density-altitude-calculator/">Density Altitude</a>
-      <a class="tool-pill" href="/tools/cloud-base-calculator/">Cloud Base</a>
-      <a class="tool-pill" href="/tools/metar-decoder/">METAR Decoder</a>
-      <a class="tool-pill" href="/tools/true-airspeed-calculator/">True Airspeed</a>
-      <a class="tool-pill" href="/tools/flight-time-calculator/">Time-Speed-Distance</a>
-      <a class="tool-pill" href="/tools/fuel-burn-calculator/">Fuel &amp; Endurance</a>
-      <a class="tool-pill" href="/tools/wind-correction-calculator/">Heading &amp; Groundspeed</a>
-      <a class="tool-pill" href="/tools/navlog-generator/">Nav Log</a>
-      <a class="tool-pill" href="/tools/weight-balance-calculator/">Weight &amp; Balance</a>
-      <a class="tool-pill" href="/tools/descent-glide-calculator/">Descent &amp; Glide</a>
-      <a class="tool-pill" href="/tools/climb-gradient-calculator/">Climb Gradient</a>
-      <a class="tool-pill" href="/tools/holding-pattern-calculator/">Holding Entry</a>
-      <a class="tool-pill" href="/tools/ifr-alternate-minimums-checker/">IFR Alternate</a>
-      <a class="tool-pill" href="/tools/personal-minimums-worksheet/">Personal Minimums</a>
+  <nav class="tool-bar" aria-label="Pilot tools">
+    <div class="tool-bar-inner">
+      <details class="tool-menu">
+        <summary class="tool-menu-btn"><span class="tool-menu-label">Crosswind</span><svg class="tool-menu-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 9L12 15L18 9" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
+        <div class="tool-menu-panel">
+          <div class="tool-menu-group">
+            <p class="tool-menu-title">Wind and runway</p>
+            <ul>
+              <li><a href="/tools/crosswind-calculator/" aria-current="page">Crosswind</a></li>
+              <li><a href="/tools/wind-correction-calculator/">Heading & Groundspeed</a></li>
+              <li><a href="/tools/holding-pattern-calculator/">Holding Entry</a></li>
+            </ul>
+          </div>
+          <div class="tool-menu-group">
+            <p class="tool-menu-title">Altitude and airspeed</p>
+            <ul>
+              <li><a href="/tools/density-altitude-calculator/">Density Altitude</a></li>
+              <li><a href="/tools/true-airspeed-calculator/">True Airspeed</a></li>
+              <li><a href="/tools/descent-glide-calculator/">Descent & Glide</a></li>
+              <li><a href="/tools/climb-gradient-calculator/">Climb Gradient</a></li>
+              <li><a href="/tools/cloud-base-calculator/">Cloud Base</a></li>
+            </ul>
+          </div>
+          <div class="tool-menu-group">
+            <p class="tool-menu-title">Time, fuel and loading</p>
+            <ul>
+              <li><a href="/tools/flight-time-calculator/">Time, Speed, Distance</a></li>
+              <li><a href="/tools/fuel-burn-calculator/">Fuel & Endurance</a></li>
+              <li><a href="/tools/navlog-generator/">Nav Log</a></li>
+              <li><a href="/tools/weight-balance-calculator/">Weight & Balance</a></li>
+              <li><a href="/tools/aviation-unit-converter/">Conversions</a></li>
+            </ul>
+          </div>
+          <div class="tool-menu-group">
+            <p class="tool-menu-title">Weather and the go/no-go</p>
+            <ul>
+              <li><a href="/tools/metar-decoder/">METAR Decoder</a></li>
+              <li><a href="/tools/ifr-alternate-minimums-checker/">IFR Alternate</a></li>
+              <li><a href="/tools/personal-minimums-worksheet/">Personal Minimums</a></li>
+            </ul>
+          </div>
+          <div class="tool-menu-foot">
+            <a href="/tools/e6b-flight-computer/">Classic E6-B</a>
+            <a href="/tools/">All tools</a>
+          </div>
+        </div>
+      </details>
+      <div class="mode-switch" role="group" aria-label="Calculator style">
+        <span class="mode-opt active" aria-current="true">Visual</span>
+        <a class="mode-opt" href="/tools/e6b-flight-computer/#wind-component" data-classic-fn="wind-component" data-classic-seed="{&quot;wspd&quot;:&quot;wspd&quot;,&quot;wdir&quot;:&quot;wdir&quot;,&quot;rwy&quot;:&quot;rwy&quot;,&quot;gust&quot;:&quot;wgst&quot;}">Classic</a>
+      </div>
     </div>
   </nav>
 
@@ -155,98 +190,107 @@
 
 
 
-    <div class="calc-card" id="calculator">
-      <div class="calc-field paste-box" style="margin-bottom:18px">
-        <label for="metar">Paste a METAR to prefill the wind (optional)</label>
-        <textarea id="metar" rows="2" spellcheck="false" placeholder="KBFI 172053Z 31015G22KT 10SM FEW045 22/09 A3005"></textarea>
-        <p class="calc-hint" id="metar-note">Reads the wind group. METAR winds are degrees true; runways are magnetic, so expect a small offset where variation is large.</p>
-      </div>
-      <div class="tool-layout">
-        <div class="tool-inputs">
-          <div class="calc-field">
-            <label for="rwy">Runway heading (°)</label>
-            <div class="stepper" data-step="5">
-              <button type="button" class="step-dn" aria-label="Decrease">&#8722;</button>
-              <input type="number" id="rwy" inputmode="numeric" min="0" max="360" step="1" value="270" />
-              <button type="button" class="step-up" aria-label="Increase">+</button>
-            </div>
-            <p class="calc-hint">Runway number × 10 (Runway 27 → 270)</p>
+    <div class="calc-card tv" id="calculator">
+      <div class="tv-grid">
+        <div class="tv-picture">
+          <div class="tool-visual">
+            <svg id="compass" viewBox="0 0 300 300" width="300" height="300" role="img" aria-label="Runway and wind direction diagram">
+              <circle cx="150" cy="150" r="140" fill="rgba(255,255,255,0.02)" stroke="rgba(255,255,255,0.15)" stroke-width="1.5"/>
+              <g id="ticks" stroke="rgba(255,255,255,0.25)" stroke-width="1.5"></g>
+              <text x="150" y="30" text-anchor="middle" fill="#94A3B8" font-size="14" font-weight="700">N</text>
+              <text x="273" y="155" text-anchor="middle" fill="#64748B" font-size="13" font-weight="600">E</text>
+              <text x="150" y="284" text-anchor="middle" fill="#64748B" font-size="13" font-weight="600">S</text>
+              <text x="27" y="155" text-anchor="middle" fill="#64748B" font-size="13" font-weight="600">W</text>
+              <g id="rwyGroup">
+                <rect x="136" y="45" width="28" height="210" rx="4" fill="#1E293B" stroke="rgba(255,255,255,0.25)" stroke-width="1.5"/>
+                <line x1="150" y1="62" x2="150" y2="238" stroke="rgba(255,255,255,0.45)" stroke-width="2" stroke-dasharray="10 8"/>
+                <text id="rwyNumFar" x="150" y="60" text-anchor="middle" fill="#F0F0F5" font-size="12" font-weight="800" transform="rotate(180 150 56)">09</text>
+                <text id="rwyNumNear" x="150" y="248" text-anchor="middle" fill="#F0F0F5" font-size="12" font-weight="800">27</text>
+              </g>
+              <g id="windGroup">
+                <line x1="150" y1="8" x2="150" y2="95" stroke="transparent" stroke-width="34"/>
+                <line x1="150" y1="14" x2="150" y2="72" stroke="#EAB308" stroke-width="4" stroke-linecap="round"/>
+                <polygon points="150,88 141,68 159,68" fill="#EAB308"/>
+              </g>
+            </svg>
+            <p class="dial-hint" style="margin-top:8px">Drag the wind arrow or the runway to rotate them.</p>
+            <p class="calc-hint" id="angle-note" style="margin-top:4px"></p>
           </div>
-          <div class="calc-field">
-            <label for="wdir">Wind direction (°)</label>
-            <div class="stepper" data-step="5">
-              <button type="button" class="step-dn" aria-label="Decrease">&#8722;</button>
-              <input type="number" id="wdir" inputmode="numeric" min="0" max="360" step="1" value="310" />
-              <button type="button" class="step-up" aria-label="Increase">+</button>
+          <div class="calc-results" aria-live="polite">
+            <div class="result-tile" id="tile-head">
+              <span class="result-label" id="head-label">Headwind</span>
+              <span class="result-value" id="head-val">&ndash;</span>
+              <span class="result-note">steady</span>
             </div>
-            <p class="calc-hint">Direction the wind is <em>from</em></p>
-          </div>
-          <div class="calc-field">
-            <label for="wspd">Wind speed (kt)</label>
-            <div class="stepper" data-step="1">
-              <button type="button" class="step-dn" aria-label="Decrease">&#8722;</button>
-              <input type="number" id="wspd" inputmode="numeric" min="0" max="150" step="1" value="15" />
-              <button type="button" class="step-up" aria-label="Increase">+</button>
+            <div class="result-tile result-blue" id="tile-cross">
+              <span class="result-label" id="cross-label">Crosswind</span>
+              <span class="result-value" id="cross-val">&ndash;</span>
+              <span class="result-note" id="cross-note">steady</span>
             </div>
-          </div>
-          <div class="calc-field">
-            <label for="wgst">Gusting to (kt, optional)</label>
-            <div class="stepper" data-step="1">
-              <button type="button" class="step-dn" aria-label="Decrease">&#8722;</button>
-              <input type="number" id="wgst" inputmode="numeric" min="0" max="200" step="1" placeholder="&ndash;" />
-              <button type="button" class="step-up" aria-label="Increase">+</button>
+            <div class="result-tile result-amber" id="tile-gust" style="display:none">
+              <span class="result-label">Gust crosswind</span>
+              <span class="result-value" id="gust-val">&ndash;</span>
+              <span class="result-note">what arrives in the flare</span>
             </div>
           </div>
-          <div class="calc-field">
-            <label for="xmax">Your personal crosswind max (kt)</label>
-            <div class="stepper" data-step="1">
-              <button type="button" class="step-dn" aria-label="Decrease">&#8722;</button>
-              <input type="number" id="xmax" inputmode="numeric" min="0" max="50" step="1" value="15" />
-              <button type="button" class="step-up" aria-label="Increase">+</button>
-            </div>
-            <p class="calc-hint">Saved on this device. Set it with the <a href="/tools/personal-minimums-worksheet/">personal minimums worksheet</a>.</p>
-          </div>
-        </div>
-        <div class="tool-visual">
-          <svg id="compass" viewBox="0 0 300 300" width="300" height="300" role="img" aria-label="Runway and wind direction diagram">
-            <circle cx="150" cy="150" r="140" fill="rgba(255,255,255,0.02)" stroke="rgba(255,255,255,0.15)" stroke-width="1.5"/>
-            <g id="ticks" stroke="rgba(255,255,255,0.25)" stroke-width="1.5"></g>
-            <text x="150" y="30" text-anchor="middle" fill="#94A3B8" font-size="14" font-weight="700">N</text>
-            <text x="273" y="155" text-anchor="middle" fill="#64748B" font-size="13" font-weight="600">E</text>
-            <text x="150" y="284" text-anchor="middle" fill="#64748B" font-size="13" font-weight="600">S</text>
-            <text x="27" y="155" text-anchor="middle" fill="#64748B" font-size="13" font-weight="600">W</text>
-            <g id="rwyGroup">
-              <rect x="136" y="45" width="28" height="210" rx="4" fill="#1E293B" stroke="rgba(255,255,255,0.25)" stroke-width="1.5"/>
-              <line x1="150" y1="62" x2="150" y2="238" stroke="rgba(255,255,255,0.45)" stroke-width="2" stroke-dasharray="10 8"/>
-              <text id="rwyNumFar" x="150" y="60" text-anchor="middle" fill="#F0F0F5" font-size="12" font-weight="800" transform="rotate(180 150 56)">09</text>
-              <text id="rwyNumNear" x="150" y="248" text-anchor="middle" fill="#F0F0F5" font-size="12" font-weight="800">27</text>
-            </g>
-            <g id="windGroup">
-              <line x1="150" y1="8" x2="150" y2="95" stroke="transparent" stroke-width="34"/>
-              <line x1="150" y1="14" x2="150" y2="72" stroke="#EAB308" stroke-width="4" stroke-linecap="round"/>
-              <polygon points="150,88 141,68 159,68" fill="#EAB308"/>
-            </g>
-          </svg>
-          <p class="dial-hint" style="margin-top:8px">Drag the wind arrow or the runway to rotate them.</p>
-          <p class="calc-hint" id="angle-note" style="margin-top:4px"></p>
           <div class="verdict-line v-dim" id="verdict" aria-live="polite">Enter the wind to see your components.</div>
         </div>
-      </div>
-      <div class="calc-results" aria-live="polite">
-        <div class="result-tile" id="tile-head">
-          <span class="result-label" id="head-label">Headwind</span>
-          <span class="result-value" id="head-val">&ndash;</span>
-          <span class="result-note">steady</span>
-        </div>
-        <div class="result-tile result-blue" id="tile-cross">
-          <span class="result-label" id="cross-label">Crosswind</span>
-          <span class="result-value" id="cross-val">&ndash;</span>
-          <span class="result-note" id="cross-note">steady</span>
-        </div>
-        <div class="result-tile result-amber" id="tile-gust" style="display:none">
-          <span class="result-label">Gust crosswind</span>
-          <span class="result-value" id="gust-val">&ndash;</span>
-          <span class="result-note">what arrives in the flare</span>
+        <div class="tv-entries">
+          <div class="calc-field paste-box" style="margin-bottom:18px">
+            <label for="metar">Paste a METAR to prefill the wind (optional)</label>
+            <textarea id="metar" rows="2" spellcheck="false" placeholder="KBFI 172053Z 31015G22KT 10SM FEW045 22/09 A3005"></textarea>
+            <p class="calc-hint" id="metar-note">Reads the wind group. METAR winds are degrees true; runways are magnetic, so expect a small offset where variation is large.</p>
+          </div>
+          <div class="tool-inputs">
+            <div class="calc-field">
+              <label for="rwy">Runway heading</label>
+              <div class="stepper" data-step="5">
+                <button type="button" class="step-dn" aria-label="Decrease">&#8722;</button>
+                <input type="number" id="rwy" inputmode="numeric" min="0" max="360" step="1" value="270" />
+                <span class="step-unit deg">°</span>
+                <button type="button" class="step-up" aria-label="Increase">+</button>
+              </div>
+              <p class="calc-hint">Runway number × 10 (Runway 27 → 270)</p>
+            </div>
+            <div class="calc-field">
+              <label for="wdir">Wind direction</label>
+              <div class="stepper" data-step="5">
+                <button type="button" class="step-dn" aria-label="Decrease">&#8722;</button>
+                <input type="number" id="wdir" inputmode="numeric" min="0" max="360" step="1" value="310" />
+                <span class="step-unit deg">°</span>
+                <button type="button" class="step-up" aria-label="Increase">+</button>
+              </div>
+              <p class="calc-hint">Direction the wind is <em>from</em></p>
+            </div>
+            <div class="calc-field">
+              <label for="wspd">Wind speed</label>
+              <div class="stepper" data-step="1">
+                <button type="button" class="step-dn" aria-label="Decrease">&#8722;</button>
+                <input type="number" id="wspd" inputmode="numeric" min="0" max="150" step="1" value="15" />
+                <span class="step-unit">kt</span>
+                <button type="button" class="step-up" aria-label="Increase">+</button>
+              </div>
+            </div>
+            <div class="calc-field">
+              <label for="wgst">Gusting to (optional)</label>
+              <div class="stepper" data-step="1">
+                <button type="button" class="step-dn" aria-label="Decrease">&#8722;</button>
+                <input type="number" id="wgst" inputmode="numeric" min="0" max="200" step="1" placeholder="&ndash;" />
+                <span class="step-unit">kt</span>
+                <button type="button" class="step-up" aria-label="Increase">+</button>
+              </div>
+            </div>
+            <div class="calc-field">
+              <label for="xmax">Your personal crosswind max</label>
+              <div class="stepper" data-step="1">
+                <button type="button" class="step-dn" aria-label="Decrease">&#8722;</button>
+                <input type="number" id="xmax" inputmode="numeric" min="0" max="50" step="1" value="15" />
+                <span class="step-unit">kt</span>
+                <button type="button" class="step-up" aria-label="Increase">+</button>
+              </div>
+              <p class="calc-hint">Saved on this device. Set it with the <a href="/tools/personal-minimums-worksheet/">personal minimums worksheet</a>.</p>
+            </div>
+          </div>
         </div>
       </div>
       <div class="tool-share">
@@ -353,6 +397,12 @@
 
   </div>
 
+  <aside class="tools-app-bar" aria-label="FlightDecide for iPhone and iPad" hidden>
+    <img class="tools-app-bar-icon" src="/assets/brand/apple-touch-icon.png" alt="" width="40" height="40" loading="lazy" decoding="async" />
+    <p class="tools-app-bar-text"><strong>Take the tools flying.</strong> <span class="tools-app-bar-long">Eleven calculators and a Classic E6-B, offline, in the FlightDecide app for iPhone and iPad.</span><span class="tools-app-bar-short">The app's tools work offline.</span></p>
+    <a class="tools-app-bar-cta" href="https://apps.apple.com/app/flightdecide/id6761793626?ct=website-tools-bar">Get the app</a>
+    <button type="button" class="tools-app-bar-close" aria-label="Hide this for two weeks">&times;</button>
+  </aside>
   <footer class="site-footer">
     <ul class="footer-links">
       <li><a href="/">Home</a></li>

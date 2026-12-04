@@ -26,6 +26,7 @@
   <meta name="twitter:description" content="The wind triangle solved instantly: wind correction angle, heading, and groundspeed from course, TAS, and winds aloft." />
   <meta name="twitter:image" content="https://flightdecide.com/assets/brand/og-tools.png" />
   <link rel="stylesheet" href="/assets/pages.css" />
+  <link rel="stylesheet" href="/assets/tools-ui.css" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -85,7 +86,7 @@
   </script>
 <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "052aa7e70649434e9da87205a8d1898e"}'></script>
 <script defer src="/assets/meta-pixel.js"></script>
-  <script defer src="/assets/sale-banner.js"></script>
+<script defer src="/assets/tools-ui.js"></script>
 </head>
 <body>
 
@@ -107,23 +108,57 @@
     </div>
   </nav>
 
-  <nav class="tool-switcher" aria-label="Pilot tools">
-    <div class="tool-switcher-inner">
-      <a class="tool-pill" href="/tools/crosswind-calculator/">Crosswind</a>
-      <a class="tool-pill" href="/tools/density-altitude-calculator/">Density Altitude</a>
-      <a class="tool-pill" href="/tools/cloud-base-calculator/">Cloud Base</a>
-      <a class="tool-pill" href="/tools/metar-decoder/">METAR Decoder</a>
-      <a class="tool-pill" href="/tools/true-airspeed-calculator/">True Airspeed</a>
-      <a class="tool-pill" href="/tools/flight-time-calculator/">Time-Speed-Distance</a>
-      <a class="tool-pill" href="/tools/fuel-burn-calculator/">Fuel &amp; Endurance</a>
-      <a class="tool-pill active" aria-current="page" href="/tools/wind-correction-calculator/">Heading &amp; Groundspeed</a>
-      <a class="tool-pill" href="/tools/navlog-generator/">Nav Log</a>
-      <a class="tool-pill" href="/tools/weight-balance-calculator/">Weight &amp; Balance</a>
-      <a class="tool-pill" href="/tools/descent-glide-calculator/">Descent &amp; Glide</a>
-      <a class="tool-pill" href="/tools/climb-gradient-calculator/">Climb Gradient</a>
-      <a class="tool-pill" href="/tools/holding-pattern-calculator/">Holding Entry</a>
-      <a class="tool-pill" href="/tools/ifr-alternate-minimums-checker/">IFR Alternate</a>
-      <a class="tool-pill" href="/tools/personal-minimums-worksheet/">Personal Minimums</a>
+  <nav class="tool-bar" aria-label="Pilot tools">
+    <div class="tool-bar-inner">
+      <details class="tool-menu">
+        <summary class="tool-menu-btn"><span class="tool-menu-label">Heading & Groundspeed</span><svg class="tool-menu-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 9L12 15L18 9" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
+        <div class="tool-menu-panel">
+          <div class="tool-menu-group">
+            <p class="tool-menu-title">Wind and runway</p>
+            <ul>
+              <li><a href="/tools/crosswind-calculator/">Crosswind</a></li>
+              <li><a href="/tools/wind-correction-calculator/" aria-current="page">Heading & Groundspeed</a></li>
+              <li><a href="/tools/holding-pattern-calculator/">Holding Entry</a></li>
+            </ul>
+          </div>
+          <div class="tool-menu-group">
+            <p class="tool-menu-title">Altitude and airspeed</p>
+            <ul>
+              <li><a href="/tools/density-altitude-calculator/">Density Altitude</a></li>
+              <li><a href="/tools/true-airspeed-calculator/">True Airspeed</a></li>
+              <li><a href="/tools/descent-glide-calculator/">Descent & Glide</a></li>
+              <li><a href="/tools/climb-gradient-calculator/">Climb Gradient</a></li>
+              <li><a href="/tools/cloud-base-calculator/">Cloud Base</a></li>
+            </ul>
+          </div>
+          <div class="tool-menu-group">
+            <p class="tool-menu-title">Time, fuel and loading</p>
+            <ul>
+              <li><a href="/tools/flight-time-calculator/">Time, Speed, Distance</a></li>
+              <li><a href="/tools/fuel-burn-calculator/">Fuel & Endurance</a></li>
+              <li><a href="/tools/navlog-generator/">Nav Log</a></li>
+              <li><a href="/tools/weight-balance-calculator/">Weight & Balance</a></li>
+              <li><a href="/tools/aviation-unit-converter/">Conversions</a></li>
+            </ul>
+          </div>
+          <div class="tool-menu-group">
+            <p class="tool-menu-title">Weather and the go/no-go</p>
+            <ul>
+              <li><a href="/tools/metar-decoder/">METAR Decoder</a></li>
+              <li><a href="/tools/ifr-alternate-minimums-checker/">IFR Alternate</a></li>
+              <li><a href="/tools/personal-minimums-worksheet/">Personal Minimums</a></li>
+            </ul>
+          </div>
+          <div class="tool-menu-foot">
+            <a href="/tools/e6b-flight-computer/">Classic E6-B</a>
+            <a href="/tools/">All tools</a>
+          </div>
+        </div>
+      </details>
+      <div class="mode-switch" role="group" aria-label="Calculator style">
+        <span class="mode-opt active" aria-current="true">Visual</span>
+        <a class="mode-opt" href="/tools/e6b-flight-computer/#heading-gs" data-classic-fn="heading-gs" data-classic-seed="{&quot;tcrs&quot;:&quot;tc&quot;,&quot;tas&quot;:&quot;tas&quot;,&quot;wdir&quot;:&quot;wd&quot;,&quot;wspd&quot;:&quot;ws&quot;,&quot;var&quot;:[&quot;var&quot;,&quot;mvar&quot;,&quot;mvar-dir&quot;]}">Classic</a>
+      </div>
     </div>
   </nav>
 
@@ -139,108 +174,116 @@
 
 
 
-    <div class="calc-card" id="calculator">
-      <div class="tool-layout">
-        <div class="tool-inputs">
-          <div class="calc-field">
-            <label for="tc">True course (°)</label>
-            <div class="stepper" data-step="5">
-              <button type="button" class="step-dn" aria-label="Decrease">&#8722;</button>
-              <input type="number" id="tc" inputmode="numeric" min="0" max="360" step="1" value="288" />
-              <button type="button" class="step-up" aria-label="Increase">+</button>
-            </div>
-            <p class="calc-hint">Measured on the chart, in degrees true</p>
+    <div class="calc-card tv" id="calculator">
+      <div class="tv-grid">
+        <div class="tv-picture">
+          <div class="tool-visual">
+            <svg id="compass" viewBox="0 0 300 300" width="300" height="300" role="img" aria-label="Course, heading, and wind direction diagram">
+              <circle cx="150" cy="150" r="140" fill="rgba(255,255,255,0.02)" stroke="rgba(255,255,255,0.15)" stroke-width="1.5"/>
+              <g id="ticks" stroke="rgba(255,255,255,0.25)" stroke-width="1.5"></g>
+              <text x="150" y="30" text-anchor="middle" fill="#94A3B8" font-size="14" font-weight="700">N</text>
+              <text x="273" y="155" text-anchor="middle" fill="#64748B" font-size="13" font-weight="600">E</text>
+              <text x="150" y="284" text-anchor="middle" fill="#64748B" font-size="13" font-weight="600">S</text>
+              <text x="27" y="155" text-anchor="middle" fill="#64748B" font-size="13" font-weight="600">W</text>
+              <g id="courseGroup">
+                <line x1="150" y1="150" x2="150" y2="28" stroke="transparent" stroke-width="30"/>
+                <line x1="150" y1="150" x2="150" y2="34" stroke="#3B82F6" stroke-width="3" stroke-dasharray="8 6" stroke-linecap="round"/>
+                <text x="158" y="48" fill="#93C5FD" font-size="11" font-weight="700">CRS</text>
+              </g>
+              <g id="hdgGroup">
+                <line x1="150" y1="150" x2="150" y2="40" stroke="#22C55E" stroke-width="3.5" stroke-linecap="round"/>
+                <polygon points="150,28 142,46 158,46" fill="#22C55E"/>
+              </g>
+              <g id="windGroup">
+                <line x1="150" y1="8" x2="150" y2="90" stroke="transparent" stroke-width="34"/>
+                <line x1="150" y1="14" x2="150" y2="66" stroke="#EAB308" stroke-width="4" stroke-linecap="round"/>
+                <polygon points="150,82 141,62 159,62" fill="#EAB308"/>
+              </g>
+            </svg>
+            <p class="dial-hint" style="margin-top:8px">Drag the wind arrow or the course line to rotate them.</p>
+            <p class="calc-hint" style="margin-top:4px"><span style="color:#93C5FD">&#9644; course</span> &nbsp;<span style="color:#22C55E">&#9644; heading</span> &nbsp;<span style="color:#EAB308">&#9644; wind</span></p>
           </div>
-          <div class="calc-field">
-            <label for="tas">True airspeed (kt)</label>
-            <div class="stepper" data-step="1">
-              <button type="button" class="step-dn" aria-label="Decrease">&#8722;</button>
-              <input type="number" id="tas" inputmode="numeric" min="30" max="500" step="1" value="110" />
-              <button type="button" class="step-up" aria-label="Increase">+</button>
+          <div class="calc-results" aria-live="polite">
+            <div class="result-tile">
+              <span class="result-label">Wind correction</span>
+              <span class="result-value" id="wca-val">&ndash;</span>
+              <span class="result-note" id="wca-note">crab angle</span>
             </div>
-            <p class="calc-hint">From the <a href="/tools/true-airspeed-calculator/">true airspeed calculator</a> or your POH</p>
-          </div>
-          <div class="calc-field">
-            <label for="wd">Wind direction (° true)</label>
-            <div class="stepper" data-step="5">
-              <button type="button" class="step-dn" aria-label="Decrease">&#8722;</button>
-              <input type="number" id="wd" inputmode="numeric" min="0" max="360" step="1" value="350" />
-              <button type="button" class="step-up" aria-label="Increase">+</button>
+            <div class="result-tile result-blue">
+              <span class="result-label">True heading</span>
+              <span class="result-value" id="th-val">&ndash;</span>
+              <span class="result-note">course + WCA</span>
             </div>
-            <p class="calc-hint">Direction the wind is from, per the winds aloft forecast (already true)</p>
-          </div>
-          <div class="calc-field">
-            <label for="ws">Wind speed (kt)</label>
-            <div class="stepper" data-step="1">
-              <button type="button" class="step-dn" aria-label="Decrease">&#8722;</button>
-              <input type="number" id="ws" inputmode="numeric" min="0" max="200" step="1" value="15" />
-              <button type="button" class="step-up" aria-label="Increase">+</button>
+            <div class="result-tile" id="tile-mh" style="display:none">
+              <span class="result-label">Magnetic heading</span>
+              <span class="result-value" id="mh-val">&ndash;</span>
+              <span class="result-note">what you fly on the DG</span>
+            </div>
+            <div class="result-tile" id="tile-gs">
+              <span class="result-label">Groundspeed</span>
+              <span class="result-value" id="gs-val">&ndash;</span>
+              <span class="result-note" id="gs-note">use for leg times</span>
             </div>
           </div>
-          <div class="calc-field">
-            <label for="mvar">Magnetic variation (optional)</label>
-            <div class="var-row">
-              <div class="stepper" data-step="1">
-                <button type="button" class="step-dn" aria-label="Decrease">&#8722;</button>
-                <input type="number" id="mvar" inputmode="numeric" min="0" max="40" step="1" placeholder="&ndash;" aria-describedby="var-hint" />
-                <button type="button" class="step-up" aria-label="Increase">+</button>
-              </div>
-              <select id="mvar-dir" aria-label="Variation east or west">
-                <option value="E" selected>&deg;E</option>
-                <option value="W">&deg;W</option>
-              </select>
-            </div>
-            <p class="calc-hint" id="var-hint">From the isogonic line on your chart</p>
-          </div>
-        </div>
-        <div class="tool-visual">
-          <svg id="compass" viewBox="0 0 300 300" width="300" height="300" role="img" aria-label="Course, heading, and wind direction diagram">
-            <circle cx="150" cy="150" r="140" fill="rgba(255,255,255,0.02)" stroke="rgba(255,255,255,0.15)" stroke-width="1.5"/>
-            <g id="ticks" stroke="rgba(255,255,255,0.25)" stroke-width="1.5"></g>
-            <text x="150" y="30" text-anchor="middle" fill="#94A3B8" font-size="14" font-weight="700">N</text>
-            <text x="273" y="155" text-anchor="middle" fill="#64748B" font-size="13" font-weight="600">E</text>
-            <text x="150" y="284" text-anchor="middle" fill="#64748B" font-size="13" font-weight="600">S</text>
-            <text x="27" y="155" text-anchor="middle" fill="#64748B" font-size="13" font-weight="600">W</text>
-            <g id="courseGroup">
-              <line x1="150" y1="150" x2="150" y2="28" stroke="transparent" stroke-width="30"/>
-              <line x1="150" y1="150" x2="150" y2="34" stroke="#3B82F6" stroke-width="3" stroke-dasharray="8 6" stroke-linecap="round"/>
-              <text x="158" y="48" fill="#93C5FD" font-size="11" font-weight="700">CRS</text>
-            </g>
-            <g id="hdgGroup">
-              <line x1="150" y1="150" x2="150" y2="40" stroke="#22C55E" stroke-width="3.5" stroke-linecap="round"/>
-              <polygon points="150,28 142,46 158,46" fill="#22C55E"/>
-            </g>
-            <g id="windGroup">
-              <line x1="150" y1="8" x2="150" y2="90" stroke="transparent" stroke-width="34"/>
-              <line x1="150" y1="14" x2="150" y2="66" stroke="#EAB308" stroke-width="4" stroke-linecap="round"/>
-              <polygon points="150,82 141,62 159,62" fill="#EAB308"/>
-            </g>
-          </svg>
-          <p class="dial-hint" style="margin-top:8px">Drag the wind arrow or the course line to rotate them.</p>
-          <p class="calc-hint" style="margin-top:4px"><span style="color:#93C5FD">&#9644; course</span> &nbsp;<span style="color:#22C55E">&#9644; heading</span> &nbsp;<span style="color:#EAB308">&#9644; wind</span></p>
           <div class="verdict-line v-dim" id="verdict" aria-live="polite">Enter the wind to solve the triangle.</div>
         </div>
-      </div>
-      <div class="calc-results" aria-live="polite">
-        <div class="result-tile">
-          <span class="result-label">Wind correction</span>
-          <span class="result-value" id="wca-val">&ndash;</span>
-          <span class="result-note" id="wca-note">crab angle</span>
-        </div>
-        <div class="result-tile result-blue">
-          <span class="result-label">True heading</span>
-          <span class="result-value" id="th-val">&ndash;</span>
-          <span class="result-note">course + WCA</span>
-        </div>
-        <div class="result-tile" id="tile-mh" style="display:none">
-          <span class="result-label">Magnetic heading</span>
-          <span class="result-value" id="mh-val">&ndash;</span>
-          <span class="result-note">what you fly on the DG</span>
-        </div>
-        <div class="result-tile" id="tile-gs">
-          <span class="result-label">Groundspeed</span>
-          <span class="result-value" id="gs-val">&ndash;</span>
-          <span class="result-note" id="gs-note">use for leg times</span>
+        <div class="tv-entries">
+          <div class="tool-inputs">
+            <div class="calc-field">
+              <label for="tc">True course</label>
+              <div class="stepper" data-step="5">
+                <button type="button" class="step-dn" aria-label="Decrease">&#8722;</button>
+                <input type="number" id="tc" inputmode="numeric" min="0" max="360" step="1" value="288" />
+                <span class="step-unit deg">°</span>
+                <button type="button" class="step-up" aria-label="Increase">+</button>
+              </div>
+              <p class="calc-hint">Measured on the chart, in degrees true</p>
+            </div>
+            <div class="calc-field">
+              <label for="tas">True airspeed</label>
+              <div class="stepper" data-step="1">
+                <button type="button" class="step-dn" aria-label="Decrease">&#8722;</button>
+                <input type="number" id="tas" inputmode="numeric" min="30" max="500" step="1" value="110" />
+                <span class="step-unit">kt</span>
+                <button type="button" class="step-up" aria-label="Increase">+</button>
+              </div>
+              <p class="calc-hint">From the <a href="/tools/true-airspeed-calculator/">true airspeed calculator</a> or your POH</p>
+            </div>
+            <div class="calc-field">
+              <label for="wd">Wind direction (true)</label>
+              <div class="stepper" data-step="5">
+                <button type="button" class="step-dn" aria-label="Decrease">&#8722;</button>
+                <input type="number" id="wd" inputmode="numeric" min="0" max="360" step="1" value="350" />
+                <span class="step-unit deg">°</span>
+                <button type="button" class="step-up" aria-label="Increase">+</button>
+              </div>
+              <p class="calc-hint">Direction the wind is from, per the winds aloft forecast (already true)</p>
+            </div>
+            <div class="calc-field">
+              <label for="ws">Wind speed</label>
+              <div class="stepper" data-step="1">
+                <button type="button" class="step-dn" aria-label="Decrease">&#8722;</button>
+                <input type="number" id="ws" inputmode="numeric" min="0" max="200" step="1" value="15" />
+                <span class="step-unit">kt</span>
+                <button type="button" class="step-up" aria-label="Increase">+</button>
+              </div>
+            </div>
+            <div class="calc-field">
+              <label for="mvar">Magnetic variation (optional)</label>
+              <div class="var-row">
+                <div class="stepper" data-step="1">
+                  <button type="button" class="step-dn" aria-label="Decrease">&#8722;</button>
+                  <input type="number" id="mvar" inputmode="numeric" min="0" max="40" step="1" placeholder="&ndash;" aria-describedby="var-hint" />
+                  <button type="button" class="step-up" aria-label="Increase">+</button>
+                </div>
+                <select id="mvar-dir" aria-label="Variation east or west">
+                  <option value="E" selected>&deg;E</option>
+                  <option value="W">&deg;W</option>
+                </select>
+              </div>
+              <p class="calc-hint" id="var-hint">From the isogonic line on your chart</p>
+            </div>
+          </div>
         </div>
       </div>
       <div class="tool-share">
@@ -287,57 +330,67 @@
 
     <h2 id="winds-aloft-solver">Bonus: find the actual winds aloft in flight</h2>
     <p>The same triangle runs backwards. In cruise you know four things: the heading you're holding, your TAS, and (from GPS) your actual track and groundspeed. Enter them and out comes the wind that must be causing the difference: the flight-computer "wind correction" function, and a better wind report than any forecast.</p>
-    <div class="calc-card" id="inverse">
-      <div class="calc-grid">
-        <div class="calc-field">
-          <label for="i-th">True heading flown (°)</label>
-          <div class="stepper" data-step="5">
-            <button type="button" class="step-dn" aria-label="Decrease">&#8722;</button>
-            <input type="number" id="i-th" inputmode="numeric" min="0" max="360" step="1" value="350" />
-            <button type="button" class="step-up" aria-label="Increase">+</button>
+    <div class="calc-card tv" id="inverse">
+      <div class="tv-grid">
+        <div class="tv-picture">
+          <div class="calc-results" aria-live="polite">
+            <div class="result-tile result-blue">
+              <span class="result-label">Wind from</span>
+              <span class="result-value" id="i-wd">&ndash;</span>
+              <span class="result-note">degrees true</span>
+            </div>
+            <div class="result-tile">
+              <span class="result-label">Wind speed</span>
+              <span class="result-value" id="i-ws">&ndash;</span>
+              <span class="result-note">kt</span>
+            </div>
+            <div class="result-tile">
+              <span class="result-label">Your crab</span>
+              <span class="result-value" id="i-wca">&ndash;</span>
+              <span class="result-note">heading minus track</span>
+            </div>
           </div>
         </div>
-        <div class="calc-field">
-          <label for="i-tas">True airspeed (kt)</label>
-          <div class="stepper" data-step="5">
-            <button type="button" class="step-dn" aria-label="Decrease">&#8722;</button>
-            <input type="number" id="i-tas" inputmode="numeric" min="30" max="600" step="1" value="500" />
-            <button type="button" class="step-up" aria-label="Increase">+</button>
+        <div class="tv-entries">
+          <div class="tool-inputs">
+            <div class="calc-field">
+              <label for="i-th">True heading flown</label>
+              <div class="stepper" data-step="5">
+                <button type="button" class="step-dn" aria-label="Decrease">&#8722;</button>
+                <input type="number" id="i-th" inputmode="numeric" min="0" max="360" step="1" value="350" />
+                <span class="step-unit deg">°</span>
+                <button type="button" class="step-up" aria-label="Increase">+</button>
+              </div>
+            </div>
+            <div class="calc-field">
+              <label for="i-tas">True airspeed</label>
+              <div class="stepper" data-step="5">
+                <button type="button" class="step-dn" aria-label="Decrease">&#8722;</button>
+                <input type="number" id="i-tas" inputmode="numeric" min="30" max="600" step="1" value="500" />
+                <span class="step-unit">kt</span>
+                <button type="button" class="step-up" aria-label="Increase">+</button>
+              </div>
+            </div>
+            <div class="calc-field">
+              <label for="i-tc">Actual track</label>
+              <div class="stepper" data-step="5">
+                <button type="button" class="step-dn" aria-label="Decrease">&#8722;</button>
+                <input type="number" id="i-tc" inputmode="numeric" min="0" max="360" step="1" value="355" />
+                <span class="step-unit deg">°</span>
+                <button type="button" class="step-up" aria-label="Increase">+</button>
+              </div>
+              <p class="calc-hint">"TRK" on your GPS</p>
+            </div>
+            <div class="calc-field">
+              <label for="i-gs">Groundspeed</label>
+              <div class="stepper" data-step="5">
+                <button type="button" class="step-dn" aria-label="Decrease">&#8722;</button>
+                <input type="number" id="i-gs" inputmode="numeric" min="0" max="800" step="1" value="478" />
+                <span class="step-unit">kt</span>
+                <button type="button" class="step-up" aria-label="Increase">+</button>
+              </div>
+            </div>
           </div>
-        </div>
-        <div class="calc-field">
-          <label for="i-tc">Actual track (°)</label>
-          <div class="stepper" data-step="5">
-            <button type="button" class="step-dn" aria-label="Decrease">&#8722;</button>
-            <input type="number" id="i-tc" inputmode="numeric" min="0" max="360" step="1" value="355" />
-            <button type="button" class="step-up" aria-label="Increase">+</button>
-          </div>
-          <p class="calc-hint">"TRK" on your GPS</p>
-        </div>
-        <div class="calc-field">
-          <label for="i-gs">Groundspeed (kt)</label>
-          <div class="stepper" data-step="5">
-            <button type="button" class="step-dn" aria-label="Decrease">&#8722;</button>
-            <input type="number" id="i-gs" inputmode="numeric" min="0" max="800" step="1" value="478" />
-            <button type="button" class="step-up" aria-label="Increase">+</button>
-          </div>
-        </div>
-      </div>
-      <div class="calc-results" aria-live="polite">
-        <div class="result-tile result-blue">
-          <span class="result-label">Wind from</span>
-          <span class="result-value" id="i-wd">&ndash;</span>
-          <span class="result-note">degrees true</span>
-        </div>
-        <div class="result-tile">
-          <span class="result-label">Wind speed</span>
-          <span class="result-value" id="i-ws">&ndash;</span>
-          <span class="result-note">kt</span>
-        </div>
-        <div class="result-tile">
-          <span class="result-label">Your crab</span>
-          <span class="result-value" id="i-wca">&ndash;</span>
-          <span class="result-note">heading minus track</span>
         </div>
       </div>
     </div>
@@ -387,6 +440,12 @@
 
   </div>
 
+  <aside class="tools-app-bar" aria-label="FlightDecide for iPhone and iPad" hidden>
+    <img class="tools-app-bar-icon" src="/assets/brand/apple-touch-icon.png" alt="" width="40" height="40" loading="lazy" decoding="async" />
+    <p class="tools-app-bar-text"><strong>Take the tools flying.</strong> <span class="tools-app-bar-long">Eleven calculators and a Classic E6-B, offline, in the FlightDecide app for iPhone and iPad.</span><span class="tools-app-bar-short">The app's tools work offline.</span></p>
+    <a class="tools-app-bar-cta" href="https://apps.apple.com/app/flightdecide/id6761793626?ct=website-tools-bar">Get the app</a>
+    <button type="button" class="tools-app-bar-close" aria-label="Hide this for two weeks">&times;</button>
+  </aside>
   <footer class="site-footer">
     <ul class="footer-links">
       <li><a href="/">Home</a></li>

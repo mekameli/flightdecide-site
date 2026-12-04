@@ -26,6 +26,7 @@
   <meta name="twitter:description" content="Do you need an IFR alternate, and does yours qualify? The 1-2-3 rule and standard alternate minimums, checked against your forecast." />
   <meta name="twitter:image" content="https://flightdecide.com/assets/brand/og-tools.png" />
   <link rel="stylesheet" href="/assets/pages.css" />
+  <link rel="stylesheet" href="/assets/tools-ui.css" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -101,7 +102,7 @@
   </script>
 <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "052aa7e70649434e9da87205a8d1898e"}'></script>
 <script defer src="/assets/meta-pixel.js"></script>
-  <script defer src="/assets/sale-banner.js"></script>
+<script defer src="/assets/tools-ui.js"></script>
 </head>
 <body>
 
@@ -123,23 +124,57 @@
     </div>
   </nav>
 
-  <nav class="tool-switcher" aria-label="Pilot tools">
-    <div class="tool-switcher-inner">
-      <a class="tool-pill" href="/tools/crosswind-calculator/">Crosswind</a>
-      <a class="tool-pill" href="/tools/density-altitude-calculator/">Density Altitude</a>
-      <a class="tool-pill" href="/tools/cloud-base-calculator/">Cloud Base</a>
-      <a class="tool-pill" href="/tools/metar-decoder/">METAR Decoder</a>
-      <a class="tool-pill" href="/tools/true-airspeed-calculator/">True Airspeed</a>
-      <a class="tool-pill" href="/tools/flight-time-calculator/">Time-Speed-Distance</a>
-      <a class="tool-pill" href="/tools/fuel-burn-calculator/">Fuel &amp; Endurance</a>
-      <a class="tool-pill" href="/tools/wind-correction-calculator/">Heading &amp; Groundspeed</a>
-      <a class="tool-pill" href="/tools/navlog-generator/">Nav Log</a>
-      <a class="tool-pill" href="/tools/weight-balance-calculator/">Weight &amp; Balance</a>
-      <a class="tool-pill" href="/tools/descent-glide-calculator/">Descent &amp; Glide</a>
-      <a class="tool-pill" href="/tools/climb-gradient-calculator/">Climb Gradient</a>
-      <a class="tool-pill" href="/tools/holding-pattern-calculator/">Holding Entry</a>
-      <a class="tool-pill active" aria-current="page" href="/tools/ifr-alternate-minimums-checker/">IFR Alternate</a>
-      <a class="tool-pill" href="/tools/personal-minimums-worksheet/">Personal Minimums</a>
+  <nav class="tool-bar" aria-label="Pilot tools">
+    <div class="tool-bar-inner">
+      <details class="tool-menu">
+        <summary class="tool-menu-btn"><span class="tool-menu-label">IFR Alternate</span><svg class="tool-menu-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 9L12 15L18 9" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
+        <div class="tool-menu-panel">
+          <div class="tool-menu-group">
+            <p class="tool-menu-title">Wind and runway</p>
+            <ul>
+              <li><a href="/tools/crosswind-calculator/">Crosswind</a></li>
+              <li><a href="/tools/wind-correction-calculator/">Heading & Groundspeed</a></li>
+              <li><a href="/tools/holding-pattern-calculator/">Holding Entry</a></li>
+            </ul>
+          </div>
+          <div class="tool-menu-group">
+            <p class="tool-menu-title">Altitude and airspeed</p>
+            <ul>
+              <li><a href="/tools/density-altitude-calculator/">Density Altitude</a></li>
+              <li><a href="/tools/true-airspeed-calculator/">True Airspeed</a></li>
+              <li><a href="/tools/descent-glide-calculator/">Descent & Glide</a></li>
+              <li><a href="/tools/climb-gradient-calculator/">Climb Gradient</a></li>
+              <li><a href="/tools/cloud-base-calculator/">Cloud Base</a></li>
+            </ul>
+          </div>
+          <div class="tool-menu-group">
+            <p class="tool-menu-title">Time, fuel and loading</p>
+            <ul>
+              <li><a href="/tools/flight-time-calculator/">Time, Speed, Distance</a></li>
+              <li><a href="/tools/fuel-burn-calculator/">Fuel & Endurance</a></li>
+              <li><a href="/tools/navlog-generator/">Nav Log</a></li>
+              <li><a href="/tools/weight-balance-calculator/">Weight & Balance</a></li>
+              <li><a href="/tools/aviation-unit-converter/">Conversions</a></li>
+            </ul>
+          </div>
+          <div class="tool-menu-group">
+            <p class="tool-menu-title">Weather and the go/no-go</p>
+            <ul>
+              <li><a href="/tools/metar-decoder/">METAR Decoder</a></li>
+              <li><a href="/tools/ifr-alternate-minimums-checker/" aria-current="page">IFR Alternate</a></li>
+              <li><a href="/tools/personal-minimums-worksheet/">Personal Minimums</a></li>
+            </ul>
+          </div>
+          <div class="tool-menu-foot">
+            <a href="/tools/e6b-flight-computer/">Classic E6-B</a>
+            <a href="/tools/">All tools</a>
+          </div>
+        </div>
+      </details>
+      <div class="mode-switch" role="group" aria-label="Calculator style">
+        <span class="mode-opt active" aria-current="true">Visual</span>
+        <a class="mode-opt" href="/tools/e6b-flight-computer/#flt" data-classic-fn="flt">Classic</a>
+      </div>
     </div>
   </nav>
 
@@ -153,99 +188,110 @@
 
   <div class="page-wrap prose">
 
-    <div class="calc-card" id="calculator">
-      <h2 style="margin-top:0">Step 1: Do you need an alternate? (14 CFR 91.169)</h2>
-      <div class="tool-layout">
-        <div class="tool-inputs">
-          <div class="calc-field">
-            <label for="hasiap">Destination has a published instrument approach?</label>
-            <select id="hasiap">
-              <option value="yes" selected>Yes</option>
-              <option value="no">No</option>
-            </select>
-            <p class="calc-hint">No approach means an alternate is required, full stop</p>
-          </div>
-          <div class="calc-field">
-            <label for="dceil">Forecast ceiling at destination (ft AGL)</label>
-            <div class="stepper" data-step="100">
-              <button type="button" class="step-dn" aria-label="Decrease">&#8722;</button>
-              <input type="number" id="dceil" inputmode="numeric" min="0" max="30000" step="100" value="1500" />
-              <button type="button" class="step-up" aria-label="Increase">+</button>
-            </div>
-            <p class="calc-hint">Worst forecast from 1 hr before to 1 hr after your ETA</p>
-          </div>
-          <div class="calc-field">
-            <label for="dvis">Forecast visibility at destination (SM)</label>
-            <div class="stepper" data-step="0.25">
-              <button type="button" class="step-dn" aria-label="Decrease">&#8722;</button>
-              <input type="number" id="dvis" inputmode="decimal" min="0" max="30" step="0.25" value="3" />
-              <button type="button" class="step-up" aria-label="Increase">+</button>
-            </div>
-          </div>
-        </div>
-        <div class="tool-visual">
-          <div class="calc-results" style="grid-template-columns:1fr 1fr">
-            <div class="result-tile" id="tile-c1">
-              <span class="result-label">Ceiling test</span>
-              <span class="result-value" id="c1-val">&ndash;</span>
-              <span class="result-note">needs 2,000 ft or better</span>
-            </div>
-            <div class="result-tile" id="tile-v1">
-              <span class="result-label">Visibility test</span>
-              <span class="result-value" id="v1-val">&ndash;</span>
-              <span class="result-note">needs 3 SM or better</span>
+    <div class="calc-card tv" id="calculator">
+      <div class="tv-grid">
+        <div class="tv-picture">
+          <div class="tool-visual">
+            <div class="calc-results" style="grid-template-columns:1fr 1fr">
+              <div class="result-tile" id="tile-c1">
+                <span class="result-label">Ceiling test</span>
+                <span class="result-value" id="c1-val">&ndash;</span>
+                <span class="result-note">needs 2,000 ft or better</span>
+              </div>
+              <div class="result-tile" id="tile-v1">
+                <span class="result-label">Visibility test</span>
+                <span class="result-value" id="v1-val">&ndash;</span>
+                <span class="result-note">needs 3 SM or better</span>
+              </div>
             </div>
           </div>
           <div class="verdict-line v-dim" id="verdict1" aria-live="polite">Enter the destination forecast.</div>
         </div>
-      </div>
-    </div>
-
-    <div class="calc-card" id="alternate-check">
-      <h2 style="margin-top:0">Step 2: Does your alternate qualify?</h2>
-      <div class="tool-layout">
-        <div class="tool-inputs">
-          <div class="calc-field">
-            <label for="atype">Best usable approach at the alternate</label>
-            <select id="atype">
-              <option value="precision" selected>Precision (ILS or equivalent)</option>
-              <option value="nonprecision">Non-precision only</option>
-              <option value="none">No instrument approach</option>
-            </select>
-            <p class="calc-hint">Standard minima apply only if the chart doesn't publish non-standard ones</p>
-          </div>
-          <div class="calc-field">
-            <label for="aceil">Forecast ceiling at alternate (ft AGL)</label>
-            <div class="stepper" data-step="100">
-              <button type="button" class="step-dn" aria-label="Decrease">&#8722;</button>
-              <input type="number" id="aceil" inputmode="numeric" min="0" max="30000" step="100" value="800" />
-              <button type="button" class="step-up" aria-label="Increase">+</button>
+        <div class="tv-entries">
+          <div class="tool-inputs">
+            <div class="calc-field">
+              <label for="hasiap">Destination has a published instrument approach?</label>
+              <select id="hasiap">
+                <option value="yes" selected>Yes</option>
+                <option value="no">No</option>
+              </select>
+              <p class="calc-hint">No approach means an alternate is required, full stop</p>
             </div>
-            <p class="calc-hint">Forecast for your ETA at the alternate</p>
-          </div>
-          <div class="calc-field">
-            <label for="avis">Forecast visibility at alternate (SM)</label>
-            <div class="stepper" data-step="0.25">
-              <button type="button" class="step-dn" aria-label="Decrease">&#8722;</button>
-              <input type="number" id="avis" inputmode="decimal" min="0" max="30" step="0.25" value="2" />
-              <button type="button" class="step-up" aria-label="Increase">+</button>
+            <div class="calc-field">
+              <label for="dceil">Forecast ceiling at destination</label>
+              <div class="stepper" data-step="100">
+                <button type="button" class="step-dn" aria-label="Decrease">&#8722;</button>
+                <input type="number" id="dceil" inputmode="numeric" min="0" max="30000" step="100" value="1500" />
+                <span class="step-unit">ft AGL</span>
+                <button type="button" class="step-up" aria-label="Increase">+</button>
+              </div>
+              <p class="calc-hint">Worst forecast from 1 hr before to 1 hr after your ETA</p>
+            </div>
+            <div class="calc-field">
+              <label for="dvis">Forecast visibility at destination</label>
+              <div class="stepper" data-step="0.25">
+                <button type="button" class="step-dn" aria-label="Decrease">&#8722;</button>
+                <input type="number" id="dvis" inputmode="decimal" min="0" max="30" step="0.25" value="3" />
+                <span class="step-unit">SM</span>
+                <button type="button" class="step-up" aria-label="Increase">+</button>
+              </div>
             </div>
           </div>
         </div>
-        <div class="tool-visual">
-          <div class="calc-results" style="grid-template-columns:1fr 1fr">
-            <div class="result-tile" id="tile-req">
-              <span class="result-label">Required forecast</span>
-              <span class="result-value" id="req-val">600-2</span>
-              <span class="result-note" id="req-note">standard precision minima</span>
-            </div>
-            <div class="result-tile" id="tile-have">
-              <span class="result-label">Your forecast</span>
-              <span class="result-value" id="have-val">&ndash;</span>
-              <span class="result-note">ceiling-visibility</span>
+      </div>
+    </div>
+
+    <div class="calc-card tv" id="alternate-check">
+      <h2 style="margin-top:0">Step 2: Does your alternate qualify?</h2>
+      <div class="tv-grid">
+        <div class="tv-picture">
+          <div class="tool-visual">
+            <div class="calc-results" style="grid-template-columns:1fr 1fr">
+              <div class="result-tile" id="tile-req">
+                <span class="result-label">Required forecast</span>
+                <span class="result-value" id="req-val">600-2</span>
+                <span class="result-note" id="req-note">standard precision minima</span>
+              </div>
+              <div class="result-tile" id="tile-have">
+                <span class="result-label">Your forecast</span>
+                <span class="result-value" id="have-val">&ndash;</span>
+                <span class="result-note">ceiling-visibility</span>
+              </div>
             </div>
           </div>
           <div class="verdict-line v-dim" id="verdict2" aria-live="polite">Enter the alternate forecast.</div>
+        </div>
+        <div class="tv-entries">
+          <div class="tool-inputs">
+            <div class="calc-field field-stack">
+              <label for="atype">Best usable approach at the alternate</label>
+              <select id="atype">
+                <option value="precision" selected>Precision (ILS or equivalent)</option>
+                <option value="nonprecision">Non-precision only</option>
+                <option value="none">No instrument approach</option>
+              </select>
+              <p class="calc-hint">Standard minima apply only if the chart doesn't publish non-standard ones</p>
+            </div>
+            <div class="calc-field">
+              <label for="aceil">Forecast ceiling at alternate</label>
+              <div class="stepper" data-step="100">
+                <button type="button" class="step-dn" aria-label="Decrease">&#8722;</button>
+                <input type="number" id="aceil" inputmode="numeric" min="0" max="30000" step="100" value="800" />
+                <span class="step-unit">ft AGL</span>
+                <button type="button" class="step-up" aria-label="Increase">+</button>
+              </div>
+              <p class="calc-hint">Forecast for your ETA at the alternate</p>
+            </div>
+            <div class="calc-field">
+              <label for="avis">Forecast visibility at alternate</label>
+              <div class="stepper" data-step="0.25">
+                <button type="button" class="step-dn" aria-label="Decrease">&#8722;</button>
+                <input type="number" id="avis" inputmode="decimal" min="0" max="30" step="0.25" value="2" />
+                <span class="step-unit">SM</span>
+                <button type="button" class="step-up" aria-label="Increase">+</button>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
       <div class="tool-share">
@@ -344,6 +390,12 @@
 
   </div>
 
+  <aside class="tools-app-bar" aria-label="FlightDecide for iPhone and iPad" hidden>
+    <img class="tools-app-bar-icon" src="/assets/brand/apple-touch-icon.png" alt="" width="40" height="40" loading="lazy" decoding="async" />
+    <p class="tools-app-bar-text"><strong>Take the tools flying.</strong> <span class="tools-app-bar-long">Eleven calculators and a Classic E6-B, offline, in the FlightDecide app for iPhone and iPad.</span><span class="tools-app-bar-short">The app's tools work offline.</span></p>
+    <a class="tools-app-bar-cta" href="https://apps.apple.com/app/flightdecide/id6761793626?ct=website-tools-bar">Get the app</a>
+    <button type="button" class="tools-app-bar-close" aria-label="Hide this for two weeks">&times;</button>
+  </aside>
   <footer class="site-footer">
     <ul class="footer-links">
       <li><a href="/">Home</a></li>
