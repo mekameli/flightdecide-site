@@ -194,10 +194,8 @@
       <div class="tv-grid">
         <div class="tv-picture">
           <div class="tool-visual">
-            <svg id="dachart" viewBox="0 0 300 260" width="300" height="260" role="img" aria-label="Field elevation, pressure altitude, and density altitude compared as bars">
-              <line x1="40" y1="220" x2="285" y2="220" stroke="rgba(255,255,255,0.25)" stroke-width="1.5"/>
-              <g id="bars"></g>
-              <g id="barlabels" font-size="12" fill="#94A3B8" text-anchor="middle" font-weight="650"></g>
+            <svg id="dachart" viewBox="0 0 320 200" width="320" height="200" role="img" aria-label="Field elevation, pressure altitude and density altitude on one altitude scale">
+              <g id="ladder"></g>
             </svg>
           </div>
           <div class="calc-results" aria-live="polite">
@@ -211,7 +209,7 @@
               <span class="result-value" id="isa-val">&ndash;</span>
               <span class="result-note">standard temperature</span>
             </div>
-            <div class="result-tile result-blue" id="tile-da">
+            <div class="result-tile" id="tile-da">
               <span class="result-label">Density altitude</span>
               <span class="result-value" id="da-val">&ndash;</span>
               <span class="result-note">ft (use this for performance)</span>
@@ -399,10 +397,10 @@
 
   </div>
 
-  <aside class="tools-app-bar" aria-label="FlightDecide for iPhone and iPad" hidden>
+  <aside class="tools-app-bar" aria-label="Download FlightDecide on the App Store" hidden>
     <img class="tools-app-bar-icon" src="/assets/brand/apple-touch-icon.png" alt="" width="40" height="40" loading="lazy" decoding="async" />
-    <p class="tools-app-bar-text"><strong>Take the tools flying.</strong> <span class="tools-app-bar-long">Eleven calculators and a Classic E6-B, offline, in the FlightDecide app for iPhone and iPad.</span><span class="tools-app-bar-short">The app's tools work offline.</span></p>
-    <a class="tools-app-bar-cta" href="https://apps.apple.com/app/flightdecide/id6761793626?ct=website-tools-bar">Get the app</a>
+    <p class="tools-app-bar-text"><strong>Download the tools on your iPhone<span class="tools-app-bar-ipad"> or iPad</span>.</strong> <span class="tools-app-bar-long">Eleven calculators and a Classic E6-B, offline.</span><span class="tools-app-bar-short">They work offline.</span></p>
+    <a class="tools-app-bar-cta" href="https://apps.apple.com/app/flightdecide/id6761793626?ct=website-tools-bar"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="tools-app-bar-cta-long">Download on the App Store</span><span class="tools-app-bar-cta-short">App Store</span></a>
     <button type="button" class="tools-app-bar-close" aria-label="Hide this for two weeks">&times;</button>
   </aside>
   <footer class="site-footer">
@@ -495,29 +493,113 @@
         changed.forEach((id) => $(id).dispatchEvent(new Event('input', { bubbles: true })));
       });
 
-      function drawBars(elev, pa, da) {
-        const svg = { x0: 55, w: 58, gap: 26, base: 220, top: 30 };
-        const vals = [
-          { v: elev, label: 'Field', color: '#3B82F6' },
-          { v: pa, label: 'Pressure', color: '#94A3B8' },
-          { v: da, label: 'Density', color: da - elev >= 3000 ? '#EF4444' : da - elev >= 1500 ? '#EAB308' : '#22C55E' }
-        ];
-        const maxV = Math.max(2000, ...vals.map(b => b.v));
-        const minV = Math.min(0, ...vals.map(b => b.v));
-        const span = maxV - minV || 1;
-        let bars = '', labels = '';
-        vals.forEach(function (b, i) {
-          const x = svg.x0 + i * (svg.w + svg.gap);
-          const hpx = Math.max(4, (b.v - minV) / span * (svg.base - svg.top));
-          const y = svg.base - hpx;
-          bars += '<rect x="' + x + '" y="' + y.toFixed(1) + '" width="' + svg.w + '" height="' + hpx.toFixed(1) +
-                  '" rx="6" fill="' + b.color + '" fill-opacity="0.75"/>';
-          labels += '<text x="' + (x + svg.w / 2) + '" y="238">' + b.label + '</text>';
-          labels += '<text x="' + (x + svg.w / 2) + '" y="' + Math.max(20, y - 8).toFixed(1) +
-                    '" fill="#F0F0F5" font-size="13">' + Math.round(b.v).toLocaleString('en-US') + '</text>';
+      // The altitude ladder, as the app draws it (FD-1049): one thousand-foot scale carries the field elevation,
+      // the pressure altitude and the density altitude at their true heights. The stretch from the field to the
+      // density altitude is shaded and measured: the airplane performs as if the field sat at the top of that band
+      // (or, on a dense day, below it). Port of the app's DensityLadder and LadderLayout.
+      // Lines and band in the verdict colors; text in red uses the lighter red, which keeps 4.5:1 on the card.
+      const SEVERITY = { red: '#EF4444', amber: '#EAB308', green: '#22C55E' };
+      const SEVERITY_TEXT = { red: '#F87171', amber: '#EAB308', green: '#22C55E' };
+      // One minus sign throughout the chart, the typographic one the chip uses.
+      const fmtFt = (n) => Math.round(n).toLocaleString('en-US').replace('-', '\u2212');
+
+      // Label centres: level with each line, except that labels closer than `gap` fan out evenly around their
+      // lines (field and pressure altitude are often a foot apart), all between minY and maxY.
+      function spreadLabels(ideal, gap, minY, maxY) {
+        const order = ideal.map((v, i) => i).sort((p, q) => (ideal[p] - ideal[q]) || (p - q));
+        const groups = [], centres = [];
+        order.forEach(function (index) {
+          groups.push([index]);
+          centres.push(ideal[index]);
+          while (groups.length > 1) {
+            const last = groups.length - 1;
+            const aboveEnd = centres[last - 1] + (groups[last - 1].length - 1) * gap / 2;
+            const thisStart = centres[last] - (groups[last].length - 1) * gap / 2;
+            if (thisStart - aboveEnd >= gap) break;
+            const merged = groups[last - 1].concat(groups[last]);
+            groups.splice(last - 1, 2);
+            centres.splice(last - 1, 2);
+            groups.push(merged);
+            centres.push(merged.reduce((t, i) => t + ideal[i], 0) / merged.length);
+          }
         });
-        $('bars').innerHTML = bars;
-        $('barlabels').innerHTML = labels;
+        const placed = ideal.slice();
+        let nextTop = minY;
+        groups.forEach(function (group, g) {
+          const span = (group.length - 1) * gap;
+          const first = Math.max(Math.min(centres[g] - span / 2, maxY - span), nextTop);
+          group.forEach(function (index, k) { placed[index] = first + k * gap; });
+          nextTop = first + span + gap;
+        });
+        return placed;
+      }
+
+      function drawLadder(field, pressure, density, delta) {
+        const W = 320, H = 200, inset = 9, gap = 18;
+        // The axis leaves room for "\u221210,000" on its left (UX review D2).
+        const axisX = 56, labelX = W - 118, colEnd = labelX - 14, midX = (axisX + colEnd) / 2;
+        const level = delta >= 3000 ? 'red' : delta >= 1500 ? 'amber' : 'green';
+        const sev = SEVERITY[level], sevText = SEVERITY_TEXT[level];
+        // The scale holds every value with room above and below, on whole thousands, and is at least 4,000 ft
+        // tall, so a standard day still reads as a ladder rather than three stacked lines.
+        const low = Math.min(field, pressure, density), high = Math.max(field, pressure, density);
+        const margin = Math.max(600, (high - low) * 0.15);
+        let lower = Math.floor((low - margin) / 1000) * 1000;
+        let upper = Math.ceil((high + margin) / 1000) * 1000;
+        if (upper - lower < 4000) {
+          const middle = Math.round((low + high) / 2000) * 1000;
+          lower = Math.min(lower, middle - 2000);
+          upper = Math.max(upper, middle + 2000);
+        }
+        const top = inset, bottom = H - inset;
+        const y = (ft) => bottom - (ft - lower) / (upper - lower) * (bottom - top);
+        const parts = [];
+        // The axis, a tick every 1,000 ft (thinned to about a dozen), and every 2,000 ft a label and a faint guide.
+        parts.push('<line x1="' + axisX + '" y1="' + top + '" x2="' + axisX + '" y2="' + bottom + '" stroke="rgba(255,255,255,0.16)" stroke-width="1"/>');
+        if (Math.abs(lower) < 1e7 && Math.abs(upper) < 1e7) {
+          const step = Math.max(1000, Math.ceil((upper - lower) / 12 / 1000) * 1000);
+          for (let t = Math.ceil(lower / step) * step; t <= upper; t += step) {
+            const ty = y(t).toFixed(1);
+            const labelled = t % 2000 === 0;
+            parts.push('<line x1="' + (axisX - (labelled ? 7 : 4)) + '" y1="' + ty + '" x2="' + axisX + '" y2="' + ty + '" stroke="rgba(148,163,184,' + (labelled ? 0.7 : 0.4) + ')" stroke-width="1"/>');
+            if (labelled) {
+              parts.push('<line x1="' + axisX + '" y1="' + ty + '" x2="' + colEnd + '" y2="' + ty + '" stroke="rgba(255,255,255,0.07)" stroke-width="1"/>');
+              parts.push('<text x="' + (axisX - 10) + '" y="' + ty + '" dy="0.35em" text-anchor="end" font-size="11" fill="#8494AB">' + fmtFt(t) + '</text>');
+            }
+          }
+        }
+        // Density, pressure, field: also the label order, top to bottom, when two heights tie.
+        const markers = [
+          { name: 'Density', ft: density, color: sev, value: sevText, width: 3, dash: '' },
+          { name: 'Pressure', ft: pressure, color: '#94A3B8', value: '#F0F0F5', width: 2, dash: '5 3' },
+          { name: 'Field', ft: field, color: '#3B82F6', value: '#F0F0F5', width: 3, dash: '' }
+        ];
+        const lineY = markers.map((m) => y(m.ft));
+        const labelY = spreadLabels(lineY, gap, gap / 2, H - gap / 2);
+        const dY = lineY[0], fY = lineY[2];
+        parts.push('<rect x="' + axisX + '" y="' + Math.min(dY, fY).toFixed(1) + '" width="' + (colEnd - axisX) + '" height="' + Math.abs(fY - dY).toFixed(1) + '" fill="' + sev + '" fill-opacity="0.16"/>');
+        // Pressure first, so the field line covers it on a standard day; density on top.
+        [1, 2, 0].forEach(function (i) {
+          const m = markers[i], ly = lineY[i].toFixed(1), lab = labelY[i].toFixed(1);
+          parts.push('<line x1="' + axisX + '" y1="' + ly + '" x2="' + colEnd + '" y2="' + ly + '" stroke="' + m.color + '" stroke-width="' + m.width + '" stroke-linecap="round"' + (m.dash ? ' stroke-dasharray="' + m.dash + '"' : '') + '/>');
+          parts.push('<polyline points="' + colEnd + ',' + ly + ' ' + (colEnd + 3) + ',' + ly + ' ' + (labelX - 7) + ',' + lab + ' ' + (labelX - 4) + ',' + lab + '" fill="none" stroke="' + m.color + '" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>');
+          parts.push('<circle cx="' + axisX + '" cy="' + ly + '" r="4.5" fill="' + m.color + '" stroke="#18203A" stroke-width="1.5"/>');
+        });
+        // The rise from the field to the density altitude: an arrow when the band has room, and the chip.
+        if (Math.abs(dY - fY) > gap * 2) {
+          const dir = dY < fY ? 1 : -1;
+          parts.push('<line x1="' + midX + '" y1="' + fY.toFixed(1) + '" x2="' + midX + '" y2="' + (dY + dir * 1.5).toFixed(1) + '" stroke="' + sev + '" stroke-width="1.5" stroke-linecap="round"/>');
+          parts.push('<polyline points="' + (midX - 4) + ',' + (dY + dir * 6).toFixed(1) + ' ' + midX + ',' + (dY + dir * 1.5).toFixed(1) + ' ' + (midX + 4) + ',' + (dY + dir * 6).toFixed(1) + '" fill="none" stroke="' + sev + '" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>');
+        }
+        const chip = (delta >= 0 ? '+' : '\u2212') + fmtFt(Math.abs(delta)) + ' ft';
+        const cw = chip.length * 7.2 + 16, cy = (fY + dY) / 2;
+        parts.push('<rect x="' + (midX - cw / 2).toFixed(1) + '" y="' + (cy - 10).toFixed(1) + '" width="' + cw.toFixed(1) + '" height="20" rx="10" fill="#18203A"/>');
+        parts.push('<rect x="' + (midX - cw / 2).toFixed(1) + '" y="' + (cy - 10).toFixed(1) + '" width="' + cw.toFixed(1) + '" height="20" rx="10" fill="' + sev + '" fill-opacity="0.16" stroke="' + sev + '" stroke-opacity="0.6"/>');
+        parts.push('<text x="' + midX + '" y="' + cy.toFixed(1) + '" dy="0.35em" text-anchor="middle" font-size="12" font-weight="700" fill="' + sevText + '">' + chip + '</text>');
+        markers.forEach(function (m, i) {
+          parts.push('<text x="' + labelX + '" y="' + labelY[i].toFixed(1) + '" dy="0.35em" font-size="12"><tspan fill="#94A3B8">' + m.name + ' </tspan><tspan fill="' + m.value + '" font-weight="650">' + fmtFt(m.ft) + ' ft</tspan></text>');
+        });
+        $('ladder').innerHTML = parts.join('');
       }
 
       function compute() {
@@ -531,8 +613,7 @@
           $('tile-perf').className = 'result-tile';
           $('tile-cloud').style.display = 'none';
           $('humid-note').textContent = '';
-          $('bars').innerHTML = '';
-          $('barlabels').innerHTML = '';
+          $('ladder').innerHTML = '';
           const v0 = $('verdict');
           v0.className = 'verdict-line v-dim';
           v0.textContent = 'Enter conditions to see the picture.';
@@ -557,7 +638,7 @@
         $('isa-val').textContent = (isaShow >= 0 ? '+' : '\u2212') + Math.abs(isaShow).toFixed(1) + ' \u00B0C';
         $('da-val').textContent = fmt(da);
 
-        drawBars(elev, pa, da);
+        drawLadder(elev, pa, da, delta);
 
         const v = $('verdict');
         const perfTile = $('tile-perf');
