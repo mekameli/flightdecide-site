@@ -4,8 +4,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>FlightDecide Magazine, for Pilots</title>
-  <meta name="description" content="Membership brings every issue of FlightDecide Magazine, plus a one-page lesson sheet for every new lesson." />
+  <title>FlightDecide Magazine: A Flight Training Magazine for Pilots</title>
+  <meta name="description" content="A PDF flight training magazine for pilots. Membership brings every issue of FlightDecide Magazine, plus a one-page lesson sheet for every new lesson." />
+  <meta name="robots" content="max-image-preview:large" />
   <link rel="canonical" href="https://flightdecide.com/magazine/" />
   <link rel="icon" href="/favicon.ico" sizes="any" />
   <link rel="icon" type="image/png" sizes="48x48" href="/assets/brand/favicon-48.png" />
@@ -14,17 +15,18 @@
   <link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="FlightDecide" />
-  <meta property="og:title" content="FlightDecide Magazine, for Pilots" />
+  <meta property="og:title" content="FlightDecide Magazine: A Flight Training Magazine for Pilots" />
   <meta property="og:description" content="Membership brings every issue of FlightDecide Magazine, plus a one-page lesson sheet for every new lesson." />
   <meta property="og:url" content="https://flightdecide.com/magazine/" />
-  <meta property="og:image" content="https://flightdecide.com/assets/brand/og-image.png" />
+  <meta property="og:image" content="https://flightdecide.com/assets/magazine/og-magazine.jpg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="FlightDecide: an advisory go/no-go second opinion for GA pilots" />
+  <meta property="og:image:alt" content="FlightDecide Magazine Issue 02, headlined Engine Fire, beside a one-page lesson sheet on magnetos" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="FlightDecide Magazine, for Pilots" />
+  <meta name="twitter:title" content="FlightDecide Magazine: A Flight Training Magazine for Pilots" />
   <meta name="twitter:description" content="Membership brings every issue of FlightDecide Magazine, plus a one-page lesson sheet for every new lesson." />
-  <meta name="twitter:image" content="https://flightdecide.com/assets/brand/og-image.png" />
+  <meta name="twitter:image" content="https://flightdecide.com/assets/magazine/og-magazine.jpg" />
+  <meta name="twitter:image:alt" content="FlightDecide Magazine Issue 02, headlined Engine Fire, beside a one-page lesson sheet on magnetos" />
   <link rel="stylesheet" href="/assets/pages.css" />
   <style>
     /* Only what this page does differently; everything else comes from
@@ -204,6 +206,24 @@
     .pages a:hover img { border-color: rgba(34,197,94,0.35); transform: translateY(-2px); }
     .pages span { color: var(--text-muted); display: block; font-size: 14px; line-height: 1.4; margin-top: 8px; }
 
+    /* EVERY TOPIC SO FAR: one card per issue, each topic linked to our free
+       explainer on it, rendered from site/data/magazine.json. Rows are
+       whole-width links at least 44px tall. */
+    .topics { display: grid; gap: 20px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .topic-card { background: var(--bg-card); border-radius: 16px; border: 1px solid var(--border); padding: 22px 24px; }
+    .topic-card h3 { font-size: 19px; margin-bottom: 2px; }
+    .topic-meta { color: var(--text-muted); display: block; font-size: 14px; margin-bottom: 8px; }
+    .topic-list { list-style: none; margin: 0; padding: 0; }
+    .topic-list li { border-bottom: 1px solid var(--border); }
+    .topic-list a { color: var(--text); display: block; font-size: 15px; line-height: 1.45; padding: 12px 28px 12px 0; position: relative; text-decoration: none; }
+    .topic-list .topic-cover { padding-top: 12px; }
+    .topic-list .topic-cover a { padding-top: 0; }
+    .topic-list a::after { border-right: 2px solid var(--text-muted); border-top: 2px solid var(--text-muted); content: ""; height: 7px; position: absolute; right: 8px; top: 50%; transform: translateY(-50%) rotate(45deg); width: 7px; }
+    .topic-list a:hover { color: var(--link-hover); text-decoration: underline; text-decoration-color: currentColor; }
+    .topic-list a:hover::after { border-color: currentColor; }
+    .topic-tag { color: var(--accent-green); display: block; font-size: 11px; font-weight: 800; letter-spacing: 1.5px; line-height: 1.4; margin-bottom: 2px; text-transform: uppercase; }
+    .topic-hits { font-size: 15px; line-height: 1.8; margin-top: 14px; }
+
     /* PLAIN TERMS AND QUESTIONS */
     .rules { display: flex; flex-direction: column; gap: 10px; list-style: none; margin: 0; padding: 0; }
     .rules li { background: var(--bg-card); border-radius: 14px; border: 1px solid var(--border); color: var(--text-muted); font-size: 16px; line-height: 1.65; padding: 16px 22px; }
@@ -239,6 +259,7 @@
     @media (max-width: 760px) {
       .pages { grid-template-columns: repeat(2, 1fr); }
       .faq { grid-template-columns: 1fr; }
+      .topics { gap: 14px; grid-template-columns: minmax(0, 1fr); }
       .halves { gap: 14px; grid-template-columns: minmax(0, 1fr); }
       /* Stacked, the two pages would grow taller than the three sheets. */
       .prev-mag { max-width: 440px; }
@@ -283,6 +304,7 @@
       .issue-title { align-self: center; }
       .issue-name { font-size: 19px; }
       .issue .contents { margin: 14px 0 16px; }
+      .topic-card { padding: 18px 16px; }
       .rules li { padding: 14px 18px; }
       .cta-band { padding: 26px 20px; }
     }
@@ -303,25 +325,454 @@
       .prev a:hover, .pages a:hover img, a.issue-cover:hover, .cta:hover svg, .member-btn:hover svg { transform: none; }
     }
   </style>
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    "itemListElement": [
-      {
-        "@type": "ListItem",
-        "position": 1,
-        "name": "Home",
-        "item": "https://flightdecide.com/"
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@id": "https://flightdecide.com/magazine/#webpage",
+      "@type": "WebPage",
+      "about": {
+        "@id": "https://flightdecide.com/magazine/#magazine"
       },
-      {
-        "@type": "ListItem",
-        "position": 2,
-        "name": "Magazine",
-        "item": "https://flightdecide.com/magazine/"
-      }
-    ]
-  }
+      "breadcrumb": {
+        "@id": "https://flightdecide.com/magazine/#breadcrumb"
+      },
+      "description": "A PDF flight training magazine for pilots. Membership brings every issue of FlightDecide Magazine, plus a one-page lesson sheet for every new lesson.",
+      "inLanguage": "en-US",
+      "isPartOf": {
+        "@id": "https://flightdecide.com/#website"
+      },
+      "mainEntity": {
+        "@id": "https://flightdecide.com/magazine/#magazine"
+      },
+      "name": "FlightDecide Magazine: A Flight Training Magazine for Pilots",
+      "primaryImageOfPage": {
+        "@type": "ImageObject",
+        "caption": "Cover of FlightDecide Magazine Issue 02, December 2026, headlined Engine Fire",
+        "height": 900,
+        "url": "https://flightdecide.com/assets/magazine/issue-02-cover.jpg",
+        "width": 720
+      },
+      "publisher": {
+        "@id": "https://flightdecide.com/#organization"
+      },
+      "url": "https://flightdecide.com/magazine/"
+    },
+    {
+      "@id": "https://flightdecide.com/magazine/#breadcrumb",
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "item": "https://flightdecide.com/",
+          "name": "Home",
+          "position": 1
+        },
+        {
+          "@type": "ListItem",
+          "item": "https://flightdecide.com/magazine/",
+          "name": "Magazine",
+          "position": 2
+        }
+      ]
+    },
+    {
+      "@id": "https://flightdecide.com/#organization",
+      "@type": "Organization",
+      "email": "support@flightdecide.com",
+      "logo": "https://flightdecide.com/assets/brand/icon-512.png",
+      "name": "FlightDecide",
+      "sameAs": [
+        "https://apps.apple.com/app/flightdecide/id6761793626",
+        "https://www.instagram.com/flightdecide/",
+        "https://www.facebook.com/flightdecide",
+        "https://www.youtube.com/@FlightDecide"
+      ],
+      "url": "https://flightdecide.com"
+    },
+    {
+      "@id": "https://flightdecide.com/#website",
+      "@type": "WebSite",
+      "name": "FlightDecide",
+      "publisher": {
+        "@id": "https://flightdecide.com/#organization"
+      },
+      "url": "https://flightdecide.com"
+    },
+    {
+      "@id": "https://flightdecide.com/magazine/#magazine",
+      "@type": "Periodical",
+      "about": [
+        {
+          "@type": "Thing",
+          "name": "Flight training"
+        },
+        {
+          "@type": "Thing",
+          "name": "Aircraft systems"
+        },
+        {
+          "@type": "Thing",
+          "name": "Aerodynamics"
+        },
+        {
+          "@type": "Thing",
+          "name": "Emergency procedures"
+        },
+        {
+          "@type": "Thing",
+          "name": "Aviation weather"
+        }
+      ],
+      "audience": {
+        "@type": "Audience",
+        "audienceType": "Pilots, from student to commercial"
+      },
+      "description": "FlightDecide Magazine is a PDF flight training magazine for pilots, from student to commercial. Each issue takes five of our most-watched lessons and gives each a feature and a deep-dive page, then adds shorter lessons, quick hits, Hangar talk and an eight-question quiz. Every lesson is checked against the FAA handbooks.",
+      "genre": "Flight training",
+      "hasPart": [
+        {
+          "@id": "https://flightdecide.com/magazine/#issue-02"
+        },
+        {
+          "@id": "https://flightdecide.com/magazine/#issue-01"
+        }
+      ],
+      "image": "https://flightdecide.com/assets/magazine/issue-02-cover.jpg",
+      "inLanguage": "en-US",
+      "isAccessibleForFree": false,
+      "name": "FlightDecide Magazine",
+      "offers": [
+        {
+          "@type": "Offer",
+          "availability": "https://schema.org/InStock",
+          "description": "Every issue of FlightDecide Magazine, plus a one-page lesson sheet for every new lesson.",
+          "name": "Monthly membership",
+          "price": "1.99",
+          "priceCurrency": "USD",
+          "priceSpecification": {
+            "@type": "UnitPriceSpecification",
+            "billingDuration": "P1M",
+            "price": "1.99",
+            "priceCurrency": "USD",
+            "referenceQuantity": {
+              "@type": "QuantitativeValue",
+              "unitCode": "MON",
+              "value": 1
+            }
+          },
+          "url": "https://flightdecide-shop.fourthwall.com/supporters/pricing"
+        },
+        {
+          "@type": "Offer",
+          "availability": "https://schema.org/InStock",
+          "description": "Every issue of FlightDecide Magazine, plus a one-page lesson sheet for every new lesson.",
+          "name": "Yearly membership",
+          "price": "19.82",
+          "priceCurrency": "USD",
+          "priceSpecification": {
+            "@type": "UnitPriceSpecification",
+            "billingDuration": "P1Y",
+            "price": "19.82",
+            "priceCurrency": "USD",
+            "referenceQuantity": {
+              "@type": "QuantitativeValue",
+              "unitCode": "ANN",
+              "value": 1
+            }
+          },
+          "url": "https://flightdecide-shop.fourthwall.com/supporters/pricing"
+        }
+      ],
+      "publisher": {
+        "@id": "https://flightdecide.com/#organization"
+      },
+      "startDate": "2026-11-14",
+      "url": "https://flightdecide.com/magazine/"
+    },
+    {
+      "@id": "https://flightdecide.com/magazine/#issue-02",
+      "@type": "PublicationIssue",
+      "about": [
+        {
+          "@type": "Thing",
+          "name": "Engine fire emergency descent"
+        },
+        {
+          "@type": "Thing",
+          "name": "Low oil pressure"
+        },
+        {
+          "@type": "Thing",
+          "name": "Fuel starvation"
+        },
+        {
+          "@type": "Thing",
+          "name": "Gyroscopic flight instruments"
+        },
+        {
+          "@type": "Thing",
+          "name": "Minimum control speed (VMC)"
+        },
+        {
+          "@type": "Thing",
+          "name": "Departure stall"
+        },
+        {
+          "@type": "Thing",
+          "name": "Parasite drag"
+        },
+        {
+          "@type": "Thing",
+          "name": "Crosswind landing"
+        },
+        {
+          "@type": "Thing",
+          "name": "Go-around"
+        }
+      ],
+      "datePublished": "2026-12-02",
+      "description": "Issue 02 (December 2026), released December 2, 2026, 25 pages as a PDF. Cover story: The emergency descent for an engine fire in a 172.",
+      "image": "https://flightdecide.com/assets/magazine/issue-02-cover.jpg",
+      "inLanguage": "en-US",
+      "isAccessibleForFree": false,
+      "isBasedOn": [
+        "https://flightdecide.com/explainers/emergency-descent-for-an-engine-fire-in-a-172/",
+        "https://flightdecide.com/explainers/inside-the-172-engine-and-what-low-oil-pressure-means/",
+        "https://flightdecide.com/explainers/how-full-fuel-tanks-can-still-starve-the-engine/",
+        "https://flightdecide.com/explainers/how-gyro-instruments-work/",
+        "https://flightdecide.com/explainers/vmc-and-the-engine-out-roll-in-a-twin/",
+        "https://flightdecide.com/explainers/departure-stall-the-wing-drop-and-the-aileron-trap/",
+        "https://flightdecide.com/explainers/what-is-parasite-drag/",
+        "https://flightdecide.com/explainers/crosswind-landing-from-final-to-the-rollout/",
+        "https://flightdecide.com/explainers/go-around-power-first-flaps-in-stages/",
+        "https://flightdecide.com/explainers/leans-why-a-slow-bank-feels-level/",
+        "https://flightdecide.com/explainers/what-are-left-turning-tendencies/",
+        "https://flightdecide.com/explainers/how-low-pressure-and-cold-air-fool-your-altimeter/",
+        "https://flightdecide.com/explainers/holding-patterns-why-they-exist-and-how-to-enter-one/"
+      ],
+      "isPartOf": {
+        "@id": "https://flightdecide.com/magazine/#magazine"
+      },
+      "issueNumber": 2,
+      "name": "FlightDecide Magazine, Issue 02",
+      "url": "https://flightdecide.com/magazine/#issue-02"
+    },
+    {
+      "@id": "https://flightdecide.com/magazine/#issue-01",
+      "@type": "PublicationIssue",
+      "about": [
+        {
+          "@type": "Thing",
+          "name": "Coffin corner"
+        },
+        {
+          "@type": "Thing",
+          "name": "Stall warning horn"
+        },
+        {
+          "@type": "Thing",
+          "name": "Critical engine"
+        },
+        {
+          "@type": "Thing",
+          "name": "Carburetor icing"
+        },
+        {
+          "@type": "Thing",
+          "name": "Impossible turn"
+        },
+        {
+          "@type": "Thing",
+          "name": "Aircraft magnetos"
+        },
+        {
+          "@type": "Thing",
+          "name": "Constant-speed propeller"
+        },
+        {
+          "@type": "Thing",
+          "name": "Tailplane icing stall"
+        },
+        {
+          "@type": "Thing",
+          "name": "Spin"
+        },
+        {
+          "@type": "Thing",
+          "name": "Thunderstorm life cycle"
+        },
+        {
+          "@type": "Thing",
+          "name": "Microburst"
+        }
+      ],
+      "datePublished": "2026-11-14",
+      "description": "Issue 01 (December 2026), released November 14, 2026, 21 pages as a PDF. Cover story: How ice closes the coffin corner.",
+      "image": "https://flightdecide.com/assets/magazine/issue-01-cover.jpg",
+      "inLanguage": "en-US",
+      "isAccessibleForFree": false,
+      "isBasedOn": [
+        "https://flightdecide.com/explainers/how-ice-closes-the-coffin-corner/",
+        "https://flightdecide.com/explainers/how-the-stall-horn-works/",
+        "https://flightdecide.com/explainers/what-makes-the-left-engine-critical/",
+        "https://flightdecide.com/explainers/carburettor-ice-on-a-warm-day/",
+        "https://flightdecide.com/explainers/impossible-turn-after-an-engine-failure/",
+        "https://flightdecide.com/explainers/how-magnetos-work/",
+        "https://flightdecide.com/explainers/how-a-constant-speed-propeller-holds-its-rpm/",
+        "https://flightdecide.com/explainers/how-full-flaps-can-stall-an-iced-tail/",
+        "https://flightdecide.com/explainers/stall-that-turns-into-a-spin/",
+        "https://flightdecide.com/explainers/thunderstorm-life-cycle-explained/",
+        "https://flightdecide.com/explainers/microburst-on-final/",
+        "https://flightdecide.com/explainers/what-causes-induced-drag/",
+        "https://flightdecide.com/explainers/which-way-the-trim-tab-moves/",
+        "https://flightdecide.com/explainers/how-the-pitot-tube-works/",
+        "https://flightdecide.com/explainers/magnetic-compass-errors/"
+      ],
+      "isPartOf": {
+        "@id": "https://flightdecide.com/magazine/#magazine"
+      },
+      "issueNumber": 1,
+      "name": "FlightDecide Magazine, Issue 01",
+      "offers": {
+        "@type": "Offer",
+        "availability": "https://schema.org/InStock",
+        "name": "FlightDecide Magazine, Issue 01 (PDF)",
+        "price": "2.99",
+        "priceCurrency": "USD",
+        "url": "https://flightdecide-shop.fourthwall.com/products/issue-01-december-2026"
+      },
+      "url": "https://flightdecide.com/magazine/#issue-01"
+    },
+    {
+      "@id": "https://flightdecide.com/magazine/#faq",
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "A PDF flight training magazine for pilots, from student to commercial, made by the team behind the FlightDecide app and our free explainers. Each issue takes five of our most-watched lessons and gives each a feature and a deep-dive page, then adds shorter lessons, quick hits, Hangar talk and an eight-question quiz."
+          },
+          "name": "What is FlightDecide Magazine?"
+        },
+        {
+          "@type": "Question",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. The FlightDecide app is our flight decision tool on the App Store. FlightDecide Magazine is a separate PDF magazine from the same team, sold through our own shop."
+          },
+          "name": "Is this the FlightDecide app?"
+        },
+        {
+          "@type": "Question",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Aircraft systems, aerodynamics, emergencies, weather and landings. Most lessons are set in trainers like the Cessna 172, and each issue so far has one twin-engine lesson. Issue 02\u0027s cover story is the emergency descent for an engine fire; Issue 01\u0027s is the coffin corner, where a jet\u0027s low and high speed limits meet at altitude. \u003ca href=\"https://flightdecide.com/magazine/#topics\"\u003eEvery topic so far\u003c/a\u003e lists the rest."
+          },
+          "name": "What topics does it cover?"
+        },
+        {
+          "@type": "Question",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Every issue of FlightDecide Magazine, plus a one-page lesson sheet for every new lesson. New issues arrive the day they\u0027re out, and every back issue and every sheet so far stay open to you while you\u0027re a member."
+          },
+          "name": "What do I get as a member?"
+        },
+        {
+          "@type": "Question",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Membership is US$1.99 a month or US$19.82 a year. A single issue is US$2.99, a PDF to keep. Tax or VAT is added at checkout where it applies, and you can get a full refund within 30 days."
+          },
+          "name": "How much is it?"
+        },
+        {
+          "@type": "Question",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "A one-page summary of each new lesson, to print or keep on your tablet. Our lessons are the short reels we post, each with an explainer on our site. Each new lesson\u0027s sheet goes up in the members area of our shop as a PDF that prints on US Letter."
+          },
+          "name": "What are lesson sheets?"
+        },
+        {
+          "@type": "Question",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. A single issue is the PDF on its own, US$2.99 each. Lesson sheets come with membership."
+          },
+          "name": "Does a single issue come with lesson sheets?"
+        },
+        {
+          "@type": "Question",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "A PDF of 20 to 25 pages. Issue 02 has 25 pages and is about 6 MB; Issue 01 has 21 pages. The pages are 8 by 10 inches: easy to read on a tablet, and they print on US Letter. On a phone, zoom in to read."
+          },
+          "name": "What is an issue like?"
+        },
+        {
+          "@type": "Question",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "On release day the new issue is posted in the members area of our shop with the PDF attached, and members get a notice that it is up. To read it, \u003ca href=\"https://flightdecide-shop.fourthwall.com/supporters/sign_in?utm_source=flightdecide.com\u0026amp;utm_medium=website\u0026amp;utm_campaign=magazine-member-signin\"\u003esign in on our shop\u003c/a\u003e."
+          },
+          "name": "How do members get each issue?"
+        },
+        {
+          "@type": "Question",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "When each issue is ready, not on a fixed date. Lesson sheets don\u0027t wait for an issue: each new lesson brings its own sheet."
+          },
+          "name": "When do new issues come out?"
+        },
+        {
+          "@type": "Question",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The members area closes at the end of your current month or year. PDFs you already downloaded are yours to keep."
+          },
+          "name": "What happens if I cancel?"
+        },
+        {
+          "@type": "Question",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Partly, and we say so. Each feature starts from one of our lessons and its explainer, then gets more pages, charts and photos."
+          },
+          "name": "Is it the same as your explainers?"
+        },
+        {
+          "@type": "Question",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Each copy is for the person who bought it. Run a flight school or a club? \u003ca href=\"mailto:support@flightdecide.com?subject=Magazine%20license%20for%20a%20school\"\u003eEmail us\u003c/a\u003e about a license for your students."
+          },
+          "name": "Can I share it?"
+        },
+        {
+          "@type": "Question",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. It is for learning and review. Your aircraft\u0027s handbook and your instructor come first."
+          },
+          "name": "Does it replace my training?"
+        },
+        {
+          "@type": "Question",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Email \u003ca href=\"mailto:support@flightdecide.com?subject=Magazine%20question\"\u003esupport@flightdecide.com\u003c/a\u003e and a person from the FlightDecide team will answer."
+          },
+          "name": "Anything else?"
+        }
+      ]
+    }
+  ]
+}
   </script>
 <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "052aa7e70649434e9da87205a8d1898e"}'></script>
 <script defer src="/assets/meta-pixel.js"></script>
@@ -367,7 +818,7 @@
       <div class="pb-info">
         <div class="pb-head">
           <h1>FlightDecide Magazine</h1>
-          <p class="pb-tagline">For pilots, from student to commercial</p>
+          <p class="pb-tagline">A flight training magazine for pilots, from student to commercial</p>
           <p class="pb-issue"><span>Issue 02 &middot; December 2026</span><span class="sep"> &middot; </span><span>25 pages &middot; PDF</span></p>
         </div>
         <div class="pb-desc">
@@ -469,7 +920,7 @@
       <p class="sect-sub">Look inside each issue, then buy just the ones you want. Each is a PDF to keep, and members get them all. Open a page to see it full size.</p>
       <article class="issue" id="issue-02" aria-labelledby="issue-02-h">
         <div class="issue-head">
-          <a class="issue-cover" href="/assets/magazine/issue-02-cover.jpg"><img src="/assets/magazine/issue-02-cover.jpg" alt="Cover of Issue 02, headlined Engine Fire" width="720" height="900" loading="lazy"></a>
+          <a class="issue-cover" href="/assets/magazine/issue-02-cover.jpg"><img src="/assets/magazine/issue-02-cover.jpg" alt="Cover of FlightDecide Magazine Issue 02, December 2026, headlined Engine Fire" width="720" height="900" loading="lazy"></a>
           <div class="issue-title">
             <span class="issue-tag">Latest</span>
             <h3 class="issue-name" id="issue-02-h">Issue 02 &middot; <span class="nowrap">December 2026</span></h3>
@@ -495,7 +946,7 @@
       </article>
       <article class="issue" id="issue-01" aria-labelledby="issue-01-h">
         <div class="issue-head">
-          <a class="issue-cover" href="/assets/magazine/issue-01-cover.jpg"><img src="/assets/magazine/issue-01-cover.jpg" alt="Cover of Issue 01, headlined The Coffin Corner" width="720" height="900" loading="lazy"></a>
+          <a class="issue-cover" href="/assets/magazine/issue-01-cover.jpg"><img src="/assets/magazine/issue-01-cover.jpg" alt="Cover of FlightDecide Magazine Issue 01, December 2026, headlined The Coffin Corner" width="720" height="900" loading="lazy"></a>
           <div class="issue-title">
             <h3 class="issue-name" id="issue-01-h">Issue 01 &middot; <span class="nowrap">December 2026</span></h3>
             <p class="issue-meta">21 pages &middot; PDF</p>
@@ -521,7 +972,50 @@
     </div>
   </section>
 
-  <section class="sect" aria-labelledby="terms-h">
+  <section class="sect" id="topics" aria-labelledby="topics-h">
+    <div class="wrap">
+      <h2 id="topics-h">Every topic so far</h2>
+      <p class="sect-sub">Each topic below links to our free explainer on it: the short version, to read before you buy.</p>
+      <div class="topics">
+        <div class="topic-card">
+          <h3>Issue 02</h3>
+          <span class="topic-meta">December 2026 &middot; 25 pages</span>
+          <ul class="topic-list">
+            <li class="topic-cover"><span class="topic-tag">Cover story</span> <a href="/explainers/emergency-descent-for-an-engine-fire-in-a-172/">The emergency descent for an engine fire in a 172</a></li>
+            <li><a href="/explainers/inside-the-172-engine-and-what-low-oil-pressure-means/">Inside the 172 engine and what low oil pressure means</a></li>
+            <li><a href="/explainers/how-full-fuel-tanks-can-still-starve-the-engine/">How full fuel tanks can still starve the engine</a></li>
+            <li><a href="/explainers/how-gyro-instruments-work/">How gyro instruments work, and which to trust when the suction drops</a></li>
+            <li><a href="/explainers/vmc-and-the-engine-out-roll-in-a-twin/">VMC and the engine-out roll in a twin</a></li>
+            <li><a href="/explainers/departure-stall-the-wing-drop-and-the-aileron-trap/">Departure stall: the wing drop and the aileron trap</a></li>
+            <li><a href="/explainers/what-is-parasite-drag/">What is parasite drag?</a></li>
+            <li><a href="/explainers/crosswind-landing-from-final-to-the-rollout/">Crosswind landing from final to the rollout</a></li>
+            <li><a href="/explainers/go-around-power-first-flaps-in-stages/">Go-around: power first, flaps in stages</a></li>
+          </ul>
+          <p class="topic-hits"><strong>Quick hits:</strong> <a class="nowrap" href="/explainers/leans-why-a-slow-bank-feels-level/">the leans</a>, <a class="nowrap" href="/explainers/what-are-left-turning-tendencies/">left-turning tendencies</a>, <a class="nowrap" href="/explainers/how-low-pressure-and-cold-air-fool-your-altimeter/">altimeter errors in a low</a> and <a class="nowrap" href="/explainers/holding-patterns-why-they-exist-and-how-to-enter-one/">holding pattern entries</a>.</p>
+        </div>
+        <div class="topic-card">
+          <h3>Issue 01</h3>
+          <span class="topic-meta">December 2026 &middot; 21 pages</span>
+          <ul class="topic-list">
+            <li class="topic-cover"><span class="topic-tag">Cover story</span> <a href="/explainers/how-ice-closes-the-coffin-corner/">How ice closes the coffin corner</a></li>
+            <li><a href="/explainers/how-the-stall-horn-works/">How the stall horn works</a></li>
+            <li><a href="/explainers/what-makes-the-left-engine-critical/">What makes the left engine critical</a></li>
+            <li><a href="/explainers/carburettor-ice-on-a-warm-day/">Carburetor ice on a warm day</a></li>
+            <li><a href="/explainers/impossible-turn-after-an-engine-failure/">The impossible turn after an engine failure</a></li>
+            <li><a href="/explainers/how-magnetos-work/">How magnetos work</a></li>
+            <li><a href="/explainers/how-a-constant-speed-propeller-holds-its-rpm/">How a constant-speed propeller holds its RPM</a></li>
+            <li><a href="/explainers/how-full-flaps-can-stall-an-iced-tail/">How full flaps can stall an iced tail</a></li>
+            <li><a href="/explainers/stall-that-turns-into-a-spin/">The stall that turns into a spin</a></li>
+            <li><a href="/explainers/thunderstorm-life-cycle-explained/">The thunderstorm life cycle</a></li>
+            <li><a href="/explainers/microburst-on-final/">A microburst on final</a></li>
+          </ul>
+          <p class="topic-hits"><strong>Quick hits:</strong> <a class="nowrap" href="/explainers/what-causes-induced-drag/">induced drag</a>, <a class="nowrap" href="/explainers/which-way-the-trim-tab-moves/">the trim tab</a>, <a class="nowrap" href="/explainers/how-the-pitot-tube-works/">a bug in the pitot tube</a> and <a class="nowrap" href="/explainers/magnetic-compass-errors/">compass errors</a>.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sect tint" aria-labelledby="terms-h">
     <div class="wrap">
       <span class="section-label">Our promise</span>
       <h2 id="terms-h">Plain terms</h2>
@@ -538,18 +1032,30 @@
     </div>
   </section>
 
-  <section class="sect" aria-labelledby="faq-h">
+  <section class="sect" id="faq" aria-labelledby="faq-h">
     <div class="wrap">
       <span class="section-label">Questions</span>
       <h2 id="faq-h">Before you buy</h2>
       <div class="faq">
         <div>
+          <h3>What is FlightDecide Magazine?</h3>
+          <p>A PDF flight training magazine for pilots, from student to commercial, made by the team behind the FlightDecide app and our free explainers. Each issue takes five of our most-watched lessons and gives each a feature and a deep-dive page, then adds shorter lessons, quick hits, Hangar talk and an eight-question quiz.</p>
+        </div>
+        <div>
           <h3>Is this the FlightDecide app?</h3>
           <p>No. The FlightDecide app is our flight decision tool on the App Store. FlightDecide Magazine is a separate PDF magazine from the same team, sold through our own shop.</p>
         </div>
         <div>
+          <h3>What topics does it cover?</h3>
+          <p>Aircraft systems, aerodynamics, emergencies, weather and landings. Most lessons are set in trainers like the Cessna 172, and each issue so far has one twin-engine lesson. Issue&nbsp;02's cover story is the emergency descent for an engine fire; Issue&nbsp;01's is the coffin corner, where a jet's low and high speed limits meet at altitude. <a href="#topics">Every topic so far</a> lists the rest.</p>
+        </div>
+        <div>
           <h3>What do I get as a member?</h3>
           <p>Every issue of FlightDecide Magazine, plus a <span class="nowrap">one-page</span> lesson sheet for every new lesson. New issues arrive the day they're out, and every back issue and every sheet so far stay open to you while you're a&nbsp;member.</p>
+        </div>
+        <div>
+          <h3>How much is it?</h3>
+          <p>Membership is US$1.99 a month or US$19.82 a year. A single issue is US$2.99, a PDF to keep. Tax or VAT is added at checkout where it applies, and you can get a full refund within 30 days.</p>
         </div>
         <div>
           <h3>What are lesson sheets?</h3>
