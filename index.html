@@ -1310,6 +1310,12 @@
       margin-top: 8px;
     }
 
+    /* FD-1087: who the free month is for, beside the chip. On a narrow card it
+       drops under the chip whole, so the pill never wraps inside itself. */
+    .pricing-trial-row { margin-top: 8px; line-height: 2; }
+    .pricing-trial-row .pricing-trial { margin-top: 0; line-height: 1.6; }
+    .pricing-trial-who { font-size: 12px; color: var(--text-muted); white-space: nowrap; }
+
     /* What a plan leaves out, said plainly under its feature list. */
     .pricing-lacks {
       font-size: 13px;
@@ -1743,35 +1749,35 @@
             "name": "Free",
             "price": "0",
             "priceCurrency": "USD",
-            "description": "3 AI analyses in total and 1 flight monitor"
+            "description": "Live weather and any 3 lessons in the Learn tab, plus 3 AI analyses in total and 1 flight monitor for flights in the US and Canada"
           },
           {
             "@type": "Offer",
-            "name": "Tools",
+            "name": "Tools & Learn",
             "price": "2.99",
             "priceCurrency": "USD",
-            "description": "The Tools tab, a collection of aviation tools that works offline, per month; the first month is free"
+            "description": "Every aviation tool in the Tools tab, Classic and Visual, and every lesson in the Learn tab, billed monthly; the first month is free for new subscribers. It also brings the lesson sheets to print or keep and every issue of FlightDecide Magazine."
           },
           {
             "@type": "Offer",
-            "name": "Tools Annual",
+            "name": "Tools & Learn Annual",
             "price": "29.99",
             "priceCurrency": "USD",
-            "description": "The Tools tab, a collection of aviation tools that works offline, per year; the first month is free"
+            "description": "Every aviation tool in the Tools tab, Classic and Visual, and every lesson in the Learn tab, billed yearly; the first month is free for new subscribers. It also brings the lesson sheets to print or keep and every issue of FlightDecide Magazine."
           },
           {
             "@type": "Offer",
             "name": "Pro",
             "price": "4.99",
             "priceCurrency": "USD",
-            "description": "Unlimited AI analyses, up to 10 flight monitors, Fleet, and the Tools tab, per month"
+            "description": "Everything in Tools & Learn, plus unlimited AI analyses, up to 10 flight monitors and Fleet, billed monthly. The analyses and monitors cover flights in the US and Canada."
           },
           {
             "@type": "Offer",
             "name": "Pro Annual",
             "price": "44.99",
             "priceCurrency": "USD",
-            "description": "Unlimited AI analyses, up to 10 flight monitors, Fleet, and the Tools tab, per year"
+            "description": "Everything in Tools & Learn, plus unlimited AI analyses, up to 10 flight monitors and Fleet, billed yearly. The analyses and monitors cover flights in the US and Canada."
           }
         ]
       }
@@ -1932,7 +1938,7 @@
     <!-- MAGAZINE BAND -->
     <aside class="mag-band" aria-label="FlightDecide Magazine">
       <div class="mag-band-inner">
-        <p class="mag-band-text"><strong>New: FlightDecide Magazine.</strong> Every issue, plus a lesson sheet for every new lesson, from US$1.99&nbsp;a&nbsp;month.</p>
+        <p class="mag-band-text"><strong>New: FlightDecide Magazine.</strong> Every issue, plus a lesson sheet for every new lesson, from US$1.99&nbsp;a&nbsp;month. In the app, every issue comes with Tools&nbsp;&amp;&nbsp;Learn.</p>
         <a href="/magazine/" class="mag-band-link">
           See the magazine
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -2092,7 +2098,7 @@
               </svg>
             </div>
             <h3 class="feature-title">Aviation Tools, Classic and Visual</h3>
-            <p class="feature-desc">The Tools tab is a collection of aviation tools in two modes. Classic is a full flight computer: wind triangle and wind correction, heading and groundspeed, density altitude, true airspeed, fuel, timers, conversions, and weight and balance. Visual covers crosswind with a METAR reader, holding entries, descent and glide, and a trip planner. It all works offline. It comes with the Tools plan, first month free, or with Pro. Many of the same calculations run free in your browser at <a href="/tools/">flightdecide.com/tools</a>.</p>
+            <p class="feature-desc">The Tools tab is a collection of aviation tools in two modes. Classic is a full flight computer: wind triangle and wind correction, heading and groundspeed, density altitude, true airspeed, fuel, timers, conversions, and weight and balance. Visual covers crosswind with a METAR reader, holding entries, descent and glide, and a trip planner. It all works offline. It comes with Tools&nbsp;&amp;&nbsp;Learn (first month free for new subscribers), which also opens every lesson in the Learn tab, or with Pro. Many of the same calculations run free in your browser at <a href="/tools/">flightdecide.com/tools</a>.</p>
           </article>
 
         </div>
@@ -2368,7 +2374,7 @@
       <div class="section-inner">
         <span class="section-label reveal">Simple Pricing</span>
         <h2 id="pricing-heading" class="reveal">Try it on real flights first.<br/>Start free, upgrade when you're ready.</h2>
-        <p class="section-sub reveal">Your first three analyses are free. Unlimited on Pro.</p>
+        <p class="section-sub reveal">Your first three analyses and any three lessons are free. Unlimited analyses on Pro.</p>
         <p class="pricing-anchor reveal">ForeFlight's plain-English NOTAM AI moved to Premium on November 4, 2026, when its free trial ended. Premium runs $390 USD/yr, which is $130 USD/yr more than Essential (ForeFlight tier pricing checked July 2026). FlightDecide reads the weather, the NOTAMs, and your airplane's real numbers, checks them against your personal minimums, and gives you a straight go/no-go answer.</p>
 
         <div class="pricing-grid">
@@ -2380,26 +2386,29 @@
             <ul class="pricing-features">
               <li>3 analyses in total</li>
               <li>1 flight monitor</li>
+              <li>Any 3 lessons in the Learn tab</li>
               <li>Built-in aircraft library, plus your own aircraft profiles</li>
               <li>Live weather data</li>
               <li>GO / CAUTION / NO GO verdict</li>
               <li>8 category scoring</li>
             </ul>
-            <p class="pricing-lacks">Free doesn't include the Tools tab or Fleet, and its analyses stop after 3 in total.</p>
+            <p class="pricing-lacks">Free doesn't include the Tools tab, Fleet, or lessons past your first 3, and its analyses stop after 3 in total.</p>
             <a href="https://apps.apple.com/app/flightdecide/id6761793626?ct=website-home" class="pricing-btn pricing-btn-outline">Get Started</a>
           </div>
 
           <div class="pricing-card reveal">
-            <div class="pricing-tier">Tools</div>
+            <div class="pricing-tier">Tools&nbsp;&amp;&nbsp;Learn</div>
             <div class="pricing-price">$2.99 USD<span>/mo</span></div>
             <div class="pricing-annual">or <span class="nowrap">$29.99 USD/yr</span> (save 16%)</div>
-            <div class="pricing-trial">First month free</div>
-            <div class="pricing-desc">The app's Tools tab: a collection of aviation tools.</div>
+            <div class="pricing-trial-row"><span class="pricing-trial">First month free</span> <span class="pricing-trial-who">for new subscribers</span></div>
+            <div class="pricing-desc">Every tool and every lesson in the app.</div>
             <ul class="pricing-features">
               <li>Classic: a full flight computer</li>
               <li>Visual: crosswind with a METAR reader, holding entries, descent and glide, trip planning</li>
-              <li>Weight and balance and unit conversions</li>
-              <li>Works offline</li>
+              <li>The tools work offline</li>
+              <li>Every lesson in the Learn tab, from systems and performance to weather and airspace</li>
+              <li>Lesson sheets to print or keep</li>
+              <li>Every issue of FlightDecide Magazine</li>
             </ul>
             <p class="pricing-lacks">No analyses beyond the 3 free ones.</p>
             <a href="https://apps.apple.com/app/flightdecide/id6761793626?ct=website-home" class="pricing-btn pricing-btn-outline">Get the App</a>
@@ -2410,19 +2419,19 @@
             <div class="pricing-tier">Pro</div>
             <div class="pricing-price">$4.99 USD<span>/mo</span></div>
             <div class="pricing-annual">or <span class="nowrap">$44.99 USD/yr</span> (save 25%), which is <span class="nowrap">$3.75 USD/mo</span> billed yearly</div>
-            <div class="pricing-desc">For pilots who brief every flight, and for clubs and partnerships that share aircraft.</div>
+            <div class="pricing-desc">For pilots in the US and Canada who brief every flight, and for clubs and partnerships that share aircraft.</div>
             <ul class="pricing-features">
+              <li>Everything in Tools&nbsp;&amp;&nbsp;Learn</li>
               <li>Unlimited AI analyses</li>
               <li>Up to 10 flight monitors</li>
               <li>Fleet for clubs and partnerships: shared aircraft profiles and history</li>
-              <li>Tools included, Classic and Visual</li>
             </ul>
             <a href="https://apps.apple.com/app/flightdecide/id6761793626?ct=website-home" class="pricing-btn pricing-btn-primary">Get the App</a>
           </div>
 
         </div>
 
-        <p class="pricing-note">All plans start in the free app. The free month on Tools is Apple's introductory offer, one per Apple ID, and Tools then renews at the price you picked unless you cancel. Every price on this page is in US dollars; the App Store charges the equivalent in your own currency, so check the price shown in the app before you buy. Subscriptions are billed through the App Store and can be cancelled anytime in your Apple account settings.</p>
+        <p class="pricing-note">All plans start in the free app. Preflight briefings cover flights in the US and Canada. The free month on Tools&nbsp;&amp;&nbsp;Learn is Apple's introductory offer for new subscribers, one per Apple ID, and the plan then renews at the price you picked unless you cancel. Every price on this page is in US dollars; the App Store charges the equivalent in your own currency, so check the price shown in the app before you buy. Subscriptions are billed through the App Store and can be cancelled anytime in your Apple account settings.</p>
       </div>
     </section>
 

@@ -128,6 +128,8 @@
     .buy-fine { display: flex; flex-direction: column; gap: 6px; margin-top: 14px; }
     .buy-fine p { font-size: 14px; line-height: 1.55; margin: 0; }
     .buy-fine .fine-tax { color: var(--text-dim); font-size: 13px; }
+    /* FD-1087: the app plan that already holds every issue, so no pilot pays twice by mistake. */
+    .buy-fine .fine-app { color: var(--text-dim); font-size: 13px; }
     @supports selector(:has(*)) {
       .opt { transition: border-color 0.15s, background-color 0.15s, box-shadow 0.15s; }
       .opt:hover { border-color: rgba(255,255,255,0.3); }
@@ -669,7 +671,7 @@
           "@type": "Question",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "No. The FlightDecide app is our flight decision tool on the App Store. FlightDecide Magazine is a separate PDF magazine from the same team, sold through our own shop."
+            "text": "No. The FlightDecide app is our flight decision tool on the App Store; its Tools \u0026amp; Learn and Pro plans include every issue, read in the app. Membership here is a separate purchase through our own shop: it doesn\u0027t open the app\u0027s plans, and the app\u0027s plans don\u0027t open the members area here."
           },
           "name": "Is this the FlightDecide app?"
         },
@@ -879,6 +881,7 @@
             <p class="fine-plan fine-yearly" id="fine-yearly"><strong class="fine-name">Yearly: </strong>17% less than 12 monthly payments. On our shop, choose the yearly plan. It renews yearly, and we email you a week before.</p>
             <p class="fine-plan fine-single" id="fine-single"><strong class="fine-name">A single issue: </strong>One payment for each issue you pick, and nothing renews. The PDF downloads right after checkout.</p>
             <p class="fine-tax">Prices in US dollars. Tax or VAT is added at checkout where it applies.</p>
+            <p class="fine-app">In the FlightDecide app, every issue comes with <a href="/#pricing">Tools&nbsp;&amp;&nbsp;Learn</a>. Membership here is a separate purchase.</p>
           </div>
         </div>
       </div>
@@ -1051,7 +1054,7 @@
         </div>
         <div>
           <h3>Is this the FlightDecide app?</h3>
-          <p>No. The FlightDecide app is our flight decision tool on the App Store. FlightDecide Magazine is a separate PDF magazine from the same team, sold through our own shop.</p>
+          <p>No. The FlightDecide app is our flight decision tool on the App Store; its Tools&nbsp;&amp;&nbsp;Learn and Pro plans include every issue, read in the app. Membership here is a separate purchase through our own shop: it doesn't open the app's plans, and the app's plans don't open the members area here.</p>
         </div>
         <div>
           <h3>What topics does it cover?</h3>

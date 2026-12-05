@@ -194,7 +194,9 @@
       margin-bottom: 10px;
     }
     .faq-answer-inner li { margin-bottom: 5px; }
-    .faq-item.open .faq-answer { max-height: 600px; }
+    /* FD-1087 review r1 S2: an open answer gets its own height from the script below
+       (scrollHeight, then none once the slide ends), so no answer is cut off at any width.
+       A fixed 600px cut the free-month answer at 390 px. */
     strong { color: var(--text); }
     a {
       color: var(--link);
@@ -374,10 +376,10 @@
       },
       {
         "@type": "Question",
-        "name": "How does the Tools free month work?",
+        "name": "How does the Tools & Learn free month work?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "New subscribers get the first month of Tools free, Apple's introductory offer: one per Apple ID, and an Apple ID that has had a FlightDecide plan before may not qualify; the Tools tab shows the free month only when your Apple ID can get it. Start it from the Tools tab and pick Monthly (US$2.99 a month) or Yearly (US$29.99 a year); Apple charges the plan that's ticked when you tap Start Your Free Month. When the free month ends, Apple charges that plan and renews it until you cancel. Cancel at least 24 hours before the free month ends and you won't be charged; Tools stays open until the month is over. iPhone Settings, your name, Subscriptions shows when your free month ends. Installs from before version 2.0 keep Tools at no charge, and Pro includes Tools."
+          "text": "New subscribers get the first month of Tools & Learn free, Apple's introductory offer: one per Apple ID, and an Apple ID that has had a FlightDecide plan before may not qualify; the app shows the free month only when your Apple ID can get it. Start it from the Tools tab, or from the plans a lesson shows after your first three, and pick Monthly (US$2.99 a month) or Yearly (US$29.99 a year); Apple charges the plan that's ticked when you tap Start Your Free Month. When the free month ends, Apple charges that plan and renews it until you cancel. Cancel at least 24 hours before the free month ends and you won't be charged; Tools & Learn stays open until the month is over. iPhone Settings, your name, Subscriptions shows when your free month ends. Installs from before version 2.0 keep the Tools tab at no charge, and Pro includes everything in Tools & Learn."
         }
       },
       {
@@ -634,17 +636,17 @@
 
       <div class="faq-item">
         <button class="faq-question" aria-expanded="false">
-          How does the Tools free month work?
+          How does the Tools&nbsp;&amp;&nbsp;Learn free month work?
           <svg class="faq-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none">
             <path d="M6 9L12 15L18 9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
         </button>
         <div class="faq-answer">
           <div class="faq-answer-inner">
-            <p>New subscribers get the first month of Tools free. It's Apple's introductory offer, one per Apple ID, and an Apple ID that has had a FlightDecide plan before (Pilot, Pro or Tools) may not qualify. The Tools tab shows the free month only when your Apple ID can get it; otherwise it shows the price.</p>
-            <p>Start it from the Tools tab and pick Monthly (US$2.99 a month) or Yearly (US$29.99 a year). Apple charges the plan that's ticked when you tap Start Your Free Month, and the App Store shows the price in your own currency before you confirm.</p>
-            <p>When the free month ends, Apple charges that plan, then renews it every month or year until you cancel. Cancel at least 24 hours before the free month ends and you won't be charged; Tools stays open until the month is over. To see when your free month ends, open Settings on your iPhone, tap your name, then Subscriptions.</p>
-            <p>If you had FlightDecide before version 2.0, Tools is already yours at no charge. Pro includes Tools too.</p>
+            <p>New subscribers get the first month of Tools&nbsp;&amp;&nbsp;Learn free. It's Apple's introductory offer, one per Apple ID, and an Apple ID that has had a FlightDecide plan before may not qualify. The app shows the free month only when your Apple ID can get it; otherwise it shows the price.</p>
+            <p>Start it from the Tools tab, or from the plans a lesson shows after your first three, and pick Monthly (US$2.99 a month) or Yearly (US$29.99 a year). Apple charges the plan that's ticked when you tap Start Your Free Month, and the App Store shows the price in your own currency before you confirm.</p>
+            <p>When the free month ends, Apple charges that plan, then renews it every month or year until you cancel. Cancel at least 24 hours before the free month ends and you won't be charged; Tools&nbsp;&amp;&nbsp;Learn stays open until the month is over. To see when your free month ends, open Settings on your iPhone, tap your name, then Subscriptions.</p>
+            <p>If you had FlightDecide before version 2.0, the Tools tab is already yours at no charge, and Tools&nbsp;&amp;&nbsp;Learn adds the lessons past your first three. Pro includes everything in Tools&nbsp;&amp;&nbsp;Learn.</p>
           </div>
         </div>
       </div>
@@ -762,12 +764,37 @@
   </footer>
 
   <script>
+    // An answer slides open to its own height, then drops the limit so a rotation or a
+    // larger text size never cuts it off; closing slides from the height it has now.
+    function sliding(answer) {
+      return getComputedStyle(answer).transitionDuration.split(',').some(function(d) { return parseFloat(d) > 0; });
+    }
+    function openAnswer(answer) {
+      answer.style.maxHeight = answer.scrollHeight + 'px';
+      if (!sliding(answer)) answer.style.maxHeight = 'none';
+    }
+    function closeAnswer(answer) {
+      if (!answer.style.maxHeight) return;
+      if (answer.style.maxHeight === 'none') {
+        answer.style.maxHeight = answer.scrollHeight + 'px';
+        void answer.offsetHeight;   // start the slide from the open height
+      }
+      answer.style.maxHeight = '';
+    }
+    document.querySelectorAll('.faq-answer').forEach(function(answer) {
+      answer.addEventListener('transitionend', function(e) {
+        if (e.propertyName === 'max-height' && answer.closest('.faq-item').classList.contains('open')) {
+          answer.style.maxHeight = 'none';
+        }
+      });
+    });
     document.querySelectorAll('.faq-question').forEach(function(btn) {
       btn.addEventListener('click', function() {
         const item = btn.closest('.faq-item');
         const isOpen = item.classList.contains('open');
         // Close all
         document.querySelectorAll('.faq-item').forEach(function(el) {
+          if (el.classList.contains('open')) closeAnswer(el.querySelector('.faq-answer'));
           el.classList.remove('open');
           el.querySelector('.faq-question').setAttribute('aria-expanded', 'false');
         });
@@ -775,6 +802,7 @@
         if (!isOpen) {
           item.classList.add('open');
           btn.setAttribute('aria-expanded', 'true');
+          openAnswer(item.querySelector('.faq-answer'));
         }
       });
     });
