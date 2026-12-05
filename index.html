@@ -55,8 +55,9 @@
       font-size: 18px;
     }
 
-    /* NAV */
-    nav:not(.pillars) {
+    /* NAV. :where() keeps this rule at the weight of a bare `nav`, so .mobile-nav still overrides it (the
+       :not(.pillars) on its own out-ranked .mobile-nav and squashed the phone menu to a 64 px strip). */
+    nav:where(:not(.pillars)) {
       position: fixed;
       top: 0; left: 0; right: 0;
       z-index: 100;
@@ -66,6 +67,9 @@
       border-bottom: 1px solid var(--border);
       height: 64px;
     }
+
+    /* While the phone menu is open the bar sits above it, so the logo and the close button stay visible. */
+    nav.menu-open { z-index: 160; }
 
     .nav-inner {
       max-width: var(--max-nav);
@@ -1978,7 +1982,7 @@
       </ul>
       <div class="nav-right">
         <a href="#download" class="nav-cta nav-cta-mobile">Download</a>
-        <button class="nav-hamburger" id="menuBtn" aria-label="Toggle menu" aria-expanded="false">
+        <button class="nav-hamburger" id="menuBtn" aria-label="Toggle menu" aria-expanded="false" aria-controls="mobileNav">
           <span></span><span></span><span></span>
         </button>
       </div>
@@ -2848,10 +2852,12 @@
 
     const menuBtn = document.getElementById('menuBtn');
     const mobileNav = document.getElementById('mobileNav');
+    const mainNav = menuBtn.closest('nav');
 
     function toggleMobileNav() {
       const isOpen = mobileNav.classList.toggle('open');
-      menuBtn.classList.toggle('active');
+      menuBtn.classList.toggle('active', isOpen);
+      mainNav.classList.toggle('menu-open', isOpen);
       menuBtn.setAttribute('aria-expanded', isOpen);
       document.body.style.overflow = isOpen ? 'hidden' : '';
     }
@@ -2859,6 +2865,7 @@
     function closeMobileNav() {
       mobileNav.classList.remove('open');
       menuBtn.classList.remove('active');
+      mainNav.classList.remove('menu-open');
       menuBtn.setAttribute('aria-expanded', false);
       document.body.style.overflow = '';
     }
@@ -2866,6 +2873,9 @@
     menuBtn.addEventListener('click', toggleMobileNav);
     document.querySelectorAll('.mobile-nav a').forEach(function(link) {
       link.addEventListener('click', closeMobileNav);
+    });
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape' && mobileNav.classList.contains('open')) { closeMobileNav(); menuBtn.focus(); }
     });
 
     try {
