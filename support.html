@@ -85,6 +85,7 @@
       display: flex;
       align-items: center;
       gap: 6px;
+      min-height: 44px;   /* a 44 px tall tap target (Apple's minimum) */
       transition: color 0.2s;
     }
     .nav-back:hover { color: var(--text); }
@@ -281,6 +282,10 @@
   font-size: 14px;
   white-space: nowrap;
   transition: color 0.2s;
+  /* a 44 px tall tap target (Apple's minimum) in the 60 px bar; the text stays where it was */
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
 }
 .nav-site:hover, .nav-site:focus-visible { color: var(--text); }
 /* Only the first link takes the free space; the rest sit beside it. */

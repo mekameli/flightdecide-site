@@ -70,6 +70,9 @@
       height: 64px;
     }
 
+    /* While the phone menu is open the bar sits above it, so the logo and the close button stay visible. */
+    nav.menu-open { z-index: 160; }
+
     .nav-inner {
       max-width: var(--max-nav);
       margin: 0 auto;
@@ -1090,7 +1093,7 @@
         <!-- site-nav:end -->
         <li><a href="https://apps.apple.com/app/flightdecide/id6761793626?ct=website-demo" class="nav-cta">Download</a></li>
       </ul>
-      <button class="nav-hamburger" id="menuBtn" aria-label="Toggle menu" aria-expanded="false">
+      <button class="nav-hamburger" id="menuBtn" aria-label="Toggle menu" aria-expanded="false" aria-controls="mobileNav">
         <span></span><span></span><span></span>
       </button>
     </div>
@@ -1361,20 +1364,26 @@
     (function () {
       const menuBtn = document.getElementById('menuBtn');
       const mobileNav = document.getElementById('mobileNav');
+      const mainNav = menuBtn.closest('nav');
       function toggleMobileNav() {
         const isOpen = mobileNav.classList.toggle('open');
-        menuBtn.classList.toggle('active');
+        menuBtn.classList.toggle('active', isOpen);
+        mainNav.classList.toggle('menu-open', isOpen);
         menuBtn.setAttribute('aria-expanded', isOpen);
         document.body.style.overflow = isOpen ? 'hidden' : '';
       }
       function closeMobileNav() {
         mobileNav.classList.remove('open');
         menuBtn.classList.remove('active');
+        mainNav.classList.remove('menu-open');
         menuBtn.setAttribute('aria-expanded', false);
         document.body.style.overflow = '';
       }
       menuBtn.addEventListener('click', toggleMobileNav);
       document.querySelectorAll('.mobile-nav a').forEach(l => l.addEventListener('click', closeMobileNav));
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && mobileNav.classList.contains('open')) { closeMobileNav(); menuBtn.focus(); }
+      });
     })();
 
     /* ---------- reveal on scroll ---------- */
