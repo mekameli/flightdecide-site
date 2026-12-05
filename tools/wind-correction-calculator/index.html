@@ -97,9 +97,10 @@
         FlightDecide
       </a>
       <!-- site-nav:start -->
-      <a href="/aircraft/" class="nav-site">Aircraft</a>
+      <a href="/learn/" class="nav-site">Learn</a>
       <a href="/explainers/" class="nav-site">Explainers</a>
       <a href="/magazine/" class="nav-site">Magazine</a>
+      <a href="/aircraft/" class="nav-site">Aircraft</a>
       <!-- site-nav:end -->
       <a href="/tools/" class="nav-back">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15 18L9 12L15 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -294,6 +295,7 @@
         <span class="share-status" data-share-status aria-live="polite"></span>
         <input class="share-url" data-share-url type="text" readonly hidden aria-label="Link to this result" />
       </div>
+      <p class="tool-app"><a href="#app">On your iPhone: the FlightDecide app <span aria-hidden="true">&darr;</span></a></p>
       <p class="tool-follow"><a href="https://www.instagram.com/flightdecide/" target="_blank" rel="me noopener">A 20-second pilot quiz every day on Instagram</a> <span aria-hidden="true">&middot;</span> <a href="https://www.facebook.com/flightdecide" target="_blank" rel="me noopener">Also on Facebook</a></p>
       <script type="application/json" id="fd-tool-params">{"slug":"wind-correction-calculator","event":"wind-correction-calculator","params":[{"name":"crs","field":"tc","type":"number","min":0,"max":360},{"name":"tas","field":"tas","type":"number","min":30,"max":500},{"name":"wdir","field":"wd","type":"number","min":0,"max":360},{"name":"wspd","field":"ws","type":"number","min":0,"max":200},{"name":"var","field":"mvar","type":"variation","min":0,"max":40,"dir_field":"mvar-dir"},{"name":"ihdg","field":"i-th","type":"number","min":0,"max":360},{"name":"itas","field":"i-tas","type":"number","min":30,"max":600},{"name":"itrk","field":"i-tc","type":"number","min":0,"max":360},{"name":"igs","field":"i-gs","type":"number","min":0,"max":800}]}</script>
     </div>
@@ -430,11 +432,24 @@
       <a class="card-link" href="/tools/crosswind-calculator/"><h3>Crosswind Calculator</h3><p>The same wind, resolved against a runway instead of a course.</p></a>
     </div>
 
-    <div class="cta-band">
-      <h2>Winds aloft, checked automatically</h2>
-      <p>FlightDecide pulls the forecast winds for your route and window and scores them with ceilings, visibility, NOTAMs, fuel, performance, and W&amp;B, with the raw data one tap away.</p>
-      <a href="https://apps.apple.com/app/flightdecide/id6761793626?ct=website-tools" class="btn-primary">Get FlightDecide on the App Store</a>
-    </div>
+    <aside class="app-promo" id="app" aria-label="In the FlightDecide app">
+      <div class="app-promo-body">
+        <p class="app-promo-eyebrow"><img class="app-promo-icon" src="/assets/brand/apple-touch-icon.png" alt="" width="28" height="28" loading="lazy" decoding="async" />In the FlightDecide app</p>
+        <h2>The wind triangle, on keys or drawn</h2>
+        <p class="app-promo-text">In the app, Classic's Wind Correction screen works the triangle like the E6-B you trained on: fill in what you know and it solves the line you leave blank. Tap Visual and Heading &amp; Groundspeed draws the same answer.</p>
+        <ul class="app-promo-points">
+          <li>Works offline, signal or not</li>
+          <li>Eleven Visual tools and a Classic E6-B style computer in one tab</li>
+          <li>Every lesson in the Learn tab comes in the same plan</li>
+        </ul>
+        <div class="app-promo-actions">
+          <a href="https://apps.apple.com/app/flightdecide/id6761793626?ct=website-tools" class="btn-primary">Get FlightDecide on the App Store</a>
+          <a href="/#tools" class="app-promo-link">See every tool in the app</a>
+        </div>
+        <p class="app-promo-note">The tools come with Tools&nbsp;&amp;&nbsp;Learn, which also opens every lesson. <strong>The first month is free</strong> for new subscribers.</p>
+      </div>
+      <figure class="app-promo-shot"><img src="/assets/app/tools-classic.webp" width="640" height="1391" alt="Classic in the app: the E6-B wind correction screen, groundspeed 118 knots, true heading 100, wind correction angle plus 10, above a 35-key pad" loading="lazy" decoding="async" /></figure>
+    </aside>
 
     <p class="advisory-note">Educational tool for flight-planning practice. It is advisory only and not a substitute for your POH, an official weather briefing, or your own judgment as pilot in command (<a href="/disclaimer.html">14 CFR 91.3</a>). Sources: FAA <em>Pilot's Handbook of Aeronautical Knowledge</em> (FAA-H-8083-25C), Ch. 16. Last reviewed: July 17, 2026.</p>
 
@@ -449,11 +464,11 @@
   <footer class="site-footer">
     <ul class="footer-links">
       <li><a href="/">Home</a></li>
-      <li><a href="/tools/">Free Web Tools</a></li>
-      <li><a href="/learn/">Pilot Guides</a></li>
+      <li><a href="/learn/">Learn</a></li>
       <li><a href="/explainers/">Explainers</a></li>
-      <li><a href="/aircraft/">Aircraft</a></li>
+      <li><a href="/tools/">Free Web Tools</a></li>
       <li><a href="/magazine/">Magazine</a></li>
+      <li><a href="/aircraft/">Aircraft</a></li>
       <li><a href="/guide.html">App Guide</a></li>
       <li><a href="/support.html">Support</a></li>
       <li><a href="/press.html">Press</a></li>

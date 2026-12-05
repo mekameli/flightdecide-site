@@ -105,9 +105,10 @@
         FlightDecide
       </a>
       <!-- site-nav:start -->
-      <a href="/aircraft/" class="nav-site">Aircraft</a>
+      <a href="/learn/" class="nav-site">Learn</a>
       <a href="/explainers/" class="nav-site">Explainers</a>
       <a href="/magazine/" class="nav-site">Magazine</a>
+      <a href="/aircraft/" class="nav-site">Aircraft</a>
       <!-- site-nav:end -->
       <a href="/tools/" class="nav-back">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15 18L9 12L15 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -274,6 +275,7 @@
         <span class="share-status" data-share-status aria-live="polite"></span>
         <input class="share-url" data-share-url type="text" readonly hidden aria-label="Link to this result" />
       </div>
+      <p class="tool-app"><a href="#app">On your iPhone: the FlightDecide app <span aria-hidden="true">&darr;</span></a></p>
       <p class="tool-follow"><a href="https://www.instagram.com/flightdecide/" target="_blank" rel="me noopener">A 20-second pilot quiz every day on Instagram</a> <span aria-hidden="true">&middot;</span> <a href="https://www.facebook.com/flightdecide" target="_blank" rel="me noopener">Also on Facebook</a></p>
       <script type="application/json" id="fd-tool-params">{"slug":"climb-gradient-calculator","event":"climb-gradient-calculator","params":[{"name":"grad","field":"grad","type":"number","min":0,"max":2000},{"name":"gs","field":"gs","type":"number","min":1,"max":600},{"name":"fpm","field":"fpm2","type":"number","min":0,"max":10000},{"name":"gs2","field":"gs2","type":"number","min":1,"max":600}]}</script>
     </div>
@@ -346,11 +348,24 @@
       <a class="card-link" href="/tools/descent-glide-calculator/"><h3>Descent &amp; Glide Calculator</h3><p>The same arithmetic pointed downhill: top of descent and glide range.</p></a>
     </div>
 
-    <div class="cta-band">
-      <h2>Performance is one of eight risk categories</h2>
-      <p>FlightDecide checks density altitude, runway performance, and weight and balance for your specific aircraft and flight window, alongside weather and NOTAMs, and shows the numbers behind every call.</p>
-      <a href="https://apps.apple.com/app/flightdecide/id6761793626?ct=website-tools" class="btn-primary">Get FlightDecide on the App Store</a>
-    </div>
+    <aside class="app-promo" id="app" aria-label="In the FlightDecide app">
+      <div class="app-promo-body">
+        <p class="app-promo-eyebrow"><img class="app-promo-icon" src="/assets/brand/apple-touch-icon.png" alt="" width="28" height="28" loading="lazy" decoding="async" />In the FlightDecide app</p>
+        <h2>Climb gradients on Classic's keys</h2>
+        <p class="app-promo-text">In the app, Classic's Climb &amp; Descent function gives the gradient in feet per nautical mile, offline, with 16 more flight functions on the same keypad.</p>
+        <ul class="app-promo-points">
+          <li>Works offline, signal or not</li>
+          <li>Eleven Visual tools and a Classic E6-B style computer in one tab</li>
+          <li>Every lesson in the Learn tab comes in the same plan</li>
+        </ul>
+        <div class="app-promo-actions">
+          <a href="https://apps.apple.com/app/flightdecide/id6761793626?ct=website-tools" class="btn-primary">Get FlightDecide on the App Store</a>
+          <a href="/#tools" class="app-promo-link">See every tool in the app</a>
+        </div>
+        <p class="app-promo-note">The tools come with Tools&nbsp;&amp;&nbsp;Learn, which also opens every lesson. <strong>The first month is free</strong> for new subscribers.</p>
+      </div>
+      <figure class="app-promo-shot"><img src="/assets/app/tools-classic.webp" width="640" height="1391" alt="Classic in the app: the E6-B wind correction screen, groundspeed 118 knots, true heading 100, wind correction angle plus 10, above a 35-key pad" loading="lazy" decoding="async" /></figure>
+    </aside>
 
     <p class="advisory-note">Educational tool for flight-planning practice. It is advisory only and not a substitute for your POH, current charts, an official briefing, or your own judgment as pilot in command (<a href="/disclaimer.html">14 CFR 91.3</a>). Sources: FAA <em>Instrument Procedures Handbook</em> (FAA-H-8083-16B), Ch. 1; FAA Order 8260.3 (TERPS); AIM 5-2-9. Last reviewed: August 26, 2026.</p>
 
@@ -365,11 +380,11 @@
   <footer class="site-footer">
     <ul class="footer-links">
       <li><a href="/">Home</a></li>
-      <li><a href="/tools/">Free Web Tools</a></li>
-      <li><a href="/learn/">Pilot Guides</a></li>
+      <li><a href="/learn/">Learn</a></li>
       <li><a href="/explainers/">Explainers</a></li>
-      <li><a href="/aircraft/">Aircraft</a></li>
+      <li><a href="/tools/">Free Web Tools</a></li>
       <li><a href="/magazine/">Magazine</a></li>
+      <li><a href="/aircraft/">Aircraft</a></li>
       <li><a href="/guide.html">App Guide</a></li>
       <li><a href="/support.html">Support</a></li>
       <li><a href="/press.html">Press</a></li>

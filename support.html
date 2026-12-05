@@ -288,7 +288,14 @@
 /* Phones and small tablets: the logo, three site links and the longest back
    label ("All Comparisons") need about 580px with a Mac's fonts, and two site
    links about 490px. Below that the bar drops the last ones and keeps the
-   first; the footer and the home menu still carry the others. */
+   first (Learn); the footer and the home menu still carry the others. Five
+   links (FD-1089) need about 780px, four about 700px. */
+@media (max-width: 800px) {
+  .nav-site ~ .nav-site ~ .nav-site ~ .nav-site ~ .nav-site { display: none; }
+}
+@media (max-width: 720px) {
+  .nav-site ~ .nav-site ~ .nav-site ~ .nav-site { display: none; }
+}
 @media (max-width: 600px) {
   .nav-site ~ .nav-site ~ .nav-site { display: none; }
 }
@@ -312,7 +319,15 @@
     "mainEntity": [
       {
         "@type": "Question",
-        "name": "How does FlightDecide work?",
+        "name": "What's in the FlightDecide app?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "FlightDecide has four parts. The Learn tab has more than 60 illustrated lessons on systems, performance, weather, airspace, navigation, decision making and visual illusions, many with a video of a minute or two, and Check yourself questions that come back in a Quick check after 1, 3 and 7 days. The Tools tab has eleven Visual flight computer tools and a Classic E6-B style computer, all working offline. The Weather tab decodes the METAR and TAF for any airport. The preflight briefing scores a planned flight in the US or Canada GO, CAUTION or NO GO. Any 3 lessons, the Weather tab and your first 3 analyses are free; Tools & Learn opens every lesson and every tool."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How does the preflight briefing work?",
         "acceptedAnswer": {
           "@type": "Answer",
           "text": "You enter your departure airport, destination, alternates, aircraft type, fuel load, and passenger weight. FlightDecide fetches live weather (METARs, TAFs, winds aloft, SIGMETs, PIREPs) from aviationweather.gov, retrieves current NOTAMs, computes weight and balance and takeoff/landing performance from your aircraft's POH data, calculates Part 91 VFR/IFR fuel requirements, and scores everything across 8 risk categories. The result is a GO, CAUTION, or NO GO verdict with a scored breakdown and a plain-language AI briefing you can verify against the raw data."
@@ -434,9 +449,11 @@
         FlightDecide
       </a>
       <!-- site-nav:start -->
-      <a href="/aircraft/" class="nav-site">Aircraft</a>
+      <a href="/learn/" class="nav-site">Learn</a>
+      <a href="/tools/" class="nav-site">Tools</a>
       <a href="/explainers/" class="nav-site">Explainers</a>
       <a href="/magazine/" class="nav-site">Magazine</a>
+      <a href="/aircraft/" class="nav-site">Aircraft</a>
       <!-- site-nav:end -->
       <a href="/" class="nav-back">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
@@ -461,7 +478,28 @@
 
       <div class="faq-item">
         <button class="faq-question" aria-expanded="false">
-          How does FlightDecide work?
+          What's in the FlightDecide app?
+          <svg class="faq-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <path d="M6 9L12 15L18 9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+        <div class="faq-answer">
+          <div class="faq-answer-inner">
+            <p>Four parts, one tab each:</p>
+            <ul>
+              <li><strong>Learn:</strong> more than 60 illustrated lessons on systems, performance, weather, airspace, navigation, decision making and visual illusions. Many have a video of a minute or two. Check yourself questions you miss come back in your Quick check after 1, 3 and 7 days, and some lessons have a one-page sheet to print or keep.</li>
+              <li><strong>Tools:</strong> eleven Visual flight computer tools, from Crosswind to Holding Entry, and a Classic E6-B style computer. They work offline.</li>
+              <li><strong>Weather:</strong> the METAR and TAF for any airport or a whole route, decoded, with the raw METAR on the card and the raw TAF one tap away. In the US and Canada you can pin an airport or route to your Lock Screen.</li>
+              <li><strong>The preflight briefing</strong> (Analyze): a GO, CAUTION or NO GO for a planned flight in the US or Canada, described below.</li>
+            </ul>
+            <p>Any 3 lessons, the Weather tab and your first 3 analyses are free. Tools&nbsp;&amp;&nbsp;Learn opens every lesson and every tool, with the first month free for new subscribers.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-question" aria-expanded="false">
+          How does the preflight briefing work?
           <svg class="faq-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none">
             <path d="M6 9L12 15L18 9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
@@ -717,11 +755,11 @@
   <footer class="site-footer">
     <ul class="footer-links">
       <li><a href="/">Home</a></li>
-      <li><a href="/tools/">Free Web Tools</a></li>
-      <li><a href="/learn/">Pilot Guides</a></li>
+      <li><a href="/learn/">Learn</a></li>
       <li><a href="/explainers/">Explainers</a></li>
-      <li><a href="/aircraft/">Aircraft</a></li>
+      <li><a href="/tools/">Free Web Tools</a></li>
       <li><a href="/magazine/">Magazine</a></li>
+      <li><a href="/aircraft/">Aircraft</a></li>
       <li><a href="/guide.html">App Guide</a></li>
       <li><a href="/support.html">Support</a></li>
       <li><a href="/press.html">Press</a></li>

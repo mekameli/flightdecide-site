@@ -97,9 +97,10 @@
         FlightDecide
       </a>
       <!-- site-nav:start -->
-      <a href="/aircraft/" class="nav-site">Aircraft</a>
+      <a href="/learn/" class="nav-site">Learn</a>
       <a href="/explainers/" class="nav-site">Explainers</a>
       <a href="/magazine/" class="nav-site">Magazine</a>
+      <a href="/aircraft/" class="nav-site">Aircraft</a>
       <!-- site-nav:end -->
       <a href="/tools/" class="nav-back">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15 18L9 12L15 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -263,6 +264,7 @@
         <span class="share-status" data-share-status aria-live="polite"></span>
         <input class="share-url" data-share-url type="text" readonly hidden aria-label="Link to this result" />
       </div>
+      <p class="tool-app"><a href="#app">On your iPhone: the FlightDecide app <span aria-hidden="true">&darr;</span></a></p>
       <p class="tool-follow"><a href="https://www.instagram.com/flightdecide/" target="_blank" rel="me noopener">A 20-second pilot quiz every day on Instagram</a> <span aria-hidden="true">&middot;</span> <a href="https://www.facebook.com/flightdecide" target="_blank" rel="me noopener">Also on Facebook</a></p>
       <script type="application/json" id="fd-tool-params">{"slug":"flight-time-calculator","event":"flight-time-calculator","params":[{"name":"solve","type":"enum","values":["time","gs","dist"],"aliases":{"dur":"time","speed":"gs","groundspeed":"gs","distance":"dist"},"pills":{"time":"pill-dur","gs":"pill-gs","dist":"pill-dist"}},{"name":"dist","field":"dist","type":"number","min":0,"max":3000},{"name":"gs","field":"gs","type":"number","min":1,"max":600},{"name":"min","field":"dur","type":"number","min":0,"max":1440},{"name":"dep","field":"dep","type":"time"}]}</script>
     </div>
@@ -325,11 +327,24 @@
       <a class="card-link" href="/learn/go-no-go-decision-framework/"><h3>The Go/No-Go Decision Framework</h3><p>A repeatable structure for the decision these numbers feed into.</p></a>
     </div>
 
-    <div class="cta-band">
-      <h2>Your whole route, checked in one pass</h2>
-      <p>FlightDecide runs winds, ceilings, visibility, NOTAMs, fuel, performance, and W&amp;B for your specific flight window and aircraft, and shows the raw data behind every call.</p>
-      <a href="https://apps.apple.com/app/flightdecide/id6761793626?ct=website-tools" class="btn-primary">Get FlightDecide on the App Store</a>
-    </div>
+    <aside class="app-promo" id="app" aria-label="In the FlightDecide app">
+      <div class="app-promo-body">
+        <p class="app-promo-eyebrow"><img class="app-promo-icon" src="/assets/brand/apple-touch-icon.png" alt="" width="28" height="28" loading="lazy" decoding="async" />In the FlightDecide app</p>
+        <h2>Time, Speed, Distance in the app solves for the one you leave out</h2>
+        <p class="app-promo-text">Give the app's Time, Speed, Distance tool any two and it works out the third. The groundspeed can come straight from Heading &amp; Groundspeed, and the Trip Planner adds up a whole cross-country, leg by leg.</p>
+        <ul class="app-promo-points">
+          <li>Works offline, signal or not</li>
+          <li>Eleven Visual tools and a Classic E6-B style computer in one tab</li>
+          <li>Every lesson in the Learn tab comes in the same plan</li>
+        </ul>
+        <div class="app-promo-actions">
+          <a href="https://apps.apple.com/app/flightdecide/id6761793626?ct=website-tools" class="btn-primary">Get FlightDecide on the App Store</a>
+          <a href="/#tools" class="app-promo-link">See every tool in the app</a>
+        </div>
+        <p class="app-promo-note">The tools come with Tools&nbsp;&amp;&nbsp;Learn, which also opens every lesson. <strong>The first month is free</strong> for new subscribers.</p>
+      </div>
+      <figure class="app-promo-shot"><img src="/assets/app/tools-hub.webp" width="640" height="1391" alt="The app's Tools tab in Visual: Crosswind, Heading and Groundspeed, Holding Entry, Density Altitude, True Airspeed and Descent and Glide" loading="lazy" decoding="async" /></figure>
+    </aside>
 
     <p class="advisory-note">Educational tool for flight-planning practice. It is advisory only and not a substitute for your POH, an official weather briefing, or your own judgment as pilot in command (<a href="/disclaimer.html">14 CFR 91.3</a>). Sources: FAA <em>Pilot's Handbook of Aeronautical Knowledge</em> (FAA-H-8083-25C), Ch. 16. Last reviewed: July 17, 2026.</p>
 
@@ -344,11 +359,11 @@
   <footer class="site-footer">
     <ul class="footer-links">
       <li><a href="/">Home</a></li>
-      <li><a href="/tools/">Free Web Tools</a></li>
-      <li><a href="/learn/">Pilot Guides</a></li>
+      <li><a href="/learn/">Learn</a></li>
       <li><a href="/explainers/">Explainers</a></li>
-      <li><a href="/aircraft/">Aircraft</a></li>
+      <li><a href="/tools/">Free Web Tools</a></li>
       <li><a href="/magazine/">Magazine</a></li>
+      <li><a href="/aircraft/">Aircraft</a></li>
       <li><a href="/guide.html">App Guide</a></li>
       <li><a href="/support.html">Support</a></li>
       <li><a href="/press.html">Press</a></li>

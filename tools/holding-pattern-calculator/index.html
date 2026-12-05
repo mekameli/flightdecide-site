@@ -97,9 +97,10 @@
         FlightDecide
       </a>
       <!-- site-nav:start -->
-      <a href="/aircraft/" class="nav-site">Aircraft</a>
+      <a href="/learn/" class="nav-site">Learn</a>
       <a href="/explainers/" class="nav-site">Explainers</a>
       <a href="/magazine/" class="nav-site">Magazine</a>
+      <a href="/aircraft/" class="nav-site">Aircraft</a>
       <!-- site-nav:end -->
       <a href="/tools/" class="nav-back">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15 18L9 12L15 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -255,6 +256,7 @@
         <span class="share-status" data-share-status aria-live="polite"></span>
         <input class="share-url" data-share-url type="text" readonly hidden aria-label="Link to this result" />
       </div>
+      <p class="tool-app"><a href="#app">On your iPhone: the FlightDecide app <span aria-hidden="true">&darr;</span></a></p>
       <p class="tool-follow"><a href="https://www.instagram.com/flightdecide/" target="_blank" rel="me noopener">A 20-second pilot quiz every day on Instagram</a> <span aria-hidden="true">&middot;</span> <a href="https://www.facebook.com/flightdecide" target="_blank" rel="me noopener">Also on Facebook</a></p>
       <script type="application/json" id="fd-tool-params">{"slug":"holding-pattern-calculator","event":"holding-pattern-calculator","params":[{"name":"hdg","field":"hdg","type":"number","min":0,"max":360},{"name":"radial","field":"radial","type":"number","min":0,"max":360},{"name":"turns","field":"turns","type":"enum","values":["R","L"],"aliases":{"right":"R","left":"L","standard":"R","nonstandard":"L"}}]}</script>
     </div>
@@ -324,11 +326,24 @@
       <a class="card-link" href="/tools/descent-glide-calculator/"><h3>Descent &amp; Glide Calculator</h3><p>Plan the descent that usually follows the hold.</p></a>
     </div>
 
-    <div class="cta-band">
-      <h2>Brief the whole flight, not just the hold</h2>
-      <p>FlightDecide checks weather, NOTAMs, fuel, performance, and W&amp;B for your specific route and window, and scores the flight GO, CAUTION, or NO GO with the data behind every call.</p>
-      <a href="https://apps.apple.com/app/flightdecide/id6761793626?ct=website-tools" class="btn-primary">Get FlightDecide on the App Store</a>
-    </div>
+    <aside class="app-promo" id="app" aria-label="In the FlightDecide app">
+      <div class="app-promo-body">
+        <p class="app-promo-eyebrow"><img class="app-promo-icon" src="/assets/brand/apple-touch-icon.png" alt="" width="28" height="28" loading="lazy" decoding="async" />In the FlightDecide app</p>
+        <h2>Holding Entry in the app draws the sectors</h2>
+        <p class="app-promo-text">Set the holding radial and your heading at the fix and the app's Holding Entry tool shows direct, teardrop or parallel on the compass, with the inbound course and the outbound heading. Classic has a Holding Pattern function too.</p>
+        <ul class="app-promo-points">
+          <li>Works offline, signal or not</li>
+          <li>Eleven Visual tools and a Classic E6-B style computer in one tab</li>
+          <li>Every lesson in the Learn tab comes in the same plan</li>
+        </ul>
+        <div class="app-promo-actions">
+          <a href="https://apps.apple.com/app/flightdecide/id6761793626?ct=website-tools" class="btn-primary">Get FlightDecide on the App Store</a>
+          <a href="/#tools" class="app-promo-link">See every tool in the app</a>
+        </div>
+        <p class="app-promo-note">The tools come with Tools&nbsp;&amp;&nbsp;Learn, which also opens every lesson. <strong>The first month is free</strong> for new subscribers.</p>
+      </div>
+      <figure class="app-promo-shot"><img src="/assets/app/tools-holding.webp" width="640" height="1391" alt="The app's Holding Entry tool: the direct, teardrop and parallel sectors on a compass, a teardrop entry with inbound course 270 and outbound heading 090" loading="lazy" decoding="async" /></figure>
+    </aside>
 
     <p class="advisory-note">Educational tool for flight-planning practice. It is advisory only and not a substitute for current charts, the AIM, or your own judgment as pilot in command (<a href="/disclaimer.html">14 CFR 91.3</a>). Sources: AIM 5-3-8; FAA <em>Instrument Flying Handbook</em> (FAA-H-8083-15B), Ch. 10. Last reviewed: July 17, 2026.</p>
 
@@ -343,11 +358,11 @@
   <footer class="site-footer">
     <ul class="footer-links">
       <li><a href="/">Home</a></li>
-      <li><a href="/tools/">Free Web Tools</a></li>
-      <li><a href="/learn/">Pilot Guides</a></li>
+      <li><a href="/learn/">Learn</a></li>
       <li><a href="/explainers/">Explainers</a></li>
-      <li><a href="/aircraft/">Aircraft</a></li>
+      <li><a href="/tools/">Free Web Tools</a></li>
       <li><a href="/magazine/">Magazine</a></li>
+      <li><a href="/aircraft/">Aircraft</a></li>
       <li><a href="/guide.html">App Guide</a></li>
       <li><a href="/support.html">Support</a></li>
       <li><a href="/press.html">Press</a></li>

@@ -102,9 +102,10 @@
         FlightDecide
       </a>
       <!-- site-nav:start -->
-      <a href="/aircraft/" class="nav-site">Aircraft</a>
+      <a href="/learn/" class="nav-site">Learn</a>
       <a href="/explainers/" class="nav-site">Explainers</a>
       <a href="/magazine/" class="nav-site">Magazine</a>
+      <a href="/aircraft/" class="nav-site">Aircraft</a>
       <!-- site-nav:end -->
       <a href="/tools/" class="nav-back">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15 18L9 12L15 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -269,6 +270,7 @@
         <span class="share-status" data-share-status aria-live="polite"></span>
         <input class="share-url" data-share-url type="text" readonly hidden aria-label="Link to this result" />
       </div>
+      <p class="tool-app"><a href="#app">On your iPhone: the FlightDecide app <span aria-hidden="true">&darr;</span></a></p>
       <p class="tool-follow"><a href="https://www.instagram.com/flightdecide/" target="_blank" rel="me noopener">A 20-second pilot quiz every day on Instagram</a> <span aria-hidden="true">&middot;</span> <a href="https://www.facebook.com/flightdecide" target="_blank" rel="me noopener">Also on Facebook</a></p>
       <script type="application/json" id="fd-tool-params">{"slug":"descent-glide-calculator","event":"descent-glide-calculator","params":[{"name":"solve","type":"enum","values":["tod","rate"],"aliases":{"distance":"tod","dist":"tod"},"pills":{"tod":"pill-tod","rate":"pill-rate"}},{"name":"alt","field":"alt","type":"number","min":0,"max":45000},{"name":"gs","field":"gs","type":"number","min":30,"max":600},{"name":"rate","field":"rate","type":"number","min":100,"max":4000},{"name":"dist","field":"dist","type":"number","min":1,"max":500},{"name":"ratio","field":"g-ratio","type":"number","min":1,"max":60},{"name":"agl","field":"g-agl","type":"number","min":0,"max":45000}]}</script>
     </div>
@@ -367,11 +369,24 @@
       <a class="card-link" href="/tools/density-altitude-calculator/"><h3>Density Altitude Calculator</h3><p>What the airport's thin air does to the other end of the flight.</p></a>
     </div>
 
-    <div class="cta-band">
-      <h2>Plan the whole arrival, not just the slope</h2>
-      <p>FlightDecide checks weather, NOTAMs, fuel, performance, and W&amp;B for your specific route and window, and scores the flight GO, CAUTION, or NO GO with the data behind every call.</p>
-      <a href="https://apps.apple.com/app/flightdecide/id6761793626?ct=website-tools" class="btn-primary">Get FlightDecide on the App Store</a>
-    </div>
+    <aside class="app-promo" id="app" aria-label="In the FlightDecide app">
+      <div class="app-promo-body">
+        <p class="app-promo-eyebrow"><img class="app-promo-icon" src="/assets/brand/apple-touch-icon.png" alt="" width="28" height="28" loading="lazy" decoding="async" />In the FlightDecide app</p>
+        <h2>Descent &amp; Glide in the app plans the way down</h2>
+        <p class="app-promo-text">The app's Descent &amp; Glide tool gives the top-of-descent point, the vertical speed for your groundspeed, and your still-air glide range. Classic has Top of Descent and Glide functions on its keys too.</p>
+        <ul class="app-promo-points">
+          <li>Works offline, signal or not</li>
+          <li>Eleven Visual tools and a Classic E6-B style computer in one tab</li>
+          <li>Every lesson in the Learn tab comes in the same plan</li>
+        </ul>
+        <div class="app-promo-actions">
+          <a href="https://apps.apple.com/app/flightdecide/id6761793626?ct=website-tools" class="btn-primary">Get FlightDecide on the App Store</a>
+          <a href="/#tools" class="app-promo-link">See every tool in the app</a>
+        </div>
+        <p class="app-promo-note">The tools come with Tools&nbsp;&amp;&nbsp;Learn, which also opens every lesson. <strong>The first month is free</strong> for new subscribers.</p>
+      </div>
+      <figure class="app-promo-shot"><img src="/assets/app/tools-hub.webp" width="640" height="1391" alt="The app's Tools tab in Visual: Crosswind, Heading and Groundspeed, Holding Entry, Density Altitude, True Airspeed and Descent and Glide" loading="lazy" decoding="async" /></figure>
+    </aside>
 
     <p class="advisory-note">Educational tool for flight-planning practice. It is advisory only and not a substitute for your POH, current charts, or your own judgment as pilot in command (<a href="/disclaimer.html">14 CFR 91.3</a>). Sources: FAA <em>Airplane Flying Handbook</em> (FAA-H-8083-3C), Ch. 4 and 18; <em>Instrument Procedures Handbook</em> (FAA-H-8083-16B), Ch. 3. Last reviewed: July 17, 2026.</p>
 
@@ -386,11 +401,11 @@
   <footer class="site-footer">
     <ul class="footer-links">
       <li><a href="/">Home</a></li>
-      <li><a href="/tools/">Free Web Tools</a></li>
-      <li><a href="/learn/">Pilot Guides</a></li>
+      <li><a href="/learn/">Learn</a></li>
       <li><a href="/explainers/">Explainers</a></li>
-      <li><a href="/aircraft/">Aircraft</a></li>
+      <li><a href="/tools/">Free Web Tools</a></li>
       <li><a href="/magazine/">Magazine</a></li>
+      <li><a href="/aircraft/">Aircraft</a></li>
       <li><a href="/guide.html">App Guide</a></li>
       <li><a href="/support.html">Support</a></li>
       <li><a href="/press.html">Press</a></li>

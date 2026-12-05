@@ -137,9 +137,10 @@
         FlightDecide
       </a>
       <!-- site-nav:start -->
-      <a href="/aircraft/" class="nav-site">Aircraft</a>
+      <a href="/learn/" class="nav-site">Learn</a>
       <a href="/explainers/" class="nav-site">Explainers</a>
       <a href="/magazine/" class="nav-site">Magazine</a>
+      <a href="/aircraft/" class="nav-site">Aircraft</a>
       <!-- site-nav:end -->
       <a href="/tools/" class="nav-back">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15 18L9 12L15 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -335,6 +336,7 @@
         <span class="share-status" data-share-status aria-live="polite"></span>
         <input class="share-url" data-share-url type="text" readonly hidden aria-label="Link to this result" />
       </div>
+      <p class="tool-app"><a href="#app">On your iPhone: the FlightDecide app <span aria-hidden="true">&darr;</span></a></p>
       <p class="tool-follow"><a href="https://www.instagram.com/flightdecide/" target="_blank" rel="me noopener">A 20-second pilot quiz every day on Instagram</a> <span aria-hidden="true">&middot;</span> <a href="https://www.facebook.com/flightdecide" target="_blank" rel="me noopener">Also on Facebook</a></p>
       <script type="application/json" id="fd-tool-params">{"slug":"personal-minimums-worksheet","event":"personal-minimums-worksheet","params":[{"name":"ceil-day","field":"pm-ceil-day","type":"text","maxlen":24},{"name":"ceil-night","field":"pm-ceil-night","type":"text","maxlen":24},{"name":"ceil-ifr","field":"pm-ceil-ifr","type":"text","maxlen":24},{"name":"vis-day","field":"pm-vis-day","type":"text","maxlen":24},{"name":"vis-night","field":"pm-vis-night","type":"text","maxlen":24},{"name":"vis-ifr","field":"pm-vis-ifr","type":"text","maxlen":24},{"name":"xwind-day","field":"pm-xwind-day","type":"text","maxlen":24},{"name":"xwind-night","field":"pm-xwind-night","type":"text","maxlen":24},{"name":"xwind-ifr","field":"pm-xwind-ifr","type":"text","maxlen":24},{"name":"wind-day","field":"pm-wind-day","type":"text","maxlen":24},{"name":"wind-night","field":"pm-wind-night","type":"text","maxlen":24},{"name":"wind-ifr","field":"pm-wind-ifr","type":"text","maxlen":24},{"name":"rwy","field":"pm-rwy","type":"text","maxlen":60},{"name":"fuel","field":"pm-fuel","type":"text","maxlen":40},{"name":"da","field":"pm-da","type":"text","maxlen":24},{"name":"notes","field":"pm-notes","type":"text","maxlen":80},{"name":"adj","type":"flags","flags":{"unfam":"pm-adj-unfam","landings":"pm-adj-landings","gap":"pm-adj-gap","newtype":"pm-adj-newtype","pressure":"pm-adj-pressure","nightterrain":"pm-adj-nightterrain","marginal":"pm-adj-marginal","imsafe":"pm-adj-imsafe"}}]}</script>
     </div>
@@ -393,11 +395,24 @@
       <a class="card-link" href="/tools/density-altitude-calculator/"><h3>Density Altitude Calculator</h3><p>Check today's density altitude against your Section 3 maximum.</p></a>
     </div>
 
-    <div class="cta-band">
-      <h2>Your minimums, checked automatically</h2>
-      <p>FlightDecide compares the actual forecast for your flight window against risk thresholds across eight categories (winds, ceilings, visibility, NOTAMs, fuel, performance, and W&amp;B) and tells you exactly which of your numbers today's forecast busts, before you drive to the airport.</p>
-      <a href="https://apps.apple.com/app/flightdecide/id6761793626?ct=website-tools" class="btn-primary">Get FlightDecide on the App Store</a>
-    </div>
+    <aside class="app-promo" id="app" aria-label="In the FlightDecide app">
+      <div class="app-promo-body">
+        <p class="app-promo-eyebrow"><img class="app-promo-icon" src="/assets/brand/apple-touch-icon.png" alt="" width="28" height="28" loading="lazy" decoding="async" />In the FlightDecide app</p>
+        <h2>Set your minimums once in the app</h2>
+        <p class="app-promo-text">Enter the numbers from this worksheet in the app's settings. The Crosswind tool reads every answer against your crosswind maximum, and every preflight briefing checks the ceiling, visibility, wind and fuel against all of them.</p>
+        <ul class="app-promo-points">
+          <li>Works offline, signal or not</li>
+          <li>Eleven Visual tools and a Classic E6-B style computer in one tab</li>
+          <li>Every lesson in the Learn tab comes in the same plan</li>
+        </ul>
+        <div class="app-promo-actions">
+          <a href="https://apps.apple.com/app/flightdecide/id6761793626?ct=website-tools" class="btn-primary">Get FlightDecide on the App Store</a>
+          <a href="/#tools" class="app-promo-link">See every tool in the app</a>
+        </div>
+        <p class="app-promo-note">The tools come with Tools&nbsp;&amp;&nbsp;Learn, which also opens every lesson. <strong>The first month is free</strong> for new subscribers.</p>
+      </div>
+      <figure class="app-promo-shot"><img src="/assets/app/tools-crosswind.webp" width="640" height="1391" alt="The app's Crosswind tool reading a 10 knot crosswind as inside a 15 knot personal maximum" loading="lazy" decoding="async" /></figure>
+    </aside>
 
     </div>
 
@@ -414,11 +429,11 @@
   <footer class="site-footer">
     <ul class="footer-links">
       <li><a href="/">Home</a></li>
-      <li><a href="/tools/">Free Web Tools</a></li>
-      <li><a href="/learn/">Pilot Guides</a></li>
+      <li><a href="/learn/">Learn</a></li>
       <li><a href="/explainers/">Explainers</a></li>
-      <li><a href="/aircraft/">Aircraft</a></li>
+      <li><a href="/tools/">Free Web Tools</a></li>
       <li><a href="/magazine/">Magazine</a></li>
+      <li><a href="/aircraft/">Aircraft</a></li>
       <li><a href="/guide.html">App Guide</a></li>
       <li><a href="/support.html">Support</a></li>
       <li><a href="/press.html">Press</a></li>

@@ -1,32 +1,36 @@
 # FlightDecide
 
-> FlightDecide is an AI-assisted go/no-go preflight decision-support app for
-> general aviation pilots (iOS). It reads live METARs, TAFs, winds aloft,
-> SIGMETs, PIREPs, and NOTAMs for the planned flight window, computes fuel
-> requirements (14 CFR Part 91 VFR/IFR reserves), weight and balance, and
-> takeoff/landing performance from curated POH data, then produces a scored
-> GO / CAUTION / NO GO advisory across 8 risk categories, laid out by area
-> (weather, terrain, airspace, aircraft, fuel) with the deciding area named,
-> plus a plain-language AI briefing that pilots can verify against the raw
-> data. It is advisory decision support, not an official weather briefing;
-> the pilot in command retains final authority (14 CFR 91.3). Not for
-> Part 135/121 operations.
+> FlightDecide is an iPhone and iPad app for general aviation pilots in four
+> parts. Learn: more than 60 illustrated lessons on systems, performance,
+> weather, airspace, navigation, decision making and visual illusions, many
+> with a one-to-two-minute video, Check yourself questions, and a Quick check
+> that brings missed questions back after 1, 3 and 7 days. Tools: eleven
+> Visual flight computer tools and a Classic E6-B style computer that work
+> offline. Weather: the METAR and TAF for any airport, decoded, free, with
+> Lock Screen watches in the US and Canada. Briefing: an AI-assisted go/no-go
+> preflight analysis that reads live METARs, TAFs, winds aloft, SIGMETs,
+> PIREPs and NOTAMs for the planned flight window, computes fuel (14 CFR Part
+> 91 VFR/IFR reserves), weight and balance and takeoff/landing performance
+> from curated POH data, and produces a scored GO / CAUTION / NO GO advisory
+> across 8 risk categories, laid out by area with the deciding area named. It
+> is advisory decision support, not an official weather briefing; the pilot
+> in command retains final authority (14 CFR 91.3). Not for Part 135/121
+> operations.
 
 Key facts:
-- Platform: iPhone (iOS 17+). App Store: https://apps.apple.com/app/flightdecide/id6761793626
+- Platform: iPhone and iPad (iOS/iPadOS 17+). App Store: https://apps.apple.com/app/flightdecide/id6761793626
 - Pricing (US dollars; the App Store charges the local equivalent elsewhere):
-  Free: 3 analyses in total, 1 flight monitor, any 3 lessons in the Learn
-  tab, the built-in aircraft library and custom aircraft profiles; no
-  payment details needed.
+  Free: any 3 lessons in the Learn tab, the Weather tab, 3 analyses in
+  total, 1 flight monitor, the built-in aircraft library and custom
+  aircraft profiles; no payment details needed.
   Tools & Learn: $2.99 USD/mo or $29.99 USD/yr (save 16%), first month free
   for new subscribers (Apple introductory offer, one per Apple ID). It
   opens every tool in the app's Tools tab, a collection of aviation tools
   that works offline: Classic, a full flight computer, and Visual
-  (crosswind with a METAR reader, holding entries, descent and glide, trip
+  (crosswind that fills from a pasted METAR, holding entries, descent and glide, trip
   planner, weight and balance, conversions). It also opens every lesson in
   the Learn tab. The plan brings the lesson sheets to print or keep and
-  every issue of FlightDecide Magazine too. No analyses beyond the 3 free
-  ones.
+  every issue of FlightDecide Magazine too. No analyses beyond the 3 free ones.
   Pro: $4.99 USD/mo or $44.99 USD/yr (save 25%): everything in
   Tools & Learn, plus unlimited AI analyses, up to 10 flight monitors,
   and Fleet for clubs and partnerships (shared aircraft profiles and
@@ -35,6 +39,24 @@ Key facts:
   Pilot and Pro are now one plan, Pro; a Pilot subscription gets Pro.
   The free browser tools below are separate from Tools & Learn and stay
   free, with no sign-up.
+- Learn tab: every explainer on https://flightdecide.com/explainers/ is also
+  a lesson in the app (the app reads the same feed). A lesson has the
+  picture, a video when there is one, the explainer, Check yourself
+  questions and, for some, a one-page lesson sheet (US Letter PDF). Seven
+  text sizes, three fonts (System, Serif, Hyperlegible) and five reading
+  themes (Auto, Light, Paper, Dark, Night). Opened lessons work offline.
+- Tools tab: Visual has Crosswind, Heading & Groundspeed, Holding Entry,
+  Density Altitude, True Airspeed, Descent & Glide, Time Speed Distance,
+  Fuel & Endurance, Trip Planner, Weight & Balance and Conversions. Classic
+  is a 35-key E6-B style computer (17 flight functions, trip legs, timers,
+  time math, weight and balance, %MAC) that solves for the line left blank.
+  Values carry between tools; Crosswind and Density Altitude read a pasted
+  METAR; Crosswind checks the pilot's own crosswind maximum.
+- Weather tab: any ICAO code or a route; decoded METAR, TAF split into
+  FM/TEMPO/BECMG/PROB periods with a flight category on each, the raw
+  METAR on the card and the raw TAF one tap away, nearest station when an airport has no report. In
+  the US and Canada a pinned airport or route becomes a Lock Screen Live
+  Activity, refreshed every 10 minutes.
 - Weather/NOTAM sources: aviationweather.gov and the FAA NOTAM system
   (government sources only; NAV CANADA data for Canadian coverage).
 - NOTAM honesty: FlightDecide distinguishes "queried, zero NOTAMs" from
@@ -45,11 +67,12 @@ Key facts:
   airspace, performance, visual illusions), each one cited to the FAA
   handbooks or the CFR. Facebook Page:
   https://www.facebook.com/flightdecide carries the same posts. The most
-  recent are shown on https://flightdecide.com/learn/
+  recent are shown on https://flightdecide.com/learn/ and each one is a
+  lesson in the app's Learn tab.
 - Illustrated explainers on the site: https://flightdecide.com/explainers/
   has one page per illustration, with the lesson in words, the FAA or CFR
   sources it rests on and the picture at full size. Newest first, filter
-  by topic.
+  by topic (https://flightdecide.com/explainers/#systems opens on one).
 - Aircraft library: trainers through jets (C150/152, C172, PA-28, C182,
   C206, SR22, M20J, A36, Seneca, Baron 58, C310, Meridian, King Air C90,
   PC-12, CJ1+, CJ3, Phenom 100, and more), plus custom profiles with
@@ -123,9 +146,9 @@ https://flightdecide.com/tools/crosswind-calculator/?rwy=19&wdir=240&wspd=18&gus
 (runway 19, wind 240 at 18 gusting 25). Each page's "Copy link to this
 result" button writes such a link.
 
-## Pilot Guides (educational articles)
+## Learn: lessons and Pilot Guides (educational articles)
 
-- [Guides hub](https://flightdecide.com/learn/)
+- [Learn hub](https://flightdecide.com/learn/): the newest lessons, then the guides
 - [The Go/No-Go Decision Framework](https://flightdecide.com/learn/go-no-go-decision-framework/):
   PAVE-based structure for preflight decisions, continuation-bias traps.
 - [Personal Minimums](https://flightdecide.com/learn/personal-minimums/):
@@ -175,9 +198,10 @@ result" button writes such a link.
 
 ## Pages
 
-- [Home](https://flightdecide.com/): product overview, features, pricing.
-- [Pilot Guide](https://flightdecide.com/guide.html): full walkthrough from
-  onboarding to daily go/no-go habits.
+- [Home](https://flightdecide.com/): the app's Learn, Tools, Weather and
+  Briefing parts, and pricing.
+- [Pilot Guide](https://flightdecide.com/guide.html): full walkthrough of the
+  Learn and Tools tabs, then sign-up to daily go/no-go habits.
 - [Interactive Demo](https://flightdecide.com/demo.html): in-browser sample
   briefing showing a scored verdict.
 - [FlightDecide Magazine](https://flightdecide.com/magazine/): a PDF flight
