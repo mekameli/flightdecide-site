@@ -537,7 +537,18 @@ a.mode-opt:hover { color: var(--text); background: rgba(255,255,255,0.06); }
 .tools-app-bar-text { margin: 0; min-width: 0; font-size: 14px; color: var(--text-muted); max-width: 620px; }
 .tools-app-bar-text strong { display: block; color: var(--text); font-weight: 750; }
 .tools-app-bar-short { display: none; }
-.tools-app-bar-cta,
+/* Apple's badge, unaltered: 40 px tall, with at least a quarter of its height
+   (10 px) clear around it; the link adds 2 px for a 44 px tap target. */
+.tools-app-bar-cta {
+  flex: none;
+  display: inline-flex;
+  padding: 2px;
+  margin: 0 4px;
+  border-radius: 9px;
+  line-height: 0;
+}
+.tools-app-bar-cta img { display: block; width: 120px; height: 40px; }
+.tools-app-bar-cta:focus-visible { outline: 2px solid var(--accent-blue); outline-offset: 2px; }
 .tools-app-bar-close {
   flex: none;
   display: inline-flex;
@@ -546,22 +557,6 @@ a.mode-opt:hover { color: var(--text); background: rgba(255,255,255,0.06); }
   height: 40px;
   box-sizing: border-box;
   font-family: inherit;
-}
-.tools-app-bar-cta { gap: 7px; }
-.tools-app-bar-cta-short { display: none; }
-.tools-app-bar-cta {
-  padding: 0 18px;
-  border-radius: 999px;
-  background: var(--accent-green);
-  color: #06240F;
-  font-size: 14px;
-  font-weight: 750;
-  text-decoration: none;
-  white-space: nowrap;
-  transition: background 0.2s;
-}
-.tools-app-bar-cta:hover { background: #4ADE80; }
-.tools-app-bar-close {
   width: 40px;
   padding: 0;
   border: 0;
@@ -573,7 +568,7 @@ a.mode-opt:hover { color: var(--text); background: rgba(255,255,255,0.06); }
   cursor: pointer;
 }
 .tools-app-bar-close:hover { color: var(--text); background: rgba(255,255,255,0.07); }
-@media (pointer: coarse) { .tools-app-bar-cta, .tools-app-bar-close { height: 44px; } .tools-app-bar-close { width: 44px; } }
+@media (pointer: coarse) { .tools-app-bar-close { width: 44px; height: 44px; } }
 /* On a phone: two short lines beside the button, about 60 px in all (UX review r1 F6). */
 @media (max-width: 640px) {
   .tools-app-bar { gap: 8px; padding-top: 7px; padding-bottom: calc(7px + env(safe-area-inset-bottom)); padding-right: max(6px, env(safe-area-inset-right)); justify-content: space-between; }
@@ -582,9 +577,7 @@ a.mode-opt:hover { color: var(--text); background: rgba(255,255,255,0.06); }
   .tools-app-bar-text strong { display: block; font-size: 13.5px; }
   .tools-app-bar-long { display: none; }
   .tools-app-bar-short { display: inline; }
-  .tools-app-bar-cta { padding: 0 14px; font-size: 13px; gap: 6px; }
-  .tools-app-bar-cta-long { display: none; }
-  .tools-app-bar-cta-short { display: inline; }
+  .tools-app-bar-cta { margin: 0 2px; }
   .tools-app-bar-ipad { display: none; }
   .tools-app-bar-close { width: 44px; height: 44px; }
 }
@@ -765,11 +758,6 @@ body:has(.classic-stage) nav.tool-bar { position: relative; top: auto; }
     justify-content: flex-start;
   }
   .tools-app-bar-text { font-size: 13px; }
-}
-/* The laptop card: the short button, so the two lines of text have room. */
-@media (min-width: 1100px) {
-  .tools-app-bar-cta-long { display: none; }
-  .tools-app-bar-cta-short { display: inline; }
 }
 @media (min-width: 1100px) and (max-width: 1365px) { .tools-app-bar-icon { display: none; } }
 @media (min-width: 1100px) and (max-width: 1279px) {
