@@ -1,0 +1,80 @@
+/* The app bar on the learning pages (FD-1098): markup in
+   site/components/learn-app-bar.html.j2, shown by assets/learn-app-bar.js.
+   The tools bar's look (assets/tools-ui.css), so the two read as one site.
+   A strip along the bottom at every width: the tools pages' corner card
+   (wide screens) sat on the article's text here and broke the headline
+   over two lines. */
+.learn-app-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 9000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 10px max(16px, env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  background: rgba(15,23,42,0.97);
+  border-top: 1px solid rgba(34,197,94,0.45);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 -10px 30px rgba(0,0,0,0.35);
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', system-ui, sans-serif;
+  line-height: 1.35;
+  color: var(--text);
+}
+.learn-app-bar[hidden] { display: none; }
+.learn-app-bar-icon { flex: none; width: 40px; height: 40px; border-radius: 10px; box-shadow: 0 0 0 1px rgba(255,255,255,0.12); }
+.learn-app-bar-text { margin: 0; min-width: 0; font-size: 14px; color: var(--text-muted); max-width: 620px; }
+.learn-app-bar-text strong { display: block; color: var(--text); font-weight: 750; }
+.learn-app-bar-short { display: none; }
+/* Apple's badge, unaltered: 40 px tall, with at least a quarter of its height
+   (10 px) clear around it; the link adds 2 px for a 44 px tap target. */
+.learn-app-bar-cta {
+  flex: none;
+  display: inline-flex;
+  padding: 2px;
+  margin: 0 4px;
+  border-radius: 9px;
+  line-height: 0;
+  text-decoration: none;
+}
+.learn-app-bar-cta img { display: block; width: 120px; height: 40px; }
+.learn-app-bar-cta:focus-visible { outline: 2px solid var(--accent-blue); outline-offset: 2px; }
+.learn-app-bar-close {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  box-sizing: border-box;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+}
+.learn-app-bar-close:hover { color: var(--text); background: rgba(255,255,255,0.07); }
+@media (pointer: coarse) { .learn-app-bar-close { width: 44px; height: 44px; } }
+/* On a phone: two short lines beside the badge. */
+@media (max-width: 640px) {
+  .learn-app-bar { gap: 8px; padding-top: 7px; padding-bottom: calc(7px + env(safe-area-inset-bottom)); padding-right: max(6px, env(safe-area-inset-right)); justify-content: space-between; }
+  .learn-app-bar-icon { display: none; }
+  .learn-app-bar-text { font-size: 12.5px; line-height: 1.3; flex: 1 1 auto; }
+  .learn-app-bar-text strong { font-size: 13.5px; }
+  .learn-app-bar-where, .learn-app-bar-long { display: none; }
+  .learn-app-bar-short { display: inline; }
+  .learn-app-bar-cta { margin: 0 2px; }
+  .learn-app-bar-close { width: 44px; height: 44px; }
+}
+/* The app icon comes back on the big phones (430 px and up), where the bar
+   still fits in 59 px. */
+@media (min-width: 430px) and (max-width: 640px) { .learn-app-bar-icon { display: block; } }
+@media (max-width: 359px) { .learn-app-bar-short { display: none; } }
+@media print { .learn-app-bar { display: none !important; } }

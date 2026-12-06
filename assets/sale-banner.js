@@ -31,8 +31,9 @@
     if (window.localStorage.getItem(STORAGE_KEY)) return;
   } catch (err) { /* no storage: show the bar */ }
 
-  // Never on the page it links into, nor on the /learn/ hub, which leads with
-  // the Learn tab already (its guides keep the bar).
+  // Never on the page it links into, nor on the /learn/ hub. The learning
+  // pages (/learn/, its guides, the explainers) don't load this file at all:
+  // they carry the Learn app bar instead (FD-1098).
   if (location.pathname === '/' || location.pathname === '/index.html'
       || location.pathname === '/learn/' || location.pathname === '/learn/index.html') return;
 
