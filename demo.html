@@ -72,6 +72,9 @@
 
     /* While the phone menu is open the bar sits above it, so the logo and the close button stay visible. */
     nav.menu-open { z-index: 160; }
+    /* ...and the Learn bar (assets/sale-banner.js, fixed to the bottom at z-index 9000) steps aside, or it covers
+       the menu's last links (FD-1097's sweep found App Guide and Download for iPhone under it). */
+    .menu-is-open .fd-sale-bar { display: none; }
 
     .nav-inner {
       max-width: var(--max-nav);
@@ -1369,6 +1372,7 @@
         const isOpen = mobileNav.classList.toggle('open');
         menuBtn.classList.toggle('active', isOpen);
         mainNav.classList.toggle('menu-open', isOpen);
+        document.documentElement.classList.toggle('menu-is-open', isOpen);
         menuBtn.setAttribute('aria-expanded', isOpen);
         document.body.style.overflow = isOpen ? 'hidden' : '';
       }
@@ -1376,6 +1380,7 @@
         mobileNav.classList.remove('open');
         menuBtn.classList.remove('active');
         mainNav.classList.remove('menu-open');
+        document.documentElement.classList.remove('menu-is-open');
         menuBtn.setAttribute('aria-expanded', false);
         document.body.style.overflow = '';
       }
