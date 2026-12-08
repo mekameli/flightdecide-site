@@ -5,7 +5,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Pilot Guide | FlightDecide</title>
-  <meta name="description" content="The complete FlightDecide guide: the Learn tab's lessons, Quick check, sheets and magazine; the Tools tab's Visual and Classic flight computers; the Weather tab and Lock Screen watches; then account setup, personal minimums, aircraft profiles, and running and reading a GO / CAUTION / NO GO analysis." />
+  <meta name="description" content="The complete FlightDecide guide for iPhone and iPad: the Learn tab's lessons, Quick check, sheets and magazine; the Tools tab's Visual and Classic flight computers; the Weather tab and Lock Screen watches; then setting up your profile, minimums and aircraft, and reading a GO / CAUTION / NO-GO analysis with its five areas." />
   <meta name="keywords" content="FlightDecide pilot guide, how to use FlightDecide, pilot lessons app, Quick check, E6B app, flight computer, aviation weather app, preflight self-briefing, GA pilot app, go no go advisor, route weather TAF, raw METAR NOTAM" />
   <link rel="canonical" href="https://flightdecide.com/guide.html" />
   <link rel="icon" href="/favicon.ico" sizes="any" />
@@ -16,7 +16,7 @@
   <meta property="og:type" content="article" />
   <meta property="og:site_name" content="FlightDecide" />
   <meta property="og:title" content="Pilot Guide | FlightDecide" />
-  <meta property="og:description" content="The complete FlightDecide guide: the Learn tab's lessons, Quick check, sheets and magazine; the Tools tab's Visual and Classic flight computers; the Weather tab and Lock Screen watches; then account setup, personal minimums, aircraft profiles, and running and reading a GO / CAUTION / NO GO analysis." />
+  <meta property="og:description" content="The complete FlightDecide guide for iPhone and iPad: the Learn tab's lessons, Quick check, sheets and magazine; the Tools tab's Visual and Classic flight computers; the Weather tab and Lock Screen watches; then setting up your profile, minimums and aircraft, and reading a GO / CAUTION / NO-GO analysis with its five areas." />
   <meta property="og:url" content="https://flightdecide.com/guide.html" />
   <meta property="og:image" content="https://flightdecide.com/assets/brand/og-image.png" />
   <meta property="og:image:width" content="1200" />
@@ -24,7 +24,7 @@
   <meta property="og:image:alt" content="FlightDecide app showing a scored go/no-go advisory for a GA flight." />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Pilot Guide | FlightDecide" />
-  <meta name="twitter:description" content="The complete FlightDecide guide: the Learn tab's lessons, Quick check, sheets and magazine; the Tools tab's Visual and Classic flight computers; the Weather tab and Lock Screen watches; then account setup, personal minimums, aircraft profiles, and running and reading a GO / CAUTION / NO GO analysis." />
+  <meta name="twitter:description" content="The complete FlightDecide guide for iPhone and iPad: the Learn tab's lessons, Quick check, sheets and magazine; the Tools tab's Visual and Classic flight computers; the Weather tab and Lock Screen watches; then setting up your profile, minimums and aircraft, and reading a GO / CAUTION / NO-GO analysis with its five areas." />
   <meta name="twitter:image" content="https://flightdecide.com/assets/brand/og-image.png" />
   <link rel="stylesheet" href="/assets/tokens.css" />
   <style>
@@ -191,7 +191,7 @@
       counter-reset: toc-counter;
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px 24px;
+      gap: 0 24px;
     }
     .toc ol li {
       counter-increment: toc-counter;
@@ -204,7 +204,7 @@
       content: counter(toc-counter, decimal-leading-zero);
       position: absolute;
       left: 0;
-      top: 2px;
+      top: 8px;
       font-size: 11px;
       color: var(--text-dim);
       font-weight: 700;
@@ -214,6 +214,7 @@
       text-decoration: none;
       transition: color 0.2s;
       display: block;
+      padding: 6px 0;
       overflow-wrap: break-word;
     }
     .toc ol li a:hover { color: var(--accent-green); }
@@ -294,6 +295,22 @@
     }
     .doc-list.checklist li {
       padding-left: 28px;
+    }
+    ol.doc-list.steps { counter-reset: guide-step; }
+    ol.doc-list.steps > li { counter-increment: guide-step; padding-left: 32px; }
+    ol.doc-list.steps > li::before {
+      content: counter(guide-step);
+      left: 0;
+      top: 3px;
+      width: 21px;
+      height: 21px;
+      border-radius: 50%;
+      background: rgba(34,197,94,0.16);
+      color: var(--accent-green);
+      font-size: 12px;
+      font-weight: 800;
+      line-height: 21px;
+      text-align: center;
     }
     .doc-list.checklist li::before {
       content: '';
@@ -393,6 +410,7 @@
       min-width: 0;
     }
     .cat-card:hover { border-color: rgba(34,197,94,0.25); }
+    .category-grid .cat-card:last-child:nth-child(odd) { grid-column: 1 / -1; }
     .cat-card h4 {
       font-size: 15px;
       font-weight: 700;
@@ -471,11 +489,16 @@
       border-radius: 10px;
       text-decoration: none;
     }
+    .end-cta .cta-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+    }
     .end-cta a.btn-secondary {
       background: transparent;
       color: var(--text-muted);
       border: 1px solid var(--border-bright);
-      margin-left: 8px;
     }
     @media (max-width: 760px) {
       .nav-inner { padding: 0 16px; }
@@ -484,9 +507,9 @@
       .page-sub { font-size: 15.5px; }
       .page-wrap { padding: 36px 18px 72px; }
       .toc { padding: 18px 18px; margin-bottom: 40px; }
-      .toc ol { grid-template-columns: 1fr; gap: 10px; }
+      .toc ol { grid-template-columns: 1fr; gap: 0; }
       .step-grid, .step-card { grid-template-columns: 1fr; gap: 18px; }
-      .step-card figure.shot img { max-width: 260px; }
+      figure.shot img, .step-card figure.shot img { max-width: 320px; }
       .verdict-row { grid-template-columns: 1fr; }
       .category-grid { grid-template-columns: 1fr; }
       h2.doc-h { font-size: 22px; }
@@ -593,7 +616,7 @@
   <div class="page-hero">
     <span class="page-label">Pilot Guide</span>
     <h1>How to fly a FlightDecide briefing</h1>
-    <p class="page-sub">The complete walkthrough: set up your account, minimums, and aircraft; run and read an analysis; use the Flight Profile, NOTAM tools, Weather Watch, and the calculation worksheet; and build the habits that make the verdict genuinely yours.</p>
+    <p class="page-sub">The whole app, written for FlightDecide 2.4 on iPhone and iPad: the Learn and Tools tabs first, then the preflight briefing. Set up your profile, minimums and aircraft, run an analysis, read its verdict and its five areas, act on a CAUTION or NO-GO, and watch the weather until you go.</p>
   </div>
 
   <div class="page-wrap">
@@ -603,27 +626,25 @@
       <p><strong>You are pilot in command.</strong> FlightDecide is an advisory self-briefing tool. It does not file flight plans, issue clearances, or replace an official weather briefing. The final go or no-go decision is always yours.</p>
     </div>
 
-    <!-- TABLE OF CONTENTS -->
     <nav class="toc" aria-label="Guide contents">
       <h2>In this guide</h2>
       <ol>
         <li><a href="#what-it-is">What FlightDecide does</a></li>
         <li><a href="#learn">Learn: lessons, Quick check, sheets and the magazine</a></li>
         <li><a href="#tools">Tools: the Visual tools and the Classic computer</a></li>
-        <li><a href="#get-set-up">Create your account, then set your pilot profile</a></li>
-        <li><a href="#pilot-profile">Tune your pilot profile, minimums, and region</a></li>
-        <li><a href="#aircraft">Set up your aircraft, and verify the prefill</a></li>
+        <li><a href="#get-set-up">Set up your account, profile and minimums</a></li>
+        <li><a href="#aircraft">Set up your aircraft, and check the prefill</a></li>
         <li><a href="#first-analysis">Run your first analysis</a></li>
-        <li><a href="#verdict">Read the verdict and the briefing</a></li>
-        <li><a href="#categories">Drill into each category</a></li>
+        <li><a href="#verdict">Read the verdict, the score and the five areas</a></li>
+        <li><a href="#categories">Read each area</a></li>
         <li><a href="#flight-profile">See the whole flight: the Flight Profile</a></li>
-        <li><a href="#notams">NOTAMs: grouped, mapped, and honest about gaps</a></li>
-        <li><a href="#worksheet">Check the math: the calculation worksheet</a></li>
-        <li><a href="#route-weather">Check route weather + TAFs</a></li>
+        <li><a href="#notams">NOTAMs: sorted by impact and clear about gaps</a></li>
+        <li><a href="#worksheet">Check the math: Calculation Details</a></li>
+        <li><a href="#route-weather">Look up weather on the Weather tab</a></li>
         <li><a href="#weather-watch">Watch the weather until you go</a></li>
         <li><a href="#raw-data">Verify against raw data</a></li>
-        <li><a href="#caution-nogo">Act on a CAUTION or NO GO</a></li>
-        <li><a href="#history">History, re-runs, and PDF export</a></li>
+        <li><a href="#caution-nogo">Act on a CAUTION or NO-GO</a></li>
+        <li><a href="#history">History, re-runs, and sharing</a></li>
         <li><a href="#canada">Flying in Canada and across the border</a></li>
         <li><a href="#plans">Plans: Free, Tools&nbsp;&amp;&nbsp;Learn, and Pro</a></li>
         <li><a href="#first-week">Getting comfortable: a first-week plan</a></li>
@@ -633,36 +654,34 @@
       </ol>
     </nav>
 
-    <!-- 1. WHAT IT IS -->
     <section id="what-it-is" class="doc-section">
       <span class="section-label">01 &middot; Overview</span>
       <h2 class="doc-h">What FlightDecide does</h2>
-      <p class="doc-p">FlightDecide is an app for general aviation pilots in four parts. The <strong>Learn</strong> tab has more than 60 illustrated lessons with questions to check yourself. The <strong>Tools</strong> tab is a flight computer that works offline. The <strong>Weather</strong> tab decodes the METAR and TAF for any airport. And the <strong>preflight briefing</strong> is a self-briefing assistant: the first two sections below cover Learn and Tools, and the rest of this guide is mostly about the briefing.</p>
-      <p class="doc-p">For the briefing, you enter a route, an aircraft, and a planned departure time. The app pulls live aviation weather and NOTAMs for your route and flight window, computes weight and balance, fuel, and performance from your aircraft profile, and returns a scored <strong>GO</strong>, <strong>CAUTION</strong>, or <strong>NO GO</strong> verdict with a plain-language briefing.</p>
-      <p class="doc-p">Behind every interpretation, the raw METAR, TAF, or NOTAM is one tap away. The app is built around the same questions you already ask yourself before a flight, organized so nothing important gets lost.</p>
+      <p class="doc-p">FlightDecide is an app for general aviation pilots in four parts, on iPhone and iPad. The <strong>Learn</strong> tab has more than 60 illustrated lessons with questions to check yourself. The <strong>Tools</strong> tab is a flight computer that works offline. The <strong>Weather</strong> tab decodes the METAR and TAF for any airport. And the <strong>preflight briefing</strong> is a self-briefing assistant: the first two sections below cover Learn and Tools, and the rest of this guide is mostly about the briefing.</p>
+      <p class="doc-p">For the briefing, you enter a route, an aircraft, and a planned departure time. The app pulls live aviation weather and NOTAMs for your route and flight window, works out weight and balance, fuel, and performance from your aircraft profile, and returns a <strong>GO</strong>, <strong>CAUTION</strong>, or <strong>NO-GO</strong> verdict for the whole flight. Under it, each of five areas gets its own verdict: <strong>Weather</strong>, <strong>Terrain</strong>, <strong>Airspace</strong>, <strong>Aircraft</strong> and <strong>Fuel</strong>. A plain-language briefing ties them together.</p>
+      <p class="doc-p">Behind every interpretation, the raw METAR, TAF, or NOTAM is a screen away.</p>
 
-      <p class="doc-p">The first time you open FlightDecide, before you create an account, the app shows a built-in <strong>sample briefing</strong>: a worked KSEA &rarr; KPDX example with a scored GO verdict and a plain-language summary, so you can see the kind of advisory result FlightDecide produces before you sign up.</p>
+      <p class="doc-p">Before you create an account, the welcome screens offer <strong>See a sample analysis</strong>: a worked KSEA &rarr; KPDX briefing with a GO verdict and a plain-language summary, so you can see what a result reads like before you sign up.</p>
 
       <figure class="shot">
-        <img src="assets/guide/sample-briefing.png" width="331" height="720" loading="lazy" decoding="async" alt="FlightDecide sample briefing shown before sign-in: a KSEA to KPDX example with a green GO verdict and a plain-language advisory summary." />
-        <figcaption>Before you sign in, a built-in sample briefing (KSEA &rarr; KPDX) shows the kind of scored, advisory result FlightDecide produces.</figcaption>
+        <img src="assets/guide/sample-briefing-v24.webp" width="680" height="802" loading="lazy" decoding="async" alt="The sample briefing shown before sign-in: a KSEA to KPDX example in a Cessna 172 with a green GO verdict, the route summary, and the route weather planning line." />
+        <figcaption>The sample briefing, from See a sample analysis on the welcome screens.</figcaption>
       </figure>
 
       <p class="doc-p">Prefer to try it in your browser first? <a href="demo.html" class="inline-link">Open the interactive demo.</a></p>
 
       <h3 class="doc-h">What it does well</h3>
       <ul class="doc-list">
-        <li><strong>Reads your flight window.</strong> Forecasts and NOTAMs are interpreted for your planned departure and arrival, not just "right now."</li>
-        <li><strong>Scores each risk category.</strong> Departure weather, route weather, destination weather, takeoff and landing performance, weight &amp; balance, fuel, and airspace &amp; NOTAMs each get their own verdict.</li>
-        <li><strong>Uses your aircraft's numbers.</strong> Fuel, weight and balance, and takeoff/landing distances are computed against a published model, not generic estimates.</li>
-        <li><strong>Knows your limits, not just legal limits.</strong> Personal minimums and your experience level are part of every analysis.</li>
-        <li><strong>Keeps the raw data one tap away.</strong> Every interpretation is paired with its source METAR, TAF, or NOTAM so you can verify it yourself.</li>
-        <li><strong>Reports coverage gaps as gaps.</strong> A missing data source is shown explicitly, never hidden behind a silent "all clear."</li>
+        <li><strong>Reads your flight window.</strong> Forecasts and NOTAMs are read for your planned departure and arrival, not just "right now."</li>
+        <li><strong>Splits the flight into five areas.</strong> Weather, Terrain, Airspace, Aircraft and Fuel each get Go, Caution or No-go, so you see at a glance which part of the flight needs you.</li>
+        <li><strong>Uses your aircraft's numbers.</strong> Weight and balance, fuel, and takeoff and landing distances come from your aircraft profile. When your type isn't in the library, the result says the performance figures are estimates.</li>
+        <li><strong>Knows your limits, not just legal limits.</strong> Once you save personal minimums, every analysis checks the forecast against them and flags each check that's legal but below your line.</li>
+        <li><strong>Keeps the raw data close.</strong> Every interpretation sits next to its source METAR, TAF, or NOTAM so you can verify it yourself.</li>
+        <li><strong>Reports gaps as gaps.</strong> A source that didn't answer shows as <em>Not checked</em> or <em>not retrieved</em>, never as a silent "all clear."</li>
       </ul>
     </section>
 
 
-    <!-- LEARN (FD-1089) -->
     <section id="learn" class="doc-section">
       <span class="section-label">02 &middot; Learn</span>
       <h2 class="doc-h">Learn: lessons, Quick check, sheets and the magazine</h2>
@@ -671,13 +690,13 @@
       <div class="step-card">
         <div class="step-body">
           <ul class="doc-list">
-            <li><strong>The Learn home</strong> opens on the three newest lessons. Under them sits the <strong>Quick check</strong>, then one row per topic showing how many of its lessons you've done, the Magazine, and <strong>Your library</strong> (Saved, Lesson sheets, and what's kept on this iPhone). <strong>Search lessons</strong> matches titles, topics and headlines.</li>
+            <li><strong>The Learn home</strong> opens on the newest lessons (on iPhone, the three newest in a swipeable row). Under them sits the <strong>Quick check</strong>, then one row per topic showing how many of its lessons you've done, the <strong>Magazine</strong>, and <strong>Your library</strong>: Saved, Lesson sheets, and what's kept on this iPhone or iPad. When a new magazine issue comes out, its row moves to the top for a week. <strong>Search lessons</strong> matches titles, topics and headlines.</li>
             <li><strong>A lesson</strong> opens on its picture, with a <strong>Watch</strong> button when it has a video (a Short of a minute or two, and on some lessons a full-length one). Under it are up to three tabs: <strong>Explainer</strong>, <strong>Check yourself</strong> and <strong>Sheet</strong>. Bookmark a lesson to save it, or share its web page.</li>
             <li><strong>Check yourself</strong> asks one question at a time. Tap <strong>Show answer</strong>, then <strong>Got it</strong> or <strong>Not yet</strong>.</li>
             <li><strong>Quick check</strong> brings questions back: one you mark Not yet returns after 1 day, then 3, then 7. One you get the first time comes back once, after 7 days. <strong>Later</strong> moves today's question to tomorrow.</li>
-            <li><strong>Read your way</strong> with the <strong>Aa</strong> button: seven text sizes from 15 to 28 pt or your iPhone's own size, System, Serif or Hyperlegible type, the Auto, Light, Paper, Dark and Night themes, and three line spacings.</li>
-            <li><strong>Lesson sheets</strong> are one-page US Letter PDFs to print, open in another app, or share. <strong>FlightDecide Magazine</strong> issues read in the app.</li>
-            <li><strong>Offline:</strong> lessons and pictures you've opened, sheets and magazine issues stay on your phone.</li>
+            <li><strong>Read your way</strong> with the <strong>Aa</strong> button: seven text sizes from 15 to 28 pt or your device's own size, System, Serif or Hyperlegible type, the Auto, Light, Paper, Dark and Night themes, and three line spacings.</li>
+            <li><strong>Lesson sheets</strong> are one-page US Letter PDFs to print, view full screen, or share. <strong>FlightDecide Magazine</strong> issues read in the app with <strong>Read issue</strong>.</li>
+            <li><strong>Offline:</strong> lessons and pictures you've opened, sheets and magazine issues stay on your device. Videos need a connection.</li>
           </ul>
         </div>
         <figure class="shot">
@@ -687,11 +706,10 @@
       </div>
 
       <div class="callout tip">
-        <p><strong>What's free:</strong> the first three different lessons you open on a device stay free for good, whichever you pick. Opening a lesson's Sheet tab alone doesn't use one up. <strong>Tools&nbsp;&amp;&nbsp;Learn</strong> opens every lesson, the sheets and the magazine. To hear about new lessons, turn on <strong>New Lessons</strong> in Settings, under Learn.</p>
+        <p><strong>What's free:</strong> the first three different lessons you open on a device stay free for good, whichever you pick, and the Learn home counts down how many are left. Opening a lesson's Sheet tab alone doesn't use one up. <strong>Tools&nbsp;&amp;&nbsp;Learn</strong> opens every lesson, the sheets and the magazine. To hear about new lessons, turn on <strong>New Lessons</strong> in Settings, under Learn (at most one notification a day).</p>
       </div>
     </section>
 
-    <!-- TOOLS (FD-1089) -->
     <section id="tools" class="doc-section">
       <span class="section-label">03 &middot; Tools</span>
       <h2 class="doc-h">Tools: the Visual tools and the Classic computer</h2>
@@ -701,300 +719,284 @@
         <div class="step-body">
           <ul class="doc-list">
             <li><strong>Visual</strong> has eleven tools in three groups. Wind and runway: Crosswind, Heading &amp; Groundspeed, Holding Entry. Altitude and airspeed: Density Altitude, True Airspeed, Descent &amp; Glide. Time, fuel and loading: Time, Speed, Distance; Fuel &amp; Endurance; Trip Planner; Weight &amp; Balance; Conversions. The ones you used last sit in a Recent row at the top.</li>
-            <li><strong>Classic</strong> is an E6-B style computer on a 35-key pad. <strong>FLT</strong> has 17 functions, from wind correction and density altitude to top of descent and holding pattern; <strong>PLAN</strong> builds trip legs; <strong>TIMER</strong> has a stopwatch and a count down; <strong>CALC</strong> does time math in h:mm:ss; <strong>W/B</strong> covers weight and balance, weight shift and %MAC; <strong>SET</strong> has the night and daylight themes. Leave one line blank and Classic solves for it.</li>
-            <li><strong>Values carry.</strong> A Visual tool offers a value from the tool you just used as a one-tap chip, and never fills a field without asking. Classic's <strong>Visual</strong> key opens the matching Visual tool with the same numbers.</li>
+            <li><strong>Classic</strong> is an E6-B style computer on a 35-key pad. <strong>FLT</strong> has 17 functions, from wind correction and density altitude to top of descent and holding pattern; <strong>PLAN</strong> builds trip legs; <strong>TIMER</strong> has a stopwatch and a count down; <strong>CALC</strong> does arithmetic with time as h:mm:ss; <strong>W/B</strong> covers weight and balance, weight shift and %MAC; <strong>SET</strong> holds the theme (standard, night or daylight) and the key feel, and holding the &starf; key sets it to a favorite function. Leave one line blank and Classic solves for it.</li>
+            <li><strong>Values carry.</strong> A Visual tool offers a value from the tool you just used as a one-tap chip, and never fills a field without asking. The <strong>Visual</strong> button at the top of Classic opens the matching Visual tool with the same numbers, and the Visual tools have a <strong>Classic</strong> button back.</li>
             <li><strong>Paste a METAR</strong> into Crosswind to fill the wind, gust included, or into Density Altitude to fill the temperature and altimeter.</li>
             <li><strong>Crosswind reads your limit:</strong> it starts from the crosswind maximum in your personal minimums (15 kt if you haven't set one) and says whether the answer is inside it, close to it, or over it.</li>
-            <li><strong>Weight &amp; Balance</strong> is a scratch pad you type yourself; it never reads your aircraft profile. The altimeter shows inHg in the US and Canada and hPa elsewhere, or what you choose in Settings, under Units.</li>
+            <li><strong>Weight &amp; Balance</strong> is a scratch pad you type yourself; it never reads your aircraft profile.</li>
           </ul>
         </div>
         <figure class="shot">
           <img src="/assets/app/tools-classic.webp" width="640" height="1391" loading="lazy" decoding="async" alt="Classic in the Tools tab: the E6-B wind correction screen with groundspeed, true airspeed, true course, true heading, wind and wind correction angle, above the keypad." />
-          <figcaption>Classic: the E6-B wind correction screen above the keypad. The Visual key opens Heading &amp; Groundspeed with the same numbers.</figcaption>
+          <figcaption>Classic: the E6-B wind correction screen above the keypad. The Visual button opens Heading &amp; Groundspeed with the same numbers.</figcaption>
         </figure>
       </div>
 
       <div class="callout tip">
-        <p><strong>Plans:</strong> the Tools tab comes with <strong>Tools&nbsp;&amp;&nbsp;Learn</strong> (first month free for new subscribers) or Pro. If you installed FlightDecide before version 2.0, the Tools tab stays free for you. Fifteen of the same calculations also run free in your browser at <a href="/tools/" class="inline-link">flightdecide.com/tools</a>.</p>
+        <p><strong>Plans:</strong> the Tools tab comes with <strong>Tools&nbsp;&amp;&nbsp;Learn</strong> (first month free for new subscribers) or Pro. If you installed FlightDecide before version 2.0, the Tools tab stays free for you. Many of the same calculations also run free in your browser at <a href="/tools/" class="inline-link">flightdecide.com/tools</a>.</p>
       </div>
     </section>
 
-    <!-- 2. GET SET UP -->
     <section id="get-set-up" class="doc-section">
-      <span class="section-label">04 &middot; Step 1</span>
-      <h2 class="doc-h">Create your account, then set your pilot profile</h2>
-      <p class="doc-p">Signing up takes about a minute, and after you sign in you land straight in the app. Your certificate, hours and personal minimums are in Settings: set them before your first real analysis. Here is what each one does.</p>
+      <span class="section-label">04 &middot; Setup</span>
+      <h2 class="doc-h">Set up your account, profile and minimums</h2>
+      <p class="doc-p">Signing up takes about a minute, and after you sign in you land straight on the Dashboard. The app doesn't ask about you at sign-in, so do these steps before your first real analysis: the briefing is written for the pilot flying, and your minimums are the line it checks the forecast against.</p>
 
       <div class="step-card">
         <div class="step-body">
-          <h3 class="doc-h">Sign up and the advisory disclaimer</h3>
-          <ul class="doc-list">
-            <li><strong>Create an account</strong> with your email and a password, or use <strong>Sign in with Apple</strong>. An account keeps your aircraft profiles, minimums, and analysis history in sync if you change phones.</li>
-            <li><strong>Verify your email</strong> when the banner asks; it protects account recovery.</li>
-            <li><strong>Read the advisory disclaimer once, properly.</strong> The app asks you to acknowledge that it is decision support, not an official briefing. That framing matters for how you should use every screen after it.</li>
-          </ul>
+          <ol class="doc-list steps">
+            <li><strong>Create an account</strong> with your email and a password, or use <strong>Sign in with Apple</strong>. The account keeps your aircraft profiles and your recent analyses, so they follow you to a new iPhone or an iPad.</li>
+            <li><strong>Verify your email</strong> when the banner asks; it lets you recover your password.</li>
+            <li><strong>Open Settings</strong> from the gear at the top of the Dashboard.</li>
+            <li><strong>Choose your Regulatory Region:</strong> <strong>United States (FAA)</strong> or <strong>Canada (TCCA)</strong>, for Transport Canada. It sets the rule citations, fuel reserves and night rules throughout the app (more in <a href="#canada" class="inline-link">Flying in Canada</a>).</li>
+            <li><strong>Set your personal minimums</strong> under Flight Decision Preferences: minimum ceiling and visibility, maximum crosswind and surface wind, and the minimum fuel you want at the destination. Then tap <strong>Save Minimums</strong>. Until you do, analyses check regulatory minimums only.</li>
+            <li><strong>Fill in Pilot Profile</strong>, under Pilot Experience: your certificate (student, private, instrument, commercial or ATP, and in Canada the Recreational Pilot Permit), total hours, the last 30 and 90 days, and IFR hours if you're instrument rated. Approximate is fine; six weeks out of the cockpit is worth telling it.</li>
+            <li><strong>Set the Preferences</strong> inside Pilot Profile: <em>Comfortable flying at night</em>, <em>Icing Preference</em> (Always avoid, Cautious (PIREP dependent), or FIKI equipped) and <em>Passenger Posture</em> (Solo flights only, Comfortable with passengers, or Conservative (family flights)). Answer as the pilot you are today, not the pilot you plan to be. Then tap <strong>Save Profile</strong>, which saves the profile and the preferences together.</li>
+            <li><strong>Optional: App Lock</strong> (App Lock &amp; Security) puts the app behind Face ID or your passcode on a shared device.</li>
+          </ol>
         </div>
         <figure class="shot">
-          <img src="assets/guide/dashboard.png?v=2" width="680" height="1477" loading="lazy" decoding="async" alt="FlightDecide Dashboard with a list of recent flight analyses, each tagged with a GO, CAUTION, or NO GO badge." />
-          <figcaption>After you sign in you land on the Dashboard. Recent analyses live here; the tab bar reaches Analyze, Tools, Weather and Learn, and your aircraft are behind the airplane button at the top of the Dashboard.</figcaption>
+          <img src="assets/guide/settings-minimums-v24.webp" width="680" height="1477" loading="lazy" decoding="async" alt="Settings on iPhone: Regulatory Region set to United States (FAA), then Flight Decision Preferences with minimum ceiling 1,000 ft and visibility 3 SM, each shown beside the FAA VFR and IFR figures, maximum crosswind 15 kt, maximum surface wind 25 kt, minimum fuel at the destination, Save Minimums, the Not saved yet note, the Conservative, Moderate and Aggressive legend, and Pilot Profile under Pilot Experience." />
+          <figcaption>Settings: the region, then the minimums beside the FAA figures. The values shown are the starting defaults, at the FAA VFR floor; set your own and tap Save Minimums.</figcaption>
         </figure>
       </div>
 
-      <h3 class="doc-h">Your pilot profile: three things worth answering honestly</h3>
-      <p class="doc-p">The app doesn't ask about you at sign-in. Open <strong>Settings</strong> from the gear on the Dashboard and fill these in before your first real analysis, because the analysis is calibrated to the pilot flying. Until you set your personal minimums, it has no line of yours to check the forecast against.</p>
-      <ul class="doc-list">
-        <li><strong>Your certificate:</strong> student, private, instrument, commercial, or ATP. This scales how conservatively conditions are scored: what shows green for an instrument-rated pilot can show amber for a student working on cross-countries.</li>
-        <li><strong>Your flight hours and recency.</strong> Approximate is fine. Six weeks out of the cockpit is exactly the situation the app is designed to catch, so tell it the truth.</li>
-        <li><strong>Your personal minimums:</strong> minimum ceiling (ft), minimum visibility (SM), and maximum crosswind (kt) to start. These become soft warnings in every analysis: a condition that is legal but below <em>your</em> line gets flagged so you decide explicitly, not by default.</li>
-      </ul>
       <div class="callout tip">
-        <p><strong>Not sure what minimums to enter?</strong> Start with the numbers you were taught for solo work and tighten or relax them as your flying tells you. Common starting points for a new private pilot: ceiling 2,500&ndash;3,000 ft, visibility 5&ndash;6 SM, crosswind 10&ndash;12 kt. You can change them anytime in Settings, or override them per flight.</p>
+        <p><strong>Not sure what minimums to enter?</strong> The ceiling and visibility rows show yours beside the FAA VFR and IFR figures, and coloured dots rate your minimums conservative, moderate or aggressive for your certificate. Start with the numbers you were taught for solo work and tighten or relax them as your flying tells you. Common starting points for a new private pilot: ceiling 2,500&ndash;3,000 ft, visibility 5&ndash;6 SM, crosswind 10&ndash;12 kt.</p>
       </div>
 
-      <h3 class="doc-h">Two settings worth doing on day one</h3>
-      <ul class="doc-list">
-        <li><strong>Regulatory region</strong> (Settings &rarr; Regulatory Region): choose <strong>US (FAA)</strong> or <strong>Canada (Transport Canada)</strong>. This drives the right rule citations, fuel-reserve requirements, and night-flying logic throughout the app, so set it before your first real analysis.</li>
-        <li><strong>App Lock</strong> (Settings &rarr; App Lock &amp; Security): put the app behind Face ID or your passcode if you want your flying history private on a shared device.</li>
-      </ul>
+      <div class="callout" id="pilot-profile">
+        <p><strong>Personal minimums are the highest-leverage five minutes in the app.</strong> Legal minimums are the floor everyone shares. Once the app knows where <em>your</em> line is, it flags every check that falls below it, even on a flight that's legal and reads GO.</p>
+      </div>
+
+      <p class="doc-p">The first time you tap Analyze Flight, the app shows <strong>Advisory Tool Only</strong> and asks you to accept that it's decision support, not an official briefing. Read it once, properly: that framing matters for every screen after it. To see it before every analysis, turn on <strong>Remind me before each analysis</strong> in Settings, under About &amp; Support. Units and Appearance are in Settings too, and New Lessons, under Learn, turns on lesson notifications.</p>
       <p class="doc-p">The <strong>Free plan needs no payment details</strong> and includes any three lessons, the Weather tab, and three full analyses in total plus the built-in aircraft library: enough to fly the app on real trips before deciding whether unlimited analyses are worth it to you. Plans are covered <a href="#plans" class="inline-link">below</a>.</p>
     </section>
 
-    <!-- 3. PILOT PROFILE -->
-    <section id="pilot-profile" class="doc-section">
-      <span class="section-label">05 &middot; Step 2</span>
-      <h2 class="doc-h">Tune your pilot profile, minimums, and region</h2>
-      <p class="doc-p">Your pilot profile lives in <strong>Settings</strong>: set it before your first analysis, and give it a second pass once you have run a few.</p>
-      <ul class="doc-list">
-        <li><strong>Pilot Experience:</strong> certificate, hours, and recency. Used to scope the analysis to your experience level.</li>
-        <li><strong>Flight Decision Preferences:</strong> your personal minimums. The color thresholds in every analysis adapt to your certificate level: the same 1,800-ft ceiling can score differently for a student than for an instrument-rated pilot, and the briefing says so.</li>
-        <li><strong>Comfort settings:</strong> how you want icing treated (always avoid, cautious, or flying a FIKI-equipped aircraft) and how conservative to be with passengers or family aboard. These genuinely shift the scoring, so answer as the pilot you are, not the pilot you plan to be.</li>
-        <li><strong>Regulatory Region:</strong> US or Canada, covered in detail in the <a href="#canada" class="inline-link">Canadian section</a>.</li>
-        <li><strong>Units, Appearance, Notifications:</strong> display units, theme, and which notifications the app may send, such as New Lessons under Learn.</li>
-      </ul>
-      <div class="callout">
-        <p><strong>Personal minimums are the highest-leverage five minutes in the app.</strong> Legal minimums are the floor everyone shares. The verdict becomes genuinely yours when the app knows where <em>your</em> line is, and it will tell you when a flight is legal but below it.</p>
-      </div>
-    </section>
-
-    <!-- 4. AIRCRAFT SETUP -->
     <section id="aircraft" class="doc-section">
-      <span class="section-label">06 &middot; Step 3</span>
-      <h2 class="doc-h">Set up your aircraft, and verify the prefill</h2>
-      <p class="doc-p">Every analysis is computed against a specific aircraft profile. Before your first flight, open the <strong>Aircraft</strong> tab and add the airplane you actually fly. Plan ten minutes with the POH and current W&amp;B sheet next to you; it pays back on every analysis afterward.</p>
+      <span class="section-label">05 &middot; Aircraft</span>
+      <h2 class="doc-h">Set up your aircraft, and check the prefill</h2>
+      <p class="doc-p">Every analysis is worked out against one aircraft profile. Tap the <strong>airplane button</strong> at the top of the Dashboard, then <strong>+</strong> to add the airplane you actually fly. Have the POH and the current weight-and-balance record next to you; ten minutes here pays back on every analysis afterward.</p>
 
-      <h3 class="doc-h">Start from the library</h3>
-      <p class="doc-p">The library includes common general aviation models, primary trainers through high-performance singles and twins. Pick your model and the profile is <strong>prefilled from a curated performance module</strong>: cruise table, V-speeds, and typical weights, each marked with where the number came from. Prefilled values are a starting point, and the app treats them that way: it shows you what was filled and asks you to review it.</p>
+      <h3 class="doc-h">Find it in the library</h3>
+      <p class="doc-p">On <strong>Find your aircraft</strong>, type a tail number (N172SP) or a make and model (Cessna 172S) and tap <strong>Find Aircraft</strong>, or pick one of the <strong>Popular trainers</strong>. The library covers common general aviation models, from primary trainers to high-performance singles and twins. <strong>Use This Aircraft</strong> opens <strong>Review Aircraft Data</strong>: a read-only preview of what was filled in from published data for that type, each value marked with where it came from. You can edit every value on the next screen.</p>
       <ul class="doc-list">
-        <li><strong>Review each prefilled number against your POH.</strong> The module reflects the type; your airplane has its own empty weight, equipment, and quirks. Correct anything that differs; your values override the module.</li>
+        <li><strong>Check each prefilled number against your POH.</strong> The library describes the type; your airplane has its own empty weight, equipment, and quirks. Correct anything that differs; your values win.</li>
         <li><strong>Cruise performance comes from published data.</strong> The cruise table (altitude, power, TAS, fuel flow) drives the fuel plan and time en route. Check a row or two against the cruise chart you actually flight-plan with.</li>
-        <li><strong>V-speeds</strong> are there for reference and for the performance logic; confirm them for your serial number and equipment.</li>
+        <li><strong>V-speeds</strong> are there for reference and for the performance checks; confirm them for your serial number and equipment.</li>
       </ul>
 
-      <h3 class="doc-h">Weight and balance: yours to enter, on purpose</h3>
-      <p class="doc-p">FlightDecide <strong>never guesses W&amp;B values</strong>. Empty weight and CG, station arms, fuel arm and capacity, CG envelope limits, and maximum gross/ramp/zero-fuel weights are entered by you, from your aircraft&rsquo;s current weight-and-balance documents.</p>
+      <h3 class="doc-h">Weight and balance: yours to enter and check</h3>
+      <p class="doc-p"><strong>Basic Empty Weight</strong> and <strong>Empty CG Arm</strong> always come from you, typed from your airplane&rsquo;s current weight-and-balance placard; the form shows a typical range for the type as a sanity check. Some limits, such as maximum gross weight and fuel capacity, can start from published figures for your type, marked so you know to check them against your documents.</p>
       <div class="callout safety">
         <p><strong>Why manual entry is a feature.</strong> Your airplane&rsquo;s W&amp;B changed the day someone installed an avionics stack or repainted it. The only correct source is the current W&amp;B report for your tail number. You own the numbers; FlightDecide does the arithmetic around them: moments, CG position, and envelope checks on every analysis.</p>
       </div>
 
-      <h3 class="doc-h">Profile gaps and confidence</h3>
-      <p class="doc-p">If a profile is missing something the analysis wants (a runway-performance value, a fuel arm), the result flags it as a <strong>profile gap</strong> and the verdict carries a <strong>confidence level</strong> (high, medium, or low) computed from what was and wasn&rsquo;t available. A low-confidence GO is the app telling you it worked with less than it wanted; fill the gap and re-run.</p>
+      <h3 class="doc-h">When the profile is missing something</h3>
+      <p class="doc-p">If the profile lacks something the analysis wants, such as POH takeoff distances or a cruise fuel flow, the result says so. A <strong>Data Gaps Detected</strong> card near the top names what was missing, and <strong>Improve Your Analysis</strong> at the bottom lists what to add, with <strong>Edit Aircraft Profile</strong>. When your type isn't in the library, <strong>Estimated Performance Data</strong> says the performance figures are estimates. Fill the gaps and re-run.</p>
       <p class="doc-p">Add as many aircraft as you fly. Each analysis picks one profile, so the club&rsquo;s 172 and your partner&rsquo;s Archer can both live in the list with their own real numbers.</p>
     </section>
 
-    <!-- 5. FIRST ANALYSIS -->
     <section id="first-analysis" class="doc-section">
-      <span class="section-label">07 &middot; Step 4</span>
+      <span class="section-label">06 &middot; First analysis</span>
       <h2 class="doc-h">Run your first analysis</h2>
-      <p class="doc-p">Open the <strong>Analyze</strong> tab and fill in the flight you plan to make. The form is designed so a fresh briefing takes under a minute once your aircraft is set up.</p>
+      <p class="doc-p">Open the <strong>Analyze</strong> tab. The <strong>New Analysis</strong> form runs top to bottom: route, aircraft and loading, cruise, departure, with <strong>Analyze Flight</strong> pinned at the bottom. Once your aircraft is set up, a fresh briefing takes under a minute to enter.</p>
 
       <div class="step-card">
         <div class="step-body">
-          <h3 class="doc-h">Top of the form</h3>
+          <h3 class="doc-h">Route, aircraft and loading</h3>
           <ul class="doc-list">
-            <li><strong>Route.</strong> Departure, destination, and optional waypoints; "KPAO KMRY" is enough. Tap <em>Parse Route</em> and the app decomposes it into legs with distances and courses, and unlocks altitude suggestions.</li>
-            <li><strong>Operation.</strong> Part 91 VFR or IFR (or the Canadian equivalent). The right fuel-reserve rule and alternate logic follow from this choice.</li>
-            <li><strong>Use Previous Inputs.</strong> If you flew this trip recently, one tap restores the route, aircraft, and loading. It is the fastest way to re-brief a regular run.</li>
-          </ul>
-        </div>
-        <figure class="shot">
-          <img src="assets/guide/flight-input.png" width="680" height="1477" loading="lazy" decoding="async" alt="The top of the New Analysis form on iPhone: New Analysis title, Use Previous Inputs shortcut card, route input field, and Operation selector." />
-          <figcaption>The Analyze tab, top of the New Analysis form.</figcaption>
-        </figure>
-      </div>
-
-      <div class="step-card">
-        <div class="step-body">
-          <h3 class="doc-h">Aircraft, loading, and departure</h3>
-          <ul class="doc-list">
+            <li><strong>Use Previous Inputs.</strong> One tap restores your last analysis: route, aircraft, and loading. It&rsquo;s the quickest way to re-brief a regular run.</li>
+            <li><strong>Route.</strong> Departure, destination, and optional waypoints; "KPAO KMRY" is enough. The route parses on its own after a pause, or tap <em>Parse Route</em>, and each airport shows as a chip.</li>
+            <li><strong>Operation.</strong> Part 91 VFR or IFR, Part 135 VFR or IFR, or Part 121 IFR, with a Canadian list when your region is Canada. The fuel-reserve rule follows this choice, and an IFR operation adds an <strong>Alternate Airport</strong> field.</li>
             <li><strong>Aircraft.</strong> Pick the profile that matches the tail number you are flying today. Its empty weight and CG show right under the picker as a sanity check.</li>
-            <li><strong>Loading.</strong> Seat-by-seat weights, baggage, and fuel on board. <strong>Estimated gross weight updates live against max gross as you type</strong>, so a heavy loading is caught while you can still leave a bag behind.</li>
-            <li><strong>Cruise altitude and power.</strong> After parsing the route you can pick from suggested altitudes (correct hemispheric direction included) or enter your own, and set cruise power from your POH values.</li>
-            <li><strong>Departure date and time.</strong> Make it realistic: forecasts and NOTAMs are interpreted against this window, and an honest window is what makes the interpretation useful.</li>
-            <li><strong>Personal minimums override (optional).</strong> Tighten your minimums for just this flight (first passenger flight, first night cross-country) without touching your saved defaults.</li>
+            <li><strong>Loading.</strong> Weights row by row (pilot and front passenger, rear seats), baggage, and fuel on board.</li>
           </ul>
         </div>
         <figure class="shot">
-          <img src="assets/guide/analyze-form-fuel.png?v=2" width="680" height="1477" loading="lazy" decoding="async" alt="Lower half of the New Analysis form: cruise altitude suggestions from your POH, a desired power percentage that maps to an RPM setting, and the departure date and time." />
-          <figcaption>Cruise altitude, power, and departure time. Forecasts are evaluated against this window.</figcaption>
+          <img src="assets/guide/form-top-v24.webp" width="680" height="1477" loading="lazy" decoding="async" alt="The New Analysis form on iPhone: Use Previous Inputs, the route KFNL KMCK parsed into two airport chips, Operation set to Part 91 VFR, then the aircraft, a Cessna 172, N12345, with its empty weight and CG, and the seat and baggage rows." />
+          <figcaption>The top of the New Analysis form: the parsed route, the operation, then the aircraft with its empty weight and CG, and the loading.</figcaption>
         </figure>
       </div>
 
-      <p class="doc-p" style="margin-top: 28px;">Tap <strong>Analyze Flight</strong>. The app pulls live data, runs each scored category, generates the briefing, and shows the result, usually well under a minute. Re-run any time; recent analyses stay on the Dashboard so you can compare a morning briefing against a late-afternoon one and see exactly what changed.</p>
+      <div class="step-card">
+        <div class="step-body">
+          <h3 class="doc-h">Weight, cruise and departure</h3>
+          <ul class="doc-list">
+            <li><strong>Est. Gross Weight updates against max gross as you type</strong>, so a heavy loading is caught while you can still leave a bag behind.</li>
+            <li><strong>Cruise altitude.</strong> Once the route parses, pick a suggested altitude; the line under it gives the VFR rule for your direction of flight. Or tap <em>Enter custom altitude</em>.</li>
+            <li><strong>Power.</strong> With a POH cruise table in the aircraft profile, set power as a percentage and the form shows the RPM it maps to. Without one, the form says so; add the table to the profile, or switch to manual entry.</li>
+            <li><strong>Departure Date and Time.</strong> Make it realistic: forecasts and NOTAMs are read for this time, and an honest time is what makes the reading useful.</li>
+          </ul>
+        </div>
+        <figure class="shot">
+          <img src="assets/guide/form-lower-v24.webp" width="680" height="1477" loading="lazy" decoding="async" alt="Lower half of the New Analysis form: fuel on board 42 gal, estimated gross weight 2,122 lbs, 428 lbs under the 2,550 lbs maximum, cruise altitude 9,500 ft with the VFR eastbound rule, a note that no POH cruise table is loaded with the Set RPM manually switch, and the departure date and time." />
+          <figcaption>Gross weight against max as you type, cruise at 9,500 ft with the VFR rule for an eastbound flight, and the departure time the forecasts are read for.</figcaption>
+        </figure>
+      </div>
+
+      <p class="doc-p" style="margin-top: 28px;">Tap <strong>Analyze Flight</strong>. The app pulls live data, checks each area, writes the briefing, and opens the result; <strong>Cancel</strong> stops it if you change your mind. Recent analyses stay on the Dashboard, so you can reopen the morning briefing after the afternoon one and compare them.</p>
 
       <div class="callout tip">
         <p><strong>Tip.</strong> Run an analysis when you start planning, again the morning of the flight, and once more close to engine start. Conditions and NOTAMs change. The verdict can change with them.</p>
       </div>
     </section>
 
-    <!-- 6. VERDICT -->
     <section id="verdict" class="doc-section">
-      <span class="section-label">08 &middot; Step 5</span>
-      <h2 class="doc-h">Read the verdict and the briefing</h2>
-      <p class="doc-p">The top of the result page is a single advisory verdict for the whole flight, with the headline conditions underneath.</p>
+      <span class="section-label">07 &middot; The verdict</span>
+      <h2 class="doc-h">Read the verdict, the score and the five areas</h2>
+      <p class="doc-p">The top of the result answers the question on one screen: the verdict for the whole flight, the line that explains it, and a verdict for each area.</p>
 
       <figure class="shot">
-        <img src="assets/guide/go-verdict.png" width="680" height="1415" loading="lazy" decoding="async" alt="Analysis Result screen on iPhone: a large green GO badge with the route KSFO to KPAO, a bottom line summary, and the start of the scored category breakdown." />
-        <figcaption>A GO result. The verdict header carries the route, the headline risk, and a one-line bottom line.</figcaption>
+        <img src="assets/guide/result-go-v24.webp" width="680" height="1477" loading="lazy" decoding="async" alt="Analysis Result on iPhone: a green GO for KFNL to KMCK, 202.8 NM, scored 59 of 100, the line Watch: Weather, McCook reports 6 SM in haze with a 2,800 ft ceiling and gusts to 24 kt, the five areas with Weather in caution, and the Weather card." />
+        <figcaption>A GO that still has something to watch: the score, the line that explains it, the five areas with Weather in caution, and the Weather card first.</figcaption>
       </figure>
+
+      <h3 class="doc-h">The top of the result, in reading order</h3>
+      <ul class="doc-list">
+        <li><strong>The verdict</strong>, with the route and distance. Under it: <em>Conditions support departure</em>, <em>Review items below before departing</em>, or <em>Conditions below limits. Recommend not departing</em>. An <strong>N/A</strong> verdict means the analysis couldn't finish; review the data yourself.</li>
+        <li><strong>The flight readiness score</strong>, out of 100. Higher is better. Use it to compare re-runs of the same flight, and act on the verdict and the areas rather than the number: a GO with an area in caution can score well below a clean GO. An N/A result shows no score.</li>
+        <li><strong>The reason line</strong> names the area behind the verdict: <em>Watch: Weather, &hellip;</em> on a GO that still has something to watch, <em>Aircraft: &hellip;</em> on a NO-GO caused by the airplane, or <em>Overall: &hellip;</em> when no single area explains it.</li>
+        <li><strong>The five areas</strong>, each <em>Go</em>, <em>Caution</em>, <em>No-go</em> or <em>Not checked</em>. The one that decides the verdict stands out. Tap any of them to jump to its card.</li>
+        <li><strong>The meta line:</strong> when it was analyzed, how old the weather is, the NOTAM time, and "decision support only." It turns amber when the weather wasn't fetched, the NOTAMs weren't retrieved, or the analysis is getting old: re-run it.</li>
+      </ul>
 
       <div class="verdict-row">
         <div class="verdict-pill vp-go">
           <span class="badge">GO</span>
-          <p>No category is in the red and no required corrective action is outstanding. The flight as planned fits within the legal envelope and your personal minimums.</p>
+          <p>Conditions support departure. No area is No-go; the reason line says what to watch.</p>
         </div>
         <div class="verdict-pill vp-caution">
           <span class="badge">CAUTION</span>
-          <p>One or more categories are amber. The flight is legal, but something is close to a limit or could deteriorate within your window. Read the briefing and consider the recommended actions.</p>
+          <p>Review items below before departing. The flight can work, but something needs your decision first. Read every card that isn't Go, and the changes the app suggests.</p>
         </div>
         <div class="verdict-pill vp-nogo">
-          <span class="badge">NO GO</span>
-          <p>One or more categories are red, or a required corrective action has not been resolved. The flight as planned does not fit. Path to GO suggests the smallest set of changes that would flip the verdict.</p>
+          <span class="badge">NO-GO</span>
+          <p>Conditions below limits. The flight as planned doesn't fit. The reason line says why, and Changes Within Your Control shows what would change it, when something can.</p>
         </div>
       </div>
 
-      <h3 class="doc-h">The parts of the briefing, in reading order</h3>
+      <div class="callout safety">
+        <p><strong>Read the areas, not only the verdict.</strong> A No-go area makes the flight NO-GO, but a GO can still carry an area in Caution, even a check below one of your own minimums, as in the example above. Whatever the verdict says, read every area that isn&rsquo;t Go.</p>
+      </div>
+
+      <h3 class="doc-h">Below the areas</h3>
       <ul class="doc-list">
-        <li><strong>Primary reasons.</strong> The two to four concrete drivers of the verdict, with actual numbers: "departure ceiling 800 ft against your 1,500 ft personal minimum," not "weather is marginal." Read these first; they are the briefing&rsquo;s thesis.</li>
-        <li><strong>Supporting factors.</strong> What is working in your favor that didn&rsquo;t need a flag: a tailwind, comfortable fuel, a wide-open envelope.</li>
-        <li><strong>Things to recheck before departure.</strong> Items that were fine at analysis time but can move: a TEMPO group near your window, a NOTAM that starts mid-morning. This list is your final-walkaround companion.</li>
-        <li><strong>Confidence level.</strong> High, medium, or low depending on data and profile completeness. Treat a medium- or low-confidence verdict as an instruction to go fill the gap it names.</li>
-        <li><strong>The AI narrative briefing.</strong> A plain-language walkthrough of the whole flight that ties the categories together. It cites the same data you can expand below it. If a sentence surprises you, the raw source is one tap away.</li>
+        <li><strong>Changes Within Your Control</strong>, on a CAUTION or NO-GO: covered in <a href="#caution-nogo" class="inline-link">Act on a CAUTION or NO-GO</a>.</li>
+        <li><strong>The area cards</strong>, one per area, in the order of the strip: covered in the next section.</li>
+        <li><strong>Three rows to go deeper.</strong> <em>Full briefing</em> holds the <strong>AI Briefing</strong>, a plain-language walkthrough of the whole flight, with the raw weather and the Calculation Details under it. <em>Risk summary</em> lists the top risks, what to <strong>Recheck Before Departure</strong>, and the <strong>Supporting Factors</strong> working in your favor. <em>Source data</em> holds the raw text behind it all.</li>
+        <li><strong>At the bottom:</strong> Monitor Weather, Monitor This Flight for a departure later on, Re-run Analysis, Improve Your Analysis when the profile has gaps, and Report a Problem. When you scroll, a bar pinned at the top keeps the verdict in view; tap it to go back up.</li>
       </ul>
 
       <div class="callout">
-        <p><strong>The verdict is an advisor, not a clearance.</strong> A GO does not mean you must fly, and a NO GO does not mean you are forbidden from flying. It means the planned flight fits, or does not fit, the rules and minimums you told the app about.</p>
+        <p><strong>The verdict is an advisor, not a clearance.</strong> A GO does not mean you must fly, and a NO-GO does not mean you are forbidden from flying. It's the app&rsquo;s reading of the planned flight against the rules and the minimums you told it about.</p>
       </div>
     </section>
 
-    <!-- 7. CATEGORIES -->
     <section id="categories" class="doc-section">
-      <span class="section-label">09 &middot; Step 6</span>
-      <h2 class="doc-h">Drill into each category</h2>
-      <p class="doc-p">Tap any category disclosure to expand its detail. Here is what to look for in each.</p>
+      <span class="section-label">08 &middot; The areas</span>
+      <h2 class="doc-h">Read each area</h2>
+      <p class="doc-p">Every area has a card that stays open: a headline, then each check that isn't Go with its numbers ("Destination weather &middot; Ceiling 2,800 ft vs 3,000 ft minimum"), the inputs it used, and buttons for the fixes you control. Each card ends with a details row that opens the full picture.</p>
 
-      <div class="category-grid">
-        <div class="cat-card">
-          <h4>Departure weather</h4>
-          <p>The departure METAR interpreted for your planned takeoff time, plus the next-few-hours trend from the latest TAF. Flagged states include VFR, MVFR, IFR, LIFR, low-level wind shear, thunderstorms, icing, and reported turbulence.</p>
+      <div class="step-card">
+        <div class="step-body">
+          <div class="category-grid">
+            <div class="cat-card">
+              <h4>Weather</h4>
+              <p>Departure and destination conditions in plain words beside the raw METAR, en route winds and hazards, and the thunderstorm check. When a departure or destination check isn&rsquo;t Go, <em>Edit minimums</em> is a tap away. Weather details holds the METARs, the TAFs, the route checkpoints for your flight window, winds aloft, and the freezing level.</p>
+            </div>
+            <div class="cat-card">
+              <h4>Terrain</h4>
+              <p>Your cruise altitude against the highest terrain on the route, with the Flight Profile drawn inside the card and <em>Change altitude</em> a tap away. It reads Not checked when the terrain data or a planned altitude isn&rsquo;t available.</p>
+            </div>
+            <div class="cat-card">
+              <h4>Airspace</h4>
+              <p>How many NOTAMs affect the route and the ones that matter most, with a map and <em>Show on map</em> when the area isn't Go. Airspace details lists each NOTAM in plain language with its raw text.</p>
+            </div>
+            <div class="cat-card">
+              <h4>Aircraft</h4>
+              <p>Density altitude at cruise against the service ceiling, then Performance &amp; W&amp;B: weight against max gross, the CG in the envelope, and takeoff and landing distances. <em>Adjust loading</em> tries a different loading in a sheet; Aircraft details draws the CG envelope with each station&rsquo;s weight and arm.</p>
+            </div>
+            <div class="cat-card">
+              <h4>Fuel</h4>
+              <p>Whether the fuel on board covers the trip and your reserve, the fuel required, and alternates, with <em>Edit fuel and loading</em>. Fuel details shows fuel on board, the reserve in minutes and gallons, and the burn by phase.</p>
+            </div>
+          </div>
         </div>
-        <div class="cat-card">
-          <h4>Destination weather</h4>
-          <p>METAR and TAF at your destination interpreted for your planned arrival window. If the forecast clears or deteriorates around your ETA, you will see it called out with the specific time range from the TAF.</p>
-        </div>
-        <div class="cat-card">
-          <h4>Route weather planning</h4>
-          <p>Up to four en route TAF checkpoints along your route, each interpreted for your overhead time. A flight-window status line tells you whether the route is forecast VFR end-to-end, deteriorating, or has gaps. Raw TAFs are one tap away.</p>
-        </div>
-        <div class="cat-card">
-          <h4>En route hazards</h4>
-          <p>Winds aloft at candidate cruise altitudes, freezing levels, active G-AIRMETs and SIGMETs, and recent PIREPs along your route. Coverage gaps are shown, not hidden.</p>
-        </div>
-        <div class="cat-card">
-          <h4>Performance</h4>
-          <p>Takeoff and landing distances at the planned weights, runway, density altitude, and wind component. Margin against the available runway is computed. A thin margin raises a CAUTION.</p>
-        </div>
-        <div class="cat-card">
-          <h4>Weight &amp; balance</h4>
-          <p>Total weight against maximum gross, ramp, and zero-fuel weights. CG plotted inside or outside the envelope. Adjust passengers, bags, or fuel and the numbers update before you load the airplane.</p>
-        </div>
-        <div class="cat-card">
-          <h4>Fuel plan</h4>
-          <p>A worked fuel plan for the flight: climb, cruise, descent, taxi, plus legal reserve. You see fuel on board, fuel required, reserve minutes available, and whether your operation's reserve rule is met. Extra fuel is shown explicitly.</p>
-        </div>
-        <div class="cat-card">
-          <h4>Airspace &amp; NOTAMs</h4>
-          <p>Every relevant NOTAM gets a plain-language summary and a window-impact line: in effect during your flight, starts after you land, or ended before takeoff. Raw NOTAM text stays available.</p>
-        </div>
+        <figure class="shot">
+          <img src="assets/guide/result-terrain-airspace-v24.webp" width="680" height="1477" loading="lazy" decoding="async" alt="Area cards on a GO result: the Terrain card's flight profile with Explore Profile and Terrain details, the Airspace card with three NOTAMs including a closed runway at McCook, and the Aircraft card with Performance and W&amp;B." />
+          <figcaption>Further down the same GO: Terrain with its Flight Profile, then Airspace and Aircraft. Each card ends with its details row.</figcaption>
+        </figure>
+      </div>
+      <div class="callout safety">
+        <p><strong>Not checked is a to-do, not a pass.</strong> An area or a check that says Not checked was missing a source or an input it needed. Check that part of the flight yourself before you go.</p>
       </div>
     </section>
 
-    <!-- 8. FLIGHT PROFILE -->
     <section id="flight-profile" class="doc-section">
-      <span class="section-label">10 &middot; Step 7</span>
+      <span class="section-label">09 &middot; Flight Profile</span>
       <h2 class="doc-h">See the whole flight: the Flight Profile</h2>
-      <p class="doc-p">The <strong>Flight Profile</strong> is a side view of your flight: climb, cruise, and descent drawn over the terrain, with the hazards placed at the altitudes where they actually live. It answers the question a stack of text products can&rsquo;t: <em>does my altitude keep me clear of what matters today?</em></p>
+      <p class="doc-p">The <strong>Flight Profile</strong> is a side view of your flight: climb, cruise, and descent drawn over the terrain, with the hazards placed at the altitudes where they actually live. It answers the question a stack of text products can&rsquo;t: <em>does my altitude keep me clear of what matters today?</em> It sits in the Terrain card; tap <strong>Explore Profile</strong> to open it full screen. A local flight that lands where it took off has no profile.</p>
       <figure class="shot wide">
-        <img src="assets/guide/flight-profile.png" width="820" height="1782" loading="lazy" decoding="async" alt="The Flight Profile for KSEA to KPDX: an altitude cross-section over terrain with wind barbs, icing and turbulence bands, ceilings, the freezing level, labeled climb, cruise, and descent phases, and a profile-details list of the route risks." />
+        <img src="assets/guide/flight-profile-v24.webp" width="920" height="1999" loading="lazy" decoding="async" alt="The full-screen Flight Profile for KSEA to KPDX: an altitude cross-section over terrain with wind arrows, icing and turbulence bands, cloud layers, the freezing level and a TFR, labeled top of climb and top of descent, the climb, cruise and descent times, and a Profile Details list of route risks." />
         <figcaption>The Flight Profile draws climb, cruise, and descent over terrain, with each hazard placed at the altitude where it lives.</figcaption>
       </figure>
       <ul class="doc-list">
-        <li><strong>Layers you can toggle:</strong> terrain, winds, ceilings, and the freezing level. Turn on what you are worried about; icing bands and turbulence areas are drawn where they sit relative to your cruise line.</li>
-        <li><strong>Phase stats</strong> under the chart show climb time to your cruise altitude, cruise time with groundspeed, and the descent. These are the same numbers feeding the fuel plan.</li>
+        <li><strong>Layers you can toggle:</strong> Terrain, Winds, Ceilings, Freezing Lvl, Icing/Turb, and Airspace/TFR. Turn on what you are worried about; icing bands and turbulence areas are drawn where they sit relative to your cruise line.</li>
+        <li><strong>Phase stats</strong> under the chart show the climb time to your cruise altitude, the cruise time with groundspeed, and the descent.</li>
         <li><strong>Drag to inspect any point</strong> along the route; pinch to zoom into a phase.</li>
-        <li><strong>Profile details</strong> below the chart list each route risk with where it applies: "icing, terrain within 2,000 ft, 46&ndash;52 NM along the flight path."</li>
+        <li><strong>Profile Details</strong> below the chart list each route risk with where it applies: "Route risk (Caution): Icing &middot; Terrain within 2,000 ft, 46&ndash;52 NM along the flight path."</li>
       </ul>
-      <p class="doc-p">Pair it with the <strong>optimal cruise altitude</strong> analysis, which scores every reasonable flight level for your route against winds aloft, icing potential, and turbulence, so when the profile shows your planned altitude clipping an icing band, the altitude that avoids it is already computed.</p>
+      <p class="doc-p">When your planned altitude runs into a wind, icing or turbulence problem, a corrective action suggests an <strong>Optimal Cruise Altitude</strong> that avoids it, so the fix is already on screen when the profile shows the problem.</p>
       <div class="callout tip">
         <p><strong>Try this once on a clear day:</strong> open the Flight Profile on a flight you know well and toggle each layer. Knowing what "normal" looks like on a familiar route is what makes an abnormal picture jump out later.</p>
       </div>
     </section>
 
-    <!-- 9. NOTAMS -->
     <section id="notams" class="doc-section">
-      <span class="section-label">11 &middot; Step 8</span>
-      <h2 class="doc-h">NOTAMs: grouped, mapped, and honest about gaps</h2>
+      <span class="section-label">10 &middot; NOTAMs</span>
+      <h2 class="doc-h">NOTAMs: sorted by impact and clear about gaps</h2>
       <p class="doc-p">NOTAMs are where tired eyes miss things, so FlightDecide does three specific things with them:</p>
       <ul class="doc-list">
-        <li><strong>Plain-language summaries with window impact.</strong> Every NOTAM is summarized and stamped against <em>your</em> flight window: in effect during your flight, starts after you land, or ended before takeoff. A closed runway that reopens an hour before your arrival reads differently from one closed all week, and the app says which it is.</li>
-        <li><strong>Grouping and a map.</strong> NOTAMs are grouped by airport and kind rather than dumped as a wall of text, and airspace NOTAMs and TFRs can be viewed on a map so "3 NM south of the field" becomes a shape you can see against your route.</li>
-        <li><strong>Three honest states.</strong> A NOTAM card is only ever one of: <em>NOTAMs found</em> (here they are), <em>queried and zero</em> (the source was asked and returned none), or <em>coverage gap</em> (the source could not be reached or does not cover this airport). "No NOTAMs" is never shown unless the source was actually queried.</li>
+        <li><strong>Plain-language summaries against your window.</strong> Every NOTAM is summarized and stamped against <em>your</em> flight: active throughout your flight, starts mid-flight, begins after it, or recently lifted before you go. A closed runway that reopens an hour before your arrival reads differently from one closed all week, and the app says which it is.</li>
+        <li><strong>Grouped, with a map.</strong> Airspace details groups the NOTAMs by kind (runway closures and restrictions, airport operations, procedures and NAVAIDs, lighting, services and comms, airspace and hazards) rather than dumping them as a wall of text, and draws them on a map with each NOTAM&rsquo;s raw text in full. When the Airspace area isn&rsquo;t Go, <strong>Show on map</strong> on its card opens the NOTAM Map, so "3 NM south of the field" becomes a shape you can see against your route.</li>
+        <li><strong>Clear states.</strong> The NOTAM line is only ever one of these: a count of active NOTAMs (here they are); "No NOTAMs in effect for KSEA, KPDX" with when it was checked (the source was asked and returned none); "NOTAMs not retrieved for CYXX. Verify before flight," with a button to the FAA NOTAM Search or NAV CANADA&rsquo;s flight planning site; or "NOTAM status unavailable. Verify manually before flight," with a retry. "No NOTAMs" is never shown unless the source was actually queried.</li>
       </ul>
       <div class="callout safety">
-        <p><strong>A coverage gap is a to-do, not a shrug.</strong> If a card says coverage gap, get the NOTAMs from your official source before flight. That is exactly what the label is asking you to do.</p>
+        <p><strong>"Not retrieved" is a to-do, not a shrug.</strong> If the app couldn&rsquo;t get the NOTAMs for an airport, get them from your official source before flight. That is exactly what the line is asking you to do.</p>
       </div>
     </section>
 
-    <!-- 10. WORKSHEET -->
     <section id="worksheet" class="doc-section">
-      <span class="section-label">12 &middot; Step 9</span>
-      <h2 class="doc-h">Check the math: the calculation worksheet</h2>
-      <p class="doc-p">Every computed number in the analysis can show its work. The <strong>calculation worksheet</strong> lays out the steps the way you would on paper:</p>
+      <span class="section-label">11 &middot; The math</span>
+      <h2 class="doc-h">Check the math: Calculation Details</h2>
+      <p class="doc-p">Every computed number in the analysis can show its work. Open <strong>Full briefing</strong> and scroll to <strong>Calculation Details</strong> ("Tap any card to verify the math"); the Aircraft and Fuel details screens open the same worksheets. They lay out the steps the way you would on paper:</p>
       <ul class="doc-list">
-        <li><strong>Density altitude:</strong> field elevation, altimeter, and temperature to pressure altitude and DA.</li>
-        <li><strong>Takeoff and landing distances:</strong> the POH table values used and the interpolation between them for your weight and DA.</li>
-        <li><strong>Weight &amp; balance:</strong> every station&rsquo;s weight, arm, and moment, the totals, and the resulting CG against the envelope.</li>
-        <li><strong>Fuel legs:</strong> taxi, climb, cruise, descent, and reserve line by line to the total.</li>
+        <li><strong>Density altitude:</strong> field elevation, altimeter setting, pressure altitude, and density altitude.</li>
+        <li><strong>Takeoff and landing ground roll:</strong> the POH table values around your pressure altitude, temperature and weight, the interpolated POH result, the wind and surface corrections, and the final distance.</li>
+        <li><strong>Weight &amp; balance:</strong> every station&rsquo;s weight, arm, and moment, the totals, and the resulting CG against the forward and aft limits.</li>
+        <li><strong>Fuel:</strong> each leg&rsquo;s distance, wind aloft, groundspeed, time and burn, then climb, descent, trip fuel, the required reserve, fuel on board, what remains, and any extra.</li>
       </ul>
-      <p class="doc-p">This is the fastest way to build trust in the tool: pick one flight, run the worksheet next to your own E6B or spreadsheet numbers, and confirm they agree. It is also the fastest way to catch a profile mistake: if the interpolation starts from a table value that doesn&rsquo;t match your POH, you found a number to fix in the aircraft profile.</p>
+      <p class="doc-p">To build trust in the tool, pick one flight, run the worksheet next to your own E6-B or spreadsheet numbers, and confirm they agree. It also catches profile mistakes: if a POH value doesn&rsquo;t match your book, you found a number to fix in the aircraft profile.</p>
     </section>
 
-    <!-- 11. ROUTE WEATHER -->
     <section id="route-weather" class="doc-section">
-      <span class="section-label">13 &middot; Step 10</span>
-      <h2 class="doc-h">Check route weather and TAFs</h2>
-      <p class="doc-p">The dedicated <strong>Weather</strong> tab is for ad-hoc lookups outside an analysis. Type an ICAO or a route. Single airport for a station view, multi-airport for an en route view.</p>
+      <span class="section-label">12 &middot; Weather tab</span>
+      <h2 class="doc-h">Look up weather on the Weather tab</h2>
+      <p class="doc-p">The <strong>Weather</strong> tab is for lookups outside an analysis. Type an airport for a station view, or a route for an en route view.</p>
 
       <div class="step-card">
         <div class="step-body">
           <ul class="doc-list">
-            <li><strong>Type and Go.</strong> Enter an ICAO code, or a space-separated route like <em>KBLI KSEA</em>.</li>
-            <li><strong>Recent codes</strong> are saved so the next lookup is one tap.</li>
-            <li><strong>Monitored flights</strong> show the trips you're tracking, each with its latest verdict and a flag when something changes.</li>
+            <li><strong>Type and Go.</strong> Enter an ICAO code, or a space-separated route like <em>KBLI KSEA</em>. If an airport has no METAR, the app shows the nearest station it could use and says so.</li>
+            <li><strong>Favorites and Recent.</strong> Star an airport on its card to add it to Favorites; recent codes are saved too, so the next lookup is one tap.</li>
+            <li><strong>Active Watches</strong> lists the weather watches you&rsquo;ve started (<a href="#weather-watch" class="inline-link">next section</a>).</li>
+            <li><strong>Monitored Flights</strong> lists the future flights you started with <em>Monitor This Flight</em> on a result, each with its latest verdict, a count of changes, and when it was last checked.</li>
           </ul>
         </div>
         <figure class="shot">
-          <img src="assets/guide/weather-landing.png" width="680" height="1477" loading="lazy" decoding="async" alt="The Weather tab landing on iPhone: a search field for an ICAO or route, a row of recent codes, and a Monitored Flights list with a CAUTION and a GO trip." />
-          <figcaption>Weather tab. Search by ICAO or route. Recent codes and your monitored flights are right there.</figcaption>
+          <img src="assets/guide/weather-landing-v24.webp" width="680" height="1020" loading="lazy" decoding="async" alt="The Weather tab on iPhone: a search field for an ICAO code or route, a Recent chip for KSFO, Active Watches with none yet, and Monitored Flights with a KPAO to KSBP flight in CAUTION with one change, and a KSQL to KMRY flight that has departed, its monitoring ended." />
+          <figcaption>The Weather tab: search by airport or route, with your recent codes, watches and monitored flights under it.</figcaption>
         </figure>
       </div>
 
@@ -1002,153 +1004,174 @@
         <div class="step-body">
           <h3 class="doc-h">A route view, broken down</h3>
           <ul class="doc-list">
-            <li>The <strong>Route weather</strong> header summarizes the leg.</li>
-            <li>Each airport card shows the <strong>raw METAR</strong> and the parsed line: wind, visibility, ceiling, temp/dew, altimeter, category (VFR/MVFR/IFR/LIFR).</li>
-            <li>The <strong>Forecast (TAF)</strong> block lists FM/TEMPO/PROB groups with the validity window and a per-group category badge.</li>
-            <li>Scroll to see additional airports in the route stack.</li>
+            <li>The <strong>Route weather</strong> header says how many airports it covers.</li>
+            <li>Each airport card shows the <strong>raw METAR</strong> and the decoded line: wind, visibility, ceiling and clouds, temperature and dew point, altimeter, and the category (VFR, MVFR, IFR, LIFR).</li>
+            <li>The <strong>Forecast (TAF)</strong> block lists the FM, TEMPO, BECMG and PROB groups with their times and a category badge, marks the current one <strong>NOW</strong>, and keeps the raw TAF one tap away.</li>
+            <li>Scroll to see the other airports on the route.</li>
           </ul>
+          <p class="doc-p">The <strong>Aviation Weather</strong> widget puts live METAR and flight conditions for your starred airports on your Home Screen or Lock Screen.</p>
         </div>
         <figure class="shot">
-          <img src="assets/guide/route-weather.png?v=2" width="680" height="1477" loading="lazy" decoding="async" alt="A route weather result for KBLI KSEA on iPhone: KBLI METAR with wind 040 at 6kt, visibility 10 SM, ceiling FEW 25000, VFR. A TAF block follows with a NOW FM group." />
-          <figcaption>A route lookup renders the METAR and the TAF for each airport, with the active forecast group highlighted.</figcaption>
+          <img src="assets/guide/route-weather-v24.webp" width="680" height="1477" loading="lazy" decoding="async" alt="A route weather result for KBLI KSEA on iPhone: the KBLI METAR decoded as wind 040 at 6 kt, visibility 10 SM, few clouds at 25,000 ft, VFR, then the TAF with its NOW group highlighted." />
+          <figcaption>A route lookup shows the METAR and the TAF for each airport, with the current forecast group marked NOW.</figcaption>
         </figure>
       </div>
 
-      <p class="doc-p">Inside an analysis, the <strong>Route Weather Planning</strong> category surfaces the same data interpreted against your planned overhead times. Pre-checked, with any coverage gaps labeled.</p>
+      <p class="doc-p">Inside an analysis, the Weather card and Weather details show the same data read against your planned times, with any gaps labeled.</p>
     </section>
 
-    <!-- 12. WEATHER WATCH -->
     <section id="weather-watch" class="doc-section">
-      <span class="section-label">14 &middot; Step 11</span>
+      <span class="section-label">13 &middot; Weather Watch</span>
       <h2 class="doc-h">Watch the weather until you go</h2>
-      <p class="doc-p">A briefing is a snapshot; departure is hours later. <strong>Weather Watch</strong> covers the in-between: start a watch and FlightDecide keeps checking the weather at both ends of the route every 10 minutes, every 5 when a TAF change is due within half an hour, and puts it on your Lock Screen. Watches cover airports in the US and Canada and need a free account.</p>
+      <p class="doc-p">A briefing is a snapshot; departure is hours later. <strong>Weather Watch</strong> covers the in-between: start a watch and FlightDecide keeps the weather at both ends of the route current on your Lock Screen. Watches need a free account.</p>
       <ul class="doc-list">
-        <li><strong>Start it from the analysis result</strong> (Monitor Weather) for the route you actually briefed, so what it watches is what you plan to fly, or from the Weather tab with <strong>Pin this airport</strong> or <strong>Monitor this route</strong>.</li>
-        <li><strong>On your Lock Screen.</strong> A watch is a Live Activity: the Lock Screen card shows both airports with their category, wind, ceiling, visibility, temperature, altimeter and density altitude, the TAF ahead as a colour bar, and when it was observed. It's in the Dynamic Island too, and on an Apple Watch in the Smart Stack. <strong>Refresh Now</strong> checks again on demand.</li>
-        <li><strong>The Weather Watch screen</strong> shows each active watch with its update history and the latest TAF trend, so you can see <em>how</em> the picture has been moving, not just where it is now.</li>
-        <li><strong>Watches expire</strong> after your flight window passes. Re-analyze the route to resume monitoring; an expired watch on a new flight would be watching stale assumptions.</li>
+        <li><strong>Start it from the analysis result</strong> with <strong>Monitor Weather</strong>, for the route you actually briefed, or from the Weather tab with <strong>Pin this airport</strong> or <strong>Monitor this route</strong>.</li>
+        <li><strong>On your iPhone&rsquo;s Lock Screen.</strong> A watch is a Live Activity: the card shows both airports with their category, wind, ceiling, visibility, temperature, altimeter and density altitude, the TAF ahead as a colour bar, and the observation time. It&rsquo;s in the Dynamic Island too, and on an Apple Watch in the Smart Stack. If the card hasn&rsquo;t updated for a while, a refresh arrow lets you check again.</li>
+        <li><strong>In the app</strong>, on any device, tap a watch under Active Watches for its detail: the live METAR and TAF at both ends, how many updates it has made, when it last checked, <strong>Refresh Now</strong>, and <strong>Stop Watch</strong>.</li>
+        <li><strong>A watch runs for 24 hours</strong> from when you start it, then moves to Recent Monitors, where <strong>Monitor again</strong> starts a new one.</li>
       </ul>
+      <figure class="shot wide">
+        <img src="/assets/app/weather-watch-card.webp" width="728" height="356" loading="lazy" decoding="async" alt="A Weather Watch Lock Screen card for KBLI to KPDX: KBLI IFR with a 500 ft ceiling and 2 SM, KPDX VFR and clear, wind, temperature, altimeter and density altitude at each end, a TAF colour bar for each, and the observation time." />
+        <figcaption>The Lock Screen card for a KBLI &rarr; KPDX watch: both ends at a glance, with the TAF ahead as a colour bar.</figcaption>
+      </figure>
+      <h3 class="doc-h">Flight monitors, for a departure later on</h3>
+      <p class="doc-p">When you brief a flight that leaves later, the result offers <strong>Monitor This Flight</strong>. It re-checks the forecast as your departure approaches, and the flight&rsquo;s latest verdict, how many changes it has seen, and when it last checked show under <strong>Monitored Flights</strong> in the Weather tab. Free includes one flight monitor and Pro up to 10.</p>
       <div class="callout tip">
-        <p><strong>The habit that works:</strong> brief in the morning, start a watch, glance at the Lock Screen as the day goes, and re-run the full analysis when the picture moves or before engine start, whichever comes first.</p>
+        <p><strong>The habit that works:</strong> brief in the morning, start a watch, glance at the Lock Screen and Monitored Flights as the day goes, and re-run the full analysis when the picture moves or before engine start, whichever comes first. Neither one is an alarm, so make the glance part of your day.</p>
       </div>
     </section>
 
-    <!-- 13. VERIFY -->
     <section id="raw-data" class="doc-section">
-      <span class="section-label">15 &middot; Step 12</span>
+      <span class="section-label">14 &middot; Raw data</span>
       <h2 class="doc-h">Verify against raw data</h2>
-      <p class="doc-p">A briefing you cannot verify is not a briefing. FlightDecide is built so you can always cross-check.</p>
+      <p class="doc-p">Everything the app tells you can be checked against its source, and it&rsquo;s worth doing on any flight that matters.</p>
       <ul class="doc-list">
-        <li><strong>Raw METARs and TAFs.</strong> Each weather card has a <em>Show raw</em> disclosure that reveals the source text, the observation or forecast time, and the issuing station. Read the raw before you fly.</li>
-        <li><strong>Raw NOTAMs.</strong> Every NOTAM summary is paired with a <em>Show raw NOTAM</em> disclosure so you can read the unaltered text.</li>
-        <li><strong>Time stamps.</strong> Each piece of data is stamped with the time it was retrieved. If you ran an analysis well before your departure, re-run it closer to the time.</li>
-        <li><strong>Coverage gaps.</strong> If a data source did not respond for one of your airports, the relevant card says so. Treat it as a missing data flag and obtain the data another way before flight.</li>
+        <li><strong>Source data.</strong> The Source data row at the bottom of the result opens the raw METAR, the raw TAF, the winds aloft, the raw NOTAMs, and the inputs behind each calculation. <em>Full briefing</em> also carries the Raw Weather Data.</li>
+        <li><strong>Raw NOTAMs and TAFs.</strong> Airspace details shows every NOTAM&rsquo;s unaltered text under its summary, and Weather details shows the TAFs in full. On the Weather tab, tap <em>Raw TAF</em>.</li>
+        <li><strong>Times.</strong> The meta line under the areas says when the analysis ran, how old the weather was, and when the NOTAMs were fetched. If you ran it well before departure, re-run it closer to the time.</li>
+        <li><strong>Gaps.</strong> If a source didn&rsquo;t answer for one of your airports, the card says so ("not retrieved&hellip; Verify before flight," or Not checked). Treat it as missing data and get it another way before flight.</li>
       </ul>
       <div class="callout">
         <p><strong>Cross-check with an official briefing.</strong> Supplement the FlightDecide result with an official weather briefing and the current NOTAM source for your jurisdiction. FlightDecide makes verification easier. It does not replace it.</p>
       </div>
     </section>
 
-    <!-- 14. CAUTION / NO GO -->
     <section id="caution-nogo" class="doc-section">
-      <span class="section-label">16 &middot; Step 13</span>
-      <h2 class="doc-h">Act on a CAUTION or NO GO</h2>
-      <p class="doc-p">When a category is amber or red, FlightDecide does not stop at the warning. Each card lists ranked <strong>Required</strong> and <strong>Recommended</strong> corrective actions with specific numbers you can act on, for example:</p>
-      <ul class="doc-list">
-        <li>Shift a specific weight forward or aft to bring CG inside the envelope.</li>
-        <li>Add fuel to meet a reserve requirement or your personal extra-fuel target.</li>
-        <li>Request a different cruise altitude where winds aloft, icing potential, or turbulence improve.</li>
-        <li>Delay departure until a forecast trend has cleared.</li>
-        <li>Reduce payload to meet a takeoff or landing distance margin.</li>
-      </ul>
-      <p class="doc-p">For CAUTION and NO GO flights, the <strong>Path to GO</strong> summary highlights the smallest set of changes that would flip the verdict. Apply the change, re-run the analysis, and confirm the underlying data has not moved against you.</p>
-      <p class="doc-p">And sometimes there is no path: a closed into-wind runway plus icing on the route is a NO GO that no loading change fixes. The app will say that plainly rather than manufacture a workaround. Waiting for another day is also an outcome the tool is designed to support.</p>
+      <span class="section-label">15 &middot; CAUTION or NO-GO</span>
+      <h2 class="doc-h">Act on a CAUTION or NO-GO</h2>
+      <p class="doc-p">When the verdict is CAUTION or NO-GO, FlightDecide doesn&rsquo;t stop at the warning. Right under the areas, <strong>Changes Within Your Control</strong> lists the changes you can make yourself, each with what it would give you.</p>
+
+      <div class="step-card">
+        <div class="step-body">
+          <ul class="doc-list">
+            <li><strong>Each option says what changes</strong> ("Baggage 120 &rarr; 0 lb"), the verdict it would give ("NO-GO &rarr; CAUTION"), the new score, and why.</li>
+            <li><strong>Apply &amp; re-analyze</strong> closes the result and fills the Analyze form with the change. Nothing runs until you check the form and tap Analyze Flight. The options are calculated from your inputs; the re-run is the result that counts.</li>
+            <li><strong>What Would Make This GO</strong> (on a NO-GO, <em>What Would Make This Flight Possible</em>) lists the conditions in plain words, such as reducing takeoff weight by at least 306 lb.</li>
+            <li><strong>Corrective Actions</strong> in the cards, grouped <strong>Required</strong> and <strong>Recommended</strong>, carry numbers you can act on: move a weight forward or aft to bring the CG inside the envelope, add fuel, change cruise altitude, delay departure, or reduce weight for runway margin. On a GO, the same list is called Flight Planning Notes.</li>
+          </ul>
+        </div>
+        <figure class="shot">
+          <img src="assets/guide/result-nogo-changes-v24.webp" width="680" height="1477" loading="lazy" decoding="async" alt="A NO-GO for KSLN to KMKC scored 32 of 100: the aircraft is 306 lb over maximum gross weight with the CG near the aft limit, the Aircraft area marked No-go, and Changes Within Your Control offering to offload all baggage and 236 lb from the rear seats, NO-GO to CAUTION at 62 of 100, with Apply and re-analyze." />
+          <figcaption>A NO-GO on the aircraft. Offloading the baggage and 236 lb from the rear seats would make it a CAUTION; Apply &amp; re-analyze puts that change in the form.</figcaption>
+        </figure>
+      </div>
+
+      <p class="doc-p">And sometimes there is no path: the card says <strong>No Safe Path With Current Conditions</strong>. A closed into-wind runway plus icing on the route is a NO-GO that no loading change fixes, and the app says so plainly instead of inventing a workaround. Waiting for another day is also an outcome the tool is designed to support.</p>
     </section>
 
-    <!-- 15. HISTORY -->
     <section id="history" class="doc-section">
-      <span class="section-label">17 &middot; Step 14</span>
-      <h2 class="doc-h">History, re-runs, and PDF export</h2>
-      <ul class="doc-list">
-        <li><strong>The Dashboard keeps your recent analyses</strong> with their verdicts. Tap one to reopen the full result, or re-run the same flight against current data in two taps.</li>
-        <li><strong>Compare briefings for the same flight.</strong> A morning CAUTION that became an afternoon GO tells you the trend is real; the reverse tells you to slow down. The history makes that comparison effortless.</li>
-        <li><strong>Export any analysis as a PDF</strong> from the result screen: the verdict, categories, fuel plan, and W&amp;B in one document. Useful for your own records, for a flight review folder, or for showing an instructor exactly what you looked at before a flight.</li>
-      </ul>
+      <span class="section-label">16 &middot; History</span>
+      <h2 class="doc-h">History, re-runs, and sharing</h2>
+      <div class="step-card">
+        <div class="step-body">
+          <ul class="doc-list">
+            <li><strong>The Dashboard keeps your recent analyses,</strong> each with its verdict and a line naming any area in Caution or No-go, or "All areas go." Tap one to reopen the full result; swipe to delete one.</li>
+            <li><strong>Re-run in a few taps:</strong> <em>Rerun Last Trip</em> at the top of the Dashboard, <em>Rerun This Route</em> when you press and hold a row, or <em>Re-run Analysis</em> at the bottom of a result. Each fills the route on the Analyze tab; check the rest and tap Analyze Flight.</li>
+            <li><strong>Compare briefings for the same flight.</strong> A morning CAUTION that became an afternoon GO tells you the trend is real; the reverse tells you to slow down.</li>
+            <li><strong>Share or export</strong> from the share button at the top of the result: <strong>Share Summary</strong> or <strong>Export PDF</strong>. The PDF report carries the route, the verdict, NOTAM and data coverage, each area with its checks, the corrective actions, what would make it a GO, the weight-and-balance status, and the briefing. Useful for your own records, a flight review folder, or showing an instructor exactly what you looked at.</li>
+          </ul>
+        </div>
+        <figure class="shot">
+          <img src="assets/guide/dashboard-v24.webp" width="680" height="1477" loading="lazy" decoding="async" alt="The FlightDecide Dashboard on iPhone: Rerun Last Trip, then recent analyses tagged GO, CAUTION or NO-GO, some with an area line such as All areas go, or Aircraft and Airspace with Terrain not checked; the airplane and gear buttons at the top." />
+          <figcaption>The Dashboard: Rerun Last Trip, then your recent analyses with their verdicts and the areas that need you. The airplane button opens your aircraft; the gear opens Settings.</figcaption>
+        </figure>
+      </div>
     </section>
 
-    <!-- 16. CANADA -->
     <section id="canada" class="doc-section">
-      <span class="section-label">18 &middot; Regional</span>
+      <span class="section-label">17 &middot; Regional</span>
       <h2 class="doc-h">Flying in Canada and across the border</h2>
-      <p class="doc-p">FlightDecide has full Canadian support: set <strong>Settings &rarr; Regulatory Region</strong> to Canada and the analysis switches to Transport Canada rules end to end:</p>
+      <p class="doc-p">Set <strong>Settings &rarr; Regulatory Region</strong> to Canada and the analysis follows Transport Canada rules:</p>
       <ul class="doc-list">
         <li><strong>CARs citations and reserves.</strong> Briefing references cite the CARs instead of the FARs, and fuel reserves follow the Canadian rule for your operation type.</li>
-        <li><strong>Night Rating logic.</strong> Night VFR in Canada requires the Night Rating (CAR 401.28), not just recent experience. Tell the app whether you hold it and night flights are scored accordingly.</li>
-        <li><strong>Class F airspace.</strong> Canadian restricted (CYR), advisory (CYA), and danger (CYD) areas along your route are detected and surfaced, from the current NAV CANADA Designated Airspace Handbook cycle.</li>
-        <li><strong>Canadian SIGMETs and weather</strong> are ingested from Environment and Climate Change Canada&rsquo;s feeds, and where a Canadian source has no public data the app says so and points you to NAV CANADA&rsquo;s flight planning portal rather than pretending.</li>
+        <li><strong>The Night Rating.</strong> Night VFR in Canada requires the Night Rating (CAR 401.28), not just recent experience. Turn on <em>Canadian Night Rating held</em> in your minimums if you hold it, and night flights are checked accordingly.</li>
+        <li><strong>Class F airspace.</strong> Canadian restricted (CYR), advisory (CYA), and danger (CYD) areas along your route are shown.</li>
+        <li><strong>Canadian NOTAMs and weather.</strong> NOTAMs come from NAV CANADA and Canadian SIGMETs are included. Where a Canadian source has no data, the app says so and points you to NAV CANADA&rsquo;s flight planning site rather than pretending.</li>
       </ul>
       <h3 class="doc-h">Cross-border flights</h3>
-      <p class="doc-p">Enter a route that mixes US and Canadian airports (KSEA &rarr; CYVR, CYUL &rarr; KBUF) and the briefing adds the customs layer: <strong>eAPIS / CANPASS reminders</strong> for the direction you are flying, and a check that your first arrival airport is a designated <strong>Airport of Entry</strong>. If the app cannot confirm AOE status, it tells you to verify with CBP or CBSA. Same honest-gap philosophy as everywhere else.</p>
+      <p class="doc-p">Enter a route that mixes US and Canadian airports (KSEA &rarr; CYVR, CYUL &rarr; KBUF) and the briefing adds the customs layer: <strong>eAPIS / CANPASS reminders</strong> for the direction you are flying, and a check that your first arrival airport is a designated <strong>Airport of Entry</strong>. If the app cannot confirm AOE status, it tells you to verify with CBP or CBSA. Same approach to gaps as everywhere else.</p>
     </section>
 
-    <!-- 17. PLANS -->
     <section id="plans" class="doc-section">
-      <span class="section-label">19 &middot; Plans</span>
+      <span class="section-label">18 &middot; Plans</span>
       <h2 class="doc-h">Plans: Free, Tools&nbsp;&amp;&nbsp;Learn, and Pro</h2>
       <ul class="doc-list">
-        <li><strong>Free:</strong> three full analyses in total, one flight monitor, any three lessons in the Learn tab, the complete built-in aircraft library, live weather, and the full verdict experience. No payment details needed. Enough to brief a few real flights and decide whether the app earns a place in your flow. Free doesn't include the Tools tab, Fleet, or the lessons past your first three.</li>
-        <li><strong>Tools&nbsp;&amp;&nbsp;Learn:</strong> every tool in the Tools tab and every lesson in the Learn tab, with the first month free for new subscribers. The Tools tab is a collection of aviation tools in two modes. Classic is a full flight computer: wind triangle and wind correction, heading and groundspeed, density altitude, true airspeed, fuel, timers, conversions, and weight and balance. Visual covers crosswind that fills from a pasted METAR, holding entries, descent and glide, a trip planner, weight and balance, and conversions. The tools work offline. The lessons run from systems and performance to weather and airspace. The plan also brings the lesson sheets to print or keep and every issue of FlightDecide Magazine. It adds no analyses beyond the three free ones.</li>
-        <li><strong>Pro</strong> (US and Canada): everything in Tools&nbsp;&amp;&nbsp;Learn, plus unlimited AI analyses, up to 10 flight monitors, and <strong>Fleet</strong>: invite other pilots into a shared group with admin, pilot, and observer roles, and share aircraft profiles and analysis history across it. Built for clubs, partnerships, instructors, and small operators, so everyone briefs against the same verified aircraft numbers instead of five private copies drifting apart.</li>
+        <li><strong>Free:</strong> three full analyses in total, one flight monitor, any three lessons in the Learn tab, the complete built-in aircraft library, the Weather tab and weather watches, and the full verdict experience. No payment details needed. Enough to brief a few real flights and decide whether the app earns a place in your flow. Free doesn't include the Tools tab or the lessons past your first three.</li>
+        <li><strong>Tools&nbsp;&amp;&nbsp;Learn:</strong> every tool in the Tools tab and every lesson in the Learn tab, with the first month free for new subscribers. Classic is a full flight computer: wind triangle and wind correction, heading and groundspeed, density altitude, true airspeed, fuel, timers, conversions, and weight and balance. Visual covers crosswind that fills from a pasted METAR, holding entries, descent and glide, a trip planner, weight and balance, and conversions. The tools work offline. The plan also brings the lesson sheets to print or keep and every issue of FlightDecide Magazine. It adds no analyses beyond the three free ones.</li>
+        <li><strong>Pro</strong> (US and Canada): everything in Tools&nbsp;&amp;&nbsp;Learn, plus unlimited AI analyses and up to 10 flight monitors.</li>
       </ul>
       <p class="doc-p">Preflight briefings cover flights in the US and Canada. Pilot and Pro are now one plan, Pro. If you subscribed to Pilot, you have Pro. Subscriptions are billed through the App Store and can be cancelled anytime in your Apple account settings. Current pricing is on the <a href="/#pricing" class="inline-link">pricing section</a> of the home page and on the App Store listing.</p>
     </section>
 
-    <!-- 18. FIRST WEEK -->
     <section id="first-week" class="doc-section">
-      <span class="section-label">20 &middot; Getting comfortable</span>
+      <span class="section-label">19 &middot; Getting comfortable</span>
       <h2 class="doc-h">Getting comfortable: a first-week plan</h2>
-      <p class="doc-p">The fastest way to trust a decision tool is to run it alongside decisions you already know how to make. A concrete plan:</p>
+      <p class="doc-p">The fastest way to trust a decision tool is to run it alongside decisions you already know how to make. A concrete plan that fits the Free plan&rsquo;s three analyses:</p>
       <ul class="doc-list">
-        <li><strong>Day 1: set up properly.</strong> Account, honest pilot profile, real personal minimums, regulatory region, and one aircraft profile verified against the POH and current W&amp;B sheet.</li>
-        <li><strong>Day 1, ten more minutes: brief a flight you know cold.</strong> Your home field to the usual burger run, today. You already know the answer; check that FlightDecide reaches it and reads the primary reasons to see <em>why</em> it agrees.</li>
-        <li><strong>Day 2: check the math once.</strong> Open the calculation worksheet and compare W&amp;B and fuel against your own numbers. One honest comparison buys a lot of calibrated trust.</li>
-        <li><strong>Day 3: brief a flight you would not fly.</strong> Pick a windy, low-ceiling day and run the same route. Watch which categories go amber and red, and open the Path to GO to see what the app thinks would fix it, and whether you agree.</li>
-        <li><strong>Day 4: explore the picture.</strong> Open the Flight Profile on a familiar route, toggle terrain, ceilings, and freezing level, and learn what normal looks like.</li>
-        <li><strong>First real trip: full flow.</strong> Brief at planning time, start a Weather Watch, re-run before engine start, and export the PDF. Then compare the app&rsquo;s reasoning with your own after the flight.</li>
-        <li><strong>Ongoing: tune your minimums.</strong> If verdicts keep flagging things you are genuinely comfortable with (or waving through things you are not), adjust your personal minimums. The tool gets sharper as it learns where your line actually is.</li>
+        <li><strong>Day 1: set up properly.</strong> Account, a truthful pilot profile, saved personal minimums, regulatory region, and one aircraft profile checked against the POH and current W&amp;B record.</li>
+        <li><strong>Day 1, ten more minutes: brief a flight you know cold</strong> (analysis one). Your home field to the usual burger run, today. You already know the answer; check that FlightDecide reaches it, and read the reason line and the area cards to see <em>why</em> it agrees.</li>
+        <li><strong>Day 2: check the math once.</strong> On that same result, open Calculation Details and compare W&amp;B and fuel against your own numbers. One careful comparison buys a lot of calibrated trust.</li>
+        <li><strong>Day 3: brief a flight you would not fly</strong> (analysis two). Pick a windy, low-ceiling day and run the same route. Watch which areas go to Caution and No-go, and read Changes Within Your Control to see what the app thinks would fix it, and whether you agree.</li>
+        <li><strong>Day 4: explore the picture.</strong> Open the Flight Profile from the Day 1 result, toggle terrain, ceilings, and freezing level, and learn what normal looks like.</li>
+        <li><strong>First real trip: full flow</strong> (analysis three). Brief at planning time, start a Weather Watch, and export the PDF. A re-run before engine start needs Pro; on Free, check the watch and the Weather tab instead. Then compare the app&rsquo;s reasoning with your own after the flight.</li>
+        <li><strong>Ongoing: tune your minimums.</strong> If verdicts keep flagging things you are genuinely comfortable with (or waving through things you are not), adjust your personal minimums. The checks follow the line you save.</li>
       </ul>
     </section>
 
-    <!-- 19. CHECKLIST -->
     <section id="checklist" class="doc-section">
-      <span class="section-label">21 &middot; Before you fly</span>
+      <span class="section-label">20 &middot; Before you fly</span>
       <h2 class="doc-h">Before-you-fly checklist</h2>
       <p class="doc-p">A short list to run through after the verdict and before you walk to the airplane.</p>
       <ul class="doc-list checklist">
         <li>Route, alternates, planned departure time, and aircraft profile match the flight I am actually making.</li>
         <li>Fuel load and loading inputs match what is in the airplane right now.</li>
-        <li>I have read each amber and red card, not just the verdict.</li>
-        <li>I have expanded the raw METAR, TAF, and NOTAM text and they say what the summary says.</li>
+        <li>I have read every area card that isn&rsquo;t Go, not just the verdict.</li>
+        <li>I have opened the raw METAR, TAF, and NOTAM text and they say what the summary says.</li>
+        <li>Nothing I need says Not checked or not retrieved, or I have filled that gap myself.</li>
         <li>I have obtained an official weather briefing and the current NOTAMs through my normal preflight source.</li>
         <li>Personal minimums are honored, not just legal minimums.</li>
         <li>An alternate plan exists: wait, divert, change route, change altitude, or cancel.</li>
-        <li>The pilot in command (me) agrees with the verdict.</li>
+        <li>I&rsquo;ve made my own go/no-go call as pilot in command; the verdict is one input to it.</li>
       </ul>
     </section>
 
-    <!-- 20. FAQ -->
     <section id="faq" class="doc-section">
-      <span class="section-label">22 &middot; FAQ</span>
+      <span class="section-label">21 &middot; FAQ</span>
       <h2 class="doc-h">Common questions</h2>
 
       <div class="faq-mini">
+        <h4>What does the score out of 100 mean?</h4>
+        <p>It&rsquo;s the flight readiness score for that analysis, and higher is better. Use it to compare re-runs of the same flight, and act on the verdict and the five areas: a GO with an area in caution can score well below a clean GO, and each option in Changes Within Your Control shows the score it would give.</p>
+      </div>
+
+      <div class="faq-mini">
         <h4>Why does FlightDecide make me type in my own weight-and-balance numbers?</h4>
-        <p>Because the only correct source is the current W&amp;B report for your tail number; the same model number can be hundreds of pounds and several inches of arm apart between two airframes. The app deliberately never fills these in for you; it does all the arithmetic once you have entered numbers you have verified.</p>
+        <p>Because the only correct source is the current W&amp;B report for your tail number; two airframes of the same model can be hundreds of pounds and several inches of arm apart. Empty weight and CG always come from you, and anything the library fills in is marked for you to check. The app does all the arithmetic once you have entered numbers you have verified.</p>
       </div>
 
       <div class="faq-mini">
         <h4>Where does the data come from?</h4>
-        <p>Live aviation weather (METARs, TAFs, winds aloft, G-AIRMETs, SIGMETs, PIREPs) from official government sources, NOTAMs from the FAA NOTAM system, and Canadian data from NAV CANADA and Environment and Climate Change Canada feeds. Every card shows its source and retrieval time, and a source that could not be reached is reported as a coverage gap.</p>
+        <p>METARs, TAFs, G-AIRMETs, SIGMETs and PIREPs from official government sources; NOTAMs from the FAA and NAV CANADA; Canadian weather from NAV CANADA and Environment and Climate Change Canada. Winds aloft come from a global weather model, and where an airport has no TAF the app can show a model forecast, labelled "Model forecast: advisory only, not a TAF." A source that could not be reached is reported, never hidden.</p>
       </div>
 
       <div class="faq-mini">
@@ -1158,32 +1181,32 @@
 
       <div class="faq-mini">
         <h4>I had FlightDecide before version 2.0. Do I have to pay for Tools?</h4>
-        <p>No. If you first downloaded FlightDecide before version 2.0, the Tools tab stays free on that Apple ID. Lessons past your first three come with Tools&nbsp;&amp;&nbsp;Learn or Pro, and Pro still adds unlimited analyses, more flight monitors, and Fleet.</p>
+        <p>No. If you first downloaded FlightDecide before version 2.0, the Tools tab stays free on that Apple ID. Lessons past your first three come with Tools&nbsp;&amp;&nbsp;Learn or Pro, and Pro still adds unlimited analyses and more flight monitors.</p>
       </div>
 
       <div class="faq-mini">
         <h4>Why does my analysis show fewer en route TAF checkpoints than I expected?</h4>
-        <p>Forecast coverage is not uniform. On a route with sparse forecast stations, fewer checkpoints will appear. You see what is available, and gaps are labeled rather than filled with assumptions.</p>
+        <p>Forecast coverage is not uniform. A checkpoint with no forecast shows as a gap ("2 of 3 checkpoints (1 gap)"), and on a short route the line can read "Dep + Dest only." You see what is available, and gaps are labeled rather than filled with assumptions.</p>
       </div>
 
       <div class="faq-mini">
-        <h4>Why does the verdict say "verify timing" or show a coverage gap?</h4>
-        <p>A data source did not return information for one of your airports or part of your route. The app reports the gap instead of pretending it is an "all clear." Treat it as a missing-data flag and verify through an official source before flight.</p>
+        <h4>What does "Verify timing" mean?</h4>
+        <p>The forecasts couldn&rsquo;t be matched to your flight window: either no departure time was set ("Departure time not set"), or the TAF doesn&rsquo;t cover the time you&rsquo;ll be there ("TAF window mismatch"). Set a realistic departure time and re-run, or check the forecast that covers your flight through an official source.</p>
       </div>
 
       <div class="faq-mini">
-        <h4>What does "recommend waiting" or "recommend a different altitude" mean?</h4>
-        <p>An amber or red category has a forecast trend or wind profile that would improve under a different departure time or cruise altitude. The corrective action lists the specific change that would clear the flag.</p>
+        <h4>What do "Delay departure" and "Change cruise altitude" mean?</h4>
+        <p>An area that isn&rsquo;t Go has a forecast trend or wind profile that would improve with a later departure or a different cruise altitude. The option names the specific change, and Apply &amp; re-analyze puts it in the form so you can check the result.</p>
       </div>
 
       <div class="faq-mini">
         <h4>Can I use FlightDecide for an IFR flight?</h4>
-        <p>Yes. Choose IFR when entering the flight and the correct reserve rule and alternate logic apply. The briefing also speaks to ceilings, visibility, and icing for IFR considerations. It is still not a substitute for the official IFR briefing, clearance, or dispatch release applicable to your operation.</p>
+        <p>Yes. Choose an IFR operation when entering the flight: the IFR reserve rule applies and the form asks for an alternate. The briefing also speaks to ceilings, visibility, and icing for IFR considerations. It is still not a substitute for the official IFR briefing, clearance, or dispatch release applicable to your operation.</p>
       </div>
 
       <div class="faq-mini">
         <h4>Does the verdict consider my personal minimums?</h4>
-        <p>Yes, when you have set them. A condition that meets the legal minimum but exceeds your personal minimum is flagged so you decide explicitly rather than by default.</p>
+        <p>The checks do, once you&rsquo;ve tapped Save Minimums in Settings: a check below one of yours turns its area Caution or worse and shows your number beside the reported value ("Ceiling 2,800 ft vs 3,000 ft minimum"). The overall verdict can still read GO, as in the example in <a href="#verdict" class="inline-link">Read the verdict</a>, so read every area that isn&rsquo;t Go, not only the verdict. To confirm your minimums were used, open <strong>Risk summary</strong>: it lists them against what was reported, starting "Within your minimums." or naming the one that was breached. On a CAUTION or NO-GO with none saved, it says "No personal minimums saved. Only regulatory minimums were checked." On a GO with none saved it says nothing, so check Settings.</p>
       </div>
 
       <div class="faq-mini">
@@ -1192,16 +1215,20 @@
       </div>
 
       <div class="faq-mini">
+        <h4>Does it work on iPad?</h4>
+        <p>Yes. FlightDecide runs on iPhone and iPad, with the same tabs at the bottom of the screen in either orientation. Sign in with the same account and your aircraft and recent analyses come with you.</p>
+      </div>
+
+      <div class="faq-mini">
         <h4>How do I delete my account and data?</h4>
-        <p>Settings &rarr; Account includes account deletion. It removes your account and synced data; see the <a href="privacy.html" class="inline-link">Privacy Policy</a> for details on what is deleted and when.</p>
+        <p>Settings &rarr; Data Management &rarr; Delete Account. It permanently deletes your account, your analyses, aircraft profiles, and weather watches. A subscription keeps billing until you cancel it in your Apple account settings. See the <a href="privacy.html" class="inline-link">Privacy Policy</a> for details on what is deleted and when.</p>
       </div>
 
       <p class="doc-p" style="margin-top: 28px;">More questions? Browse <a href="support.html" class="inline-link">Support</a> or write to <a href="mailto:support@flightdecide.com" class="inline-link">support@flightdecide.com</a>.</p>
     </section>
 
-    <!-- 21. LIMITS -->
     <section id="limits" class="doc-section">
-      <span class="section-label">23 &middot; Limits</span>
+      <span class="section-label">22 &middot; Limits</span>
       <h2 class="doc-h">Limits and pilot in command responsibility</h2>
       <p class="doc-p">FlightDecide is informational. It supports your preflight self-briefing in the spirit of FAA Advisory Circular 91-92, <em>Pilot's Guide to a Preflight Briefing</em>, which describes the self-briefing as a structured way to plan, interpret weather, and identify and mitigate risk. The Advisory Circular is also clear that technology and third-party tools are aids, not substitutes for pilot judgment or for contacting Flight Service when conditions require it.</p>
       <p class="doc-p">FlightDecide does not:</p>
@@ -1216,9 +1243,11 @@
 
     <div class="end-cta">
       <h3>Ready to fly with a second opinion?</h3>
-      <p>FlightDecide is now on the App Store. Download it for iPhone and run your next preflight with structure behind it.</p>
-      <a href="https://apps.apple.com/app/flightdecide/id6761793626?ct=website-guide" class="btn js-appstore-link">Download for iPhone</a>
-      <a href="support.html" class="btn btn-secondary">Visit Support</a>
+      <p>FlightDecide is on the App Store for iPhone and iPad. Download it and run your next preflight with structure behind it.</p>
+      <div class="cta-buttons">
+        <a href="https://apps.apple.com/app/flightdecide/id6761793626?ct=website-guide" class="btn js-appstore-link">Download on the App Store</a>
+        <a href="support.html" class="btn btn-secondary">Visit Support</a>
+      </div>
     </div>
 
   </div>
