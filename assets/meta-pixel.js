@@ -4,10 +4,14 @@
  * the tag (scripts/add_meta_pixel.py puts it there), so the pixel id and
  * the rules below change here and nothing has to be regenerated.
  *
- * Who it does NOT load for, decided before Meta's loader is even fetched:
+ * Who it loads for, decided before Meta's loader is even fetched: only
+ * browsers whose time zone is a US or Canadian one (US_CA_ZONE below; US
+ * territories count). Everywhere else it does not load: GDPR, UK GDPR and
+ * many other laws want opt-in for advertising cookies, and this site has no
+ * consent banner (FD-1099, 2026-12-09; until then only Europe/* zones were
+ * kept out, which missed the Canary Islands, Madeira, the Azores, Ceuta and
+ * Cyprus). Inside those zones it still does NOT load for:
  *   - browsers sending Global Privacy Control or Do Not Track;
- *   - browsers whose time zone is in Europe (GDPR and UK GDPR want opt-in
- *     for advertising cookies, and this site has no consent banner);
  *   - browsers set to French (Canada): Quebec's Law 25 wants opt-in for
  *     technologies that profile, and a time zone cannot tell Quebec from
  *     Ontario.
@@ -41,6 +45,23 @@
 (function () {
   "use strict";
   var PIXEL_ID = "1058922163570601";
+  // The US and Canadian zones of the IANA time zone database (zone.tab: US, CA, PR, VI, GU, MP, AS, UM), plus the
+  // older names some browsers still report for them: CLDR's ids (America/Indianapolis, America/Louisville,
+  // America/Coral_Harbour), zones merged into others since 2022 (America/Nipigon, America/Thunder_Bay,
+  // America/Rainy_River, America/Pangnirtung, America/Yellowknife), the backward links (US/*, Canada/*,
+  // America/Montreal, America/Fort_Wayne, America/Knox_IN, America/Shiprock, America/Virgin, Navajo, Pacific/Samoa,
+  // Pacific/Johnston) and the four US POSIX zones. Anything else, UTC and an empty zone included, gets no pixel.
+  var US_CA_ZONE = new RegExp("^(?:America/(?:" + [
+    "Adak", "Anchorage", "Atikokan", "Blanc-Sablon", "Boise", "Cambridge_Bay", "Chicago", "Coral_Harbour",
+    "Creston", "Dawson", "Dawson_Creek", "Denver", "Detroit", "Edmonton", "Fort_Nelson", "Fort_Wayne",
+    "Glace_Bay", "Goose_Bay", "Halifax", "Indianapolis", "Inuvik", "Iqaluit", "Juneau", "Knox_IN",
+    "Los_Angeles", "Louisville", "Menominee", "Metlakatla", "Moncton", "Montreal", "New_York", "Nipigon",
+    "Nome", "Pangnirtung", "Phoenix", "Puerto_Rico", "Rainy_River", "Rankin_Inlet", "Regina", "Resolute",
+    "Shiprock", "Sitka", "St_Johns", "St_Thomas", "Swift_Current", "Thunder_Bay", "Toronto", "Vancouver",
+    "Virgin", "Whitehorse", "Winnipeg", "Yakutat", "Yellowknife",
+    "Indiana/[A-Za-z_]+", "Kentucky/[A-Za-z_]+", "North_Dakota/[A-Za-z_]+"
+  ].join("|") + ")|Pacific/(?:Honolulu|Guam|Saipan|Pago_Pago|Samoa|Midway|Wake|Johnston)" +
+    "|US/[A-Za-z_-]+|Canada/[A-Za-z_]+|Navajo|EST5EDT|CST6CDT|MST7MDT|PST8PDT)$");
 
   var state = "off";            // "off": gated or no id; "waiting": allowed, not started; "on"
   var held = [];
@@ -63,7 +84,7 @@
   if (nav.doNotTrack === "1" || window.doNotTrack === "1" || nav.msDoNotTrack === "1") { return; }
   var zone = "";
   try { zone = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) { zone = ""; }
-  if (/^Europe\//.test(zone)) { return; }
+  if (!US_CA_ZONE.test(zone)) { return; }
   if (String(nav.language || "").toLowerCase() === "fr-ca") { return; }
   state = "waiting";
 
