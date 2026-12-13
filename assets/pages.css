@@ -2076,6 +2076,64 @@ footer.site-footer .footer-copy { margin: 0; line-height: 1.7; }
   .prose .nc-bars li { grid-template-columns: minmax(0, 1fr) auto; }
   .nc-label { grid-column: 1 / -1; }
 }
+/* A list: the members of a set the story names (the medications allowed,
+   the airports named), by group. Each group's first few are on show and the
+   rest sit behind "Show all N"; the link under it opens the exact section of
+   the document with the full list. The label says the group; the colour only
+   repeats it. */
+.prose .news-list { margin: 20px 0 24px; display: grid; gap: 12px; }
+.prose p.news-list-title { margin: 0; font-weight: 650; color: var(--text); }
+.prose .news-list-group {
+  padding: 14px 16px 6px;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--border-bright);
+  border-radius: var(--radius-sm);
+  background: var(--bg-card);
+}
+.prose .news-list-group--go { border-left-color: var(--accent-green); }
+.prose .news-list-group--caution { border-left-color: var(--accent-amber); }
+.prose .news-list-group--stop { border-left-color: #F87171; }
+.prose .news-list-group h3 { margin: 0 0 4px; font-size: 17px; line-height: 1.35; }
+.prose p.news-list-note { margin: 0 0 10px; font-size: 14.5px; line-height: 1.5; color: var(--text-muted); }
+.prose .news-list-group ul { list-style: none; margin: 0 0 8px; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 8px; }
+.prose .news-list-group li {
+  margin: 0;
+  padding: 4px 11px;
+  border: 1px solid var(--border);
+  border-radius: 100px;
+  background: rgba(255,255,255,0.03);
+  font-size: 14.5px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.prose .news-list-group details { margin: 0 0 4px; }
+.prose .news-list-group details > ul { margin-top: 2px; }
+.news-list-group summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  color: var(--link);
+  font-size: 14.5px;
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+}
+.news-list-group summary::-webkit-details-marker { display: none; }
+.news-list-group summary::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  margin-top: -3px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg);
+}
+.news-list-group details[open] summary::after { margin-top: 4px; transform: rotate(-135deg); }
+.news-list-group summary:hover { color: var(--link-hover); }
+.news-list-group summary:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; border-radius: 4px; }
+.news-list-group details[open] .nl-show, .news-list-group details:not([open]) .nl-hide { display: none; }
+.prose p.news-list-source { margin: 0 0 8px; font-size: 13.5px; line-height: 1.5; color: var(--text-dim); }
 /* A quote from the record: who said it, and where. */
 .prose blockquote.news-quote { margin: 22px 0 26px; padding: 2px 0 2px 18px; border-left: 3px solid var(--accent-blue); }
 .prose .news-quote p { margin: 0 0 8px; font-size: 19px; line-height: 1.55; }
