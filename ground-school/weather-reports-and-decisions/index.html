@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Weather reports and the go/no-go call | Ground School | FlightDecide</title>
+  <meta name="description" content="Module 10 of the FlightDecide ground school: Weather reports and the go/no-go call, in 6 short lessons." />
+  <meta name="robots" content="max-image-preview:large" />
+  <link rel="canonical" href="https://flightdecide.com/ground-school/weather-reports-and-decisions/" />
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="48x48" href="/assets/brand/favicon-48.png" />
+  <link rel="icon" type="image/png" sizes="96x96" href="/assets/brand/favicon-96.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/assets/brand/favicon-192.png" />
+  <link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png" />
+  <link rel="stylesheet" href="/assets/pages.css" />
+  <link rel="stylesheet" href="/assets/learn-app-bar.css" />
+<style>
+/* The ground school's hub and module pages (src/school/page/course.css), inlined by src/school/build.py after the
+   site's pages.css. Scoped under .gs-course and the gs- classes, so the site's styles and these never meet. */
+.gs-course{--gs-line:rgba(255,255,255,.08);--gs-card:rgba(255,255,255,.04);--gs-muted:#94A3B8;--gs-green:#4ADE80;--gs-blue:#93C5FD}
+.gs-course p{margin:0 0 14px;line-height:1.7}
+.gs-course .gs-h{font-size:22px;font-weight:750;letter-spacing:-.3px;margin:34px 0 14px}
+.gs-course .gs-h:first-child{margin-top:0}
+.gs-mod{margin:0 0 26px}
+.gs-mod h2{font-size:19px;font-weight:700;margin:0 0 10px;line-height:1.35}
+.gs-mod h2 a{color:inherit;text-decoration:none}
+.gs-mod h2 a:hover{text-decoration:underline}
+.gs-mn{display:block;font-size:12px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:var(--gs-green);margin:0 0 2px}
+.gs-ls{list-style:none;margin:0;padding:0;border:1px solid var(--gs-line);border-radius:14px;overflow:hidden}
+.gs-ls li{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;padding:12px 14px;border-top:1px solid var(--gs-line);background:var(--gs-card)}
+.gs-ls li:first-child{border-top:0}
+.gs-ls a{flex:1 1 220px;min-width:0;color:inherit;text-decoration:none}
+.gs-ls a:hover .gs-t{text-decoration:underline}
+.gs-ls .gs-soon{color:var(--gs-muted)}
+.gs-ls .gs-soon > .gs-num{flex:0 0 auto}
+.gs-ls .gs-soon > .gs-t{flex:1 1 180px;min-width:0}
+.gs-num{font-variant-numeric:tabular-nums;color:var(--gs-muted);margin-right:4px}
+.gs-t{font-weight:600}
+.gs-min{font-size:14px;color:var(--gs-muted);white-space:nowrap}
+.gs-tag{font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;white-space:nowrap;border:1px solid var(--gs-line)}
+.gs-tag.free{color:var(--gs-green);border-color:rgba(74,222,128,.45)}
+.gs-tag.app{color:var(--gs-blue);border-color:rgba(147,197,253,.45)}
+.gs-tag.soon{color:var(--gs-muted)}
+.gs-next{margin:28px 0 0;font-size:15px}
+.gs-cta{margin:40px 0 0}
+</style><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "052aa7e70649434e9da87205a8d1898e"}'></script>
+<script defer src="/assets/meta-pixel.js"></script>
+<script defer src="/assets/learn-app-bar.js"></script>
+</head>
+<body>
+
+  <nav class="site-nav" aria-label="Main">
+    <div class="nav-inner">
+      <a href="/" class="nav-logo">
+        <img class="nav-logo-icon" src="/assets/brand/logo-mark.svg" width="28" height="28" alt="" />
+        FlightDecide
+      </a>
+      <!-- site-nav:start -->
+      <a href="/learn/" class="nav-site">Learn</a>
+      <a href="/tools/" class="nav-site">Tools</a>
+      <a href="/explainers/" class="nav-site">Explainers</a>
+      <a href="/magazine/" class="nav-site">Magazine</a>
+      <a href="/aircraft/" class="nav-site">Aircraft</a>
+      <!-- site-nav:end -->
+      <a href="/ground-school/" class="nav-back">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15 18L9 12L15 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Ground School
+      </a>
+    </div>
+  </nav>
+
+  <div class="page-hero tool-hero">
+    <span class="page-label">Ground School · Module 10</span>
+    <h1>Weather reports and the go/no-go call</h1>
+    <p class="page-sub">6 lessons</p>
+  </div>
+
+  <div class="page-wrap">
+
+    <p class="crumbs"><a href="/">Home</a> › <a href="/ground-school/">Ground School</a> › Module 10</p>
+
+    <div class="gs-course">
+      <ol class="gs-ls">
+        <li class="gs-soon"><span class="gs-num">10.1</span> <span class="gs-t">Weather sources and preflight briefings</span> <span class="gs-min">6 min</span> <span class="gs-tag soon">On its way</span></li>
+        <li class="gs-soon"><span class="gs-num">10.2</span> <span class="gs-t">METARs, SPECIs and PIREPs</span> <span class="gs-min">7 min</span> <span class="gs-tag soon">On its way</span></li>
+        <li class="gs-soon"><span class="gs-num">10.3</span> <span class="gs-t">TAFs and winds and temperatures aloft</span> <span class="gs-min">8 min</span> <span class="gs-tag soon">On its way</span></li>
+        <li class="gs-soon"><span class="gs-num">10.4</span> <span class="gs-t">Surface analysis, GFA, CVA and convective outlook</span> <span class="gs-min">9 min</span> <span class="gs-tag soon">On its way</span></li>
+        <li class="gs-soon"><span class="gs-num">10.5</span> <span class="gs-t">AIRMETs, SIGMETs and Center Weather Advisories</span> <span class="gs-min">7 min</span> <span class="gs-tag soon">On its way</span></li>
+        <li class="gs-soon"><span class="gs-num">10.6</span> <span class="gs-t">Cockpit weather, personal minimums and the go/no-go decision</span> <span class="gs-min">12 min</span> <span class="gs-tag soon">On its way</span></li>
+      </ol>
+      <p class="gs-next"><a href="/ground-school/">The whole course</a></p>
+    </div>
+
+    <div class="cta-band gs-cta">
+      <h2>Every lesson is in the app</h2>
+      <p>The FlightDecide app's Learn tab has the whole course, with each lesson's figures, questions and flashcards, and it keeps your place.</p>
+      <a class="btn-primary" href="https://apps.apple.com/app/flightdecide/id6761793626?ct=website-learn">Get the FlightDecide app</a>
+    </div>
+
+  </div>
+
+  <aside class="learn-app-bar" aria-label="Get the FlightDecide lessons on the App Store" hidden>
+    <img class="learn-app-bar-icon" src="/assets/brand/apple-touch-icon.png" alt="" width="40" height="40" loading="lazy" decoding="async" />
+    <p class="learn-app-bar-text"><strong>Lessons in your pocket<span class="learn-app-bar-where">, on your iPhone or iPad</span>.</strong> <span class="learn-app-bar-long">Read them offline, and new ones arrive every week.</span><span class="learn-app-bar-short">Read offline, new weekly.</span></p>
+    <a class="learn-app-bar-cta" href="https://apps.apple.com/app/flightdecide/id6761793626?ct=website-learn-bar"><img src="/assets/brand/app-store-badge.svg" alt="Download on the App Store" width="120" height="40" decoding="async" /></a>
+    <button type="button" class="learn-app-bar-close" aria-label="Hide this for two weeks">&times;</button>
+  </aside>
+  <footer class="site-footer">
+    <ul class="footer-links">
+      <li><a href="/">Home</a></li>
+      <li><a href="/learn/">Learn</a></li>
+      <li><a href="/explainers/">Explainers</a></li>
+      <li><a href="/news/">News</a></li>
+      <li><a href="/tools/">Free Web Tools</a></li>
+      <li><a href="/magazine/">Magazine</a></li>
+      <li><a href="/aircraft/">Aircraft</a></li>
+      <li><a href="/guide.html">App Guide</a></li>
+      <li><a href="/support.html">Support</a></li>
+      <li><a href="/press.html">Press</a></li>
+      <li><a href="/privacy.html">Privacy</a></li>
+      <li><a href="/terms.html">Terms</a></li>
+      <li><a href="/disclaimer.html">Disclaimer</a></li>
+    </ul>
+    <!-- social-links:start -->
+    <ul class="social-links" role="list">
+      <li>
+        <a class="social-link social-instagram" href="https://www.instagram.com/flightdecide/"
+           target="_blank" rel="me noopener"
+           aria-label="FlightDecide on Instagram (opens in a new tab)">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
+            <path d="M12 0C8.74 0 8.333.015 7.053.072 5.775.132 4.905.333 4.14.63c-.789.306-1.459.717-2.126 1.384S.935 3.35.63 4.14C.333 4.905.131 5.775.072 7.053.012 8.333 0 8.74 0 12s.015 3.667.072 4.947c.06 1.277.261 2.148.558 2.913.306.788.717 1.459 1.384 2.126.667.666 1.336 1.079 2.126 1.384.766.296 1.636.499 2.913.558C8.333 23.988 8.74 24 12 24s3.667-.015 4.947-.072c1.277-.06 2.148-.262 2.913-.558.788-.306 1.459-.718 2.126-1.384.666-.667 1.079-1.335 1.384-2.126.296-.765.499-1.636.558-2.913.06-1.28.072-1.687.072-4.947s-.015-3.667-.072-4.947c-.06-1.277-.262-2.149-.558-2.913-.306-.789-.718-1.459-1.384-2.126C21.319 1.347 20.651.935 19.86.63c-.765-.297-1.636-.499-2.913-.558C15.667.012 15.26 0 12 0zm0 2.16c3.203 0 3.585.016 4.85.071 1.17.055 1.805.249 2.227.415.562.217.96.477 1.382.896.419.42.679.819.896 1.381.164.422.36 1.057.413 2.227.057 1.266.07 1.646.07 4.85s-.015 3.585-.074 4.85c-.061 1.17-.256 1.805-.421 2.227-.224.562-.479.96-.899 1.382-.419.419-.824.679-1.38.896-.42.164-1.065.36-2.235.413-1.274.057-1.649.07-4.859.07-3.211 0-3.586-.015-4.859-.074-1.171-.061-1.816-.256-2.236-.421-.569-.224-.96-.479-1.379-.899-.421-.419-.69-.824-.9-1.38-.165-.42-.359-1.065-.42-2.235-.045-1.26-.061-1.649-.061-4.844 0-3.196.016-3.586.061-4.861.061-1.17.255-1.814.42-2.234.21-.57.479-.96.9-1.381.419-.419.81-.689 1.379-.898.42-.166 1.051-.361 2.221-.421 1.275-.045 1.65-.06 4.859-.06l.045.03zm0 3.678a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16c-2.21 0-4-1.79-4-4s1.79-4 4-4 4 1.79 4 4-1.79 4-4 4zm7.846-10.405a1.441 1.441 0 01-2.88 0 1.44 1.44 0 012.88 0z" fill="currentColor"/>
+          </svg>
+        </a>
+      </li>
+      <li>
+        <a class="social-link social-facebook" href="https://www.facebook.com/flightdecide"
+           target="_blank" rel="me noopener"
+           aria-label="FlightDecide on Facebook (opens in a new tab)">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
+            <path d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 011.141.195v3.325a8.623 8.623 0 00-.653-.036 26.805 26.805 0 00-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 00-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647z" fill="currentColor"/>
+          </svg>
+        </a>
+      </li>
+      <li>
+        <a class="social-link social-youtube" href="https://www.youtube.com/@FlightDecide"
+           target="_blank" rel="me noopener"
+           aria-label="FlightDecide on YouTube (opens in a new tab)">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
+            <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" fill="currentColor"/>
+          </svg>
+        </a>
+      </li>
+    </ul>
+    <!-- social-links:end -->
+    <p class="footer-copy">2026 FlightDecide. All rights reserved.</p>
+  </footer>
+
+</body>
+</html>
