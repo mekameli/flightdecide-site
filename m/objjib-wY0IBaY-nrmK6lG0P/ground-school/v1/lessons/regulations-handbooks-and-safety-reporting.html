@@ -1,0 +1,1123 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="auto" data-size="4" data-font="system" data-spacing="1">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="robots" content="noindex">
+<title>The rulebook: regulations, AIM, advisory circulars and NTSB reporting</title>
+<style>
+/* The ground school's lesson page styles (src/school/page/lesson.css), inlined into every lesson page by
+   src/school/build.py. Every rule is scoped under .gs, so the site's styles and these never meet.
+   The colours are tokens on .gs. Dark is the default (the site is dark). The phone page switches them with
+   html[data-theme]: auto follows the system's light or dark; light, paper, dark and night are the reader's
+   themes. html[data-size], html[data-font] and html[data-spacing] carry the reader's other settings
+   (window.FDSchool.setReader in lesson.js). Figures keep their own font and pixel sizes at every reader size.
+   The rules after the tokens are the approved page's (docs/ground-school/exp/experience_template.html and
+   lesson-review/app/review.css), scoped as they were; the product's additions come last. */
+
+/* ---------- tokens: dark ---------- */
+.gs{
+  --dbh:52px;--agl:0px;--agr:0px;--rs:1;--ls:1;
+  --font:-apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono:ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+  --fig-font:-apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --bg:#0F172A;--bg-card:rgba(255,255,255,.04);--bg-card-hover:rgba(255,255,255,.07);
+  --border:rgba(255,255,255,.08);--border-bright:rgba(255,255,255,.15);
+  --green:#22C55E;--green-deep:#16A34A;--blue:#3B82F6;--amber:#EAB308;--red:#EF4444;
+  --link:#6EA8FA;--link-hover:#9BC1FF;--link-underline:rgba(110,168,250,.4);
+  --text:#F0F0F5;--muted:#94A3B8;--dim:#8494AB;--on-strong:#F0F0F5;
+  --radius:16px;--radius-sm:10px;--btn-ink:#02200C;
+  --green-ink:#4ADE80;--green-tint:rgba(34,197,94,.12);--green-line:rgba(34,197,94,.5);
+  --red-ink:#FCA5A5;--red-tint:rgba(239,68,68,.12);--red-line:rgba(239,68,68,.5);
+  --amber-ink:#FDE047;--amber-tint:rgba(234,179,8,.12);--amber-line:rgba(234,179,8,.5);
+  --blue-ink:#93C5FD;--blue-tint:rgba(59,130,246,.12);--blue-line:rgba(59,130,246,.5);
+  --focus:#FBBF24;--code-bg:rgba(255,255,255,.07);
+  --st0:#3A4A68;--st1:#60A5FA;--st2:#EAB308;--st3:#22C55E;
+  --fig-bg:#111B30;--fig-ink:#E5EBF3;--fig-muted:#9AA9BF;--fig-line:#3A4A66;--fig-card:#1A2742;--fig-ground:#26364F;
+  --sect-blue:#7DB3FF;--sect-blue-lo:rgba(125,179,255,.16);--sect-mag:#E26BB5;--sect-mag-lo:rgba(226,107,181,.10);--sect-mag-md:rgba(226,107,181,.2);
+  --chart-land:#17253B;--chart-water:#173556;--cloud:#D9E1EC;--cloud-ink:#334155;
+  --class-a:rgba(148,163,184,.16);--class-g:rgba(255,255,255,.045);
+  --f-green:#4ADE80;--f-blue:#60A5FA;--f-amber:#FACC15;--f-cyan:#22D3EE;--f-red:#F87171;--f-violet:#C4B5FD;--f-pink:#F9A8D4;--f-slate:#CBD5E1;
+  --f-green-lo:rgba(74,222,128,.16);--f-blue-lo:rgba(96,165,250,.18);--f-amber-lo:rgba(250,204,21,.18);--f-cyan-lo:rgba(34,211,238,.16);
+  --f-red-lo:rgba(248,113,113,.16);--f-violet-lo:rgba(196,181,253,.16);--f-pink-lo:rgba(249,168,212,.16);--f-slate-lo:rgba(203,213,225,.14);--f-muted-lo:rgba(154,169,191,.2);
+  --plane-shadow:rgba(0,0,0,.45);
+  --app-bg:#0E1628;--app-card:#18223A;--app-card-2:#222C44;--app-line:rgba(255,255,255,.09);--app-fg:#F2F5FA;--app-muted:#8C99B0;
+  --app-field:#232D42;--app-seg:#252D40;--app-seg-on:#4B5368;--app-green:#22C55E;--app-green-ink:#062A14;--app-pill:#1C4433;--app-pill-ink:#3DDC84;
+  --app-ans-bg:#10282A;--app-ans-line:#1E6A47;--app-bar-off:#364057;--app-stage:#070C17;--app-stage-glow:rgba(34,197,94,.10);
+  --app-red-ink:#FCA5A5;--app-red-tint:rgba(239,68,68,.14);
+  color-scheme:dark;
+}
+/* ---------- tokens: light (the system's light mode, or the reader's light and paper) ---------- */
+@media (prefers-color-scheme: light){html[data-theme="auto"] .gs{
+  --bg:#F3F6FA;--bg-card:#FFFFFF;--bg-card-hover:#EEF2F7;--border:#D3DCE8;--border-bright:#B8C4D6;
+  --green:#15803D;--green-deep:#166534;--blue:#2563EB;--amber:#CA8A04;--red:#DC2626;
+  --link:#1D4ED8;--link-hover:#1E40AF;--link-underline:rgba(29,78,216,.35);
+  --text:#0F172A;--muted:#55627A;--dim:#5B6B84;--on-strong:#FFFFFF;--btn-ink:#FFFFFF;
+  --green-ink:#15803D;--green-tint:rgba(22,163,74,.10);--green-line:rgba(22,163,74,.45);
+  --red-ink:#B91C1C;--red-tint:rgba(220,38,38,.08);--red-line:rgba(220,38,38,.45);
+  --amber-ink:#92400E;--amber-tint:rgba(202,138,4,.12);--amber-line:rgba(202,138,4,.5);
+  --blue-ink:#1D4ED8;--blue-tint:rgba(37,99,235,.10);--blue-line:rgba(37,99,235,.45);
+  --focus:#B45309;--code-bg:rgba(15,23,42,.06);
+  --st0:#CBD5E1;--st1:#3B82F6;--st2:#EAB308;--st3:#16A34A;
+  --fig-bg:#F8FAFC;--fig-ink:#0F172A;--fig-muted:#4B5A72;--fig-line:#CAD4E2;--fig-card:#FFFFFF;--fig-ground:#E2E8F0;
+  --sect-blue:#1E5FC6;--sect-blue-lo:rgba(30,95,198,.12);--sect-mag:#AE2F7E;--sect-mag-lo:rgba(174,47,126,.08);--sect-mag-md:rgba(174,47,126,.16);
+  --chart-land:#EDF0DD;--chart-water:#CBE0F2;--cloud:#E6EBF2;--cloud-ink:#334155;
+  --class-a:rgba(100,116,139,.16);--class-g:rgba(15,23,42,.04);
+  --f-green:#15803D;--f-blue:#1D4ED8;--f-amber:#A16207;--f-cyan:#0E7490;--f-red:#B91C1C;--f-violet:#6D28D9;--f-pink:#BE185D;--f-slate:#475569;
+  --f-green-lo:rgba(22,163,74,.12);--f-blue-lo:rgba(37,99,235,.12);--f-amber-lo:rgba(202,138,4,.14);--f-cyan-lo:rgba(14,116,144,.12);
+  --f-red-lo:rgba(220,38,38,.10);--f-violet-lo:rgba(109,40,217,.10);--f-pink-lo:rgba(190,24,93,.10);--f-slate-lo:rgba(71,85,105,.10);--f-muted-lo:rgba(75,90,114,.14);
+  --plane-shadow:rgba(15,23,42,.35);
+  --app-bg:#F2F2F7;--app-card:#FFFFFF;--app-card-2:#E9EDF3;--app-line:rgba(15,23,42,.10);--app-fg:#0F172A;--app-muted:#5B6578;
+  --app-field:#E9EDF3;--app-seg:#E3E6EC;--app-seg-on:#FFFFFF;--app-green:#15803D;--app-green-ink:#FFFFFF;--app-pill:#DCF3E4;--app-pill-ink:#15803D;
+  --app-ans-bg:#E8F6EE;--app-ans-line:#86C9A0;--app-bar-off:#D5DAE3;--app-stage:#FFFFFF;--app-stage-glow:rgba(22,163,74,.08);
+  --app-red-ink:#B91C1C;--app-red-tint:rgba(220,38,38,.08);
+  color-scheme:light;
+}}
+html[data-theme="light"] .gs,html[data-theme="paper"] .gs{
+  --bg:#F3F6FA;--bg-card:#FFFFFF;--bg-card-hover:#EEF2F7;--border:#D3DCE8;--border-bright:#B8C4D6;
+  --green:#15803D;--green-deep:#166534;--blue:#2563EB;--amber:#CA8A04;--red:#DC2626;
+  --link:#1D4ED8;--link-hover:#1E40AF;--link-underline:rgba(29,78,216,.35);
+  --text:#0F172A;--muted:#55627A;--dim:#5B6B84;--on-strong:#FFFFFF;--btn-ink:#FFFFFF;
+  --green-ink:#15803D;--green-tint:rgba(22,163,74,.10);--green-line:rgba(22,163,74,.45);
+  --red-ink:#B91C1C;--red-tint:rgba(220,38,38,.08);--red-line:rgba(220,38,38,.45);
+  --amber-ink:#92400E;--amber-tint:rgba(202,138,4,.12);--amber-line:rgba(202,138,4,.5);
+  --blue-ink:#1D4ED8;--blue-tint:rgba(37,99,235,.10);--blue-line:rgba(37,99,235,.45);
+  --focus:#B45309;--code-bg:rgba(15,23,42,.06);
+  --st0:#CBD5E1;--st1:#3B82F6;--st2:#EAB308;--st3:#16A34A;
+  --fig-bg:#F8FAFC;--fig-ink:#0F172A;--fig-muted:#4B5A72;--fig-line:#CAD4E2;--fig-card:#FFFFFF;--fig-ground:#E2E8F0;
+  --sect-blue:#1E5FC6;--sect-blue-lo:rgba(30,95,198,.12);--sect-mag:#AE2F7E;--sect-mag-lo:rgba(174,47,126,.08);--sect-mag-md:rgba(174,47,126,.16);
+  --chart-land:#EDF0DD;--chart-water:#CBE0F2;--cloud:#E6EBF2;--cloud-ink:#334155;
+  --class-a:rgba(100,116,139,.16);--class-g:rgba(15,23,42,.04);
+  --f-green:#15803D;--f-blue:#1D4ED8;--f-amber:#A16207;--f-cyan:#0E7490;--f-red:#B91C1C;--f-violet:#6D28D9;--f-pink:#BE185D;--f-slate:#475569;
+  --f-green-lo:rgba(22,163,74,.12);--f-blue-lo:rgba(37,99,235,.12);--f-amber-lo:rgba(202,138,4,.14);--f-cyan-lo:rgba(14,116,144,.12);
+  --f-red-lo:rgba(220,38,38,.10);--f-violet-lo:rgba(109,40,217,.10);--f-pink-lo:rgba(190,24,93,.10);--f-slate-lo:rgba(71,85,105,.10);--f-muted-lo:rgba(75,90,114,.14);
+  --plane-shadow:rgba(15,23,42,.35);
+  --app-bg:#F2F2F7;--app-card:#FFFFFF;--app-card-2:#E9EDF3;--app-line:rgba(15,23,42,.10);--app-fg:#0F172A;--app-muted:#5B6578;
+  --app-field:#E9EDF3;--app-seg:#E3E6EC;--app-seg-on:#FFFFFF;--app-green:#15803D;--app-green-ink:#FFFFFF;--app-pill:#DCF3E4;--app-pill-ink:#15803D;
+  --app-ans-bg:#E8F6EE;--app-ans-line:#86C9A0;--app-bar-off:#D5DAE3;--app-stage:#FFFFFF;--app-stage-glow:rgba(22,163,74,.08);
+  --app-red-ink:#B91C1C;--app-red-tint:rgba(220,38,38,.08);
+  color-scheme:light;
+}
+/* ---------- paper: warm and low glare ---------- */
+html[data-theme="paper"] .gs{
+  --bg:#F6F0E4;--bg-card:#FBF7EE;--bg-card-hover:#F1E9D8;--border:#E0D5C0;--border-bright:#CDBFA3;
+  --text:#2B2118;--muted:#6B5D4B;--dim:#76664F;--link:#1F4F99;--link-hover:#173D78;
+  --green:#4D7C0F;--green-deep:#3F6212;--green-ink:#3F6212;
+  --fig-bg:#FBF7EE;--fig-ink:#2B2118;--fig-muted:#6B5D4B;--fig-line:#D9CCB2;--fig-card:#FFFDF7;--fig-ground:#EADFC9;
+  --chart-land:#EFEBD3;--chart-water:#D3E1EA;--cloud:#EFE9DD;--cloud-ink:#3D3427;
+  --app-bg:#F6F0E4;--app-card:#FBF7EE;--app-card-2:#EFE6D3;--app-line:rgba(43,33,24,.12);--app-fg:#2B2118;--app-muted:#6B5D4B;
+  --app-field:#EFE6D3;--app-seg:#EAE0CC;--app-seg-on:#FFFDF7;--app-green:#4D7C0F;--app-green-ink:#FFFFFF;--app-pill:#E3EDD5;--app-pill-ink:#3F6212;
+  --app-ans-bg:#EAF0DC;--app-ans-line:#A3B884;--app-bar-off:#DDD1BA;--app-stage:#FFFDF7;--app-stage-glow:rgba(77,124,15,.08);
+}
+/* ---------- night: dark and dim, for the cockpit at night ---------- */
+html[data-theme="night"] .gs{
+  --bg:#000000;--text:#C9CDD4;--muted:#8B93A1;--dim:#7D8594;--link:#7FA6D9;--on-strong:#E6E8EC;
+  --fig-bg:#07090D;--fig-ink:#C9CDD4;--fig-muted:#8B93A1;--fig-line:#2A3242;--fig-card:#10141C;--fig-ground:#1A202B;--cloud:#AEB6C2;
+  --app-bg:#000000;--app-card:#0E1116;--app-card-2:#181C24;--app-line:rgba(255,255,255,.08);--app-fg:#C9CDD4;--app-muted:#8B93A1;
+  --app-field:#181C24;--app-seg:#181C24;--app-seg-on:#2E3340;--app-bar-off:#262B36;--app-stage:#000000;--app-stage-glow:rgba(34,197,94,.06);
+}
+/* ---------- the reader's size, spacing and font ---------- */
+html[data-size="1"] .gs{--rs:.82}
+html[data-size="2"] .gs{--rs:.88}
+html[data-size="3"] .gs{--rs:.94}
+html[data-size="4"] .gs{--rs:1}
+html[data-size="5"] .gs{--rs:1.12}
+html[data-size="6"] .gs{--rs:1.25}
+html[data-size="7"] .gs{--rs:1.4}
+html[data-spacing="1"] .gs{--ls:1}
+html[data-spacing="2"] .gs{--ls:1.12}
+html[data-spacing="3"] .gs{--ls:1.25}
+html[data-font="serif"] .gs{--font:ui-serif, "New York", "Iowan Old Style", Georgia, "Times New Roman", serif}
+html[data-font="hyperlegible"] .gs{--font:"FD Hyperlegible", "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif}
+/* the page behind the body, per theme */
+html[data-theme]{background:#0E1628}
+html[data-theme="light"]{background:#F2F2F7}
+html[data-theme="paper"]{background:#F6F0E4}
+html[data-theme="night"]{background:#000000}
+@media (prefers-color-scheme: light){html[data-theme="auto"]{background:#F2F2F7}}
+
+/* ---------- the approved page's rules ---------- */
+/* ---------- base ---------- */
+.gs *,.gs *::before,.gs *::after{box-sizing:border-box}
+.gs{-webkit-text-size-adjust:100%;text-size-adjust:100%;background:var(--bg)}
+.gs{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);font-size:calc(17px*var(--rs));line-height:calc(1.7*var(--ls));-webkit-font-smoothing:antialiased}
+.gs button{font:inherit;color:inherit}
+.gs img,.gs svg{max-width:100%}
+.gs a{color:var(--link)}
+.gs [hidden]{display:none !important}
+.gs .sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.gs :focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.gs code{font-family:var(--mono);font-size:.88em;background:var(--code-bg);padding:1px 5px;border-radius:5px}
+/* ---------- shared controls ---------- */
+.gs .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 18px;border-radius:12px;border:1px solid var(--border-bright);background:var(--bg-card);color:var(--text);font-weight:700;font-size:calc(15px*var(--rs));cursor:pointer;text-decoration:none;line-height:calc(1.2*var(--ls));text-align:center}
+.gs .btn:hover:not(:disabled){background:var(--bg-card-hover)}
+.gs .btn:disabled{opacity:.45;cursor:default}
+.gs .btn.primary{background:linear-gradient(135deg, var(--green), var(--green-deep));color:var(--btn-ink);border-color:transparent}
+.gs .btn.ghost{background:transparent}
+.gs .btn.small{min-height:36px;padding:6px 12px;font-size:calc(14px*var(--rs));border-radius:10px}
+.gs .btn svg{width:18px;height:18px;flex:none}
+.gs .chip{display:inline-flex;align-items:center;gap:4px;font-size:calc(12px*var(--rs));font-weight:700;line-height:calc(1*var(--ls));padding:5px 8px;border-radius:999px;background:var(--code-bg);color:var(--muted);white-space:nowrap;vertical-align:middle}
+.gs .chip.free{background:var(--green-tint);color:var(--green-ink)}
+.gs .chip.sample{background:var(--blue-tint);color:var(--blue-ink)}
+.gs .chip.warn,.gs .chip.member{background:var(--amber-tint);color:var(--amber-ink)}
+.gs .chip.bad{background:var(--red-tint);color:var(--red-ink)}
+.gs .chip svg{width:12px;height:12px}
+.gs .codes{display:inline-flex;flex-wrap:wrap;gap:4px;vertical-align:middle}
+.gs .codes code{font-size:calc(11px*var(--rs));color:var(--dim)}
+.gs .ico{width:18px;height:18px;flex:none}
+/* ---------- questions ---------- */
+.gs .q{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:20px;margin:0 0 16px}
+.gs .qlab{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:calc(12px*var(--rs));font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--dim);margin:0 0 8px;line-height:calc(1.4*var(--ls))}
+.gs .stem{font-weight:600;font-size:calc(17px*var(--rs));line-height:calc(1.5*var(--ls));margin:0 0 14px}
+.gs .opts{display:grid;gap:8px}
+.gs .opt{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;background:var(--bg-card);border:1px solid var(--border-bright);border-radius:12px;padding:11px 14px;font-size:calc(16px*var(--rs));line-height:calc(1.45*var(--ls));cursor:pointer;min-height:48px}
+.gs .opt .k{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:calc(13px*var(--rs));font-weight:700;background:var(--code-bg);color:var(--muted)}
+.gs .opt:hover:not(:disabled){background:var(--bg-card-hover)}
+.gs .opt.sel{border-color:var(--blue);background:var(--blue-tint)}
+.gs .opt.sel .k{background:var(--blue);color:var(--on-strong)}
+.gs .opt.right{border-color:var(--green-line);background:var(--green-tint)}
+.gs .opt.right .k{background:var(--green);color:var(--btn-ink)}
+.gs .opt.wrong{border-color:var(--red-line);background:var(--red-tint)}
+.gs .opt.wrong .k{background:var(--red);color:var(--on-strong)}
+.gs .opt.dim{opacity:.55}
+.gs .opt:disabled{cursor:default}
+.gs .lockrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin-top:12px}
+.gs .lockrow .lab{font-size:calc(14px*var(--rs));color:var(--muted);margin-right:4px}
+.gs .fb{margin-top:12px;padding:12px 14px;border-radius:12px;font-size:calc(15px*var(--rs));line-height:calc(1.55*var(--ls));background:var(--bg-card);border:1px solid var(--border)}
+.gs .fb .h{display:block;margin-bottom:4px}
+.gs .fb.ok{border-color:var(--green-line);background:var(--green-tint)}
+.gs .fb.no{border-color:var(--red-line);background:var(--red-tint)}
+.gs .fb .conf,.gs .fb .when{display:block;margin-top:6px;color:var(--muted)}
+.gs .fb .trap{display:block;margin-top:8px}
+.gs .fb .trap b{margin-right:6px}
+.gs .fb .srcs{display:block;margin-top:8px;font-size:calc(13px*var(--rs));color:var(--dim)}
+.gs .score{font-weight:600;margin:4px 0 0;font-size:calc(16px*var(--rs));line-height:calc(1.55*var(--ls))}
+/* ---------- the lesson (web) ---------- */
+.gs .olist{list-style:none;margin:0;padding:0;font-size:calc(14px*var(--rs));line-height:calc(1.4*var(--ls))}
+.gs .olist a{display:flex;gap:10px;align-items:flex-start;padding:6px 8px;border-radius:8px;color:var(--muted);text-decoration:none}
+.gs .olist a:hover{background:var(--bg-card);color:var(--text)}
+.gs .olist .tk{flex:none;width:16px;height:16px;margin-top:1px;border-radius:50%;border:1.5px solid var(--border-bright);display:grid;place-items:center;color:var(--btn-ink)}
+.gs .olist .tk svg{width:10px;height:10px;display:none}
+.gs .olist a[data-done="1"] .tk{background:var(--green);border-color:var(--green)}
+.gs .olist a[data-done="1"] .tk svg{display:block}
+.gs details.contents{border:1px solid var(--border);border-radius:12px;background:var(--bg-card);margin:0 0 28px}
+.gs details.contents summary{cursor:pointer;padding:10px 16px;font-weight:700;font-size:calc(15px*var(--rs));min-height:44px;display:flex;align-items:center}
+.gs details.contents .olist{padding:0 8px 10px}
+.gs .ls{scroll-margin-top:calc(var(--dbh) + 76px);margin:0 0 52px}
+.gs .eyebrow{font-size:calc(12px*var(--rs));font-weight:700;letter-spacing:1.6px;text-transform:uppercase;color:var(--green-ink);margin:0 0 12px;line-height:calc(1.4*var(--ls))}
+.gs .ls h2{font-size:calc(26px*var(--rs));font-weight:750;letter-spacing:-.4px;line-height:calc(1.25*var(--ls));margin:0 0 14px}
+.gs .ls h2.eyebrow{font-size:calc(12px*var(--rs));font-weight:700;letter-spacing:1.6px;line-height:calc(1.4*var(--ls));margin:0 0 12px}
+.gs .ls h3{font-size:calc(19px*var(--rs));margin:0 0 8px;line-height:calc(1.35*var(--ls))}
+.gs .ls p{margin:0 0 14px}
+.gs .small{font-size:calc(15px*var(--rs));color:var(--muted);line-height:calc(1.6*var(--ls))}
+.gs .why2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:640px){.gs .why2{grid-template-columns:1fr}}
+.gs .card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:20px}
+.gs .card h3{font-size:calc(17px*var(--rs));margin:0 0 6px}
+.gs .card p:last-child{margin-bottom:0}
+.gs .objs{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.gs .objs li{display:grid;grid-template-columns:28px 1fr;gap:12px;align-items:start;padding:12px 16px;background:var(--bg-card);border:1px solid var(--border);border-radius:12px;line-height:calc(1.5*var(--ls))}
+.gs .objs .on{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--green-tint);color:var(--green-ink);font-weight:800;font-size:calc(14px*var(--rs))}
+.gs .objs .codes{display:flex;margin-top:4px}
+.gs .seghead{display:flex;align-items:flex-start;gap:12px;margin:0 0 14px}
+.gs .seghead .n{flex:none;width:32px;height:32px;margin-top:1px;border-radius:50%;display:grid;place-items:center;background:var(--green-tint);color:var(--green-ink);font-weight:800;font-size:calc(15px*var(--rs))}
+.gs .seghead h2{margin:0}
+.gs .ls figure.fx{margin:0 0 18px}
+.gs .gs-co{border-left:3px solid var(--green);background:var(--bg-card);border-radius:0 12px 12px 0;padding:14px 16px;margin:0 0 16px}
+.gs .gs-co h3{font-size:calc(16px*var(--rs));margin:0 0 4px}
+.gs .gs-co p{margin:0;font-size:calc(15px*var(--rs));color:var(--muted);line-height:calc(1.6*var(--ls))}
+.gs .tw{overflow-x:auto;margin:0 0 12px;border:1px solid var(--border);border-radius:12px}
+.gs .tw table{border-collapse:collapse;width:100%;font-size:calc(15px*var(--rs));line-height:calc(1.45*var(--ls))}
+.gs .tw.minw table{min-width:540px}
+.gs .tw th,.gs .tw td{padding:10px 12px;text-align:left;vertical-align:top;border-bottom:1px solid var(--border)}
+.gs .tw th{font-size:calc(13px*var(--rs));color:var(--muted);font-weight:700;background:var(--bg-card)}
+.gs .tw tr:last-child td{border-bottom:0}
+.gs .tw tr.hl td{background:var(--green-tint)}
+.gs .tw td.n{white-space:nowrap}
+.gs .tnote{font-size:calc(14px*var(--rs));color:var(--muted);line-height:calc(1.55*var(--ls));margin:0 0 16px}
+.gs .guessbox .note,.gs .note{font-size:calc(14px*var(--rs));color:var(--muted);margin:10px 0 0;line-height:calc(1.55*var(--ls))}
+.gs .oral{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:20px}
+.gs .oral .say{font-size:calc(12px*var(--rs));font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--dim);margin:0 0 6px}
+.gs .oral .ask{font-size:calc(19px*var(--rs));font-weight:700;line-height:calc(1.45*var(--ls));margin:0 0 10px}
+.gs .oral .hint{font-size:calc(15px*var(--rs));color:var(--muted);margin:0 0 14px}
+.gs .oral .strong{border-left:3px solid var(--green);padding:4px 0 4px 14px;margin:14px 0}
+.gs .oral .strong p{margin:0 0 8px}
+.gs .oral .where{font-size:calc(14px*var(--rs));color:var(--muted)}
+.gs .oral .foll{margin-top:18px;padding-top:16px;border-top:1px solid var(--border)}
+.gs .oral .grade{margin-top:18px}
+.gs .oral .grade p{font-weight:700;font-size:calc(15px*var(--rs));margin:0 0 8px}
+.gs .seg3{display:flex;flex-wrap:wrap;gap:8px}
+.gs .seg3 .btn[aria-pressed="true"]{background:var(--green-tint);border-color:var(--green-line);color:var(--green-ink)}
+.gs .findq{margin-top:20px;padding-top:18px;border-top:1px solid var(--border)}
+.gs .links{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.gs .links li{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:14px 16px;line-height:calc(1.45*var(--ls))}
+.gs .links a{font-weight:700;color:var(--link);text-decoration:underline;text-decoration-color:var(--link-underline);text-underline-offset:3px}
+.gs .links a:hover{color:var(--link-hover)}
+.gs .links .what{display:block;font-size:calc(15px*var(--rs));color:var(--muted);margin-top:4px;line-height:calc(1.55*var(--ls))}
+.gs .links .what a{font-weight:600}
+.gs .keys{list-style:none;margin:0;padding:2px 0 2px 16px;display:grid;gap:8px;border-left:3px solid var(--green)}
+.gs .keys li{line-height:calc(1.55*var(--ls))}
+.gs .srclist{margin:0;padding-left:20px;font-size:calc(15px*var(--rs));color:var(--muted);line-height:calc(1.6*var(--ls))}
+.gs .srclist li{margin:0 0 4px}
+.gs .srclist a{color:var(--link);text-decoration-color:var(--link-underline);text-underline-offset:3px}
+.gs .lockcard{border:1px solid var(--amber-line);background:var(--amber-tint);border-radius:var(--radius);padding:22px;margin:0 0 40px}
+.gs .lockcard h2{font-size:calc(22px*var(--rs));margin:0 0 8px;line-height:calc(1.3*var(--ls))}
+.gs .lockcard p{margin:0;color:var(--text)}
+.gs .lockcard .row,.gs .actrow{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.gs .lupd{margin-top:16px}
+.gs .lupd h3{font-size:calc(16px*var(--rs));margin:0 0 6px}
+.gs .lupd p{font-size:calc(15px*var(--rs));color:var(--muted);margin:0 0 12px;line-height:calc(1.6*var(--ls))}
+.gs .nextbar{border-top:1px solid var(--border);padding-top:24px;display:grid;gap:10px}
+.gs .nextrow{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--bg-card);border:1px solid var(--border);border-radius:14px;padding:14px 16px;cursor:pointer;color:var(--text);text-decoration:none;font-size:calc(16px*var(--rs));line-height:calc(1.35*var(--ls))}
+.gs .nextrow:hover{background:var(--bg-card-hover)}
+.gs .nextrow .nl{font-size:calc(12px*var(--rs));font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--dim);display:block;margin-bottom:2px}
+.gs .nextrow .nt{font-weight:700;display:block}
+.gs .nextrow .chev{margin-left:auto;color:var(--muted);flex:none;width:18px;height:18px}
+.gs .morep{margin-top:14px;font-size:calc(15px*var(--rs));color:var(--muted)}
+/* ---------- figures ---------- */
+.gs figure.fx{margin:0;background:var(--fig-bg);border:1px solid var(--border);border-radius:14px;padding:12px}
+.gs figure.fx > svg{display:block;width:100%;height:auto;max-width:520px;margin:0 auto}
+.gs figure.fx figcaption{font-size:calc(14px*var(--rs));line-height:calc(1.55*var(--ls));color:var(--muted);margin:10px 2px 0}
+@media (max-width:480px){.gs figure.fx{padding:8px 6px}}
+.gs .fx text{fill:var(--fig-ink);font-family:var(--fig-font);font-size:15px}
+.gs .fx .z14{font-size:14px}
+.gs .fx .z15{font-size:15px}
+.gs .fx .z16{font-size:16px}
+.gs .fx .z18{font-size:18px}
+.gs .fx .z22{font-size:22px}
+.gs .fx .z30{font-size:30px}
+.gs .fx .z40{font-size:40px}
+.gs .fx .w6{font-weight:600}
+.gs .fx .w7{font-weight:700}
+.gs .fx .w8{font-weight:800}
+.gs .fx .am{text-anchor:middle}
+.gs .fx .ae{text-anchor:end}
+.gs .fx .mono{font-family:var(--mono)}
+.gs .fx .halo{paint-order:stroke;stroke:var(--fig-bg);stroke-width:4px;stroke-linejoin:round}
+.gs .fx .halo.hl{stroke:var(--chart-land)}
+.gs .fx image.plane{filter:drop-shadow(0 1px 1.4px var(--plane-shadow))}
+.gs .fx .s-line{stroke:var(--fig-line);fill:none}
+.gs .fx .s-ink{stroke:var(--fig-ink);fill:none}
+.gs .fx .s-muted{stroke:var(--fig-muted);fill:none}
+.gs .fx .s-sblue{stroke:var(--sect-blue);fill:none}
+.gs .fx .s-smag{stroke:var(--sect-mag);fill:none}
+.gs .fx .s-green{stroke:var(--f-green);fill:none}
+.gs .fx .s-blue{stroke:var(--f-blue);fill:none}
+.gs .fx .s-amber{stroke:var(--f-amber);fill:none}
+.gs .fx .s-cyan{stroke:var(--f-cyan);fill:none}
+.gs .fx .s-red{stroke:var(--f-red);fill:none}
+.gs .fx .s-violet{stroke:var(--f-violet);fill:none}
+.gs .fx .s-pink{stroke:var(--f-pink);fill:none}
+.gs .fx .s-slate{stroke:var(--f-slate);fill:none}
+.gs .fx .s-cloud{stroke:var(--cloud);fill:none}
+.gs .fx .k-none{fill:none}
+.gs .fx .k-land{fill:var(--chart-land)}
+.gs .fx .k-water{fill:var(--chart-water)}
+.gs .fx .k-card{fill:var(--fig-card)}
+.gs .fx .k-ground{fill:var(--fig-ground)}
+.gs .fx .k-cloud{fill:var(--cloud)}
+.gs .fx .k-bg{fill:var(--fig-bg)}
+.gs .fx .k-classa{fill:var(--class-a)}
+.gs .fx .k-classg{fill:var(--class-g)}
+.gs .fx .k-sblo{fill:var(--sect-blue-lo)}
+.gs .fx .k-smlo{fill:var(--sect-mag-lo)}
+.gs .fx .k-smmd{fill:var(--sect-mag-md)}
+.gs .fx .k-ink{fill:var(--fig-ink)}
+.gs .fx .k-muted{fill:var(--fig-muted)}
+.gs .fx .k-sblue{fill:var(--sect-blue)}
+.gs .fx .k-smag{fill:var(--sect-mag)}
+.gs .fx .k-green{fill:var(--f-green)}
+.gs .fx .k-blue{fill:var(--f-blue)}
+.gs .fx .k-amber{fill:var(--f-amber)}
+.gs .fx .k-cyan{fill:var(--f-cyan)}
+.gs .fx .k-red{fill:var(--f-red)}
+.gs .fx .k-violet{fill:var(--f-violet)}
+.gs .fx .k-pink{fill:var(--f-pink)}
+.gs .fx .k-slate{fill:var(--f-slate)}
+.gs .fx .k-greenlo{fill:var(--f-green-lo)}
+.gs .fx .k-bluelo{fill:var(--f-blue-lo)}
+.gs .fx .k-amberlo{fill:var(--f-amber-lo)}
+.gs .fx .k-cyanlo{fill:var(--f-cyan-lo)}
+.gs .fx .k-redlo{fill:var(--f-red-lo)}
+.gs .fx .k-violetlo{fill:var(--f-violet-lo)}
+.gs .fx .k-pinklo{fill:var(--f-pink-lo)}
+.gs .fx .k-slatelo{fill:var(--f-slate-lo)}
+.gs .fx .k-mutedlo{fill:var(--f-muted-lo)}
+.gs .entry{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:520px){.gs .entry{grid-template-columns:1fr}}
+.gs .ecard{background:var(--fig-card);border:1px solid var(--fig-line);border-radius:12px;padding:12px 14px;color:var(--fig-ink)}
+.gs .ecard .sw{width:72px;height:16px;display:block;margin:0 0 6px}
+.gs .ecard .cls{font-weight:800;font-size:calc(16px*var(--rs));line-height:calc(1.3*var(--ls))}
+.gs .ecard .rule{display:inline-block;margin:6px 0;font-size:calc(13px*var(--rs));font-weight:700;color:var(--green-ink);background:var(--green-tint);border-radius:999px;padding:3px 10px;line-height:calc(1.4*var(--ls))}
+.gs .ecard p{font-size:calc(14px*var(--rs));line-height:calc(1.5*var(--ls));margin:0 0 8px;color:var(--fig-ink)}
+.gs .ecard ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.gs .ecard li{font-size:calc(12px*var(--rs));font-weight:600;color:var(--fig-muted);background:var(--code-bg);border-radius:999px;padding:3px 9px;line-height:calc(1.4*var(--ls))}
+.gs .radio{display:grid;gap:10px;padding:2px 0}
+.gs .bub{max-width:86%;padding:10px 14px;border-radius:16px;font-size:calc(15px*var(--rs));line-height:calc(1.5*var(--ls));background:var(--fig-card);color:var(--fig-ink)}
+.gs .bub .who{display:block;font-size:calc(11px*var(--rs));font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--fig-muted);margin-bottom:2px}
+.gs .bub.you{justify-self:end;background:var(--blue-tint);border:1px solid var(--blue-line);border-bottom-right-radius:4px}
+.gs .bub.atc{justify-self:start;border:1px solid var(--fig-line);border-bottom-left-radius:4px}
+.gs .verdict{display:flex;gap:8px;align-items:flex-start;font-size:calc(14px*var(--rs));font-weight:600;line-height:calc(1.45*var(--ls));padding:2px 4px}
+.gs .verdict svg{flex:none;width:20px;height:20px}
+.gs .verdict.ok{color:var(--green-ink)}
+.gs .verdict.no{color:var(--red-ink)}
+.gs .rsrc{font-size:calc(13px*var(--rs));color:var(--fig-muted);margin:6px 0 0}
+.gs .rows2{margin-top:12px}
+/* ---------- legend and dots ---------- */
+.gs .legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:calc(13px*var(--rs));color:var(--muted);margin:20px 0 14px}
+.gs .legend span{display:inline-flex;align-items:center;gap:6px}
+.gs .dot{display:inline-block;width:10px;height:10px;border-radius:50%;flex:none}
+.gs .d0{background:var(--st0)}
+.gs .d1{background:var(--st1)}
+.gs .d2{background:var(--st2)}
+.gs .d3{background:var(--st3)}
+.gs .dolist{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+/* ---------- flashcards (web) ---------- */
+.gs .fcard{background:var(--bg-card);border:1px solid var(--border-bright);border-radius:var(--radius);padding:22px;display:flex;flex-direction:column;gap:12px}
+.gs .fcard .flab{font-size:calc(12px*var(--rs));font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--dim);margin:0;line-height:calc(1.4*var(--ls))}
+.gs .fcard .ff{font-size:calc(20px*var(--rs));font-weight:700;line-height:calc(1.4*var(--ls));margin:0}
+.gs .fcard .fbk{font-size:calc(17px*var(--rs));line-height:calc(1.55*var(--ls));border-top:1px solid var(--border);padding-top:12px;margin:0}
+.gs .prow{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.gs .pbar{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;font-size:calc(14px*var(--rs));color:var(--muted);margin:0 0 12px}
+.gs .fcard .ffrom{font-size:calc(13px*var(--rs));color:var(--dim);margin:0;line-height:calc(1.45*var(--ls))}
+/* ---------- the app's screens ---------- */
+.gs .a-card{background:var(--app-card);border:1px solid var(--app-line);border-radius:22px;padding:16px;margin:0 var(--agr) 14px var(--agl)}
+.gs .a-in{margin:0 var(--agr) 0 var(--agl)}
+.gs .a-eyebrow{font-size:calc(13px*var(--rs));font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--app-green);margin:0 0 6px;line-height:calc(1.3*var(--ls));display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.gs .a-eyebrow.grey{color:var(--app-muted)}
+.gs .a-eyebrow svg{width:16px;height:16px;flex:none}
+.gs .a-eyebrow .r{margin-left:auto;color:var(--app-muted);text-transform:none;letter-spacing:0;font-weight:600}
+.gs .a-title{font-size:calc(26px*var(--rs));font-weight:800;letter-spacing:-.4px;line-height:calc(1.2*var(--ls));margin:0 0 6px}
+.gs .a-h2{font-size:calc(21px*var(--rs));font-weight:800;line-height:calc(1.25*var(--ls));margin:0 0 10px;letter-spacing:-.2px}
+.gs .a-h3{font-size:calc(17px*var(--rs));font-weight:700;line-height:calc(1.3*var(--ls));margin:0 0 6px}
+.gs .a-meta{font-size:calc(15px*var(--rs));color:var(--app-muted);margin:0 0 14px}
+.gs .a-p{font-size:calc(16px*var(--rs));line-height:calc(1.5*var(--ls));margin:0 0 12px}
+.gs .a-p:last-child{margin-bottom:0}
+.gs .a-small{font-size:calc(14px*var(--rs));color:var(--app-muted);line-height:calc(1.45*var(--ls));margin:0}
+.gs .a-chip{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:7px;background:var(--app-green);color:var(--app-green-ink);font-size:calc(12px*var(--rs));font-weight:800;letter-spacing:.4px;line-height:calc(1*var(--ls))}
+.gs .a-chip.dark{background:var(--app-card-2);color:var(--app-muted)}
+.gs .a-chip.free{background:var(--app-pill);color:var(--app-pill-ink)}
+.gs .a-pill{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:46px;padding:0 20px;border-radius:23px;background:var(--app-pill);color:var(--app-pill-ink);border:0;font-size:calc(16px*var(--rs));font-weight:700;cursor:pointer}
+.gs .a-pill svg{width:18px;height:18px}
+.gs .a-text-btn{background:none;border:0;color:var(--app-muted);font-size:calc(16px*var(--rs));font-weight:600;padding:0 12px;height:46px;cursor:pointer}
+.gs .a-acts{display:flex;align-items:center;gap:4px;margin-top:12px;flex-wrap:wrap}
+.gs .a-link{background:none;border:0;padding:0;color:var(--app-green);font-weight:700;font-size:calc(15px*var(--rs));cursor:pointer;display:inline-flex;align-items:center;gap:2px;text-decoration:none;min-height:36px;white-space:nowrap}
+.gs .a-link svg{width:14px;height:14px}
+.gs .a-seg{display:grid;grid-auto-columns:minmax(0,1fr);grid-auto-flow:column;background:var(--app-seg);border-radius:10px;padding:2px;margin:0 var(--agr) 16px var(--agl)}
+.gs .a-seg button,.gs .a-seg a{display:flex;align-items:center;justify-content:center;height:34px;border-radius:8px;border:0;background:none;color:var(--app-fg);font-size:calc(14px*var(--rs));font-weight:600;text-decoration:none;cursor:pointer;white-space:nowrap;padding:0 4px;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.gs .a-seg [aria-selected="true"]{background:var(--app-seg-on)}
+.gs .a-bars{display:flex;gap:6px;margin:0 0 10px}
+.gs .a-bars i{flex:1;height:4px;border-radius:2px;background:var(--app-bar-off)}
+.gs .a-bars i.on{background:var(--app-green)}
+.gs .a-stepl{font-size:calc(13px*var(--rs));font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--app-muted);margin:0 0 10px;line-height:calc(1.35*var(--ls))}
+.gs .a-big{display:flex;align-items:center;justify-content:center;gap:8px;height:54px;border-radius:27px;border:0;font-size:calc(17px*var(--rs));font-weight:700;cursor:pointer;width:100%;padding:0 14px;line-height:calc(1.15*var(--ls))}
+.gs .a-big.green{background:var(--app-green);color:var(--app-green-ink)}
+.gs .a-big.dark{background:var(--app-card-2);color:var(--app-fg)}
+.gs .a-big:disabled{opacity:.45;cursor:default}
+.gs .a-big svg{width:20px;height:20px;flex:none}
+.gs .a-btn-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 10px}
+.gs .a-note{font-size:calc(13px*var(--rs));color:var(--app-muted);line-height:calc(1.45*var(--ls));margin:0 0 4px}
+.gs .a-ans{background:var(--app-ans-bg);border:1px solid var(--app-ans-line);border-radius:16px;padding:14px;margin:12px 0 0}
+.gs .a-ans .al{font-size:calc(12px*var(--rs));font-weight:800;letter-spacing:.8px;text-transform:uppercase;color:var(--app-pill-ink);margin:0 0 4px}
+.gs .a-ans p{margin:0;font-size:calc(16px*var(--rs));line-height:calc(1.5*var(--ls))}
+.gs .a-from{font-size:calc(13px*var(--rs));color:var(--app-muted);margin:12px 0 0}
+.gs .a-stage{--fig-bg:var(--app-stage);margin:0 var(--agr) 16px var(--agl);border-radius:22px;background:radial-gradient(ellipse at 50% 30%, var(--app-stage-glow), transparent 70%), var(--app-stage);padding:12px 10px;border:1px solid var(--app-line)}
+.gs .a-stage figure.fx{background:transparent;border:0;padding:0}
+.gs .a-stage figure.fx figcaption{color:var(--app-muted);font-size:calc(13px*var(--rs));margin-top:8px}
+.gs .a-lhead{margin:0 var(--agr) 0 var(--agl)}
+.gs .a-body{margin:0 var(--agr) 0 var(--agl)}
+.gs .a-body figure.fx{margin:0 0 14px;border-color:var(--app-line);border-radius:18px}
+.gs .a-kp{list-style:none;margin:0;border-left:3px solid var(--app-green);padding:0 0 0 14px}
+.gs .a-kp li{margin:0 0 10px;line-height:calc(1.5*var(--ls))}
+.gs .a-kp li:last-child{margin-bottom:0}
+.gs .a-obj{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;margin:0 0 12px;font-size:calc(16px*var(--rs));line-height:calc(1.45*var(--ls))}
+.gs .a-obj .on{width:28px;height:28px;border-radius:50%;background:var(--app-pill);color:var(--app-pill-ink);display:grid;place-items:center;font-weight:800;font-size:calc(14px*var(--rs))}
+.gs .a-nav{display:grid;grid-template-columns:1fr 1.6fr;gap:10px;margin:16px 0 0}
+.gs .a-qc .stem{font-size:calc(18px*var(--rs));font-weight:700;margin:4px 0 0}
+.gs .a-done{text-align:center;padding:10px 0 4px}
+.gs .a-done svg{width:44px;height:44px;color:var(--app-green);margin:0 auto 8px;display:block}
+/* ---------- the app's shared blocks ---------- */
+.gs-phone .q{background:var(--app-card);border:1px solid var(--app-line);border-radius:22px;padding:16px;margin:0 0 14px}
+.gs-phone .qlab,.gs-phone .lockrow .lab,.gs-phone .fb .conf,.gs-phone .fb .when,.gs-phone .small,.gs-phone .note{color:var(--app-muted)}
+.gs-phone .stem{font-size:calc(17px*var(--rs))}
+.gs-phone .opt{background:var(--app-card-2);border:1px solid var(--app-line);border-radius:16px;min-height:52px;padding:13px 14px}
+.gs-phone .opt .k{background:var(--app-bg);color:var(--app-muted)}
+.gs-phone .opt.sel{border-color:var(--app-green);background:var(--app-pill)}
+.gs-phone .opt.sel .k{background:var(--app-green);color:var(--app-green-ink)}
+.gs-phone .opt.right{border-color:var(--app-ans-line);background:var(--app-ans-bg)}
+.gs-phone .opt.right .k{background:var(--app-green);color:var(--app-green-ink)}
+.gs-phone .opt.wrong{border-color:var(--red-line);background:var(--app-red-tint)}
+.gs-phone .opt.wrong .k{background:var(--red);color:var(--on-strong)}
+.gs-phone .btn{border-radius:23px;min-height:46px;background:var(--app-card-2);border:0;color:var(--app-fg)}
+.gs-phone .btn.primary{background:var(--app-green);color:var(--app-green-ink)}
+.gs-phone .seg3 .btn[aria-pressed="true"]{background:var(--app-pill);color:var(--app-pill-ink)}
+.gs-phone .fb{background:var(--app-card-2);border-color:var(--app-line);border-radius:16px}
+.gs-phone .fb.ok{background:var(--app-ans-bg);border-color:var(--app-ans-line)}
+.gs-phone .fb.no{background:var(--app-red-tint);border-color:var(--red-line)}
+.gs-phone .oral{background:var(--app-card);border-color:var(--app-line);border-radius:22px;padding:16px}
+.gs-phone .oral .ask{font-size:calc(18px*var(--rs))}
+.gs-phone .oral .strong{border-left-color:var(--app-green)}
+.gs-phone .oral .foll,.gs-phone .findq{border-top-color:var(--app-line)}
+.gs-phone .tw{border-color:var(--app-line);border-radius:16px}
+.gs-phone .tw th{background:var(--app-card-2);color:var(--app-muted)}
+.gs-phone .tw th,.gs-phone .tw td{border-bottom-color:var(--app-line);font-size:calc(14px*var(--rs));padding:9px 10px}
+.gs-phone .tw tr.hl td{background:var(--app-ans-bg)}
+.gs-phone .gs-co{background:var(--app-card);border-left-color:var(--app-green);border-radius:0 16px 16px 0}
+.gs-phone .gs-co p,.gs-phone .tnote{color:var(--app-muted)}
+.gs-phone .card{background:var(--app-card);border-color:var(--app-line);border-radius:22px;padding:16px}
+.gs-phone .links li{background:var(--app-card);border-color:var(--app-line);border-radius:16px}
+.gs-phone .links a{color:var(--app-pill-ink);text-decoration-color:var(--app-ans-line)}
+.gs-phone .links .what{color:var(--app-muted)}
+.gs-phone code{background:var(--app-card-2)}
+.gs-phone :focus-visible{outline-color:var(--focus)}
+/* ---------- "Where this is tested" (the approved app's review.css) ---------- */
+.gs .rv{display:flex;flex-direction:column;gap:14px}
+.gs .rv .rvh{margin:6px 0 0}
+.gs .rv .legend{margin:0;gap:6px 14px}
+.gs .rv .a-seg{margin:0}
+.gs .rvtw{margin:0}
+.gs-phone .rvmx th,.gs-phone .rvmx td{vertical-align:middle;font-size:calc(14px*var(--rs))}
+.gs .rvmx .m{width:52px;padding-inline:4px;text-align:center}
+.gs-phone .rvmx thead th.m{text-align:center}
+.gs-phone .rvmx th[scope="row"]{background:none;color:var(--app-fg);font-weight:700;line-height:calc(1.3*var(--ls));font-size:calc(14px*var(--rs))}
+.gs .rvmx tbody tr:last-child th,.gs .rvmx tbody tr:last-child td{border-bottom:0}
+.gs .rvm{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:middle;flex:none}
+.gs .rvm.y{background:var(--app-green)}
+.gs .rvm.r{border:2.5px solid var(--app-green)}
+.gs .rvm.n{width:6px;height:6px;background:var(--app-muted);opacity:.6}
+.gs .rvpts{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.gs .rvpts li{display:flex;flex-direction:column;gap:6px;padding:12px 0;border-top:1px solid var(--app-line)}
+.gs .rvpts li:first-child{border-top:0;padding-top:2px}
+.gs .rvn{font-weight:800;margin:0}
+.gs .rvs{font-size:calc(16px*var(--rs));line-height:calc(1.45*var(--ls));margin:0}
+.gs .rvbads{display:flex;flex-wrap:wrap;gap:6px;margin:0}
+.gs .rvbad{display:inline-block;max-width:100%;font-size:calc(13px*var(--rs));line-height:calc(1.5*var(--ls));padding:2px 9px;border-radius:10px;border:1px solid var(--app-line);background:var(--app-card-2);color:var(--app-muted)}
+.gs .rvbad b{color:var(--app-fg);font-weight:800;margin-right:2px}
+.gs-phone .rvbad code{font-size:calc(11.5px*var(--rs));background:var(--app-bg)}
+.gs .rvsrc{font-size:calc(13.5px*var(--rs));color:var(--app-muted);margin:0}
+.gs .dsrc{display:block;line-height:calc(1.75*var(--ls))}
+.gs .dsrc .dl{font-size:calc(12px*var(--rs));font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--app-muted);margin-right:6px}
+.gs-phone a.deep{color:var(--app-pill-ink);text-decoration:underline;text-decoration-color:var(--app-ans-line);text-underline-offset:3px;white-space:nowrap}
+.gs .rvp{display:flex;flex-direction:column;gap:14px}
+.gs .rvp > .a-p{margin:0}
+.gs .rvblk{display:flex;flex-direction:column;gap:8px}
+.gs .rvblk > .a-p{margin:0}
+.gs .rvst{display:flex;flex-direction:column;gap:8px;border:1px solid var(--app-line);border-radius:16px;padding:12px 14px;background:var(--app-card)}
+.gs .rvst .a-eyebrow{margin:0}
+.gs .rvst .dolist{gap:4px}
+.gs-phone .rvcard{margin:0}
+.gs .rvcard .qlab{justify-content:space-between}
+.gs .qtag{font-size:calc(11px*var(--rs));letter-spacing:.6px;color:var(--app-muted);background:var(--app-card-2);border-radius:999px;padding:2px 8px}
+.gs-phone .rvq{display:flex;flex-direction:column;gap:10px}
+.gs-phone .rvq .say,.gs-phone .rvq .ask{margin:0}
+.gs .rvq .say{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.gs .rvq .tags{display:inline-flex;gap:4px;flex-wrap:wrap}
+.gs .rvq .tags code{font-size:calc(11px*var(--rs));text-transform:none;letter-spacing:0}
+.gs-phone .rvq .ask{font-size:calc(16.5px*var(--rs))}
+.gs-phone .rvq .strong{margin:0}
+.gs-phone .rvq .btn{align-self:flex-start}
+.gs .rvwatch{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:14px}
+.gs .rvwatch li{display:grid;grid-template-columns:26px minmax(0,1fr);gap:10px;align-items:start}
+.gs .rvnum{width:24px;height:24px;border-radius:50%;border:2px solid var(--app-green);color:var(--app-green);display:grid;place-items:center;font:800 12.5px/1 var(--font)}
+.gs .rvnum.a{background:var(--app-green);color:var(--app-green-ink)}
+.gs .rvfig figure.fx,.gs .rv figure.fx{margin:0}
+.gs .rv figure.fx .a-eyebrow{padding:2px 4px 6px;margin:0}
+.gs .rv [tabindex="-1"]:focus{outline:none}
+.gs .fx .k-acc{fill:var(--app-green)}
+.gs .fx .k-on{fill:var(--app-green-ink)}
+.gs .fx .k-amb{fill:var(--amber-ink)}
+.gs .fx .s-acc{stroke:var(--app-green)}
+.gs .fx .s-amb{stroke:var(--amber)}
+
+/* ---------- the product's additions ---------- */
+/* figure classes the library uses beyond the approved page's */
+.gs .fx .k-cloudink{fill:var(--cloud-ink)}
+.gs .fx .s-cloudink{stroke:var(--cloud-ink)}
+/* the white airplane sprite gets a dark edge on the light themes' pale figures */
+html[data-theme="light"] .gs .fx image.plane,html[data-theme="paper"] .gs .fx image.plane{filter:drop-shadow(0 0 .7px rgba(15,23,42,.9)) drop-shadow(0 1px 1.4px rgba(0,0,0,.45))}
+@media (prefers-color-scheme: light){html[data-theme="auto"] .gs .fx image.plane{filter:drop-shadow(0 0 .7px rgba(15,23,42,.9)) drop-shadow(0 1px 1.4px rgba(0,0,0,.45))}}
+/* the phone page: the app's Learn tab shows it edge to edge */
+body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app-fg);font-size:calc(16px*var(--rs));line-height:calc(1.45*var(--ls));
+  --agl:max(16px, env(safe-area-inset-left));--agr:max(16px, env(safe-area-inset-right));
+  padding:max(12px, env(safe-area-inset-top)) 0 max(28px, env(safe-area-inset-bottom))}
+.gs-phone .a-wrap{max-width:720px;margin:0 auto}
+.gs .rv .a-seg button{min-width:0}
+.gs .acsl{list-style:none;padding:0;margin:12px 0 0}
+.gs .acsl li{margin:0 0 10px;line-height:calc(1.5*var(--ls))}
+.gs .acsl code{margin-right:6px}
+/* the review sheet (#sheet): every figure in one column, labelled as the review numbers them */
+.gs .sheet{padding:4px 0 12px}
+.gs .sh-it{margin:0 var(--agr) 16px var(--agl);padding:8px 0 0}
+.gs .sh-l{font-family:var(--fig-font);font-size:13px;line-height:1.3;color:var(--app-muted);margin:0 0 6px}
+.gs .sh-l b{color:var(--app-fg);font-size:15px;margin-right:6px}
+.gs .sh-it .a-stage,.gs .sh-it .a-body{margin:0}
+.gs .sh-it .rv{margin:0}
+/* the website: the lesson inside the site's page */
+.gs.gs-web{background:transparent;color:var(--text)}
+.gs.gs-web .ls:last-child{margin-bottom:0}
+.gs-web .gs-meta{color:var(--muted);font-size:calc(15px*var(--rs));margin:0 0 20px}
+.gs-web .gs-noscript{border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px 16px;color:var(--muted)}
+.gs-cta{margin:40px 0 0}
+</style>
+</head>
+<body class="gs gs-phone">
+<main id="gs" data-mode="phone"></main>
+<script type="application/json" id="fd-lesson">{"acs":{"PA.III.A.K8":"National Transportation Safety Board (NTSB) accident/incident reporting."},"free":false,"id":"regulations-handbooks-and-safety-reporting","lesson":{"back":{"cap":"Nobody was hurt, and damage to wingtips and tires is left out of substantial damage.","fig":{"kind":"rh_ntsb","mode":"solved"},"nos":["Damage makes an accident only when it is substantial damage.","","The $25,000 limit counts damage to property other than the aircraft."],"p":"With no death or serious injury, only substantial damage could make this an accident. Part 830 leaves damage to the wingtips, tires and landing gear out of substantial damage. \u003cb>So it is not an accident, none of the listed incidents happened, and no immediate notice is due.\u003c/b>"},"check":{"h":"Seven questions, FAA style","p":"Tap an answer, then lock it in as Sure or Guess. Wrong answers you were sure of come back first."},"cites":[{"cite":"49 CFR part 830","link":"https://www.ecfr.gov/current/title-49/section-830.5"},{"cite":"14 CFR 91.3","link":"https://www.ecfr.gov/current/title-14/section-91.3#p-91.3(b):~:text=In%20an%20in%2Dflight%20emergency,to%20meet%20that%20emergency"},{"cite":"AIM chapter 7, section 7","link":"https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap7_section_7.html#7-7-2"},{"cite":"PHAK chapter 1","link":"https://www.faa.gov/sites/faa.gov/files/03_phak_ch1.pdf#page=11"}],"deeper":[{"hint":"Opens at the section","label":"49 CFR 830.2 · Definitions","url":"https://www.ecfr.gov/current/title-49/section-830.2","what":"Aircraft accident, incident, serious injury and substantial damage."},{"hint":"Opens at the cited lines","label":"49 CFR 830.2 · Substantial damage","url":"https://www.ecfr.gov/current/title-49/section-830.2#p-830.2(Substantial%20damage):~:text=Engine%20failure%20or%20damage,or%20cowling%2C%20dented%20skin","what":"The damage that does not count as substantial."},{"hint":"Opens at the cited lines","label":"49 CFR 830.5 · When to notify the NTSB","url":"https://www.ecfr.gov/current/title-49/section-830.5#830.5:~:text=shall%20immediately%2C%20and%20by,Safety%20Board%20%28NTSB%29%20office","what":"When to call the nearest NTSB office, and the list of serious incidents."},{"hint":"Opens at the three reasons in (b)","label":"49 CFR 830.10(b) · Moving wreckage","url":"https://www.ecfr.gov/current/title-49/section-830.10#p-830.10(b):~:text=such%20wreckage%2C%20mail%2C%20or,the%20public%20from%20injury","what":"The three reasons wreckage may be moved before the NTSB takes custody."},{"hint":"Opens at the deadlines in (a)","label":"49 CFR 830.15(a) · The written report","url":"https://www.ecfr.gov/current/title-49/section-830.15#p-830.15(a):~:text=within%2010%20days%20after,aircraft%20is%20still%20missing","what":"10 days after an accident, or after 7 days for a missing aircraft."},{"hint":"Opens at the paragraph","label":"AIM 7-7-2 · Accident and incident reporting","url":"https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap7_section_7.html#7-7-2","what":"How to notify the NTSB and what the notice should say."},{"hint":"Opens at the cited lines","label":"AIM 7-7-1 · NASA safety reports","url":"https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap7_section_7.html#7-7-1:~:text=To%20be%20considered%20timely,extended%20for%20good%20cause","what":"The 10-day limit for a timely NASA safety report."},{"hint":"Opens at the emergency rule in (b)","label":"14 CFR 91.3(b) · Emergency authority","url":"https://www.ecfr.gov/current/title-14/section-91.3#p-91.3(b):~:text=In%20an%20in%2Dflight%20emergency,to%20meet%20that%20emergency","what":"How far the pilot in command may deviate in an emergency."},{"hint":"Opens at the cited lines","label":"14 CFR 91.25 · Reports and enforcement","url":"https://www.ecfr.gov/current/title-14/section-91.25#91.25:~:text=in%20any%20enforcement%20action,excluded%20from%20the%20Program","what":"NASA safety reports are kept out of enforcement, with two exceptions."},{"hint":"Opens at p. 1-7","label":"PHAK ch. 1 · The Code of Federal Regulations","url":"https://www.faa.gov/sites/faa.gov/files/03_phak_ch1.pdf#page=7","what":"The 50 titles, Title 14 and the parts a pilot uses most."},{"hint":"Opens at p. 1-11","label":"PHAK ch. 1 · FAA reference material","url":"https://www.faa.gov/sites/faa.gov/files/03_phak_ch1.pdf#page=11","what":"The AIM, handbooks and how an advisory circular is numbered."}],"guess":{"ask":"Must the NTSB be notified right away?","cap":"After landing, a gust pushes you off the runway. A wingtip scrapes the ground and a tire bursts, but nobody is hurt.","fig":{"kind":"rh_ntsb","mode":"ask"},"ok":1,"opts":["Yes, any damage on landing makes it an aircraft accident","No, wingtip and tire damage is not substantial damage","Yes, if the airplane's repairs cost more than $25,000"]},"key":"regulations-handbooks-and-safety-reporting","keys":["Regulations bind you. The AIM, advisory circulars and handbooks are guidance that explains them.","Death, serious injury or substantial damage makes an aircraft accident.","Damage only to landing gear, tires, flaps, brakes or wingtips is not substantial damage.","An accident or a listed serious incident means an immediate notice to the nearest NTSB office.","Leave the wreckage in place except to save people, the wreckage or the public.","The written report is due within 10 days of an accident, and a NASA report within 10 days."],"mins":6,"objs":[["Tell","the rules you must follow from the guidance that helps you follow them.",["PA.III.A.K8"]],["Decide","whether an event is an aircraft accident, an incident or neither.",["PA.III.A.K8"]],["State","which events need an immediate NTSB notice and when the written report is due.",["PA.III.A.K8"]],["Explain","how to treat the wreckage and the other reports a pilot may file, such as a NASA safety report.",["PA.III.A.K8"]]],"oral":{"ask":"You run off the runway and hit a fence. Nobody is hurt. Walk me through what part 830 asks of you.","el":["PA.III.A.K8"],"find":{"el":["PA.III.A.K8"],"nos":["","830.15 covers the written reports that follow.","91.25 keeps NASA safety reports out of enforcement."],"ok":0,"opts":["49 CFR 830.5","49 CFR 830.15","14 CFR 91.25"],"stem":"Which regulation lists the events that need an immediate notice to the NTSB?","yes":"830.5 sets out the immediate notice and lists the serious incidents that need it."},"follow":["The airplane is blocking the only runway. May you move it before the NTSB arrives?","Only to free people, to protect the wreckage from more damage or to protect the public. If I must move it, I first make sketches, notes and photos of how it lay, if I can."],"strong":"First I decide whether it is an accident. Nobody died or was seriously injured, so only substantial damage to the airplane would make it one. Damage to the fence estimated over $25,000 would be a listed incident. If either applies, I notify the nearest NTSB office right away. I leave the wreckage where it is unless it must be moved, and I keep the records. A written report follows within 10 days after an accident, or for a listed incident only if the NTSB asks.","where":"49 CFR 830.2, 830.5, 830.10 and 830.15, and AIM 7-7-2."},"qs":[{"at":"s0","el":["PA.III.A.K8"],"id":"q-29670fee79","no":["","An AC is not a regulation, so it does not bind you the way a rule does.","The number only matches the AC's subject to a part, and the rule still stands."],"ok":0,"opts":["They are for information only and are not regulations","They carry the same force as the regulations they explain","They replace the regulations of the part they are numbered for"],"quick":true,"stem":"Which statement about FAA advisory circulars is true?","why":"The FAA issues ACs for information only. They may explain one acceptable way to comply with a rule."},{"at":"s1","el":["PA.III.A.K8"],"id":"q-c302f7731a","no":["","Part 830 counts more than 48 hours in the hospital as serious.","A fatal injury is one that causes death within 30 days."],"ok":0,"opts":["A serious injury","A minor injury","A fatal injury"],"quick":true,"stem":"A passenger is admitted to the hospital on the day of a crash and stays 4 days. What kind of injury is it?","why":"A hospital stay of more than 48 hours, starting within 7 days of the injury, is a serious injury."},{"at":"s2","el":["PA.III.A.K8"],"id":"q-e157b13609","no":["","Tire damage is not substantial damage, and it is not a listed incident.","Dented skin is not substantial damage, and it is not a listed incident."],"ok":0,"opts":["A fire in flight","A tire that bursts on landing","A dented skin panel found after a flight"],"quick":true,"stem":"Which event needs an immediate notice to the NTSB, even if nobody is hurt?","why":"An in-flight fire is one of the serious incidents that need an immediate notice."},{"at":"s0","el":["PA.III.A.K8"],"id":"q-885e1f0449","no":["","The letter marks a revision, not a subject.","The subject comes from the first part, 61, which matches part 61."],"ok":0,"opts":["The AC has been revised, and E marks the revision","The AC covers emergency procedures","The AC applies only to flight examiners"],"stem":"What does the letter E at the end of advisory circular 61-65E show?","why":"The last letter shows the revision sequence. The first version of an AC has no letter."},{"at":"s1","el":["PA.III.A.K8"],"id":"q-0fe5808cd2","no":["","Landing gear damage is listed as not substantial damage.","Flap damage is listed as not substantial damage."],"ok":0,"opts":["No, that damage is not substantial damage","Yes, any landing gear damage is substantial damage","Yes, because a damaged flap always needs a major repair"],"stem":"After a hard landing, only the landing gear and one flap are damaged, and nobody is hurt. Is it an aircraft accident?","why":"Part 830 leaves damage to landing gear and flaps out of substantial damage, and nobody was hurt."},{"at":"s2","el":["PA.III.A.K8"],"id":"q-31d6672473","no":["","10 days is the deadline for the written report after an accident.","7 days is when the written report is due if the aircraft is still missing."],"ok":0,"opts":["Immediately","Within 10 days","Only if it is still missing after 7 days"],"stem":"An aircraft is overdue and is believed to have been in an accident. When must its operator notify the NTSB?","why":"An overdue aircraft believed to be in an accident needs an immediate notice to the nearest NTSB office."},{"at":"s3","el":["PA.III.A.K8"],"id":"q-7103eb6f67","no":["","No permission is needed to move wreckage to protect the public.","The operator must preserve the records, not remove them."],"ok":0,"opts":["Make sketches, notes and photos of how it lies","Get written permission from the FAA","Take the records out of the aircraft"],"stem":"Wreckage must be moved before the NTSB arrives, to protect the public. What should be done first, if possible?","why":"Before wreckage is moved, sketches, notes and photos of its positions should be made, if possible."},{"at":"s3","el":["PA.III.A.K8"],"id":"q-5a2eacaef1","no":["","The 10-day report is for an accident, not a listed incident.","48 hours is the report ATC may ask for after giving priority."],"ok":0,"opts":["Only if the NTSB asks for one","Within 10 days of the fire","Within 48 hours of landing"],"stem":"You told the NTSB at once about a fire in flight, and nobody was hurt. When must you file a written report?","why":"A report on a listed incident is filed only when an authorized NTSB representative asks for it."},{"at":"s4","el":["PA.III.A.K8"],"id":"q-1a204393f4","no":["","A NASA report is voluntary, and ATC does not ask for it.","That NTSB form is the written report after an accident."],"ok":0,"opts":["A detailed report to the facility manager within 48 hours","A NASA safety report within 10 days","An NTSB Form 6120.1 within 10 days"],"stem":"ATC gave you priority in an emergency, and you broke no rule. What report may ATC ask you for?","why":"If ATC asks, a pilot given priority in an emergency sends a detailed report within 48 hours."},{"at":"s4","el":["PA.III.A.K8"],"id":"q-e038d82b61","no":["","An airspace mistake is the kind of event the program covers.","Communication problems are among the events the program covers."],"ok":0,"opts":["Information about accidents or criminal offenses","Information about an airspace mistake","Information about a missed radio call"],"stem":"Which information from a NASA safety report may the FAA still use in an enforcement action?","why":"The FAA does not use these reports for enforcement, but accidents and criminal offenses are left out of the program."}],"segs":[{"cap":"Regulations are binding. The AIM, advisory circulars and handbooks explain how to fly by them.","fig":{"kind":"rh_ntsb","mode":"books"},"h":"Rules you must follow, and guidance that helps","p":["The FAA promotes aviation safety and sets safety standards for civil aviation through its regulations.","The Code of Federal Regulations is split into 50 titles, and FAA rules sit in Title 14.","Part 61 covers pilot certificates, and part 91 holds the general, VFR and IFR flight rules.","Accident and incident reporting is a rule of the NTSB, found in Title 49, part 830.","The AIM is the official guide to basic flight information and ATC procedures.","Advisory circulars (ACs) are for information only and are not regulations.","An AC may show one acceptable way to comply with a rule, or clear up a misunderstanding.","In AC 61-65E, the 61 matches part 61, and the letter E marks a revised version."],"quick":"q-29670fee79"},{"cap":"Death, serious injury or substantial damage makes an accident. Anything less that touches safety is an incident.","fig":{"kind":"rh_ntsb","mode":"define","span":"From boarding for flight until all get off"},"h":"Accident, incident or neither","p":["An aircraft accident takes place between boarding with the intention of flight and everyone getting off.","It is an accident if anyone dies or is seriously injured, or if the aircraft is substantially damaged.","A fatal injury is one that causes death within 30 days of the accident.","A hospital stay of more than 48 hours, starting within 7 days, counts as a serious injury.","A broken bone counts as a serious injury too, except a simple fracture of a finger, toe or nose. Severe bleeding counts as well, and so does damage to a nerve, muscle, tendon or internal organ. So do second-degree or third-degree burns, or burns over more than 5 percent of the body.","Substantial damage hurts the strength, performance or flight characteristics and normally needs a major repair.","Damage only to the landing gear, tires, flaps, brakes or wingtips is not substantial damage. Neither is dented skin, a small hole in the skin, bent cowling or ground damage to a propeller blade. An engine failure, or damage limited to the engine, is left out too when only one engine is affected.","An incident is any other event in the operation of an aircraft that affects or could affect safety."],"quick":"q-c302f7731a","table":{"head":["What happened","It is"],"note":"An event that is not an accident may still be an incident.","rows":[["A passenger dies of injuries 20 days later","An accident"],["A pilot is admitted that day for 3 days","An accident"],["A dented skin panel and a burst tire","Not an accident"]]}},{"cap":"An accident, or one of the listed serious incidents, means an immediate call to the nearest NTSB office.","fig":{"kind":"rh_ntsb","mode":"notify"},"h":"Events the NTSB must hear about right away","p":["After an accident, the operator must notify the nearest NTSB office immediately, by the fastest means available.","A list of serious incidents needs the same immediate notice, even though none of them is an accident.","The list includes a flight control failure, and a required crewmember too injured or ill to fly.","An in-flight fire and an aircraft collision in flight are on the list as well.","So is damage to property other than the aircraft estimated at more than $25,000 to repair. If that property is a total loss, its fair market value counts instead when it is lower.","Losing all or part of a propeller blade counts, unless ground contact alone caused it.","An overdue aircraft believed to be in an accident also needs an immediate notice.","You may phone the NTSB directly, or tell the FAA, which then notifies the NTSB."],"quick":"q-e157b13609","table":{"head":["Event","Immediate notice?"],"note":"Your notice gives the aircraft type and registration, the pilot's name and the number of people aboard.","rows":[["A fire in flight, then a safe landing","Yes"],["A flight crewmember too ill to fly","Yes"],["A propeller blade lost in a ground strike","No"],["A burst tire on landing, nobody hurt","No"]]}},{"cap":"Leave the wreckage where it lies unless people or the wreckage need protecting, then file the written report.","fig":{"kind":"rh_ntsb","mode":"wreck"},"h":"Wreckage and the written report","p":["The operator must preserve the wreckage, cargo, mail and records until the NTSB takes custody or releases them.","Before the NTSB takes custody, you may move the wreckage to remove people who are hurt or trapped.","You may also move it to protect it from more damage, or to protect the public from injury.","Where it must be moved, make sketches, notes and photos of how it lay, if possible.","After an accident, the operator files NTSB Form 6120.1 or 6120.2 within 10 days.","If an overdue aircraft is still missing, the written report is due after 7 days.","For a listed incident, you file a written report only if the NTSB asks for one.","Each crewmember who is able attaches a statement, and the report goes to the nearest NTSB field office."],"table":{"head":["Report","When"],"note":"Keep every record of the event until the NTSB says otherwise.","rows":[["Notice of an accident or listed incident","Immediately"],["Written report after an accident","Within 10 days"],["Written report, overdue aircraft still missing","After 7 days"],["Written report after a listed incident","Only if the NTSB asks"]]}},{"cap":"Your emergency authority comes with reports on request, and a NASA safety report rewards honesty.","fig":{"kind":"rh_ntsb","mode":"other"},"h":"Other reports, and the NASA safety report","p":["The pilot in command is directly responsible for the flight and is its final authority.","In an in-flight emergency that needs immediate action, you may deviate from any part 91 rule as far as needed.","If the FAA asks, you then send it a written report of that deviation.","If ATC gave you priority in an emergency, it may ask for a detailed report within 48 hours.","The voluntary Aviation Safety Reporting Program collects reports of problems in the aviation system.","NASA receives and analyzes these reports for the FAA, as an independent third party.","A report delivered or postmarked within 10 days can waive certain disciplinary actions against you.","The FAA never uses these reports for enforcement, but accidents and criminal offenses are left out of the program."]}],"task":["PA.III.A","Communications, Light Signals, and Runway Lighting Systems"],"title":"The rulebook: regulations, AIM, advisory circulars and NTSB reporting","trap":{"h":"The $25,000 rule is not about your airplane","kind":"rh_ntsb","p":"The $25,000 in part 830 counts damage to property other than the aircraft. Damage to your own airplane matters only if it is substantial damage, whatever the repair bill.","rows":[["$30,000 of repairs to your own landing gear and wingtip","Not an accident, and no immediate notice"],["About $30,000 of damage to a fence and a sign","Notify the NTSB right away"]],"src":"Source: 49 CFR 830.2 and 830.5."},"why":[["On the checkride","The examiner can ask what counts as an accident and when the NTSB must hear about it."],["After a mishap","Knowing the rules tells you who to call, what to leave alone and which report is due."]]},"lesson_count":7,"lesson_num":5,"mins":6,"mod_title":"Becoming a pilot","module":{"id":"m01-becoming-a-pilot","num":2,"slug":"becoming-a-pilot","title":"Becoming a pilot"},"num":"2.5","r1":null,"rules":{"flight":{"r":[["Private Pilot ACS · Appendix 1: Practical Test Roles, Responsibilities, and Outcomes","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=75","Opens at p. 67","Private Pilot ACS p. 67"]],"s":"The examiner tests each skill element by watching you perform it."},"oral":{"r":[["Private Pilot ACS · Use of the ACS During a Practical Test","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=74","Opens at p. 66","Private Pilot ACS p. 66"]],"s":"The examiner tests every code you missed, plus at least one knowledge and one risk element per Task."},"test":{"r":[["Private Pilot ACS · Appendix 1: Practical Test Roles, Responsibilities, and Outcomes","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=75","Opens at p. 67","Private Pilot ACS p. 67"],["Private Pilot ACS · Use of the ACS During a Practical Test","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=74","Opens at p. 66","Private Pilot ACS p. 66"]],"s":"The knowledge test covers the knowledge (K) and risk (R) elements, and its report lists any codes you miss."}},"rv":{"c":["PA.III.A.K8"],"f":{"g":"rhground","h":null,"w":[],"x":{"r":[["Private Pilot ACS · Task A. Communications, Light Signals, and Runway Lighting Systems","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=24","Opens at p. 16","Private Pilot ACS p. 16"]],"s":"NTSB accident and incident reporting is not flown on the checkride, so the examiner asks about it on the ground."}},"k":"regulations-handbooks-and-safety-reporting","o":{"a":false,"g":"rhclock","k":{"r":[["49 CFR 830.15(a) · Reports and statements to be filed","https://www.ecfr.gov/current/title-49/section-830.15#p-830.15(a):~:text=within%2010%20days%20after,aircraft%20is%20still%20missing","Opens at the cited lines in (a)","49 CFR 830.15(a)"]],"s":"Sketch the report clock: notify now, report by day 10, day 7 if missing, incidents only if asked."},"m":false,"q":[{"a":"After landing you veer off the runway and bend a wingtip and the landing gear, but nobody is hurt. Under the NTSB rules, would that event count as an aircraft accident?","c":["PA.III.A.K8"],"r":[["49 CFR 830.2 · Definitions: Substantial damage","https://www.ecfr.gov/current/title-49/section-830.2#p-830.2(Substantial%20damage):~:text=tires%2C%20flaps%2C%20engine%20accessories,wingtips%20are%20not%20considered","Opens at the cited lines in the definition","49 CFR 830.2"]],"s":"It is not an accident, because nobody died or was seriously injured in it. Damage to the landing gear and wingtips is not substantial damage, so no immediate notice is due."},{"a":"You filed a NASA safety report after an airspace mistake. What does it give you, and what does it not cover?","c":["PA.III.A.K8"],"r":[["AIM 7-7-1 · Aviation Safety Reporting Program","https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap7_section_7.html#7-7-1:~:text=To%20be%20considered%20timely,days%20of%20the%20incident","Opens at the cited lines in 7-7-1","AIM 7-7-1"],["14 CFR 91.25 · Aviation Safety Reporting Program: Prohibition against use of reports for enforcement purposes","https://www.ecfr.gov/current/title-14/section-91.25#91.25:~:text=except%20information%20concerning%20accidents,excluded%20from%20the%20Program","Opens at the cited lines","14 CFR 91.25"]],"s":"A report sent within 10 days can waive certain disciplinary actions, and the FAA does not use it for enforcement. Accidents and criminal offenses are left out of the program."}]},"p":[{"f":[],"n":"What an accident is","o":["PA.III.A.K8"],"r":[["49 CFR 830.2 · Definitions: Aircraft accident","https://www.ecfr.gov/current/title-49/section-830.2#p-830.2(Aircraft%20accident):~:text=in%20which%20any%20person,aircraft%20receives%20substantial%20damage","Opens at the cited lines in the definition","49 CFR 830.2"]],"s":"Death, serious injury or substantial damage, between boarding for flight and everyone getting off, makes an accident.","t":["PA.III.A.K8"]},{"f":[],"n":"Not substantial damage","o":["PA.III.A.K8"],"r":[["49 CFR 830.2 · Definitions: Substantial damage","https://www.ecfr.gov/current/title-49/section-830.2#p-830.2(Substantial%20damage):~:text=tires%2C%20flaps%2C%20engine%20accessories,wingtips%20are%20not%20considered","Opens at the cited lines in the definition","49 CFR 830.2"]],"s":"Damage only to landing gear, tires, flaps, brakes or wingtips is not substantial damage.","t":["PA.III.A.K8"]},{"f":[],"n":"Notify the NTSB immediately","o":["PA.III.A.K8"],"r":[["49 CFR 830.5(a) · Immediate notification","https://www.ecfr.gov/current/title-49/section-830.5#p-830.5(a):~:text=An%20aircraft%20accident%20or,listed%20serious%20incidents%20occur","Opens at the cited lines in (a)","49 CFR 830.5(a)"],["49 CFR 830.5(b) · Immediate notification","https://www.ecfr.gov/current/title-49/section-830.5#p-830.5(b):~:text=An%20aircraft%20is%20overdue,involved%20in%20an%20accident","Opens at the cited lines in (b)","49 CFR 830.5(b)"]],"s":"An accident, a listed serious incident or an overdue aircraft means an immediate call to the NTSB.","t":["PA.III.A.K8"]},{"f":[],"n":"Wreckage stays put","o":["PA.III.A.K8"],"r":[["49 CFR 830.10(b)(1) · Preservation of aircraft wreckage, mail, cargo, and records","https://www.ecfr.gov/current/title-49/section-830.10#p-830.10(b)(1):~:text=To%20remove%20persons%20injured%20or%20trapped","Opens at the cited lines in (b)(1)","49 CFR 830.10(b)(1)"],["49 CFR 830.10(b)(3) · Preservation of aircraft wreckage, mail, cargo, and records","https://www.ecfr.gov/current/title-49/section-830.10#p-830.10(b)(3):~:text=To%20protect%20the%20public%20from%20injury","Opens at the cited lines in (b)(3)","49 CFR 830.10(b)(3)"]],"s":"Move wreckage only to free people, protect the wreckage or protect the public.","t":["PA.III.A.K8"]},{"f":[],"n":"The written report","o":["PA.III.A.K8"],"r":[["49 CFR 830.15(a) · Reports and statements to be filed","https://www.ecfr.gov/current/title-49/section-830.15#p-830.15(a):~:text=within%2010%20days%20after,aircraft%20is%20still%20missing","Opens at the cited lines in (a)","49 CFR 830.15(a)"]],"s":"You file the written report within 10 days of an accident, and an incident report only if asked.","t":["PA.III.A.K8"]}],"t":{"a":{"r":[["Private Pilot ACS · Task A. Communications, Light Signals, and Runway Lighting Systems","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=24","Opens at p. 16","Private Pilot ACS p. 16"]],"s":"Expect questions on what counts as an accident, when to notify the NTSB and when reports are due."},"c":["PA.III.A.K8"],"q":{"k":0,"o":["Immediately, by the fastest means available","Within 10 days, on the written report form","Once the damage to the airplane has been assessed"],"r":[["49 CFR 830.5(a)(4) · Immediate notification","https://www.ecfr.gov/current/title-49/section-830.5#p-830.5(a)(4):~:text=In%2Dflight%20fire","Opens at the cited lines in (a)(4)","49 CFR 830.5(a)(4)"],["49 CFR 830.5 · Immediate notification","https://www.ecfr.gov/current/title-49/section-830.5#830.5:~:text=shall%20immediately%2C%20and%20by,Safety%20Board%20%28NTSB%29%20office","Opens at the cited lines","49 CFR 830.5"]],"s":"You land safely after a fire in flight, and nobody on board is hurt. When must you notify the nearest NTSB office about it?","w":"An in-flight fire is a listed serious incident, so it needs an immediate notice even with nobody hurt."}}},"schema":1,"title":"The rulebook: regulations, AIM, advisory circulars and NTSB reporting","ui":{"card_eb":"Try one, test style","card_tag":"Not scored","flight_fig_cap":"NTSB accident and incident reporting is tested on the knowledge test and the oral, not in the flight.","flight_fig_eb":"What the examiner watches","flight_fig_route":"Your route","flight_stand":"Your instructor signs off the flying.","mx_cols":["Point","Test","Oral","Flight"],"mx_legend":["Tested there","Flight: only if your route meets it","Not tested there"],"mx_vals":{"always":"Every flight","no":"No","route":"If your route meets it","yes":"Yes"},"oral_asks":"The examiner asks:","oral_fig_eb":"Be ready to sketch","oral_fig_note":"Draw it the way you would for the examiner","oral_hide":"Hide the strong answer","oral_main_eb":"The examiner's question","oral_more_eb":"More oral questions","oral_rate":["Nailed it","Partly","Missed it"],"oral_rate_eb":"How did you do?","oral_say_first":"Say your answer out loud first. Then compare.","oral_show":"Show a strong answer","rv_each_h":"Each place on its own","rv_eyebrow":"Test, oral and checkride","rv_h":"Where this is tested","rv_intro":"Points asked in more than one place come first, then each place on its own.","rv_mx_h":"Asked in more than one place","rv_tabs":["Knowledge test","Oral","Checkride flight"],"stand_eb":"Where you stand","stand_oral":"Add the codes from your test report on the Readiness tab. Any from this lesson show here.","stand_test_note":"From your answers in this lesson and in Practice.","test_asks_eb":"What the test asks","test_fig_cap":"A code you miss on the test comes back on the oral.","test_fig_eb":"From the test to the oral","test_more":"The questions in Check yourself are test style too, and they count in your readiness.","test_more_btn":"Go to Check yourself"},"where":"members"}</script>
+<script src="../fig.js"></script>
+<script>
+/* The ground school's lesson page (src/school/page/lesson.js), inlined into every lesson page by src/school/build.py.
+   One renderer, three views of one lesson, chosen by the root's data-mode:
+     phone    the app's lesson body (the Learn tab's web view, or any browser): steps, Check yourself, flashcards;
+              "#sheet" in the address draws every figure in one column for the review sheet (light theme)
+     web      a free lesson in full on flightdecide.com, inside the site's own page
+     preview  a member lesson on flightdecide.com: why it matters, the objectives and where it is tested
+   Ported from the approved page (docs/ground-school/exp/experience_template.html, with the reviewed lesson's "Where
+   this is tested" from lesson-review/app/review_block.js), without the demo's chrome, readiness model and paywall.
+   The contract with the app (docs/school-lane.md section 7, tested by G2 in src/school/pagecheck.py):
+     - it posts {type, lesson, step, q, correct, pick, conf} to window.webkit.messageHandlers.fd when that exists,
+       and nothing otherwise: "lesson-open" once on load, "step" on every step change, "check-answer" when a question
+       is locked in, "lesson-done" once, when every question of Check yourself has an answer. step is the 0-based step
+       index; q (the question's id, made from its words), correct (true or false), pick (the 0-based option locked in)
+       and conf ("sure" or "guess", the button that locked it) are null except on "check-answer";
+     - window.FDSchool.setReader({size: 1..7, font: "system" | "serif" | "hyperlegible", theme: "auto" | "light" |
+       "paper" | "dark" | "night", spacing: 1..3}) restyles the page (defaults 4, system, auto, 1);
+     - "#step=N" (and size=, font=, theme=, spacing=) in the address opens the page there;
+     - with the bridge it keeps no state of its own; without it, the step is kept in localStorage, inside try/catch.
+   Figures come from fig.js (window.FDFig), loaded beside the page by relative path. */
+(function () {
+  'use strict';
+  const root = document.getElementById('gs');
+  const dataEl = document.getElementById('fd-lesson');
+  if (!root || !dataEl) return;
+  const D = JSON.parse(dataEl.textContent);
+  const L = D.lesson, U = D.ui || {}, RV = D.rv || null, KEY = D.id;
+  const F = window.FDFig || null;
+  const HP = {};
+  String(location.hash || '').replace(/^#/, '').split('&').forEach(kv => {
+    if (!kv) return;
+    const i = kv.indexOf('=');
+    try { if (i < 0) HP[decodeURIComponent(kv)] = '1'; else HP[decodeURIComponent(kv.slice(0, i))] = decodeURIComponent(kv.slice(i + 1)); } catch (e) { /* a malformed part is ignored */ }
+  });
+  const BASE = root.dataset.mode || 'phone';
+  const MODE = BASE === 'phone' && HP.sheet ? 'sheet' : BASE;
+  const APPLIKE = MODE === 'phone' || MODE === 'sheet';
+
+  /* ---------- helpers ---------- */
+  const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  const rich = s => esc(s).replace(/&lt;(\/?)b&gt;/g, '<$1b>');
+  const ABC = 'ABCDEF';
+  const NUMW = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve'];
+  const plural = (n, one, many) => n === 1 ? one : (many || one + 's');
+  const q2 = s => '“' + s + '”';
+  const f1 = v => String(Math.round(v * 10) / 10);
+  const $ = (s, r) => (r || document).querySelector(s);
+  const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+  const IC = {
+    chev: '<path d="M7.5 4.5 13 10l-5.5 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
+    check: '<path d="M4.5 10.5 8.5 14.5 15.5 6.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>',
+    eye: '<path d="M1.8 10S5 4.5 10 4.5 18.2 10 18.2 10 15 15.5 10 15.5 1.8 10 1.8 10Z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="10" cy="10" r="2.6" fill="currentColor"/>',
+    ok: '<circle cx="10" cy="10" r="9" fill="currentColor" opacity=".18"/><path d="M5.5 10.5 8.5 13.5 14.5 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>'
+  };
+  const ic = (n, cls) => `<svg viewBox="0 0 20 20"${cls ? ` class="${cls}"` : ''} aria-hidden="true" focusable="false">${IC[n]}</svg>`;
+  const later = e => { setTimeout(() => { throw e; }, 0); };   // a figure that throws still shows as a page error
+
+  /* ---------- the app's bridge, and the step kept without it ---------- */
+  const bridge = () => { try { const w = window.webkit; return w && w.messageHandlers && w.messageHandlers.fd ? w.messageHandlers.fd : null; } catch (e) { return null; } };
+  function post(type, extra) {
+    const b = bridge();
+    if (!b) return;
+    const m = { type: type, lesson: KEY, step: S.step, q: null, correct: null, pick: null, conf: null };
+    if (extra) Object.assign(m, extra);
+    try { b.postMessage(m); } catch (e) { /* the app went away: nothing to do */ }
+  }
+  const SKEY = 'fd-school-step:' + KEY;
+  function keptStep() {
+    if (bridge()) return null;
+    try { const v = window.localStorage.getItem(SKEY); return v == null ? null : parseInt(v, 10); } catch (e) { return null; }
+  }
+  function keepStep() {
+    if (bridge()) return;
+    try { window.localStorage.setItem(SKEY, String(S.step)); } catch (e) { /* storage blocked: the step lasts for this visit */ }
+  }
+
+  /* ---------- the reader's settings (the Learn tab's Aa panel) ---------- */
+  const READER = { size: 4, font: 'system', theme: 'auto', spacing: 1 };
+  const FONTS = ['system', 'serif', 'hyperlegible'], THEMES = ['auto', 'light', 'paper', 'dark', 'night'];
+  function applyReader() {
+    if (!APPLIKE) return;
+    const h = document.documentElement;
+    h.setAttribute('data-size', String(READER.size));
+    h.setAttribute('data-font', READER.font);
+    h.setAttribute('data-theme', READER.theme);
+    h.setAttribute('data-spacing', String(READER.spacing));
+  }
+  function setReader(o) {
+    o = o || {};
+    const int = (v, lo, hi) => { const n = Math.round(Number(v)); return n >= lo && n <= hi ? n : null; };
+    if (o.size != null && int(o.size, 1, 7) != null) READER.size = int(o.size, 1, 7);
+    if (FONTS.includes(o.font)) READER.font = o.font;
+    if (THEMES.includes(o.theme)) READER.theme = o.theme;
+    if (o.spacing != null && int(o.spacing, 1, 3) != null) READER.spacing = int(o.spacing, 1, 3);
+    applyReader();
+    return Object.assign({}, READER);
+  }
+
+  /* ---------- the lesson's parts ---------- */
+  const QBY = {};
+  (L.qs || []).forEach(q => { QBY[q.id] = q; });
+  const checkOf = () => (L.qs || []).filter(q => !q.quick);
+  const CARDS = (L.cards || []).map((c, i) => ({ id: 'c' + i, front: c[0], back: c[1] }));
+  const STEPS = (() => {
+    const s = [['why', 'Why it matters'], ['objs', 'By the end you can'], ['guess', 'Guess first']];
+    (L.segs || []).forEach((g, i) => s.push(['s' + i, g.h]));
+    s.push(['back', 'Back to your guess'], ['trap', 'The trap']);
+    s.push(RV ? ['rv', 'Where this is tested'] : ['oral', 'The examiner’s question']);
+    s.push(['keys', 'Key points']);
+    return s;
+  })();
+  const S = {
+    step: 0, tab: 'lesson', aq: null, sel: {}, ans: {}, conf: {}, guess: null, oral: false, foll: false, grade: null,
+    find: null, done: false, deck: CARDS.map(c => c.id), flip: false, known: {}, rv: { tab: 'test', card: null, open: {} }
+  };
+
+  /* ---------- figures ---------- */
+  function figHTML(spec, cap, fl) {
+    if (!spec || !F || !F.has(spec.kind)) return '';
+    let r;
+    try { r = F.fig(spec, L, U); } catch (e) { later(e); return ''; }
+    if (!r) return '';
+    const capH = cap ? `<figcaption>${rich(cap)}</figcaption>` : '', lab = fl ? ` data-fl="${fl}"` : '';
+    if (r.html) return `<figure class="fx" data-kind="${esc(spec.kind)}"${lab}>${r.html}${capH}</figure>`;
+    return `<figure class="fx" data-kind="${esc(spec.kind)}"${lab}><svg viewBox="0 0 ${r.vb[0]} ${f1(r.vb[1])}" role="img" aria-label="${esc(r.alt)}">${r.body}</svg>${capH}</figure>`;
+  }
+  function rvFig(r, cap, eb, kind, fl) {
+    if (!r) return '';
+    return `<figure class="fx rvfig" data-kind="${esc(kind)}"${fl ? ` data-fl="${fl}"` : ''}>${eb ? `<p class="a-eyebrow grey">${esc(eb)}</p>` : ''}`
+      + `<svg class="rvf" viewBox="0 0 ${r.vb[0]} ${f1(r.vb[1])}" role="img" aria-label="${esc(r.alt)}">${r.body}</svg>${cap ? `<figcaption>${esc(cap)}</figcaption>` : ''}</figure>`;
+  }
+  const safe = fn => { try { return fn(); } catch (e) { later(e); return null; } };
+  const testFig = () => F ? safe(() => F.fig({ kind: 'rv_test', codes: RV.t.c }, L, U)) : null;
+  const sketchFig = () => F ? safe(() => F.sketch(RV.o.g, U)) : null;
+  const routeFig = () => F ? safe(() => F.route(RV.f.g, RV.f.w.map(w => w.m === 'always'), U)) : null;
+
+  /* ---------- questions ---------- */
+  const optBtn = (k, i, t, act) => `<button type="button" class="opt" data-act="${act || 'pick'}" data-q="${esc(k)}" data-i="${i}" aria-pressed="false"><span class="k" aria-hidden="true">${ABC[i]}</span><span><span class="sr">${ABC[i]}. </span>${esc(t)}</span></button>`;
+  function qHTML(q, label) {
+    const k = 'l:' + q.id;
+    return `<div class="q" data-q="${esc(k)}">${label ? `<p class="qlab">${esc(label)}</p>` : ''}<p class="stem" id="st-${esc(k)}">${esc(q.stem)}</p>`
+      + `<div class="opts" role="group" aria-labelledby="st-${esc(k)}">${q.opts.map((t, i) => optBtn(k, i, t)).join('')}</div>`
+      + `<div class="lockrow"><span class="lab">Lock it in</span><button type="button" class="btn small primary" data-act="lock" data-q="${esc(k)}" data-c="sure" disabled>Sure</button><button type="button" class="btn small" data-act="lock" data-q="${esc(k)}" data-c="guess" disabled>Guess</button></div>`
+      + `<div class="fb" tabindex="-1" hidden></div></div>`;
+  }
+  function paintOpts(host, chosen, ok, sel) {
+    $$('.opt', host).forEach((b, i) => {
+      b.classList.remove('sel', 'right', 'wrong', 'dim');
+      if (chosen == null) { b.disabled = false; b.classList.toggle('sel', sel === i); b.setAttribute('aria-pressed', sel === i ? 'true' : 'false'); return; }
+      b.disabled = true; b.removeAttribute('aria-pressed');
+      if (ok == null) { b.classList.add(i === chosen ? 'sel' : 'dim'); return; }
+      b.classList.add(i === ok ? 'right' : i === chosen ? 'wrong' : 'dim');
+    });
+  }
+  function fbHTML(q, a) {
+    const no = (q.no || [])[a];
+    return a === q.ok ? `<span class="h"><b>Right.</b></span>${esc(q.why)}`
+      : `<span class="h"><b>Not quite. The answer is ${ABC[q.ok]}.</b></span>${no ? esc(no) + ' ' : ''}${esc(q.why)}`;
+  }
+  function paintQ(host) {
+    const k = host.dataset.q, id = k.slice(2), q = QBY[id];
+    if (!q) return;
+    const a = S.ans[id], sel = S.sel[k], done = a != null;
+    paintOpts(host, done ? a : null, done ? q.ok : null, done ? null : sel);
+    const lr = $('.lockrow', host);
+    if (lr) { lr.hidden = done; $$('[data-act="lock"]', lr).forEach(b => { b.disabled = sel == null; }); }
+    const fb = $('.fb', host);
+    if (!done) { fb.hidden = true; fb.innerHTML = ''; return; }
+    fb.hidden = false; fb.className = 'fb ' + (a === q.ok ? 'ok' : 'no'); fb.innerHTML = fbHTML(q, a);
+  }
+  function guessHTML() {
+    const k = 'g:' + KEY;
+    return `<div class="q guessbox" data-q="${esc(k)}"><p class="stem" id="st-${esc(k)}">${esc(L.guess.ask)}</p><div class="opts" role="group" aria-labelledby="st-${esc(k)}">${L.guess.opts.map((t, i) => optBtn(k, i, t)).join('')}</div>`
+      + `<div class="lockrow"><button type="button" class="btn small primary" data-act="guess" disabled>Lock in my guess</button></div><p class="note" data-gnote aria-live="polite"></p></div>`;
+  }
+  function paintGuess(host) {
+    const g = S.guess, sel = S.sel[host.dataset.q];
+    paintOpts(host, g != null ? g : null, null, sel);
+    const lr = $('.lockrow', host); lr.hidden = g != null; $('[data-act="guess"]', lr).disabled = sel == null;
+    $('[data-gnote]', host).textContent = g != null ? 'Locked in. You’ll see the answer at the end of the lesson.' : 'Not scored. A guess before the lesson, even a wrong one, helps the answer stick.';
+  }
+  function backHTML() {
+    const g = S.guess, b = L.back, ok = L.guess.ok, opts = L.guess.opts;
+    if (g == null) return `<div class="fb"><span class="h"><b>You didn’t lock in a guess.</b></span>The answer is ${esc(q2(opts[ok]))}.</div>`;
+    if (g === ok) return `<div class="fb ok"><span class="h"><b>You said ${esc(q2(opts[g]))}. Right.</b></span></div>`;
+    const why = b.nos && b.nos[g] ? esc(b.nos[g]) : `The answer is ${esc(q2(opts[ok]))}.`;
+    return `<div class="fb no"><span class="h"><b>You said ${esc(q2(opts[g]))}.</b></span>${why}</div>`;
+  }
+  function oralHTML() {
+    const o = L.oral, f = o.find, fk = 'f:' + KEY;
+    return `<div class="oral" data-oralbox><p class="say">The examiner asks:</p><p class="ask">${esc(q2(o.ask))}</p><p class="hint">Say your answer out loud first. Then compare.</p>`
+      + `<button type="button" class="btn" data-act="oral" aria-expanded="false" aria-controls="os-main">Show a strong answer</button>`
+      + `<div class="strong" id="os-main" hidden><p>${esc(q2(o.strong))}</p><p class="where">Where it’s written: ${esc(o.where)}</p></div>`
+      + `<div class="after" hidden><div class="foll"><p><b>The follow-up:</b> ${esc(q2(o.follow[0]))}</p><button type="button" class="btn small" data-act="foll" aria-expanded="false" aria-controls="of-main">Show the answer</button><div class="strong" id="of-main" hidden><p>${esc(q2(o.follow[1]))}</p></div></div>`
+      + `<div class="grade"><p id="gr-main">How did you do?</p><div class="seg3" role="group" aria-labelledby="gr-main">${[['nailed', 'Nailed it'], ['partly', 'Partly'], ['missed', 'Missed it']].map(([v, t]) => `<button type="button" class="btn small" data-act="grade" data-g="${v}" aria-pressed="false">${t}</button>`).join('')}</div></div>`
+      + (f ? `<div class="q findq" data-q="${esc(fk)}"><p class="qlab">Find it</p><p class="stem" id="st-${esc(fk)}">${esc(f.stem)}</p><div class="opts" role="group" aria-labelledby="st-${esc(fk)}">${f.opts.map((t, i) => optBtn(fk, i, t)).join('')}</div><div class="fb" tabindex="-1" hidden></div></div>` : '')
+      + '</div></div>';
+  }
+  function paintOral(box) {
+    const shown = S.oral, fo = S.foll, g = S.grade;
+    const b1 = $('[data-act="oral"]', box); b1.setAttribute('aria-expanded', String(shown)); b1.textContent = shown ? 'Hide the strong answer' : 'Show a strong answer';
+    $('#os-main', box).hidden = !shown;
+    $('.after', box).hidden = !shown && !fo && !g && S.find == null;
+    const b2 = $('[data-act="foll"]', box); b2.setAttribute('aria-expanded', String(fo)); b2.textContent = fo ? 'Hide the answer' : 'Show the answer';
+    $('#of-main', box).hidden = !fo;
+    $$('[data-act="grade"]', box).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.g === g)));
+  }
+  function paintFind(host) {
+    const f = L.oral.find, a = S.find;
+    paintOpts(host, a != null ? a : null, a != null ? f.ok : null, null);
+    const fb = $('.fb', host);
+    if (a == null) { fb.hidden = true; return; }
+    fb.hidden = false; fb.className = 'fb ' + (a === f.ok ? 'ok' : 'no');
+    fb.innerHTML = a === f.ok ? `<span class="h"><b>Right.</b></span>${esc(f.yes)}` : `<span class="h"><b>${esc(f.wrong || `Not quite. The answer is ${f.opts[f.ok]}.`)}</b></span>${esc((f.nos || [])[a] || '')}`;
+  }
+  function paintHost(h) { const t = h.dataset.q[0]; if (t === 'g') paintGuess(h); else if (t === 'f') paintFind(h); else paintQ(h); }
+  function scoreText(qs) {
+    const n = qs.length, done = qs.filter(q => S.ans[q.id] != null);
+    if (done.length < n) return `${done.length} of ${n} answered.`;
+    const right = done.filter(q => S.ans[q.id] === q.ok).length;
+    const sa = done.filter(q => S.conf[q.id] === 'sure'), sr = sa.filter(q => S.ans[q.id] === q.ok).length;
+    return `${right} of ${n} right.` + (sa.length >= 3 ? ` When you said Sure, you were right ${sr} of ${sa.length} times.` : '');
+  }
+
+  /* ---------- shared blocks ---------- */
+  function linkify(text, map) {
+    let h = esc(text);
+    if (map) Object.keys(map).forEach(k => { h = h.replace(esc(k), `<a href="${esc(map[k])}" target="_blank" rel="noopener">${esc(k)}</a>`); });
+    return h;
+  }
+  const deeperHTML = () => `<ul class="links">${(L.deeper || []).map(d => `<li><a href="${esc(d.url)}" target="_blank" rel="noopener">${esc(d.label)}</a><span class="what">${linkify([d.what, d.hint].filter(Boolean).join(' '), d.map)}</span></li>`).join('')}</ul>`;
+  const tableHTML = t => `<div class="tw minw"><table><thead><tr>${t.head.map(h => `<th scope="col">${esc(h)}</th>`).join('')}</tr></thead><tbody>${t.rows.map((r, i) => `<tr${(t.hl || []).includes(i) ? ' class="hl"' : ''}>${r.map((c, j) => `<td${j === 1 ? ' class="n"' : ''}>${Array.isArray(c) ? c.map(esc).join('<br>') : esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>${t.note ? `<p class="tnote">${esc(t.note)}</p>` : ''}`;
+  function trapExtra() {
+    const t = L.trap;
+    if (t.rows && t.kind !== 'readouts') return `<div class="tw rows2"><table><tbody>${t.rows.map(r => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join('')}</tbody></table></div>`;
+    if (t.cols && t.kind !== 'true_mag') return `<div class="why2 rows2">${t.cols.map(([h, items]) => `<div class="card"><h3>${esc(h)}</h3><ul class="small">${items.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>`).join('')}</div>`;
+    return '';
+  }
+  const calloutHTML = s => s.callout ? `<div class="gs-co"><h3>${esc(s.callout[0])}</h3><p>${rich(s.callout[1])}</p></div>` : '';
+  const acsTitle = c => (D.acs && D.acs[c]) || '';
+  const figNum = i => 'F' + (i + 2);                  // segment i (0-based): review.lesson_text's numbering
+  const nSegs = () => (L.segs || []).length;
+
+  /* ---------- "Where this is tested" ---------- */
+  const rvRows = (...xs) => { const seen = new Set(); return xs.flatMap(x => x ? x.r : []).filter(([a, u]) => { if (seen.has(a) || seen.has(u)) return false; seen.add(a); seen.add(u); return true; }); };
+  const rvLinks = r => r.length ? `<span class="dsrc"><span class="dl">${r.length === 1 ? 'Source' : 'Sources'}</span>${r.map(([a, u, h, s]) => `<a class="deep" href="${esc(u)}" target="_blank" rel="noopener" title="${esc(a)}">${esc(s || a)}</a>`).join(' · ')}</span>` : '';
+  const rvSrcP = (...xs) => { const r = rvRows(...xs); return r.length ? `<p class="rvsrc">${rvLinks(r)}</p>` : ''; };
+  const codes = xs => xs.map(c => `<code>${esc(c)}</code>`).join(' ');
+  function rvBadges(pt) {
+    const isS = c => /\.S\d+[a-z]?$/.test(c), out = [];
+    if (pt.t.length) out.push(`<span class="rvbad"><b>Test</b> ${codes(pt.t)}</span>`);
+    if (pt.o.length) {
+      const kr = pt.o.filter(c => !isS(c)), sk = pt.o.filter(isS);
+      out.push(`<span class="rvbad"><b>Oral</b> ${codes(kr)}${sk.length ? ` ${codes(sk)} shown on the ground` : ''}</span>`);
+    }
+    const by = new Map();
+    for (const [c, m, w] of pt.f) { const k = m === 'always' ? 'every flight' : w; if (!by.has(k)) by.set(k, []); if (!by.get(k).includes(c)) by.get(k).push(c); }
+    for (const [w, xs] of by) out.push(`<span class="rvbad"><b>Flight</b> ${codes(xs)} ${esc(w)}</span>`);
+    return `<p class="rvbads">${out.join('')}</p>`;
+  }
+  function rvMx() {
+    const V = U.mx_vals, C = U.mx_cols, G = U.mx_legend;
+    const mark = (k, v) => `<td class="m"><span class="rvm ${k}" aria-hidden="true"></span><span class="sr">${esc(v)}</span></td>`;
+    const rows = RV.p.map(pt => {
+      const f = pt.f.some(x => x[1] === 'always') ? mark('y', V.always) : pt.f.length ? mark('r', V.route) : mark('n', V.no);
+      return `<tr><th scope="row">${esc(pt.n)}</th>${mark(pt.t.length ? 'y' : 'n', pt.t.length ? V.yes : V.no)}${mark(pt.o.length ? 'y' : 'n', pt.o.length ? V.yes : V.no)}${f}</tr>`;
+    }).join('');
+    const route = RV.p.some(pt => pt.f.length && !pt.f.some(x => x[1] === 'always'));
+    return `<div class="rvmxw" data-fl="R1"><div class="tw rvtw"><table class="rvmx"><caption class="sr">Where each point is asked</caption><thead><tr><th scope="col">${esc(C[0])}</th><th scope="col" class="m">${esc(C[1])}</th><th scope="col" class="m">${esc(C[2])}</th><th scope="col" class="m">${esc(C[3])}</th></tr></thead><tbody>${rows}</tbody></table></div>`
+      + `<p class="legend"><span><i class="rvm y"></i>${esc(G[0])}</span>${route ? `<span><i class="rvm r"></i>${esc(G[1])}</span>` : ''}<span><i class="rvm n"></i>${esc(G[2])}</span></p></div>`;
+  }
+  const rvPts = () => `<ol class="rvpts">${RV.p.map(pt => `<li><p class="rvn">${esc(pt.n)}</p><p class="rvs">${esc(pt.s)}</p>${rvBadges(pt)}${rvSrcP(pt)}</li>`).join('')}</ol>`;
+  function rvTestP(view) {
+    const t = RV.t, q = t.q, rules = D.rules || {};
+    const card = `<div class="q rvcard" id="rv-card"><p class="qlab">${esc(U.card_eb)}<span class="qtag">${esc(U.card_tag)}</span></p><p class="stem" id="rv-stem">${esc(q.s)}</p>`
+      + `<div class="opts" role="group" aria-labelledby="rv-stem">${q.o.map((o, j) => `<button type="button" class="opt" data-act="rvcard" data-j="${j}"><span class="k" aria-hidden="true">${ABC[j]}</span><span><span class="sr">${ABC[j]}. </span>${esc(o)}</span></button>`).join('')}</div>`
+      + `<div class="fb" tabindex="-1" hidden><span class="h"><b class="rvv"></b></span>${esc(q.w)}${q.r.length ? `<span class="srcs">${rvLinks(q.r)}</span>` : ''}</div></div>`;
+    const stand = `<div class="rvst" id="rv-stand-test"><p class="a-eyebrow grey">${esc(U.stand_eb)}</p><p class="a-small">${codes(t.c)}</p><p class="a-small">${esc(U.stand_test_note)}</p></div>`;
+    const more = view === 'preview' ? '' : view === 'web'
+      ? `<div class="rvblk"><p class="a-small">${esc(U.test_more)}</p><div><a class="a-pill" href="#p-check">${esc(U.test_more_btn)}</a></div></div>`
+      : `<div class="rvblk"><p class="a-small">${esc(U.test_more)}</p><div><button type="button" class="a-pill" data-act="tab" data-v="check">${esc(U.test_more_btn)}</button></div></div>`;
+    return rvFig(testFig(), U.test_fig_cap, U.test_fig_eb, 'rv_test', 'R2')
+      + (rules.test ? `<p class="a-p">${esc(rules.test.s)}</p>${rvSrcP(rules.test)}` : '')
+      + (t.a ? `<div class="rvblk"><p class="a-eyebrow grey">${esc(U.test_asks_eb)}</p><p class="a-p">${esc(t.a.s)}</p>${rvSrcP(t.a)}</div>` : '')
+      + stand + card + more;
+  }
+  function rvOralP(view) {
+    const o = RV.o, rules = D.rules || {}, r1 = D.r1;
+    const qs = o.q.map((q, i) => {
+      const open = !!S.rv.open[i];
+      return `<div class="oral rvq"><p class="say">${esc(U.oral_asks)}<span class="tags">${q.c.map(c => `<code>${esc(c)}</code>`).join('')}</span></p><p class="ask">${esc(q2(q.a))}</p>`
+        + `<button type="button" class="btn" data-act="rvshow" data-i="${i}" aria-expanded="${open}" aria-controls="rv-oa-${i}">${esc(open ? U.oral_hide : U.oral_show)}</button>`
+        + `<div class="strong" id="rv-oa-${i}"${open ? '' : ' hidden'}><p>${esc(q2(q.s))}</p>${rvSrcP(q)}</div></div>`;
+    }).join('');
+    const main = view !== 'preview' && L.oral ? `<div class="rvblk"><p class="a-eyebrow grey">${esc(U.oral_main_eb)}</p>${oralHTML()}</div>` : '';
+    return rvFig(sketchFig(), o.k ? o.k.s : '', U.oral_fig_eb, 'sketch_' + o.g, 'R3') + rvSrcP(o.k)
+      + (rules.oral ? `<p class="a-p">${esc(rules.oral.s)}${o.a && r1 ? ' ' + esc(r1.s) : ''}</p>${rvSrcP(rules.oral, o.a ? r1 : null)}` : '')
+      + `<div class="rvst"><p class="a-eyebrow grey">${esc(U.stand_eb)}</p><p class="a-small">${esc(U.stand_oral)}</p></div>`
+      + main + (qs ? `<div class="rvblk"><p class="a-eyebrow grey">${esc(U.oral_more_eb)}</p>${qs}</div>` : '');
+  }
+  function rvFlightP() {
+    const f = RV.f, rules = D.rules || {};
+    const watch = f.w.length ? `<ol class="rvwatch">${f.w.map((w, i) => `<li><span class="rvnum${w.m === 'always' ? ' a' : ''}" aria-hidden="true">${i + 1}</span><div class="rvblk"><p class="a-small"><code>${esc(w.c)}</code> <b>${esc(w.m === 'always' ? U.mx_vals.always : w.w)}</b></p><p class="a-p">${esc(w.s)}</p>${rvSrcP(w)}</div></li>`).join('')}</ol>` : '';
+    return rvFig(routeFig(), U.flight_fig_cap, U.flight_fig_eb, 'route_' + f.g, 'R4')
+      + (rules.flight ? `<p class="a-p">${esc(rules.flight.s)}</p>${rvSrcP(rules.flight)}` : '') + watch
+      + (f.x ? `<p class="a-p">${esc(f.x.s)}</p>${rvSrcP(f.x)}` : '') + (f.h ? `<p class="a-p">${esc(f.h.s)}</p>${rvSrcP(f.h)}` : '')
+      + (f.w.length ? `<div class="rvst"><p class="a-eyebrow grey">${esc(U.stand_eb)}</p><p class="a-small">${esc(U.flight_stand)}</p></div>` : '');
+  }
+  const RV_TABS = () => [['test', U.rv_tabs[0]], ['oral', U.rv_tabs[1]], ['flight', U.rv_tabs[2]]];
+  function rvInner(view) {
+    const tab = S.rv.tab;
+    const tabs = `<div class="a-seg rvtabs" role="tablist" aria-label="${esc(U.rv_h)}">${RV_TABS().map(([k, t]) => `<button type="button" role="tab" id="rv-tab-${k}" aria-controls="rv-${k}" aria-selected="${k === tab}" tabindex="${k === tab ? 0 : -1}" data-act="rvtab" data-v="${k}">${esc(t)}</button>`).join('')}</div>`;
+    const panel = (k, body) => `<div class="rvp" role="tabpanel" id="rv-${k}" aria-labelledby="rv-tab-${k}"${k === tab ? '' : ' hidden'}>${k === tab ? body() : ''}</div>`;
+    return `<p class="a-small">${esc(U.rv_intro)}</p><h3 class="a-h3 rvh">${esc(U.rv_mx_h)}</h3>${rvMx()}${rvPts()}`
+      + `<h3 class="a-h3 rvh">${esc(U.rv_each_h)}</h3>${tabs}${panel('test', () => rvTestP(view))}${panel('oral', () => rvOralP(view))}${panel('flight', rvFlightP)}`;
+  }
+  const rvBlock = view => `<div class="rv" id="rvl" data-view="${view}">${rvInner(view)}</div>`;
+  function rvPaint() {
+    const card = $('#rv-card', root);
+    if (!card || !RV) return;
+    const a = S.rv.card, ok = RV.t.q.k, fb = $('.fb', card);
+    paintOpts(card, a, a == null ? null : ok, null);
+    fb.hidden = a == null;
+    if (a != null) { fb.className = 'fb ' + (a === ok ? 'ok' : 'no'); $('.rvv', fb).textContent = a === ok ? 'Right.' : `Not quite. The answer is ${ABC[ok]}.`; }
+  }
+  function repaintRv() {
+    const box = $('#rvl', root);
+    if (!box) return;
+    box.innerHTML = rvInner(box.dataset.view);
+    paintBlocks(box); rvPaint();
+  }
+  /* A lesson without "Where this is tested" data: its ACS elements, named. */
+  function acsWhere() {
+    const cs = [];
+    (L.objs || []).forEach(o => (o[2] || []).forEach(c => { if (!cs.includes(c)) cs.push(c); }));
+    const task = L.task || [];
+    return `<p>This lesson covers these elements of ACS task <code>${esc(task[0] || '')}</code>, ${esc(task[1] || '')}.</p>`
+      + `<ul class="acsl">${cs.map(c => `<li><code>${esc(c)}</code> <span>${esc(acsTitle(c))}</span></li>`).join('')}</ul>`;
+  }
+
+  /* ---------- the phone page ---------- */
+  function stepBody(id) {
+    if (id === 'why') return `<h2 class="a-h2">Why it matters</h2>${L.why.map(([h, t]) => `<div class="card" style="margin:0 0 12px"><h3 class="a-h3">${esc(h)}</h3><p class="a-p">${rich(t)}</p></div>`).join('')}`;
+    if (id === 'objs') return `<h2 class="a-h2">By the end you can</h2>${L.objs.map(([v, rest], i) => `<div class="a-obj"><span class="on" aria-hidden="true">${i + 1}</span><span><b>${esc(v)}</b> ${esc(rest)}</span></div>`).join('')}`;
+    if (id === 'guess') return `<h2 class="a-h2">Guess first</h2><p class="a-small" style="margin:0 0 12px">Look at the picture at the top, then lock in your guess.</p>${guessHTML()}`;
+    const m = /^s(\d+)$/.exec(id);
+    if (m) {
+      const i = +m[1], s = L.segs[i];
+      return `<h2 class="a-h2">${esc(s.h)}</h2>${figHTML(s.fig, s.cap, figNum(i))}${s.p.map(t => `<p class="a-p">${rich(t)}</p>`).join('')}${s.table ? tableHTML(s.table) : ''}`
+        + calloutHTML(s) + (s.quick && QBY[s.quick] ? `<div style="margin-top:16px">${qHTML(QBY[s.quick], 'Quick check')}</div>` : '');
+    }
+    if (id === 'back') return `<h2 class="a-h2">Back to your guess</h2>${figHTML(L.back.fig, L.back.cap, 'F' + (nSegs() + 2))}<p class="a-p"><b>${esc(L.guess.ask)}</b></p><div data-backbox></div><p class="a-p" style="margin-top:12px">${rich(L.back.p)}</p>`;
+    if (id === 'trap') return `<p class="a-eyebrow">The trap</p><h2 class="a-h2">${esc(L.trap.h)}</h2><p class="a-p">${rich(L.trap.p)}</p>${figHTML(L.trap, '', 'F' + (nSegs() + 3))}${trapExtra()}`;
+    if (id === 'rv') return `<p class="a-eyebrow">${esc(U.rv_eyebrow)}</p><h2 class="a-h2">${esc(U.rv_h)}</h2>${rvBlock('phone')}`;
+    if (id === 'oral') return `<h2 class="a-h2">The examiner’s question</h2>${oralHTML()}`;
+    if (id === 'keys') return `<h2 class="a-h2">Key points</h2><ul class="a-kp">${L.keys.map(k => `<li>${rich(k)}</li>`).join('')}</ul><h3 class="a-h3" style="margin-top:22px">Go deeper</h3>${deeperHTML()}`;
+    return '';
+  }
+  function stepHTML() {
+    const i = S.step, [id, label] = STEPS[i], last = i === STEPS.length - 1;
+    const bars = `<div class="a-bars" aria-hidden="true">${STEPS.map((_, j) => `<i${j <= i ? ' class="on"' : ''}></i>`).join('')}</div>`;
+    const next = last ? `<button type="button" class="a-big green" data-act="tab" data-v="check">Check yourself${ic('chev')}</button>`
+      : `<button type="button" class="a-big green" data-act="astep" data-d="1">Next${ic('chev')}</button>`;
+    return `<div class="a-steps" id="a-steps" data-step="${esc(id)}">${bars}<p class="a-stepl">Step ${i + 1} of ${STEPS.length} · ${esc(label)}</p>${stepBody(id)}`
+      + `<div class="a-nav"><button type="button" class="a-big dark" data-act="astep" data-d="-1"${i === 0 ? ' disabled' : ''}>Back</button>${next}</div></div>`;
+  }
+  const qBars = () => L.qs.map(q => `<i${S.ans[q.id] != null ? ' class="on"' : ''}></i>`).join('');
+  function checkHTML() {
+    const qs = L.qs, n = qs.length;
+    let i = S.aq;
+    if (i == null) { i = qs.findIndex(q => S.ans[q.id] == null); if (i < 0) i = n; S.aq = i; }
+    i = Math.max(0, Math.min(i, n));
+    const bars = `<div class="a-bars" aria-hidden="true" data-qbars>${qBars()}</div>`;
+    if (i >= n) {
+      return bars + `<div class="a-done">${ic('ok')}<p class="a-h3" data-score>${esc(scoreText(qs))}</p></div><div class="a-nav"><button type="button" class="a-big dark" data-act="aq" data-i="0">Review</button>`
+        + `<button type="button" class="a-big green" data-act="tab" data-v="${CARDS.length ? 'cards' : 'lesson'}">${CARDS.length ? 'Flashcards' : 'The lesson'}</button></div>`;
+    }
+    const q = qs[i], done = S.ans[q.id] != null;
+    return bars + `<p class="a-stepl">Question ${i + 1} of ${n}</p>${qHTML(q)}<div class="a-nav"><button type="button" class="a-big dark" data-act="aq" data-i="${i - 1}"${i === 0 ? ' disabled' : ''}>Back</button>`
+      + `<button type="button" class="a-big green" data-act="aq" data-i="${i + 1}" data-need="${esc(q.id)}"${done ? '' : ' disabled'}>${i === n - 1 ? 'Finish' : 'Next question'}</button></div>`;
+  }
+  function cardsHTML() {
+    const n = CARDS.length, known = CARDS.filter(c => S.known[c.id]).length;
+    const bars = `<div class="a-bars" aria-hidden="true">${CARDS.map(c => `<i${S.known[c.id] ? ' class="on"' : ''}></i>`).join('')}</div>`;
+    if (!S.deck.length) {
+      return bars + `<div class="a-done">${ic('ok')}<p class="a-h3">${n === 1 ? 'You know the card here.' : `You know all ${n} cards here.`}</p></div><div class="a-nav"><button type="button" class="a-big dark" data-act="dreset">Start again</button><button type="button" class="a-big green" data-act="tab" data-v="check">Check yourself</button></div>`;
+    }
+    const c = CARDS.find(x => x.id === S.deck[0]);
+    return bars + `<p class="a-stepl">${known} of ${n} known · ${S.deck.length} to go</p><div class="card a-qc" data-card="${esc(c.id)}"><p class="a-eyebrow">Flashcard</p><p class="stem">${esc(c.front)}</p>`
+      + (S.flip ? `<div class="a-ans" tabindex="-1"><p class="al">Answer</p><p>${esc(c.back)}</p></div><div class="a-btn-row"><button type="button" class="a-big dark" data-act="dmark" data-v="n">Not yet</button><button type="button" class="a-big green" data-act="dmark" data-v="k">Got it</button></div>`
+        : `<div class="a-acts"><button type="button" class="a-pill" data-act="dflip">${ic('eye')}Show answer</button></div>`) + '</div>';
+  }
+  function phoneHTML() {
+    const tabs = [['lesson', 'Lesson'], ['check', 'Check yourself']];
+    if (CARDS.length) tabs.push(['cards', 'Flashcards']);
+    const tab = S.tab === 'cards' && !CARDS.length ? 'lesson' : S.tab;
+    const seg = `<div class="a-seg" role="tablist" aria-label="Lesson parts">${tabs.map(([v, t]) => `<button type="button" role="tab" id="tab-${v}" data-act="tab" data-v="${v}" aria-selected="${tab === v}" aria-controls="a-panel">${t}</button>`).join('')}</div>`;
+    const head = `<div class="a-stage">${figHTML(L.guess.fig, '', 'F1')}</div><div class="a-lhead"><p class="a-eyebrow grey">${esc(D.mod_title)}</p><h1 class="a-title">${esc(L.title)}</h1><p class="a-meta">${esc(L.mins)}-min lesson · ${L.qs.length} questions</p></div>`;
+    const body = tab === 'check' ? checkHTML() : tab === 'cards' ? cardsHTML() : stepHTML();
+    return `<div class="a-wrap">${head}${seg}<div class="a-body" id="a-panel" role="tabpanel" aria-labelledby="tab-${tab}">${body}</div></div>`;
+  }
+
+  /* ---------- the review sheet: every figure, labelled as review.lesson_text numbers them ---------- */
+  function sheetHTML() {
+    const it = [], n = nSegs();
+    const add = (lab, title, inner, cls) => { if (inner) it.push(`<div class="sh-it" data-sheet="${lab}"><p class="sh-l"><b>${lab}</b> ${esc(title)}</p><div class="${cls}">${inner}</div></div>`); };
+    add('F1', 'Guess first', figHTML(L.guess.fig, '', 'F1'), 'a-stage');
+    (L.segs || []).forEach((s, i) => add(figNum(i), s.h, figHTML(s.fig, s.cap, figNum(i)), 'a-body'));
+    add('F' + (n + 2), 'Back to your guess', figHTML(L.back.fig, L.back.cap, 'F' + (n + 2)), 'a-body');
+    add('F' + (n + 3), 'The trap', figHTML(L.trap, '', 'F' + (n + 3)), 'a-body');
+    if (RV) {
+      add('R1', U.rv_mx_h, `<div class="rv">${rvMx()}</div>`, 'a-body');
+      add('R2', U.test_fig_eb, `<div class="rv">${rvFig(testFig(), U.test_fig_cap, '', 'rv_test', 'R2')}</div>`, 'a-body');
+      add('R3', U.oral_fig_eb, `<div class="rv">${rvFig(sketchFig(), RV.o.k ? RV.o.k.s : '', '', 'sketch_' + RV.o.g, 'R3')}</div>`, 'a-body');
+      add('R4', U.flight_fig_eb, `<div class="rv">${rvFig(routeFig(), U.flight_fig_cap, '', 'route_' + RV.f.g, 'R4')}</div>`, 'a-body');
+    }
+    return `<div class="a-wrap sheet">${it.join('')}</div>`;
+  }
+
+  /* ---------- the website: a free lesson in full, or a member lesson's preview ---------- */
+  const sec = (id, inner) => `<section class="ls" id="p-${id}" aria-labelledby="h-${id}">${inner}</section>`;
+  const whySec = () => sec('why', `<h2 class="eyebrow" id="h-why">Why it matters</h2><div class="why2">${L.why.map(([h, t]) => `<div class="card"><h3>${esc(h)}</h3><p class="small">${rich(t)}</p></div>`).join('')}</div>`);
+  const objsSec = () => sec('objs', `<h2 class="eyebrow" id="h-objs">By the end you can</h2><ul class="objs">${L.objs.map(([v, rest, cs], i) => `<li><span class="on" aria-hidden="true">${i + 1}</span><span><b>${esc(v)}</b> ${esc(rest)}<span class="codes">${(cs || []).map(c => `<code title="${esc(acsTitle(c))}">${esc(c)}</code>`).join('')}</span></span></li>`).join('')}</ul>`);
+  const rvSec = view => sec('rv', `<h2 class="eyebrow" id="h-rv">Where this is tested</h2>${RV ? rvBlock(view) : acsWhere()}`);
+  function webHTML() {
+    const parts = [['why', 'Why it matters'], ['objs', 'By the end you can'], ['guess', 'Guess first']];
+    (L.segs || []).forEach((s, i) => parts.push(['s' + i, s.h]));
+    parts.push(['back', 'Back to your guess'], ['trap', 'The trap'], ['check', 'Check yourself'], RV ? ['rv', 'Where this is tested'] : ['oral', 'The examiner’s question'], ['deeper', 'Go deeper']);
+    if (CARDS.length) parts.push(['cards', 'Flashcards']);
+    parts.push(['keys', 'Key points']);
+    if ((L.cites || []).length) parts.push(['sources', 'Sources']);
+    let h = `<details class="contents"><summary>In this lesson</summary><ol class="olist">${parts.map(([id, t]) => `<li><a href="#p-${id}">${esc(t)}</a></li>`).join('')}</ol></details>`;
+    h += whySec() + objsSec();
+    h += sec('guess', `<h2 class="eyebrow" id="h-guess">Guess first</h2>${figHTML(L.guess.fig, L.guess.cap, 'F1')}<div style="height:14px"></div>${guessHTML()}`);
+    (L.segs || []).forEach((s, i) => {
+      h += sec('s' + i, `<div class="seghead"><span class="n" aria-hidden="true">${i + 1}</span><h2 id="h-s${i}">${esc(s.h)}</h2></div>${figHTML(s.fig, s.cap, figNum(i))}${s.p.map(t => `<p>${rich(t)}</p>`).join('')}${s.table ? tableHTML(s.table) : ''}${calloutHTML(s)}${s.quick && QBY[s.quick] ? qHTML(QBY[s.quick], 'Quick check') : ''}`);
+    });
+    h += sec('back', `<h2 class="eyebrow" id="h-back">Back to your guess</h2>${figHTML(L.back.fig, L.back.cap, 'F' + (nSegs() + 2))}<p class="stem" style="margin-top:16px">${esc(L.guess.ask)}</p><div data-backbox></div><p style="margin-top:14px">${rich(L.back.p)}</p>`);
+    h += sec('trap', `<p class="eyebrow">The trap</p><h2 id="h-trap">${esc(L.trap.h)}</h2><p>${rich(L.trap.p)}</p>${figHTML(L.trap, '', 'F' + (nSegs() + 3))}${trapExtra()}`);
+    const cq = checkOf(), ch = L.check || {};
+    h += sec('check', `<p class="eyebrow">Check yourself</p><h2 id="h-check">${esc(ch.h || `${NUMW[cq.length] || cq.length} questions, FAA style`)}</h2>${ch.p ? `<p class="small">${esc(ch.p)}</p>` : ''}${cq.map((q, i) => qHTML(q, `Question ${i + 1} of ${cq.length}`)).join('')}<p class="score" data-score aria-live="polite"></p>`);
+    h += RV ? rvSec('web') : sec('oral', `<h2 class="eyebrow" id="h-oral">The examiner’s question</h2>${oralHTML()}`);
+    h += sec('deeper', `<h2 class="eyebrow" id="h-deeper">Go deeper</h2>${deeperHTML()}`);
+    if (CARDS.length) h += sec('cards', `<h2 class="eyebrow" id="h-cards">Flashcards</h2><div data-deck>${deckWeb()}</div>`);
+    h += sec('keys', `<h2 class="eyebrow" id="h-keys">Key points</h2><ul class="keys">${L.keys.map(k => `<li>${rich(k)}</li>`).join('')}</ul>`);
+    if ((L.cites || []).length) h += sec('sources', `<h2 class="eyebrow" id="h-sources">Sources</h2><ol class="srclist">${L.cites.map(c => `<li>${c.link ? `<a href="${esc(c.link)}" target="_blank" rel="noopener">${esc(c.cite)}</a>` : esc(c.cite)}</li>`).join('')}</ol>`);
+    return h;
+  }
+  function deckWeb() {
+    const n = CARDS.length, known = CARDS.filter(c => S.known[c.id]).length;
+    const top = `<div class="pbar"><span>${known} of ${n} known</span>${known ? '<button type="button" class="btn small ghost" data-act="dreset">Start the cards again</button>' : ''}</div>`;
+    if (!S.deck.length) return top + `<div class="fcard"><p class="ff">${n === 1 ? 'You know the card here.' : `You know all ${n} cards here.`}</p><p style="margin:0">Its questions are in Check yourself, above.</p></div>`;
+    const c = CARDS.find(x => x.id === S.deck[0]);
+    return top + `<div class="fcard" data-card="${esc(c.id)}"><p class="flab">${S.deck.length} ${plural(S.deck.length, 'card')} to go</p><p class="ff">${esc(c.front)}</p>${S.flip ? `<p class="fbk">${esc(c.back)}</p>` : ''}`
+      + `<div class="prow">${S.flip ? '<button type="button" class="btn" data-act="dmark" data-v="n">Not yet</button><button type="button" class="btn primary" data-act="dmark" data-v="k">Got it</button>' : '<button type="button" class="btn primary" data-act="dflip">Show the answer</button>'}</div></div>`;
+  }
+  const previewHTML = () => whySec() + objsSec() + rvSec('preview');
+
+  /* ---------- painting ---------- */
+  function paintBlocks(r) {
+    $$('.q[data-q]', r).forEach(paintHost);
+    $$('[data-oralbox]', r).forEach(paintOral);
+    $$('[data-backbox]', r).forEach(b => { b.innerHTML = backHTML(); });
+    $$('[data-score]', r).forEach(p => { p.textContent = scoreText(MODE === 'web' ? checkOf() : L.qs); });
+    $$('[data-need]', r).forEach(b => { b.disabled = S.ans[b.dataset.need] == null; });
+    $$('[data-qbars]', r).forEach(b => { b.innerHTML = qBars(); });
+  }
+  const refresh = () => { paintBlocks(root); rvPaint(); };
+  function render() {
+    root.innerHTML = MODE === 'phone' ? phoneHTML() : MODE === 'web' ? webHTML() : MODE === 'preview' ? previewHTML() : sheetHTML();
+    refresh();
+  }
+  function repaintDeck() {
+    if (MODE === 'web') { const d = $('[data-deck]', root); if (d) d.innerHTML = deckWeb(); } else render();
+  }
+  const focusEl = el => { if (!el) return; if (!el.matches('button, a, [tabindex]')) el.setAttribute('tabindex', '-1'); try { el.focus({ preventScroll: true }); } catch (e) { /* focus is a nicety */ } };
+  const topOf = el => el.getBoundingClientRect().top + window.scrollY;
+  function goStep(n) {
+    if (!Number.isInteger(n) || n < 0 || n >= STEPS.length || n === S.step) return;   // FDSchool.go("x") is NaN: ignored
+    S.step = n; S.tab = 'lesson'; keepStep(); render();
+    const st = $('#a-steps', root);
+    window.scrollTo(0, STEPS[n][0] === 'guess' || n === 0 || !st ? 0 : Math.max(0, topOf(st) - 8));
+    focusEl(st && $('h2', st));
+    post('step');
+  }
+  function goTab(v) {
+    if (MODE !== 'phone') { const el = document.getElementById('p-' + v); if (el) el.scrollIntoView(); return; }
+    if (!['lesson', 'check', 'cards'].includes(v)) return;
+    S.tab = v; if (v === 'check') S.aq = null; render();
+    const sg = $('.a-seg', root); if (sg) window.scrollTo(0, Math.max(0, topOf(sg) - 8));
+    focusEl($(`.a-seg [data-v="${v}"]`, root));
+  }
+
+  /* ---------- actions: one delegated handler ---------- */
+  const ACT = {
+    pick: t => {
+      const k = t.dataset.q, i = +t.dataset.i;
+      if (k[0] === 'f') { if (S.find != null) return; S.find = i; refresh(); focusEl($(`.q[data-q="${CSS.escape(k)}"] .fb`, root)); return; }
+      S.sel[k] = i; paintHost(t.closest('.q'));
+    },
+    lock: t => {
+      const k = t.dataset.q, id = k.slice(2), sel = S.sel[k], q = QBY[id];
+      if (sel == null || !q || S.ans[id] != null) return;
+      S.ans[id] = sel; S.conf[id] = t.dataset.c;
+      post('check-answer', { q: id, correct: sel === q.ok, pick: sel, conf: t.dataset.c === 'guess' ? 'guess' : 'sure' });
+      if (!S.done && L.qs.every(x => S.ans[x.id] != null)) { S.done = true; post('lesson-done'); }
+      refresh(); focusEl($(`.q[data-q="${CSS.escape(k)}"] .fb`, root));
+    },
+    guess: () => { const sel = S.sel['g:' + KEY]; if (sel == null) return; S.guess = sel; refresh(); focusEl($('[data-gnote]', root)); },
+    oral: () => { S.oral = !S.oral; refresh(); },
+    foll: () => { S.foll = !S.foll; refresh(); },
+    grade: t => { S.grade = t.dataset.g; refresh(); },
+    astep: t => goStep(S.step + (+t.dataset.d)),
+    tab: t => goTab(t.dataset.v),
+    aq: t => { S.aq = +t.dataset.i; render(); focusEl($('#a-panel .stem, #a-panel .a-done', root)); },
+    dflip: () => { S.flip = true; repaintDeck(); focusEl($('.a-ans, .fbk', root)); },
+    dmark: t => {
+      if (!S.deck.length) return;
+      const id = S.deck.shift(); S.flip = false;
+      if (t.dataset.v === 'k') S.known[id] = true; else S.deck.splice(Math.min(3, S.deck.length), 0, id);
+      repaintDeck(); focusEl($('[data-act="dflip"], .a-done', root));
+    },
+    dreset: () => { S.known = {}; S.deck = CARDS.map(c => c.id); S.flip = false; repaintDeck(); focusEl($('[data-act="dflip"]', root)); },
+    rvtab: t => { S.rv.tab = t.dataset.v; repaintRv(); focusEl($(`#rv-tab-${t.dataset.v}`, root)); },
+    rvcard: t => { if (S.rv.card != null) return; S.rv.card = +t.dataset.j; rvPaint(); focusEl($('#rv-card .fb', root)); },
+    rvshow: t => { const i = t.dataset.i; S.rv.open[i] = !S.rv.open[i]; repaintRv(); focusEl($(`[data-act="rvshow"][data-i="${i}"]`, root)); }
+  };
+  root.addEventListener('click', e => {
+    const t = e.target.closest('[data-act]');
+    if (!t || t.disabled || !root.contains(t)) return;
+    const f = ACT[t.dataset.act];
+    if (!f) return;
+    if (t.tagName === 'A') e.preventDefault();
+    f(t, e);
+  });
+
+  /* ---------- start ---------- */
+  setReader(MODE === 'sheet' ? { theme: 'light' } : { size: HP.size, font: HP.font, theme: HP.theme, spacing: HP.spacing });
+  if (MODE === 'phone') {
+    const want = HP.step != null ? parseInt(HP.step, 10) : keptStep();
+    if (want != null && want >= 0 && want < STEPS.length) S.step = want;
+  }
+  render();
+  window.FDSchool = Object.freeze({
+    version: 1, lesson: KEY, mode: MODE,
+    setReader: setReader,
+    reader: () => Object.assign({}, READER),
+    steps: () => STEPS.map(s => s[0]),
+    go: n => { if (MODE === 'phone') goStep(Math.round(Number(n))); },
+    tab: v => goTab(v)
+  });
+  if (MODE === 'phone') post('lesson-open');
+})();
+</script>
+</body>
+</html>
