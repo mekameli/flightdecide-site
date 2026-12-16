@@ -92,7 +92,7 @@
 
     var sub = document.createElement('span');
     sub.className = 'fd-sale-sub';
-    sub.textContent = 'More than 60 pilot lessons in the app. Any 3 are free.';
+    sub.textContent = 'New pilot lessons in the app every week. Any 3 are free.';
 
     msg.appendChild(pct);
     msg.appendChild(sub);

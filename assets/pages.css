@@ -2217,4 +2217,7 @@ footer.site-footer .footer-copy { margin: 0; line-height: 1.7; }
 @media (prefers-reduced-motion: reduce) {
   .prose a.news-card-link { transition: none; }
 }
+/* The Learn-tab ad under every story: its screen is a link to the App Store
+   too. Full width so the screen keeps the band's own size rules. */
+.prose .app-promo-shot-link { display: flex; justify-content: center; width: 100%; text-decoration: none; }
 /* news:end */
