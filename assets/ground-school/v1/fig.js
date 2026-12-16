@@ -987,6 +987,1079 @@ FIG.eg_air = f => {
   return { vb: [360, 192], body: b, alt: 'Two airports side by side on a chart. On the left, a dashed magenta line marks Class E that starts at the surface. On the right, a magenta shaded band marks Class E that starts at 700 feet above the ground, with Class G below it.' };
 };
 }
+/* ---- content/school/_fig/ei_eng.js ---- */
+{
+/* FIG.ei_eng: the engine, ignition and propeller (lesson engine-ignition-and-propeller), built up one part at a time.
+   Colours: cyan the fresh air and fuel-air mixture, amber heat, burning and the warning, green the normal range, red a
+   red line, acc and sblue the two magnetos' wires, the rest ink. Modes: 'ask' (the run-up: BOTH, then R, then L, and
+   the rpm never drops), 'solved' (a small drop on each magneto is normal, no drop at all is not), 'strokes' (the four
+   strokes of one cylinder), 'mags' (two magnetos, each firing one of the two plugs in every cylinder, and the ignition
+   switch's five positions), 'blade' (the blade at 2,500 rpm: 129, 259 and 389 knots on PHAK Figure 7-7's circles 20, 40 and 60 inches across;
+   with from: 'hub' the points are labelled by their distance from the hub, 10, 20 and 30 inches; the angle smaller
+   toward the tip), 'pitch' (fixed-pitch against constant-speed: the controls and the gauge that shows power),
+   'cool' (air in behind the propeller, baffles over the finned cylinders, hot air out low at the back, the cylinder
+   head temperature gauge). The trap passes the lesson's trap object, which has rows: with no mode it draws 'trap' (the
+   master switch OFF and a magneto still sparking, then the ignition switch OFF with a broken ground wire). */
+FIG.ei_eng = f => {
+  f = f || {};
+  const mode = f.mode || (f.rows ? 'trap' : 'ask');
+  let b = '';
+  const rad = d => d * Math.PI / 180;
+  const card = (x, y, w, h, cls) => R(x, y, w, h, cls || 'k-card s-line', 10, ' stroke-width="1.2"');
+  /* A gauge: dial centred (cx, cy), radius r, its needle at deg (0 = straight up, clockwise positive). */
+  const pol = (cx, cy, r, deg) => [cx + r * Math.sin(rad(deg)), cy - r * Math.cos(rad(deg))];
+  const arcD = (cx, cy, r, d1, d2) => {
+    const [x1, y1] = pol(cx, cy, r, d1), [x2, y2] = pol(cx, cy, r, d2);
+    return `M${f1(x1)} ${f1(y1)} A${r} ${r} 0 ${Math.abs(d2 - d1) > 180 ? 1 : 0} 1 ${f1(x2)} ${f1(y2)}`;
+  };
+  const dial = (cx, cy, r, deg, label, o) => {
+    o = o || {};
+    let g = Ci(cx, cy, r, 'k-card s-ink', ' stroke-width="1.8"');
+    g += P(arcD(cx, cy, r - 6, o.g1 == null ? -40 : o.g1, o.g2 == null ? 70 : o.g2), 'k-none s-green', ' fill="none" stroke-width="5"');
+    if (o.red != null) { const [a, c] = pol(cx, cy, r - 2, o.red), [d, e] = pol(cx, cy, r - 12, o.red); g += L(a, c, d, e, 's-red', 3); }
+    if (o.ghost != null) { const [gx, gy] = pol(cx, cy, r - 10, o.ghost); g += L(cx, cy, gx, gy, 's-muted', 2, ' stroke-dasharray="3 3"'); }
+    if (o.drop) g += P(arcD(cx, cy, r - 16, deg, o.ghost), 'k-none s-amber', ' fill="none" stroke-width="3"');
+    const [nx, ny] = pol(cx, cy, r - 10, deg);
+    g += L(cx, cy, nx, ny, 's-ink', 2.6, ' stroke-linecap="round"') + Ci(cx, cy, 3.5, 'k-ink');
+    if (label) g += T(cx, cy + r * .55, label, 'am z14 w7 mono k-muted');
+    return g;
+  };
+  /* A small blade section, leading edge to the right, its chord raised deg. */
+  const section = (cx, cy, len, deg) => {
+    const a = -rad(deg), c = Math.cos(a), s = Math.sin(a);
+    const p = (u, v) => [cx + len * (u * c - v * s), cy + len * (u * s + v * c)].map(f1).join(' ');
+    return P(`M${p(.5, 0)} C${p(.5, -.09)} ${p(.3, -.13)} ${p(.1, -.12)} C${p(-.15, -.1)} ${p(-.4, -.04)} ${p(-.5, 0)}`
+      + ` C${p(-.35, .03)} ${p(0, .05)} ${p(.2, .05)} C${p(.4, .05)} ${p(.5, .04)} ${p(.5, 0)} Z`, 'k-card s-ink', ' stroke-width="1.6"');
+  };
+
+  if (mode === 'ask' || mode === 'solved') {
+    const solved = mode === 'solved', top = 26, cy = 92;
+    [['BOTH', 66], ['R', 180], ['L', 294]].forEach(([n, x], i) => {
+      b += R(x - 30, top - 18, 60, 24, i ? 'k-card s-acc' : 'k-acc', 6, ' stroke-width="1.4"');
+      b += T(x, top - 1, n, `am z15 w8 mono ${i ? 'k-acc' : 'k-on'}`);
+      b += dial(x, cy, 44, solved && i ? 14 : 30, 'RPM', solved && i ? { ghost: 30, drop: 1 } : {});
+      if (i) b += arrow(x - 92, cy, x - 52, cy, 'muted', 2, 8);
+    });
+    if (!solved) {
+      b += T(180, 162, 'The rpm is the same on each magneto', 'am z14 w7');
+      b += R(84, 174, 192, 40, 'k-amberlo s-amber', 10, ' stroke-width="1.6"') + T(180, 200, 'Ready to fly?', 'am z15 w8');
+      return { vb: [360, 222], body: b, alt: 'The magneto check on the run-up. The ignition switch goes from BOTH to R, then from BOTH to L. The tachometer needle stays in the same place on each, so the rpm never drops. A box asks whether the airplane is ready to fly.' };
+    }
+    b += T(230, 162, 'A small drop on each magneto', 'am z14 w7 k-amber');
+    b += R(8, 176, 344, 30, 'k-greenlo s-green', 8, ' stroke-width="1.4"') + T(180, 196, 'Small drop within the limit: normal', 'am z14 w8');
+    b += R(8, 214, 344, 30, 'k-amberlo s-amber', 8, ' stroke-width="1.4"') + T(180, 234, 'No drop, or too big a drop: do not fly', 'am z14 w8');
+    return { vb: [360, 252], body: b, alt: 'A healthy magneto check. On BOTH the tachometer shows the run-up rpm. On R and then on L the needle drops a little below that mark. A small drop within the AFM or POH limit is normal. No drop at all, or too big a drop, means the airplane should not fly.' };
+  }
+
+  if (mode === 'strokes') {
+    const S = [['1. Intake', 1, ['Piston down', 'Mixture in']], ['2. Compression', 0, ['Piston up', 'Valves shut']],
+      ['3. Power', 1, ['Spark fires', 'Pushed down']], ['4. Exhaust', 0, ['Piston up', 'Gases out']]];
+    S.forEach(([name, down, lines], i) => {
+      const x = 6 + (i % 2) * 178, y = 6 + Math.floor(i / 2) * 170, cx = x + 36, top = y + 44, pis = down ? y + 104 : y + 64;
+      b += card(x, y, 170, 162, i === 2 ? 'k-card s-amber' : 'k-card s-line');
+      b += T(x + 12, y + 24, name, 'z15 w8' + (i === 2 ? ' k-amber' : ''));
+      if (i === 2) b += R(x + 14, top, 44, pis - top, 'k-amberlo');
+      if (i === 0 || i === 1) b += R(x + 14, top, 44, pis - top, 'k-cyanlo');
+      b += L(x + 12, top - 4, x + 12, y + 132, 's-ink', 2) + L(x + 60, top - 4, x + 60, y + 132, 's-ink', 2) + L(x + 8, top - 4, x + 64, top - 4, 's-ink', 3);
+      const valve = (vx, open) => L(vx, top - 16, vx, top - 4 + (open ? 6 : 0), 's-ink', 2) + L(vx - 7, top - 4 + (open ? 6 : 0), vx + 7, top - 4 + (open ? 6 : 0), 's-ink', 3);
+      b += valve(x + 24, i === 0) + valve(x + 48, i === 3);
+      b += R(cx - 3, top - 20, 6, 14, 'k-ink');
+      if (i === 2) for (let k = 0; k < 6; k++) { const [a, c] = pol(cx, top + 6, 4, k * 60), [d, e] = pol(cx, top + 6, 11, k * 60); b += L(a, c, d, e, 's-amber', 2); }
+      if (i === 0) b += arrow(x + 4, y + 30, x + 20, top - 10, 'cyan', 2, 7);
+      if (i === 3) b += arrow(x + 52, top - 10, x + 68, y + 30, 'muted', 2, 7);
+      b += R(x + 14, pis, 44, 16, 'k-ink', 3);
+      b += L(cx, pis + 16, cx + (down ? 7 : -7), y + 146, 's-ink', 3) + Ci(cx, y + 146, 8, 'k-none s-ink', ' stroke-width="2"');
+      b += down ? arrow(x + 72, y + 66, x + 72, y + 120, 'ink', 2, 8) : arrow(x + 72, y + 120, x + 72, y + 66, 'ink', 2, 8);
+      lines.forEach((t, k) => { b += T(x + 82, y + 84 + k * 22, t, 'z14' + (i === 2 && !k ? ' k-amber' : '')); });
+    });
+    return { vb: [360, 346], body: b, alt: 'One cylinder through its four strokes. Intake: the piston moves down, the intake valve opens and the fuel-air mixture comes in. Compression: both valves shut and the piston moves up. Power: the spark plug fires, and the burning mixture pushes the piston down. Exhaust: the exhaust valve opens and the piston moves up, pushing the burned gases out.' };
+  }
+
+  if (mode === 'mags') {
+    const xs = [116, 160, 204, 248];
+    xs.forEach(x => {
+      b += R(x - 18, 34, 36, 80, 'k-card s-ink', 6, ' stroke-width="1.6"');
+      b += Ci(x, 48, 5, 'k-acc') + Ci(x, 100, 5, 'k-sblue');
+      b += L(x, 18, x, 43, 's-acc', 2) + L(x, 105, x, 124, 's-sblue', 2);
+    });
+    b += P('M70 140 V18 H248', 'k-none s-acc', ' fill="none" stroke-width="2"') + P('M290 140 V124 H116', 'k-none s-sblue', ' fill="none" stroke-width="2"');
+    b += R(10, 140, 120, 32, 'k-card s-acc', 8, ' stroke-width="1.6"') + T(70, 161, 'One magneto', 'am z14 w8');
+    b += R(230, 140, 120, 32, 'k-card s-sblue', 8, ' stroke-width="1.6"') + T(290, 161, 'Other magneto', 'am z14 w8');
+    b += T(182, 74, 'Four cylinders', 'am z14 k-muted halo');
+    b += T(180, 196, 'Each magneto fires one plug per cylinder', 'am z14 w7');
+    ['OFF', 'R', 'L', 'BOTH', 'START'].forEach((n, i) => {
+      const x = 14 + i * 67, on = n === 'BOTH';
+      b += R(x, 210, 61, 28, on ? 'k-acc' : 'k-card s-line', 6, ' stroke-width="1.2"') + T(x + 30.5, 229, n, `am z14 w8 mono${on ? ' k-on' : ''}`);
+    });
+    b += T(180, 260, 'The ignition switch, five positions', 'am z14 k-muted');
+    return { vb: [360, 270], body: b, alt: 'Dual ignition on a four-cylinder engine. Every cylinder has two spark plugs. One magneto is wired to one plug in every cylinder, and the other magneto to the other plug, each by its own wires. Below, the ignition switch has five positions: OFF, R, L, BOTH and START, with BOTH selected.' };
+  }
+
+  if (mode === 'blade') {
+    const X = inch => 44 + inch * 280 / 60, hub = f.from === 'hub';
+    b += P(`M44 70 L${X(10)} 60 C${X(30)} 58 ${X(52)} 62 ${X(60) + 10} 72 C${X(52)} 82 ${X(30)} 86 ${X(10)} 84 L44 82 Z`, 'k-card s-ink', ' stroke-width="1.8"');
+    b += Ci(44, 76, 16, 'k-ink');
+    [[20, 129, 32], [40, 259, 20], [60, 389, 10]].forEach(([inch, kt, deg]) => {
+      const x = X(inch);
+      b += L(x, 52, x, 92, 's-muted', 1.4, ' stroke-dasharray="3 3"');
+      b += T(x, 44, `${hub ? inch / 2 : inch} in`, 'am z14 w7 mono k-muted');
+      b += T(x, 114, `${kt} kt`, 'am z15 w8 mono' + (inch === 60 ? ' k-amber' : ''));
+      b += section(x, 158, 60, deg);
+    });
+    b += T(14, 22, 'One blade at 2,500 rpm', 'z14 w8');
+    b += T(180, 200, 'Each section seen end on: the angle shrinks', 'am z14 k-muted');
+    b += T(180, 218, 'toward the tip, where the blade is fastest', 'am z14 k-muted');
+    return { vb: [360, 228], body: b, alt: (hub ? 'One propeller blade turning at 2,500 rpm. The point 10 inches from the hub moves at 129 knots, the point 20 inches out at 259 knots and the point 30 inches out at 389 knots.' : 'One propeller blade turning at 2,500 rpm. The point 20 inches from the hub moves at 129 knots, the point 40 inches out at 259 knots and the point 60 inches out at 389 knots.') + ' Below each point the blade section is seen end on, and its angle is largest near the hub and smallest near the tip.' };
+  }
+
+  if (mode === 'pitch') {
+    b += card(6, 6, 170, 232) + card(184, 6, 170, 232, 'k-card s-acc');
+    b += T(91, 30, 'Fixed-pitch', 'am z15 w8') + T(269, 30, 'Constant-speed', 'am z15 w8 k-acc');
+    b += dial(91, 96, 44, 40, 'RPM');
+    b += dial(230, 94, 34, 20, 'MP') + dial(310, 94, 34, 30, 'RPM');
+    b += T(91, 164, 'Power shows on', 'am z14 k-muted') + T(91, 182, 'the tachometer', 'am z14 w8');
+    b += T(269, 152, 'Power shows on', 'am z14 k-muted') + T(269, 170, 'manifold pressure', 'am z14 w8');
+    b += L(18, 196, 164, 196, 's-line', 1) + L(196, 196, 342, 196, 's-line', 1);
+    b += T(91, 220, 'Throttle sets rpm', 'am z14');
+    b += T(196, 214, 'Throttle: power', 'z14') + T(196, 232, 'Propeller: rpm', 'z14');
+    return { vb: [360, 244], body: b, alt: 'Two propellers compared. With a fixed-pitch propeller the throttle sets the rpm, and the tachometer shows the power. With a constant-speed propeller the throttle sets the power, shown on the manifold pressure gauge, and the propeller control sets the rpm, shown on the tachometer.' };
+  }
+
+  if (mode === 'cool') {
+    b += P('M300 54 H96 C80 54 70 64 70 80 V140 C70 156 80 164 96 164 H300 Z', 'k-card');
+    b += P('M286 54 H96 C80 54 70 64 70 80 V136', 'k-none s-ink', ' fill="none" stroke-width="1.8"') + P('M110 164 H300 V54', 'k-none s-ink', ' fill="none" stroke-width="1.8"');
+    b += P('M300 54 L336 98 L300 142', 'k-card s-ink', ' stroke-width="1.8"');
+    [[120, 170], [196, 246]].forEach(([x1, x2]) => {
+      b += R(x1, 88, x2 - x1, 46, 'k-card s-ink', 4, ' stroke-width="1.6"');
+      for (let x = x1 + 7; x < x2; x += 7) b += L(x, 88, x, 134, 's-ink', 1);
+    });
+    b += L(110, 78, 262, 78, 's-ink', 3) + T(186, 72, 'Baffle', 'am z14 w7');
+    b += arrow(352, 36, 296, 62, 'cyan', 2.4, 9);
+    b += P('M286 66 C260 70 262 82 250 96', 'k-none s-cyan', ' fill="none" stroke-width="2.2"') + head(250, 96, 120, 'k-cyan', 8);
+    b += arrow(183, 140, 150, 156, 'amber', 2.2, 8) + arrow(96, 156, 34, 190, 'amber', 2.6, 10);
+    b += T(352, 24, 'Air in behind the propeller', 'ae z14 w7 k-cyan');
+    b += T(183, 154, 'Fins', 'am z14 w7 halo');
+    b += T(14, 212, 'Hot air out, low at the back', 'z14 w7 k-amber');
+    b += dial(306, 206, 30, 40, 'CHT', { g1: -60, g2: 40, red: 70 });
+    b += T(306, 254, 'Red line', 'am z14 w7 k-red');
+    return { vb: [360, 262], body: b, alt: 'A side view of an air-cooled engine under its cowling. Outside air comes in through an inlet behind the propeller. A baffle routes it over the fins of the cylinders, where it takes up the heat. The hot air leaves through an opening in the lower, aft part of the cowling. A cylinder head temperature gauge shows a green arc and a red line at the maximum allowed.' };
+  }
+
+  if (mode === 'trap') {
+    const rows = (f.rows || []).slice(0, 2);
+    const mag = (x, y) => R(x, y, 64, 30, 'k-card s-acc', 6, ' stroke-width="1.6"') + T(x + 32, y + 20, 'Magneto', 'am z14 w7');
+    const spark = (x, y) => { let g = ''; for (let k = 0; k < 6; k++) { const [a, c] = pol(x, y, 4, k * 60), [d, e] = pol(x, y, 11, k * 60); g += L(a, c, d, e, 's-amber', 2); } return g; };
+    const draw = [
+      (x, y) => R(x + 8, y, 72, 26, 'k-card s-line', 6, ' stroke-width="1.2"') + T(x + 44, y + 18, 'MASTER', 'am z14 w8 mono')
+        + T(x + 44, y + 44, 'OFF', 'am z14 w8 mono k-muted') + mag(x + 92, y + 6) + L(x + 124, y + 36, x + 124, y + 62, 's-acc', 2) + spark(x + 124, y + 72),
+      (x, y) => mag(x + 8, y + 6) + L(x + 72, y + 21, x + 96, y + 21, 's-acc', 2) + L(x + 104, y + 21, x + 120, y + 21, 's-acc', 2)
+        + L(x + 98, y + 13, x + 102, y + 29, 's-amber', 2) + R(x + 120, y + 8, 40, 26, 'k-card s-line', 6, ' stroke-width="1.2"')
+        + T(x + 140, y + 26, 'OFF', 'am z14 w8 mono') + T(x + 100, y + 52, 'Wire broken', 'am z14 k-amber') + spark(x + 40, y + 74)
+    ];
+    const lines = rows.map(r => wrapT(r[1], 146, 14, false));
+    const hh = 140 + Math.max(0, ...lines.map(l => l.length)) * 18;
+    rows.forEach((r, i) => {
+      const x = 6 + i * 178;
+      b += card(x, 6, 170, hh, i ? 'k-card s-amber' : 'k-card s-line');
+      wrapT(r[0], 146, 15, true).slice(0, 2).forEach((ln, k) => { b += T(x + 12, 28 + k * 18, ln, 'z15 w8'); });
+      b += draw[i](x + 4, 56);
+      lines[i].forEach((ln, k) => { b += T(x + 12, 160 + k * 18, ln, 'z14'); });
+    });
+    return { vb: [360, hh + 12], body: b, alt: rows.map(r => `${r[0]}: ${r[1]}`).join('. ') + '.' };
+  }
+
+  return { vb: [360, 40], body: T(180, 26, '', 'am z14'), alt: '' };
+};
+}
+/* ---- content/school/_fig/fb_books.js ---- */
+{
+/* FIG.fb_books: the FAA's free books and how to find things in them (lesson start-the-faas-free-books-and-how-to-find).
+   Modes: 'ask' (where is the preflight rule written: three books, each with a question mark), 'solved' (the same, 14 CFR
+   part 91 lit with section 91.103), 'shelf' (the rules, the AIM, the handbooks and the ACs, each with what it is),
+   'cfr' (Title 14, then Chapter I, then a part, then a section), 'aim' (AIM 4-1-9 sends you to the Chart Supplement for
+   the CTAF), 'charts' (a sectional: the next edition date on the cover, every 56 days, 0901Z, then NOTAMs), 'trap'
+   (what you read it in beside what it is). The trap passes the lesson's trap object, which has rows: with no mode it
+   draws 'trap'. */
+FIG.fb_books = f => {
+  f = f || {};
+  const mode = f.mode || (f.rows ? 'trap' : 'ask');
+  let b = '';
+  const book = (x, y, w, h, t1, t2, cls) => R(x, y, w, h, cls || 'k-card s-line', 8, ' stroke-width="1.4"')
+    + R(x, y, 10, h, 'k-acc', 3)
+    + T(x + 5 + w / 2, y + 26, t1, 'am z16 w8') + (t2 ? T(x + 5 + w / 2, y + 46, t2, 'am z14 k-muted') : '');
+  const gap = (x, y, len) => arrow(x, y, x + (len || 14), y, 'muted', 1.8, 7);
+  const down = (x, y) => arrow(x, y, x, y + 12, 'muted', 1.8, 7);
+
+  if (mode === 'ask' || mode === 'solved') {
+    const solved = mode === 'solved';
+    b += T(180, 20, 'Before each flight, learn all', 'am z14 w8') + T(180, 38, 'available information. Whose rule?', 'am z14 w8');
+    const books = [['AIM', 'procedures'], ['14 CFR', 'part 91'], ['PHAK', 'handbook']];
+    books.forEach(([t1, t2], i) => {
+      const x = 10 + i * 116, hit = solved && i === 1;
+      b += book(x, 54, 104, 112, t1, t2, hit ? 'k-greenlo s-green' : 'k-card s-line');
+      if (!solved) b += T(x + 57, 146, '?', 'am z28 w8 k-amber');
+      else if (hit) b += T(x + 57, 140, '§ 91.103', 'am z15 w8 mono k-green');
+    });
+    if (solved) b += T(180, 192, 'The rule is in the regulations', 'am z14 w8 k-green');
+    return solved
+      ? { vb: [360, 204], body: b, alt: 'Three books: the AIM, 14 CFR part 91 and the Pilot’s Handbook of Aeronautical Knowledge. 14 CFR part 91 is lit, with section 91.103, Preflight action. The rule is in the regulations.' }
+      : { vb: [360, 176], body: b, alt: 'A question: before each flight you must learn all available information, so whose rule is it? Three books, each with a question mark: the AIM, 14 CFR part 91 and the Pilot’s Handbook of Aeronautical Knowledge.' };
+  }
+
+  if (mode === 'shelf') {
+    const rows = [['14 CFR', 'The rules you must follow', 'green'], ['AIM', 'Flight information and ATC procedures', 'cyan'],
+      ['Handbooks', 'Knowledge and skills, by topic', 'acc'], ['ACs', 'Information only, not rules', 'amber']];
+    rows.forEach(([n, what, c], i) => {
+      const y = 10 + i * 46;
+      b += R(6, y, 348, 38, 'k-card s-line', 8, ' stroke-width="1.2"') + R(6, y, 8, 38, `k-${c}`, 3);
+      b += T(24, y + 25, n, 'z15 w8') + T(348, y + 25, what, 'ae z14');
+    });
+    return { vb: [360, 196], body: b, alt: 'Four kinds of FAA publication. 14 CFR: the rules you must follow. The AIM: flight information and ATC procedures. The handbooks: knowledge and skills, by topic. Advisory circulars: information only, not rules.' };
+  }
+
+  if (mode === 'cfr') {
+    const steps = [['Title 14', 'Aeronautics and Space'], ['Chapter I', 'The FAA'],
+      ['Part 91', 'General flight rules'], ['§ 91.103', 'Preflight action']];
+    steps.forEach(([n, what], i) => {
+      const y = 8 + i * 50, x = 6 + i * 14, last = i === 3;
+      b += R(x, y, 354 - x, 36, last ? 'k-greenlo s-green' : 'k-card s-line', 8, ' stroke-width="1.4"');
+      b += T(x + 12, y + 24, n, `z15 w8 mono${last ? ' k-green' : ''}`) + T(348, y + 24, what, 'ae z14');
+      if (i < 3) b += down(x + 30, y + 37);
+    });
+    return { vb: [360, 204], body: b, alt: 'Finding a rule, one level at a time. Title 14, Aeronautics and Space. Chapter I, the Federal Aviation Administration. Part 91, general flight rules, VFR and IFR. Section 91.103, Preflight action.' };
+  }
+
+  if (mode === 'aim') {
+    b += book(6, 10, 150, 130, 'AIM 4-1-9', 'how to do it');
+    b += T(86, 92, 'Self-announce', 'am z14') + T(86, 110, 'on the CTAF', 'am z14');
+    b += gap(162, 75, 30);
+    b += book(204, 10, 150, 130, 'Chart', 'Supplement');
+    b += T(284, 92, 'Which frequency', 'am z14') + T(284, 110, 'at this airport', 'am z14');
+    b += T(180, 170, 'The AIM tells you how.', 'am z14 w7') + T(180, 190, 'The Chart Supplement tells you what.', 'am z14 w7 k-green');
+    return { vb: [360, 202], body: b, alt: 'Two books with an arrow between them. AIM paragraph 4-1-9 tells you how: self-announce on the CTAF. The Chart Supplement tells you which frequency to use at this airport.' };
+  }
+
+  if (mode === 'charts') {
+    b += R(8, 8, 130, 170, 'k-card s-line', 8, ' stroke-width="1.4"');
+    b += T(73, 34, 'Sectional', 'am z16 w8');
+    b += R(14, 50, 118, 52, 'k-none s-amber', 6, ' stroke-width="1.6"');
+    /* f.next (the review's F5): name the NEXT edition date, the one that says whether the chart is current */
+    const lab = f.next ? ['Next edition', 'date on cover'] : ['Edition date', 'on the cover'];
+    b += T(73, 72, lab[0], 'am z14 w8 k-amber') + T(73, 90, lab[1], 'am z14 w8 k-amber');
+    b += T(73, 132, 'New every', 'am z14') + T(73, 152, '56 days', 'am z16 w8');
+    const notes = [['Check the cover date', ''], ['Changeover at 0901Z', ''], ['Then check NOTAMs', 'between cycles']];
+    notes.forEach(([t1, t2], i) => {
+      const y = 30 + i * 52;
+      b += Ci(158, y - 5, 10, 'k-acc') + T(158, y, String(i + 1), 'am z14 w8 k-on');
+      b += T(174, y, t1, 'z14 w7') + (t2 ? T(174, y + 18, t2, 'z14 k-muted') : '');
+    });
+    return { vb: [360, 186], body: b, alt: 'A sectional chart with its next edition date on the cover, new every 56 days. Three steps beside it: check the cover date, know the changeover is at 0901Z, then check NOTAMs for changes between cycles.' };
+  }
+
+  /* trap */
+  const rows = (f.rows || []).slice(0, 4);
+  b += T(90, 20, 'You read it in', 'am z14 w8 k-muted') + T(270, 20, 'What it is', 'am z14 w8 k-muted');
+  rows.forEach(([l, r], i) => {
+    const y = 32 + i * 46, ll = wrapT(l, 160, 14, true), rl = wrapT(r, 160, 14);
+    b += R(6, y, 168, 38, 'k-card s-line', 8, ' stroke-width="1.2"') + R(186, y, 168, 38, 'k-card s-line', 8, ' stroke-width="1.2"');
+    ll.slice(0, 2).forEach((s, j) => { b += T(90, y + (ll.length > 1 ? 16 : 24) + j * 16, s, 'am z14 w8'); });
+    rl.slice(0, 2).forEach((s, j) => { b += T(270, y + (rl.length > 1 ? 16 : 24) + j * 16, s, 'am z14'); });
+  });
+  const h = 40 + rows.length * 46;
+  return { vb: [360, h], body: b, alt: 'Two columns, what you read it in and what it is. ' + rows.map(([l, r]) => `${l}: ${r}.`).join(' ') };
+};
+}
+/* ---- content/school/_fig/ff_air.js ---- */
+{
+/* FIG.ff_air: the four forces, lift and angle of attack (lesson four-forces-lift-and-angle-of-attack). Every airplane
+   and wing flies to the right, so the relative wind blows from the right. Colours: green lift, amber higher pressure
+   and the angle being judged, light blue lower pressure, cyan the relative wind, the rest ink. Modes: 'ask' (a dive at
+   100 knots and a sharp pull, can the wing stall?), 'solved' (the wing in that pull: the relative wind from below,
+   the angle of attack past critical, the airflow separating), 'forces' (the four forces in level flight, lift and
+   weight longer than thrust and drag), 'aoa' (chord line, relative wind and the angle of attack), 'speed' (the angle
+   of attack at high, cruise and low speed, 3, 6 and 12 degrees), 'lift' (faster air and lower pressure above, higher
+   pressure below, the downwash behind, lift up), 'stall' (lift rising with the angle of attack to the critical angle,
+   then falling). The trap passes the lesson's trap object, which has rows: with no mode it draws 'trap' (two cards,
+   pitch attitude against the horizon and the angle of attack against the relative wind). */
+FIG.ff_air = f => {
+  f = f || {};
+  const mode = f.mode || (f.rows ? 'trap' : 'ask');
+  let b = '';
+  const rad = d => d * Math.PI / 180;
+  /* A wing section: leading edge to the right, chord `len`, centred on (cx, cy), the leading edge raised `deg`. */
+  const PROF = [[0, 0], [0, -.07, .12, -.12, .3, -.12], [.55, -.12, .85, -.05, 1, 0], [.85, .02, .5, .035, .25, .035], [.08, .035, 0, .02, 0, 0]];
+  const pt = (cx, cy, len, deg, x, y) => {
+    const u = .5 - x, a = -rad(deg), c = Math.cos(a), s = Math.sin(a);
+    return [cx + len * (u * c - y * s), cy + len * (u * s + y * c)];
+  };
+  const foil = (cx, cy, len, deg, cls) => {
+    const p = (x, y) => pt(cx, cy, len, deg, x, y).map(f1).join(' ');
+    let d = `M${p(0, 0)}`;
+    for (const seg of PROF.slice(1)) d += ` C${p(seg[0], seg[1])} ${p(seg[2], seg[3])} ${p(seg[4], seg[5])}`;
+    return P(d + ' Z', cls || 'k-card s-ink', ' stroke-width="1.8"');
+  };
+  /* The chord line, from a little behind the trailing edge to a little ahead of the leading edge. */
+  const chord = (cx, cy, len, deg, ext) => {
+    const [x1, y1] = pt(cx, cy, len, deg, 1 + (ext || .15), 0), [x2, y2] = pt(cx, cy, len, deg, -(ext || .15), 0);
+    return L(x1, y1, x2, y2, 's-ink', 1.6, ' stroke-dasharray="6 4"');
+  };
+  /* An arc of radius r about (x, y) from angle a1 to a2 (degrees, 0 = right, positive = up on the page). */
+  const arc = (x, y, r, a1, a2, cls, w) => {
+    const p1 = [x + r * Math.cos(rad(a1)), y - r * Math.sin(rad(a1))], p2 = [x + r * Math.cos(rad(a2)), y - r * Math.sin(rad(a2))];
+    return P(`M${f1(p1[0])} ${f1(p1[1])} A${r} ${r} 0 0 ${a2 > a1 ? 0 : 1} ${f1(p2[0])} ${f1(p2[1])}`, cls || 's-amber', ` fill="none" stroke-width="${w || 2.4}"`);
+  };
+  const card = (x, y, w, h, cls) => R(x, y, w, h, cls || 'k-card s-line', 10, ' stroke-width="1.2"');
+
+  if (mode === 'ask') {
+    b += P('M20 26 C70 96 120 178 196 184 C260 189 310 170 346 144', 'k-none s-muted', ' fill="none" stroke-width="2" stroke-dasharray="6 5"');
+    b += head(346, 144, -36, 'k-muted', 10);
+    b += sprite('c172s-side', 196, 176, 104, -20);
+    b += R(14, 136, 118, 30, 'k-card s-line', 8, ' stroke-width="1.2"') + T(73, 156, '100 knots', 'am z15 w8 mono');
+    b += T(196, 222, 'Pull back sharply', 'am z14 w7');
+    b += R(214, 18, 138, 64, 'k-amberlo s-amber', 10, ' stroke-width="1.6"');
+    b += T(283, 44, 'Can the wing', 'am z15 w8') + T(283, 66, 'stall here?', 'am z15 w8 k-amber');
+    return { vb: [360, 234], body: b, alt: 'An airplane dives along a dashed flight path at 100 knots. At the bottom of the dive the pilot pulls back sharply, and the nose rises while the path still points down. A box asks whether the wing can stall here.' };
+  }
+
+  if (mode === 'solved') {
+    const cx = 190, cy = 120, len = 210, pitch = 14;
+    b += foil(cx, cy, len, pitch);
+    b += chord(cx, cy, len, pitch, .18);
+    const [lx, ly] = pt(cx, cy, len, pitch, 0, 0);
+    for (let i = 0; i < 3; i++) {
+      const sx = 352, sy = 196 + i * 14, ex = 250 - i * 4, ey = sy - (sx - ex) * Math.tan(rad(12));
+      b += arrow(sx, sy - 52, ex, ey - 52, 'cyan', 2.2, 9);
+    }
+    b += L(lx, ly, lx + 120, ly + 120 * Math.tan(rad(12)), 's-cyan', 1.4, ' stroke-dasharray="3 4"');
+    b += arc(lx, ly, 70, pitch, -12, 's-amber', 2.6);
+    b += T(lx - 94, ly + 66, 'Angle of attack', 'z14 w8 k-amber halo');
+    b += T(lx - 94, ly + 84, 'past critical', 'z14 w8 k-amber halo');
+    for (let i = 0; i < 4; i++) {
+      const x = 196 - i * 42, y = 74 + i * 9;
+      b += P(`M${x} ${y} q-10 -16 -22 -4 q-6 10 -18 -2`, 'k-none s-muted', ' fill="none" stroke-width="1.8" stroke-linecap="round"');
+    }
+    b += T(124, 30, 'Airflow separates from the top', 'am z14 w7 k-muted');
+    b += T(330, 70, 'Relative wind', 'ae z14 w8 k-cyan halo');
+    b += R(8, 198, 344, 34, 'k-amberlo s-amber', 8, ' stroke-width="1.4"') + T(180, 220, 'Stalled at 100 knots, far above stall speed', 'am z14 w8');
+    return { vb: [360, 240], body: b, alt: 'The wing in the sharp pull. Its chord line points up, but the airplane still moves along a path that points down, so the relative wind comes from ahead and below. The angle between them is past the critical angle of attack, the airflow separates from the top of the wing, and the wing stalls at 100 knots, far above its normal stall speed.' };
+  }
+
+  if (mode === 'forces') {
+    b += sprite('c172s-side', 180, 126, 176, 0);
+    b += arrow(176, 108, 176, 18, 'green', 3.4, 13) + T(188, 34, 'Lift', 'z15 w8 k-green halo');
+    b += arrow(184, 146, 184, 236, 'ink', 3.4, 13) + T(196, 228, 'Weight', 'z15 w8 halo');
+    b += arrow(274, 126, 342, 126, 'acc', 3.2, 12) + T(346, 112, 'Thrust', 'ae z15 w8 k-acc halo');
+    b += arrow(86, 126, 18, 126, 'ink', 3.2, 12) + T(14, 112, 'Drag', 'z15 w8 halo');
+    b += T(14, 162, 'Steady flight:', 'z14 k-muted') + T(14, 180, 'each pair cancels', 'z14 k-muted');
+    return { vb: [360, 246], body: b, alt: 'An airplane in straight-and-level flight with four arrows. Lift points up and weight points down, and they are drawn the longest. Thrust points forward and drag points back, and they are shorter. In steady flight each opposing pair cancels.' };
+  }
+
+  if (mode === 'aoa') {
+    const cx = 170, cy = 118, len = 230, deg = 10;
+    b += foil(cx, cy, len, deg);
+    b += chord(cx, cy, len, deg, .12);
+    const [lx, ly] = pt(cx, cy, len, deg, 0, 0), [tx, ty] = pt(cx, cy, len, deg, 1, 0);
+    for (let i = 0; i < 3; i++) b += arrow(354, 168 + i * 16, 240, 168 + i * 16, 'cyan', 2.2, 9);
+    b += L(lx, ly, lx + 70, ly, 's-cyan', 1.4, ' stroke-dasharray="3 4"');
+    b += L(lx, ly, lx + 70 * Math.cos(rad(deg)), ly - 70 * Math.sin(rad(deg)), 's-ink', 1.6, ' stroke-dasharray="6 4"');
+    b += arc(lx, ly, 58, 0, deg, 's-amber', 2.6);
+    b += T(354, ly + 40, 'Angle of attack', 'ae z14 w8 k-amber halo');
+    b += T(354, 228, 'Relative wind', 'ae z14 w8 k-cyan');
+    b += T(lx - 10, ly - 26, 'Leading edge', 'ae z14 w7 halo');
+    b += T(tx - 4, ty + 34, 'Trailing edge', 'z14 w7 halo');
+    b += T(14, 100, 'Chord line', 'z14 w8');
+    b += arrow(16, 214, 120, 214, 'muted', 2, 9) + T(16, 236, 'Flight path', 'z14 k-muted');
+    return { vb: [360, 246], body: b, alt: 'A wing section flying to the right. A dashed chord line runs from the trailing edge through the leading edge. The relative wind blows from ahead, opposite the flight path. The angle of attack is the angle between the chord line and the relative wind.' };
+  }
+
+  if (mode === 'speed') {
+    const rows = [['High speed', 3], ['Cruise speed', 6], ['Low speed', 12]];
+    rows.forEach(([name, deg], i) => {
+      const y = 8 + i * 78, cy = y + 40;
+      b += card(6, y, 348, 70);
+      b += T(18, y + 24, name, 'z14 w8') + T(18, y + 46, 'Level flight', 'z14 k-muted');
+      b += foil(170, cy, 120, deg);
+      b += chord(170, cy, 120, deg, .1);
+      const [lx, ly] = pt(170, cy, 120, deg, 0, 0);
+      b += L(lx, ly, lx + 60, ly, 's-cyan', 1.4, ' stroke-dasharray="3 4"');
+      b += L(lx, ly, lx + 60 * Math.cos(rad(deg)), ly - 60 * Math.sin(rad(deg)), 's-ink', 1.4, ' stroke-dasharray="6 4"');
+      b += arrow(346, y + 60, 290, y + 60, 'cyan', 2, 8);
+      b += T(346, y + 46, `${deg}°`, 'ae z15 w8 k-amber mono');
+    });
+    b += T(180, 252, 'Slower means a larger angle of attack', 'am z14 w8');
+    return { vb: [360, 262], body: b, alt: 'Three wings in level flight. At high speed the angle of attack is about 3 degrees, at cruise speed about 6 and at low speed about 12. Slower flight needs a larger angle of attack to keep lift equal to weight.' };
+  }
+
+  if (mode === 'lift') {
+    const cx = 196, cy = 124, len = 220, deg = 6;
+    for (let i = 0; i < 3; i++) {
+      const y = 44 + i * 12;
+      b += P(`M354 ${y + 22} C300 ${y + 22} 250 ${y - 4} 196 ${y - 2} C140 ${y} 110 ${y + 18} 70 ${y + 34}`, 'k-none s-sblue', ' fill="none" stroke-width="1.8"');
+    }
+    b += T(196, 22, 'Faster air, lower pressure', 'am z14 w8 k-sblue');
+    b += foil(cx, cy, len, deg);
+    b += R(120, 150, 170, 26, 'k-amberlo s-amber', 8, ' stroke-width="1.2"') + T(205, 168, 'Higher pressure below', 'am z14 w8');
+    b += arrow(200, 104, 200, 34, 'green', 3.4, 13) + T(212, 82, 'Lift', 'z15 w8 k-green halo');
+    for (let i = 0; i < 3; i++) b += arrow(84 - i * 4, 132 + i * 12, 30 - i * 4, 168 + i * 12, 'ink', 2, 8);
+    b += T(14, 222, 'Downwash: the wing pushes air down,', 'z14 w7') + T(14, 240, 'and the air pushes the wing up', 'z14 w7');
+    return { vb: [360, 250], body: b, alt: 'A wing section with the air flowing over it. Above the wing the air speeds up and its pressure drops. Below the wing the pressure is higher. Behind the wing the air is turned downward, a downwash, and the reaction pushes the wing up. Lift points up from the wing.' };
+  }
+
+  if (mode === 'stall') {
+    const x0 = 46, y0 = 196, W = 290, H = 160, X = a => x0 + a / 22 * W, Y = c => y0 - c / 1.8 * H;
+    b += L(x0, y0, x0 + W, y0, 's-ink', 1.6) + L(x0, y0, x0, y0 - H - 6, 's-ink', 1.6);
+    [0, 10, 20].forEach(a => { b += L(X(a), y0, X(a), y0 + 5, 's-ink', 1.4) + T(X(a), y0 + 22, `${a}°`, 'am z14 mono'); });
+    b += T(x0 + W, y0 + 40, 'Angle of attack', 'ae z14 w7');
+    b += T(x0 - 16, y0 - H / 2, 'Lift', 'am z14 w7 k-green', ` transform="rotate(-90 ${x0 - 16} ${y0 - H / 2})"`);
+    const pts = [[0, .2], [4, .62], [8, 1.02], [12, 1.36], [16, 1.6], [18, 1.68], [20, 1.72], [21, 1.5], [22, 1.18]];
+    b += P('M' + pts.map(([a, c]) => `${f1(X(a))} ${f1(Y(c))}`).join(' L'), 'k-none s-green', ' fill="none" stroke-width="3" stroke-linejoin="round"');
+    b += L(X(20), Y(1.72), X(20), y0, 's-amber', 2, ' stroke-dasharray="5 4"');
+    b += Ci(X(20), Y(1.72), 5, 'k-amber');
+    b += T(X(20) - 6, Y(1.72) - 12, 'Critical angle of attack', 'ae z14 w8 k-amber halo');
+    b += T(354, y0 - 18, 'Stall', 'ae z14 w8 k-amber halo');
+    b += T(X(8), Y(.5), 'More angle, more lift', 'am z14 k-muted halo');
+    return { vb: [360, 246], body: b, alt: 'A graph of lift against angle of attack for one wing section. Lift rises steadily as the angle of attack grows, peaks at the critical angle of attack, 20 degrees for this wing, and then falls off rapidly: the stall.' };
+  }
+
+  if (mode === 'trap') {
+    const rows = (f.rows || []).slice(0, 2);
+    const draw = [
+      (x, y) => L(x + 8, y + 46, x + 154, y + 46, 's-muted', 1.6) + T(x + 154, y + 64, 'horizon', 'ae z14 k-muted')
+        + sprite('c172s-side', x + 88.7, y + 33.5, 92, -12)
+        + L(x + 30, y + 46, x + 30 + 124 * Math.cos(rad(12)), y + 46 - 124 * Math.sin(rad(12)), 's-ink', 1.4, ' stroke-dasharray="6 4"')
+        + arc(x + 30, y + 46, 40, 0, 12, 's-amber', 2.4),
+      (x, y) => foil(x + 80, y + 36, 110, 12) + chord(x + 80, y + 36, 110, 12, .08)
+        + arrow(x + 156, y + 50, x + 112, y + 50, 'cyan', 2, 8) + T(x + 156, y + 72, 'relative wind', 'ae z14 k-cyan')
+    ];
+    let h = 0;
+    const lines = rows.map(r => wrapT(r[1], 146, 14, false));
+    const hh = 118 + Math.max(0, ...lines.map(l => l.length)) * 18;
+    rows.forEach((r, i) => {
+      const x = 6 + i * 178;
+      b += card(x, 6, 170, hh, i ? 'k-card s-cyan' : 'k-card s-line');
+      b += T(x + 12, 30, r[0], 'z15 w8');
+      b += draw[i](x + 4, 40);
+      lines[i].forEach((ln, k) => { b += T(x + 12, 132 + k * 18, ln, 'z14'); });
+      h = Math.max(h, hh);
+    });
+    return { vb: [360, h + 12], body: b, alt: rows.map(r => `${r[0]}: ${r[1]}`).join('. ') + '.' };
+  }
+
+  return { vb: [360, 40], body: T(180, 26, '', 'am z14'), alt: '' };
+};
+}
+/* ---- content/school/_fig/hw_course.js ---- */
+{
+/* FIG.hw_course: how the course and the tests work (lesson start-how-this-course-works). Modes: 'ask' (a passed
+   knowledge test with one missed code, PA.I.C.K2, its test report, and the checkride with a question mark), 'solved'
+   (the same, the instructor retrains it and the examiner must test it), 'ksr' (knowledge, risk management and skill:
+   know, consider, do), 'path' (knowledge test, then the checkride's ground and flight portions, questions all through; `skill` gives
+   the flight box's two lines),
+   'code' (PA.I.C.K2 taken apart), 'parts' (the parts of each lesson), 'trap' (a rote question beside a scenario). The
+   trap passes the lesson's trap object, which has rows: with no mode it draws 'trap'. */
+FIG.hw_course = f => {
+  f = f || {};
+  const mode = f.mode || (f.rows ? 'trap' : 'ask');
+  let b = '';
+  const box = (x, y, w, h, t1, t2, cls) => R(x, y, w, h, cls || 'k-card s-line', 10, ' stroke-width="1.2"')
+    + T(x + w / 2, y + 22, t1, 'am z15 w8') + (t2 ? T(x + w / 2, y + 40, t2, 'am z15 w8') : '');
+  const chip = (cx, y, t, col) => R(cx - 46, y, 92, 24, `k-none s-${col}`, 6, ' stroke-width="1.6"')
+    + T(cx, y + 17, t, `am z14 w7 mono k-${col}`);
+  const gap = (x, y) => arrow(x, y, x + 10, y, 'muted', 1.8, 7);
+
+  if (mode === 'ask' || mode === 'solved') {
+    b += box(6, 8, 108, 150, 'Knowledge', 'test');
+    b += T(60, 80, 'Passed', 'am z16 w8 k-green') + T(60, 106, 'One miss', 'am z14 k-muted') + chip(60, 116, 'PA.I.C.K2', 'amber');
+    b += gap(115, 83);
+    b += box(126, 8, 108, 150, 'Your test', 'report');
+    b += T(180, 80, 'Lists the', 'am z14 k-muted') + T(180, 98, 'missed code', 'am z14 k-muted') + chip(180, 116, 'PA.I.C.K2', 'amber');
+    b += gap(235, 83);
+    if (mode === 'ask') {
+      b += box(246, 8, 108, 150, 'Checkride', '');
+      b += T(300, 100, '?', 'am z40 w8 k-amber') + T(300, 140, 'Now what?', 'am z14 k-muted');
+      b += T(180, 188, 'You passed. Does the miss still matter?', 'am z14 w8');
+      return { vb: [360, 200], body: b, alt: 'Three boxes in a row. A knowledge test marked passed, with one missed code, PA.I.C.K2. Your test report, which lists that missed code. The checkride, with a question mark: what happens to the miss there?' };
+    }
+    b += box(246, 8, 108, 150, 'Checkride', '');
+    b += T(300, 70, 'Must be', 'am z15 w8 k-green') + T(300, 88, 'tested', 'am z15 w8 k-green') + chip(300, 116, 'PA.I.C.K2', 'green');
+    b += T(180, 186, 'Your instructor retrains it first.', 'am z14 w7');
+    b += T(180, 206, 'The examiner must test it again.', 'am z14 w7 k-green');
+    return { vb: [360, 218], body: b, alt: 'The same three boxes, solved. The knowledge test was passed with one missed code, PA.I.C.K2. The test report lists it. Your instructor retrains it, and on the checkride the examiner must test that element.' };
+  }
+
+  if (mode === 'ksr') {
+    const col = (x, letter, n1, n2, verb, c) => {
+      let s = R(x, 8, 108, 160, 'k-card s-line', 10, ' stroke-width="1.2"');
+      s += T(x + 54, 62, letter, `am z40 w8 k-${c}`);
+      s += T(x + 54, 96, n1, 'am z15 w8') + (n2 ? T(x + 54, 114, n2, 'am z15 w8') : '');
+      s += T(x + 54, 152, verb, `am z16 w8 k-${c}`);
+      return s;
+    };
+    b += col(6, 'K', 'Knowledge', '', 'Know', 'green');
+    b += col(126, 'R', 'Risk', 'management', 'Consider', 'amber');
+    b += col(246, 'S', 'Skill', '', 'Do', 'cyan');
+    b += T(180, 194, 'Each Task lists all three', 'am z14 w7');
+    return { vb: [360, 206], body: b, alt: 'Three cards. K for knowledge, what you know. R for risk management, what you consider. S for skill, what you do. Each Task in the ACS lists all three kinds of element.' };
+  }
+
+  if (mode === 'path') {
+    b += T(240, 18, 'The checkride', 'am z14 w8 k-muted');
+    b += box(6, 28, 108, 112, 'Knowledge', 'test');
+    b += T(60, 98, '60 questions', 'am z14') + T(60, 118, '70 to pass', 'am z14 w7 k-green');
+    b += gap(115, 84);
+    b += box(126, 28, 108, 112, 'Ground', 'portion');
+    b += T(180, 98, 'Pass it', 'am z14') + T(180, 118, 'to go on', 'am z14');
+    b += gap(235, 84);
+    b += box(246, 28, 108, 112, 'Flight', 'portion');
+    const sk = Array.isArray(f.skill) && f.skill.length === 2 ? f.skill : ['Each skill', 'observed'];
+    b += T(300, 98, sk[0], 'am z14') + T(300, 118, sk[1], 'am z14');
+    b += R(126, 150, 228, 28, 'k-greenlo', 6) + T(240, 169, 'Questions all through', 'am z14 w8');
+    b += T(180, 206, 'All passed: a temporary certificate', 'am z14 w8 k-green');
+    return { vb: [360, 218], body: b, alt: `The path in three boxes. The knowledge test, 60 questions with 70 to pass. Then the checkride: the ground portion, which you pass before going on, and the flight portion, where the examiner watches ${f.skill ? 'each flight skill' : 'each skill'}. A band under the checkride shows the questions continue all through it. All passed means a temporary certificate.` };
+  }
+
+  if (mode === 'code') {
+    const parts = [['PA', 'Which ACS', ''], ['I', 'Area of', 'Operation'], ['C', 'Task', ''], ['K2', 'Element', 'Knowledge 2']];
+    parts.forEach(([c, l1, l2], i) => {
+      const x = 12 + i * 88, last = i === 3;
+      b += R(x, 20, 72, 48, last ? 'k-none s-amber' : 'k-card s-line', 8, ' stroke-width="1.6"');
+      b += T(x + 36, 53, c, `am z22 w8 mono${last ? ' k-amber' : ''}`);
+      if (i < 3) b += T(x + 80, 53, '.', 'am z22 w8 k-muted');
+      b += T(x + 36, 92, l1, `am z14 w7${last ? ' k-amber' : ''}`) + (l2 ? T(x + 36, 110, l2, `am z14${last ? ' k-amber' : ''}`) : '');
+    });
+    b += T(180, 148, 'Your test report lists each', 'am z14 w7') + T(180, 168, 'missed question by its code', 'am z14 w7');
+    return { vb: [360, 180], body: b, alt: 'The code PA.I.C.K2 taken apart. PA is which ACS. I is the Area of Operation. C is the Task. K2 is the Task element, here Knowledge 2. Your test report lists each missed question by its code.' };
+  }
+
+  if (mode === 'parts') {
+    const rows = [['Guess first', 'not scored'], ['The steps', 'one idea each'], ['Back to your guess', 'the answer'],
+      ['The trap', 'a common mistake'], ['Check yourself', 'Sure or Guess'], ['The examiner’s question', 'practice'],
+      ['Key points, Go deeper', 'FAA links']];
+    rows.forEach(([n, note], i) => {
+      const y = 30 + i * 28, hi = i === 4;
+      if (hi) b += R(4, y - 20, 352, 28, 'k-greenlo', 6);
+      b += Ci(22, y - 5, 10, hi ? 'k-green' : 'k-acc') + T(22, y, String(i + 1), 'am z14 w8 k-on');
+      b += T(42, y, n, 'z15 w7') + T(352, y, note, `ae z14${hi ? ' w8' : ' k-muted'}`);
+    });
+    return { vb: [360, 230], body: b, alt: 'The parts of each lesson in order: Guess first, which is not scored. The steps, one idea each. Back to your guess, with the answer. The trap, a common mistake. Check yourself, where you lock each answer in as Sure or Guess. The examiner’s question, for practice. Key points and Go deeper, with FAA links.' };
+  }
+
+  /* trap */
+  b += R(8, 8, 166, 150, 'k-card s-line', 10, ' stroke-width="1.2"');
+  b += T(91, 32, 'Rote question', 'am z15 w8');
+  b += T(91, 72, '“Define it.”', 'am z16 w7');
+  b += T(91, 120, 'Only where', 'am z14 w8 k-amber') + T(91, 138, 'it fits', 'am z14 w8 k-amber');
+  b += R(186, 8, 166, 150, 'k-card s-line', 10, ' stroke-width="1.2"');
+  b += T(269, 32, 'Scenario', 'am z15 w8');
+  b += T(269, 64, '“Weather is', 'am z15 w7') + T(269, 84, 'dropping ahead.', 'am z15 w7') + T(269, 104, 'Now what?”', 'am z15 w7');
+  b += T(269, 138, 'As much as possible', 'am z14 w8 k-green');
+  b += T(180, 186, 'Memorizing covers only the left card', 'am z14 w7');
+  return { vb: [360, 198], body: b, alt: 'Two cards. A rote question, define it, which the examiner uses only where it fits. A scenario, weather is dropping ahead, now what, which the examiner uses as much as possible. A memorized answer covers only the rote question.' };
+};
+}
+/* ---- content/school/_fig/pc_path.js ---- */
+{
+/* FIG.pc_path: pilot certificates and the path to private pilot (lesson pilot-certificates-and-the-path). Modes:
+   'ask' (a logbook with 40 hours, 35 with an instructor and 5 solo, and the checkride with a question mark), 'solved'
+   (the 40 hour minimum as a bar, at least 20 with an instructor and 10 solo, beside the logbook's 5 solo hours, 5 short),
+   'ccl' (category, class and type as nested boxes), 'solo' (the student pilot's solo limits),
+   'path' (the private pilot steps in order), 'hours' (the training and solo items inside the 40 hours),
+   'code' (PA.I.A.K1 taken apart). The trap passes the lesson's trap object, which has rows: with no mode it draws
+   'trap' (two cards, one per row). */
+FIG.pc_path = f => {
+  f = f || {};
+  const mode = f.mode || (f.rows ? 'trap' : 'ask');
+  let b = '';
+  const card = (x, y, w, h, cls) => R(x, y, w, h, cls || 'k-card s-line', 10, ' stroke-width="1.2"');
+
+  if (mode === 'ask') {
+    b += card(6, 8, 210, 160);
+    b += T(111, 32, 'Your logbook', 'am z15 w8');
+    const rows = [['Total flight time', '40 h'], ['With an instructor', '35 h'], ['Solo', '5 h']];
+    rows.forEach(([k, v], i) => {
+      const y = 66 + i * 34;
+      b += T(20, y, k, 'z14') + T(202, y, v, 'ae z15 w8 mono');
+      if (i < 2) b += L(20, y + 12, 202, y + 12, 's-line', 1);
+    });
+    b += arrow(222, 88, 248, 88, 'muted', 1.8, 7);
+    b += card(254, 8, 100, 160);
+    b += T(304, 32, 'Checkride', 'am z15 w8');
+    b += T(304, 110, '?', 'am z40 w8 k-amber');
+    b += T(180, 196, 'Enough flight time to apply?', 'am z14 w7');
+    return { vb: [360, 208], body: b, alt: 'A logbook shows 40 hours of total flight time: 35 hours with an instructor and 5 hours solo. An arrow points to the checkride, with a question mark: is that enough flight time to apply?' };
+  }
+
+  if (mode === 'solved') {
+    const x0 = 14, W = 332, k = W / 40;
+    b += T(180, 22, 'The part 61 minimum, 40 hours', 'am z14 w8');
+    b += R(x0, 32, 20 * k, 30, 'k-greenlo s-green', 4, ' stroke-width="1.4"') + T(x0 + 10 * k, 52, '20 h instructor', 'am z14 w8');
+    b += R(x0 + 20 * k, 32, 10 * k, 30, 'k-sblo s-sblue', 4, ' stroke-width="1.4"') + T(x0 + 25 * k, 52, '10 h solo', 'am z14 w8');
+    b += R(x0 + 30 * k, 32, 10 * k, 30, 'k-card s-line', 4, ' stroke-width="1.2"') + T(x0 + 35 * k, 52, 'either', 'am z14 k-muted');
+    b += T(180, 100, 'Your logbook', 'am z14 w8');
+    b += R(x0, 110, 35 * k, 30, 'k-greenlo s-green', 4, ' stroke-width="1.4"') + T(x0 + 17.5 * k, 130, '35 h instructor', 'am z14 w8');
+    b += R(x0 + 35 * k, 110, 5 * k, 30, 'k-sblo s-sblue', 4, ' stroke-width="1.4"') + T(x0 + 37.5 * k, 130, '5', 'am z14 w8');
+    b += R(x0 + 30 * k, 148, 5 * k, 22, 'k-none s-amber', 4, ' stroke-width="1.6" stroke-dasharray="4 3"');
+    b += T(x0 + 30 * k - 6, 164, 'Solo is 5 h short', 'ae z14 w8 k-amber');
+    b += T(180, 200, 'Fly 5 more hours solo first', 'am z14 w8 k-green');
+    return { vb: [360, 212], body: b, alt: 'Two bars. The part 61 minimum is 40 hours, with at least 20 hours of instructor training and at least 10 hours of solo flight, and 10 hours that may be either. Your logbook has 35 hours with an instructor and only 5 hours solo, so solo is 5 hours short. Fly 5 more hours solo first.' };
+  }
+
+  if (mode === 'ccl') {
+    b += R(6, 8, 348, 196, 'k-none s-acc', 12, ' stroke-width="1.8"');
+    b += T(20, 32, 'Category', 'z15 w8 k-acc') + T(340, 32, 'Airplane', 'ae z15 w8');
+    b += T(20, 52, 'A broad group of aircraft', 'z14 k-muted');
+    b += R(22, 66, 316, 124, 'k-none s-green', 10, ' stroke-width="1.8"');
+    b += T(36, 90, 'Class', 'z15 w8 k-green') + T(324, 90, 'Single-engine land', 'ae z15 w8');
+    b += T(36, 110, 'Similar operating characteristics', 'z14 k-muted');
+    b += R(38, 124, 284, 54, 'k-none s-amber', 8, ' stroke-width="1.8"');
+    b += T(52, 148, 'Type', 'z15 w8 k-amber') + T(308, 148, 'One make and model', 'ae z15 w8');
+    b += T(52, 167, 'Type ratings: large aircraft, jets', 'z14 k-muted');
+    return { vb: [360, 212], body: b, alt: 'Three nested boxes. The outer box is the category, a broad group of aircraft, such as airplane. Inside it is the class, aircraft with similar operating characteristics, such as single-engine land. Inside that is the type, one make and basic model. Type ratings exist for large aircraft and turbojet-powered airplanes.' };
+  }
+
+  if (mode === 'solo') {
+    const rows = [['Passengers', 'Not carried'], ['Pay or hire', 'Never'], ['A business trip', 'Not allowed'],
+      ['Visibility by day', 'At least 3 SM'], ['Visibility at night', 'At least 5 SM'], ['The surface', 'Kept in sight']];
+    rows.forEach(([k, v], i) => {
+      const y = 8 + i * 36, ok = i >= 3;
+      b += card(8, y, 344, 30);
+      b += T(22, y + 20, k, 'z14 w7') + T(306, y + 20, v, `ae z14 w8${ok ? ' k-green' : ' k-amber'}`);
+      b += Ci(330, y + 15, 7, ok ? 'k-green' : 'k-amber');
+    });
+    b += T(180, 236, 'A student pilot in command, solo', 'am z14 k-muted');
+    return { vb: [360, 246], body: b, alt: 'Six rows for a student pilot acting as pilot in command. No passengers. Never for pay or hire. Not in furtherance of a business. At least 3 statute miles of visibility by day and 5 at night. The surface kept in sight.' };
+  }
+
+  if (mode === 'path') {
+    const steps = [['Student pilot certificate', 'age 16 for an airplane'], ['Ground training', 'or home study'],
+      ['Endorsement', 'prepared for the test'], ['Knowledge test', 'passed'], ['Flight training', 'and the 40 hours'],
+      ['Endorsement', 'prepared for the checkride'], ['Practical test', 'the checkride']];
+    steps.forEach(([n, note], i) => {
+      const y = 30 + i * 28, hi = n === 'Endorsement';
+      if (hi) b += R(4, y - 20, 352, 28, 'k-greenlo', 6);
+      b += Ci(22, y - 5, 10, hi ? 'k-green' : 'k-acc') + T(22, y, String(i + 1), 'am z14 w8 k-on');
+      b += T(42, y, n, 'z15 w7') + T(352, y, note, `ae z14${hi ? ' w8' : ' k-muted'}`);
+    });
+    b += T(180, 230, 'Age 17 for a private certificate, airplane', 'am z14 w8 k-green');
+    return { vb: [360, 242], body: b, alt: 'The path in seven numbered steps. A student pilot certificate, at 16 for an airplane. Ground training or home study. An endorsement that you are prepared for the knowledge test. The knowledge test, passed. Flight training and the 40 hours. An endorsement that you are prepared for the checkride. The practical test, the checkride. You must be 17 for a private certificate with an airplane rating.' };
+  }
+
+  if (mode === 'hours') {
+    const half = (x, title, col, items) => {
+      let s = R(x, 8, 170, 186, `k-none s-${col}`, 10, ' stroke-width="1.6"');
+      s += T(x + 85, 32, title, `am z15 w8 k-${col}`);
+      items.forEach((t, i) => { s += T(x + 14, 62 + i * 30, t, 'z14'); });
+      return s;
+    };
+    b += half(6, '20 h instructor', 'green', ['3 h cross-country', '3 h at night', '3 h on instruments', '3 h test prep']);
+    b += half(184, '10 h solo', 'sblue', ['5 h cross-country', 'One trip of 150 NM', '3 towered landings']);
+    b += T(180, 220, 'All in a single-engine airplane', 'am z14 k-muted');
+    return { vb: [360, 230], body: b, alt: 'Two boxes inside the 40 hours. At least 20 hours with an instructor include 3 hours of cross-country, 3 hours at night, 3 hours on instruments and 3 hours of practical test preparation. At least 10 hours solo include 5 hours of cross-country, one trip of 150 nautical miles and 3 full-stop landings at a towered airport. All in a single-engine airplane.' };
+  }
+
+  if (mode === 'code') {
+    const parts = [['PA', 'Which ACS', ''], ['I', 'Area of', 'Operation'], ['A', 'Task', ''], ['K1', 'Element', 'Knowledge 1']];
+    parts.forEach(([c, l1, l2], i) => {
+      const x = 12 + i * 88, last = i === 3;
+      b += R(x, 20, 72, 48, last ? 'k-none s-amber' : 'k-card s-line', 8, ' stroke-width="1.6"');
+      b += T(x + 36, 53, c, `am z22 w8 mono${last ? ' k-amber' : ''}`);
+      if (i < 3) b += T(x + 80, 53, '.', 'am z22 w8 k-muted');
+      b += T(x + 36, 92, l1, `am z14 w7${last ? ' k-amber' : ''}`) + (l2 ? T(x + 36, 110, l2, `am z14${last ? ' k-amber' : ''}`) : '');
+    });
+    b += T(180, 148, 'Your test report lists the code', 'am z14 w7') + T(180, 168, 'of each question you missed', 'am z14 w7');
+    return { vb: [360, 180], body: b, alt: 'The code PA.I.A.K1 taken apart. PA is which ACS. I is the Area of Operation. A is the Task. K1 is the Task element, here Knowledge 1. Your knowledge test report lists the code of each question you missed.' };
+  }
+
+  /* trap: one card per row, [left, right] */
+  const rows = (f.rows || []).slice(0, 2);
+  const cols = ['acc', 'amber'];
+  rows.forEach(([h, t], i) => {
+    const x = 8 + i * 178;
+    b += card(x, 8, 166, 168);
+    wrapT(h, 146, 15, true).forEach((ln, j) => { b += T(x + 83, 32 + j * 19, ln, `am z15 w8 k-${cols[i]}`); });
+    wrapT(t, 146, 14, false).forEach((ln, j) => { b += T(x + 83, 92 + j * 19, ln, 'am z14'); });
+  });
+  b += T(180, 202, 'Same word, two meanings', 'am z14 w8');
+  return { vb: [360, 214], body: b, alt: 'Two cards. ' + rows.map(r => `${r[0]}: ${r[1]}.`).join(' ') + ' The same word has two meanings.' };
+};
+}
+/* ---- content/school/_fig/pd_docs.js ---- */
+{
+/* FIG.pd_docs: the POH and the aircraft documents (lesson poh-and-aircraft-documents). Modes:
+   'ask' (what is in the airplane, the logbooks at the office, and a question mark), 'solved' (the same, answered:
+   the logbooks are not normally kept aboard), 'docs' (each document and where it is kept), 'dates' (the registration's
+   seven years beside the airworthiness certificate's open end), 'poh' (the nine sections, and the title page's serial
+   number and registration), 'asi' (the airspeed indicator's red line and arcs), 'certs' (standard and special
+   airworthiness certificates). The trap passes the lesson's trap object, which has rows: with no mode it draws
+   'trap' (two cards, one per row). */
+FIG.pd_docs = f => {
+  f = f || {};
+  const mode = f.mode || (f.rows ? 'trap' : 'ask');
+  let b = '';
+  const card = (x, y, w, h, cls) => R(x, y, w, h, cls || 'k-card s-line', 10, ' stroke-width="1.2"');
+  const aboard = ['Airworthiness certificate', 'Registration certificate', 'POH for this airplane', 'Weight and balance data'];
+
+  if (mode === 'ask' || mode === 'solved') {
+    const ok = mode === 'solved';
+    b += card(6, 8, 222, 172);
+    b += T(117, 32, 'In the airplane', 'am z15 w8');
+    aboard.forEach((t, i) => {
+      const y = 66 + i * 32;
+      b += T(18, y, t, 'z14');
+      if (ok) b += Ci(212, y - 5, 6, 'k-green');
+      if (i < 3) b += L(18, y + 12, 216, y + 12, 's-line', 1);
+    });
+    b += card(236, 8, 118, 172, ok ? 'k-none s-green' : 'k-card s-line');
+    b += T(295, 32, 'At the office', 'am z15 w8');
+    b += T(295, 66, 'Airframe and', 'am z14') + T(295, 85, 'engine logbooks', 'am z14');
+    if (ok) {
+      b += T(295, 122, 'Not normally', 'am z14 w8 k-green') + T(295, 141, 'kept aboard', 'am z14 w8 k-green');
+    } else {
+      b += T(295, 145, '?', 'am z40 w8 k-amber');
+    }
+    if (ok) {
+      b += T(180, 204, 'Review the logbooks before the flight', 'am z14 w8 k-green');
+      return { vb: [360, 216], body: b, alt: 'In the airplane, each with a check: the airworthiness certificate, the registration certificate, the POH for this airplane and the weight and balance data. At the office, the airframe and engine logbooks, which are not normally kept aboard. Review the logbooks before the flight.' };
+    }
+    b += T(180, 204, 'Must the logbooks be aboard too?', 'am z14 w7');
+    return { vb: [360, 216], body: b, alt: 'In the airplane: the airworthiness certificate, the registration certificate, the POH for this airplane and the weight and balance data. At the office: the airframe and engine logbooks, with a question mark. Must the logbooks be aboard too?' };
+  }
+
+  if (mode === 'docs') {
+    const rows = [['Airworthiness certificate', 'Displayed at the cabin entrance', 1], ['Registration certificate', 'Aboard, issued to the owner', 1],
+      ['Operating limitations', 'POH, markings and placards', 1], ['Weight and balance data', 'Current, and aboard', 1],
+      ['Airframe and engine logbooks', 'Not normally aboard', 0]];
+    rows.forEach(([k, v, on], i) => {
+      const y = 8 + i * 46;
+      b += card(8, y, 344, 40, on ? 'k-card s-line' : 'k-none s-amber');
+      b += T(22, y + 17, k, 'z14 w8') + T(22, y + 34, v, `z14${on ? ' k-muted' : ' k-amber'}`);
+      b += Ci(330, y + 20, 7, on ? 'k-green' : 'k-amber');
+    });
+    return { vb: [360, 240], body: b, alt: 'Five rows. The airworthiness certificate is displayed at the cabin entrance. The registration certificate is aboard, issued to the owner. The operating limitations are in the POH, markings and placards. The weight and balance data is current and aboard. The airframe and engine logbooks are not normally aboard.' };
+  }
+
+  if (mode === 'dates') {
+    b += T(14, 26, 'Registration certificate', 'z15 w8');
+    b += R(14, 38, 332, 22, 'k-sblo s-sblue', 4, ' stroke-width="1.4"');
+    b += R(302, 38, 44, 22, 'k-amberlo s-amber', 4, ' stroke-width="1.4"');
+    b += T(14, 80, 'Issued Mar 10, 2020', 'z14') + T(346, 80, 'Expires Mar 31, 2027', 'ae z14 w8');
+    b += T(346, 99, 'Renew in the last 6 months', 'ae z14 k-amber');
+    b += T(14, 140, 'Airworthiness certificate', 'z15 w8');
+    b += R(14, 152, 300, 22, 'k-greenlo s-green', 4, ' stroke-width="1.4"');
+    b += arrow(314, 163, 348, 163, 'green', 2.4, 9);
+    b += T(14, 194, 'No end date while it is maintained', 'z14') + T(14, 213, 'under parts 43 and 91 and registered', 'z14');
+    b += T(14, 232, 'in the United States', 'z14');
+    return { vb: [360, 244], body: b, alt: 'Two bars. The registration certificate, issued March 10, 2020, expires March 31, 2027, seven years after the last day of the month it was issued, and it can be renewed in its last 6 months. The airworthiness certificate has no end date while the airplane is maintained under parts 43 and 91 and registered in the United States.' };
+  }
+
+  if (mode === 'poh') {
+    const secs = ['General', 'Limitations', 'Emergency procedures', 'Normal procedures', 'Performance', 'Weight and balance',
+      'Systems description', 'Handling and service', 'Supplements'];
+    secs.forEach((t, i) => {
+      const y = 10 + i * 23, hi = i === 1, red = i === 2;
+      if (hi) b += R(6, y - 2, 214, 22, 'k-greenlo', 6);
+      b += R(10, y, 22, 18, red ? 'k-red' : 'k-card s-line', 4, ' stroke-width="1.2"');
+      b += T(21, y + 14, String(i + 1), `am z14 w8${red ? ' k-bg' : ''}`);
+      b += T(40, y + 14, t, `z14${hi ? ' w8' : ''}`);
+    });
+    b += card(232, 10, 122, 112);
+    b += T(293, 34, 'Title page', 'am z15 w8');
+    b += T(293, 62, 'Serial number', 'am z14') + T(293, 84, 'Registration', 'am z14');
+    b += T(293, 108, 'N12345', 'am z14 w8 mono');
+    b += T(293, 152, 'Neither shown?', 'am z14 w8 k-amber') + T(293, 171, 'Study only', 'am z14 w8 k-amber');
+    return { vb: [360, 222], body: b, alt: 'The nine sections of a POH, numbered: general, limitations, emergency procedures with a red tab, normal procedures, performance, weight and balance, systems description, handling and service, and supplements. Limitations, section 2, is highlighted. Beside them, the title page shows the serial number and registration. A manual with neither is for study only.' };
+  }
+
+  if (mode === 'asi') {
+    const cx = 100, cy = 112, deg = t => 120 + 300 * t;
+    const pt = (r, t) => { const a = deg(t) * Math.PI / 180; return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; };
+    const arc = (r, t1, t2, cls, w) => {
+      const [x1, y1] = pt(r, t1), [x2, y2] = pt(r, t2), big = (t2 - t1) * 300 > 180 ? 1 : 0;
+      return P(`M${f1(x1)} ${f1(y1)} A${r} ${r} 0 ${big} 1 ${f1(x2)} ${f1(y2)}`, cls, ` stroke-width="${w}"`);
+    };
+    b += Ci(cx, cy, 92, 'k-card s-line', ' stroke-width="1.6"');
+    b += arc(64, 0.08, 0.38, 'k-none s-ink', 9) + arc(64, 0.08, 0.38, 'k-none s-line', 6);
+    b += arc(78, 0.15, 0.62, 'k-none s-green', 9);
+    b += arc(78, 0.62, 0.82, 'k-none s-amber', 9);
+    const [rx1, ry1] = pt(56, 0.82), [rx2, ry2] = pt(88, 0.82);
+    b += L(rx1, ry1, rx2, ry2, 's-red', 4);
+    const [nx, ny] = pt(52, 0.48);
+    b += L(cx, cy, nx, ny, 's-ink', 3, ' stroke-linecap="round"') + Ci(cx, cy, 5, 'k-ink');
+    b += T(cx, cy + 40, 'AIRSPEED', 'am z14 w7 k-muted');
+    const leg = [['s-red', 'Red line', 'VNE, never exceed'], ['s-amber', 'Yellow arc', 'Caution, smooth air'],
+      ['s-green', 'Green arc', 'Normal operating'], ['s-ink', 'White arc', 'Flaps, VS0 to VFE']];
+    leg.forEach(([c, n, t], i) => {
+      const y = 30 + i * 50;
+      b += L(202, y - 5, 216, y - 5, c, 6);
+      b += T(222, y, n, 'z14 w8') + T(222, y + 19, t, 'z14 k-muted');
+    });
+    return { vb: [360, 216], body: b, alt: 'An airspeed indicator. A white arc runs low on the dial, the flap operating range from VS0 to VFE. A green arc is the normal operating range. A yellow arc above it is for smooth air only, with caution. A red line marks VNE, the never-exceed speed.' };
+  }
+
+  if (mode === 'certs') {
+    const half = (x, title, sub, cls, ink, items) => {
+      let s = R(x, 8, 166, 214, cls, 10, ' stroke-width="1.6"');
+      s += T(x + 83, 34, title, `am z16 w8 ${ink}`) + T(x + 83, 54, sub, 'am z14 k-muted');
+      s += L(x + 14, 66, x + 152, 66, 's-line', 1);
+      items.forEach((t, i) => { s += T(x + 16, 90 + i * 21, t, 'z14'); });
+      return s;
+    };
+    b += half(8, 'Standard', 'white', 'k-card s-ink', 'k-ink', ['Normal', 'Utility', 'Acrobatic', 'Commuter', 'Transport']);
+    b += half(186, 'Special', 'pink', 'k-pinklo s-pink', 'k-pink', ['Primary', 'Restricted', 'Limited', 'Light-sport', 'Provisional', 'Experimental', 'Special flight permit']);
+    return { vb: [360, 230], body: b, alt: 'Two certificates. The standard airworthiness certificate is white, for the normal, utility, acrobatic, commuter and transport categories. The special airworthiness certificate is pink, for primary, restricted, limited, light-sport and provisional aircraft, experimental aircraft and special flight permits.' };
+  }
+
+  /* trap: one card per row, [left, right] */
+  const rows = (f.rows || []).slice(0, 2);
+  const cols = ['amber', 'green'];
+  rows.forEach(([h, t], i) => {
+    const x = 8 + i * 178;
+    b += card(x, 8, 166, 180, `k-none s-${cols[i]}`);
+    wrapT(h, 146, 15, true).forEach((ln, j) => { b += T(x + 83, 32 + j * 19, ln, `am z15 w8 k-${cols[i]}`); });
+    wrapT(t, 146, 14, false).forEach((ln, j) => { b += T(x + 83, 100 + j * 19, ln, 'am z14'); });
+  });
+  b += T(180, 212, 'Fly by the one with your serial number', 'am z14 w8');
+  return { vb: [360, 224], body: b, alt: 'Two cards. ' + rows.map(r => `${r[0]}: ${r[1]}.`).join(' ') + ' Fly by the one with your serial number.' };
+};
+}
+/* ---- content/school/_fig/ra_acs.js ---- */
+{
+/* FIG.ra_acs: reading the ACS (lesson start-reading-the-acs). Modes: 'ask' (Task PA.I.C's element K2 with its seven
+   sub-elements, a to g, and a question mark: which can the examiner ask about?), 'solved' (the same, all in play,
+   with the Note's at least three), 'code' (PA.I.C.K2a taken apart, with K, R and S), 'task' (the parts of a Task, top
+   to bottom), 'sample' (what the examiner must test from one Task), 'skill' (the steep turn's standards, PA.V.A.S5),
+   'trap' (skill lines only beside the whole Task). The trap passes the lesson's trap object, which has rows: with no
+   mode it draws 'trap'. */
+FIG.ra_acs = f => {
+  f = f || {};
+  const mode = f.mode || (f.rows ? 'trap' : 'ask');
+  let b = '';
+  const card = (x, y, w, h, cls) => R(x, y, w, h, cls || 'k-card s-line', 10, ' stroke-width="1.2"');
+  const chip = (cx, y, w, t, col) => R(cx - w / 2, y, w, 24, `k-none s-${col}`, 6, ' stroke-width="1.6"')
+    + T(cx, y + 17, t, `am z14 w7 mono k-${col}`);
+
+  if (mode === 'ask' || mode === 'solved') {
+    const ok = mode === 'solved';
+    const subs = [['a', 'METAR, SPECI, PIREP'], ['b', 'Surface analysis, CVA'], ['c', 'TAF'], ['d', 'GFA'],
+      ['e', 'Winds aloft (FB)'], ['f', 'Convective outlook'], ['g', 'AIRMET, SIGMET']];
+    b += card(6, 6, 348, 206);
+    b += T(20, 30, 'PA.I.C', 'z15 w8 mono') + T(80, 30, 'Weather Information', 'z15 w8');
+    b += T(20, 56, 'K2', 'z15 w8 mono k-amber') + T(50, 56, 'Weather products, such as:', 'z14 w7');
+    subs.forEach(([l, t], i) => {
+      const y = 82 + i * 18;
+      if (ok) b += R(30, y - 13, 220, 17, 'k-greenlo', 4);
+      b += T(40, y, l, `z14 w8 mono ${ok ? 'k-green' : 'k-muted'}`) + T(58, y, t, 'z14');
+    });
+    if (!ok) {
+      b += T(300, 140, '?', 'am z40 w8 k-amber');
+      b += T(180, 236, 'Which of these can the examiner ask about?', 'am z14 w8');
+      return { vb: [360, 248], body: b, alt: 'Task PA.I.C, Weather Information. Its element K2 lists weather products in seven sub-elements, a to g: METAR, SPECI and PIREP, the surface analysis and CVA charts, the TAF, the GFA, winds aloft, the convective outlook, and AIRMETs and SIGMETs. A question mark asks which of them the examiner can ask about.' };
+    }
+    b += chip(302, 112, 84, 'Note: 3+', 'green');
+    b += T(180, 236, 'Any product in the Task’s references', 'am z14 w8 k-green');
+    b += T(180, 256, 'Pick K2, and at least three are assessed', 'am z14 w7');
+    return { vb: [360, 268], body: b, alt: 'The same list, all of it in play. Any weather product in the Task’s references can come up. A Note in the Task says that when the examiner picks K2, they must assess at least three of its sub-elements.' };
+  }
+
+  if (mode === 'code') {
+    const parts = [['PA', 'The ACS', ''], ['I', 'Area of', 'Operation'], ['C', 'Task', ''], ['K2', 'Element', 'Knowledge 2'],
+      ['a', 'Sub-', 'element']];
+    parts.forEach(([c, l1, l2], i) => {
+      const x = 6 + i * 71, hi = i === 3, sub = i === 4;
+      const col = hi ? ' k-amber' : sub ? ' k-cyan' : '';
+      b += R(x, 16, 58, 44, hi ? 'k-none s-amber' : sub ? 'k-none s-cyan' : 'k-card s-line', 8, ' stroke-width="1.6"');
+      b += T(x + 29, 46, c, `am z20 w8 mono${col}`);
+      if (i < 3) b += T(x + 65, 46, '.', 'am z20 w8 k-muted');
+      b += T(x + 29, 82, l1, `am z13 w7${col}`) + (l2 ? T(x + 29, 98, l2, `am z13${col}`) : '');
+    });
+    b += T(180, 132, 'The element’s letter says its kind', 'am z14 w7');
+    b += chip(66, 144, 104, 'K knowledge', 'green') + chip(180, 144, 104, 'R risk', 'amber') + chip(294, 144, 104, 'S skill', 'cyan');
+    return { vb: [360, 180], body: b, alt: 'The code PA.I.C.K2a taken apart. PA is the ACS. I is the Area of Operation. C is the Task. K2 is the element, Knowledge 2. The small a is a sub-element. The element’s letter gives its kind: K for knowledge, R for risk management, S for skill.' };
+  }
+
+  if (mode === 'task') {
+    const rows = [['References', 'Source material', 'muted'], ['Objective', 'Know, consider, do', 'muted'],
+      ['Note', 'Special considerations', 'amber'], ['Knowledge', 'K1  K2  K3  K4', 'green'],
+      ['Risk management', 'R1  R2', 'amber'], ['Skills', 'S1  S2  S3', 'cyan']];
+    b += card(6, 6, 348, 30, 'k-card s-line');
+    b += T(20, 26, 'PA.I.C', 'z15 w8 mono') + T(80, 26, 'Weather Information', 'z15 w8');
+    rows.forEach(([n, t, c], i) => {
+      const y = 62 + i * 28;
+      b += R(6, y - 19, 348, 26, i > 2 ? `k-none s-${c}` : 'k-none s-line', 6, ' stroke-width="1.2"');
+      b += T(18, y, n, `z14 w8${i > 2 || i === 2 ? ` k-${c}` : ''}`) + T(342, y, t, `ae z14${i > 2 ? ' mono' : ' k-muted'}`);
+    });
+    b += T(180, 230, 'Read it top to bottom, Notes included', 'am z14 w7');
+    return { vb: [360, 242], body: b, alt: 'The parts of Task PA.I.C, Weather Information, top to bottom. References, the source material. The Objective, what you must know, consider and do. A Note, a special consideration. Then the elements: Knowledge K1 to K4, Risk management R1 and R2, and Skills S1 to S3.' };
+  }
+
+  if (mode === 'sample') {
+    const col = (x, head, items, picked, rule, c) => {
+      let s = card(x, 6, 108, 166);
+      s += T(x + 54, 28, head, `am z14 w8 k-${c}`);
+      items.forEach((t, i) => {
+        const y = 54 + i * 24, on = picked.includes(i);
+        s += R(x + 24, y - 16, 60, 20, on ? `k-none s-${c}` : 'k-none s-line', 5, ` stroke-width="${on ? 1.8 : 1}"`);
+        s += T(x + 54, y - 1, t, `am z14 mono${on ? ` w8 k-${c}` : ' k-muted'}`);
+      });
+      s += T(x + 54, 160, rule, `am z14 w8 k-${c}`);
+      return s;
+    };
+    b += col(6, 'Knowledge', ['K1', 'K2', 'K3', 'K4'], [1], 'At least one', 'green');
+    b += col(126, 'Risk', ['R1', 'R2'], [0], 'At least one', 'amber');
+    b += col(246, 'Skills', ['S1', 'S2', 'S3'], [0, 1, 2], 'All of them', 'cyan');
+    b += T(180, 196, 'Plus every element you missed on the test', 'am z14 w7');
+    return { vb: [360, 208], body: b, alt: 'Three columns for one Task. Knowledge K1 to K4, with one picked: at least one is tested. Risk R1 and R2, with one picked: at least one. Skills S1 to S3, all picked: all of them, unless the Task notes otherwise. Every element you missed on the knowledge test is tested too.' };
+  }
+
+  if (mode === 'skill') {
+    const tile = (x, y, n, v, c) => card(x, y, 168, 64)
+      + T(x + 84, y + 24, n, 'am z14 k-muted') + T(x + 84, y + 50, v, `am z20 w8 k-${c}`);
+    b += T(180, 20, 'Steep turn, about 45° of bank, 360°', 'am z14 w8');
+    b += tile(6, 32, 'Entry altitude', '±100 ft', 'green');
+    b += tile(186, 32, 'Airspeed', '±10 kt', 'green');
+    b += tile(6, 104, 'Bank', '±5°', 'amber');
+    b += tile(186, 104, 'Roll-out heading', '±10°', 'cyan');
+    b += T(180, 196, 'Skill element PA.V.A.S5', 'am z14 w7 mono');
+    return { vb: [360, 208], body: b, alt: 'The steep turn’s standards: a 360° turn at about 45° of bank. Hold the entry altitude within 100 feet and airspeed within 10 knots, keep the bank within 5°, and roll out within 10° of the entry heading. They come from skill element PA.V.A.S5.' };
+  }
+
+  /* trap */
+  b += card(8, 8, 166, 150);
+  b += T(91, 32, 'Skill lines only', 'am z15 w8');
+  b += T(91, 66, 'S1  S2  S3', 'am z15 w7 mono k-muted');
+  b += T(91, 116, 'Misses Notes,', 'am z14 w8 k-amber') + T(91, 134, 'risks, references', 'am z14 w8 k-amber');
+  b += card(186, 8, 166, 150);
+  b += T(269, 32, 'The whole Task', 'am z15 w8');
+  b += T(269, 60, 'References', 'am z14 k-muted') + T(269, 78, 'Objective, Notes', 'am z14 k-muted') + T(269, 96, 'K, R and S', 'am z14 mono k-muted');
+  b += T(269, 134, 'What can be asked', 'am z14 w8 k-green');
+  b += T(180, 186, 'The examiner reads the whole Task', 'am z14 w7');
+  return { vb: [360, 198], body: b, alt: 'Two cards. Skill lines only, S1 to S3, which misses the Notes, the risks and the references. The whole Task, with its references, Objective, Notes and its knowledge, risk and skill elements, which is what can be asked. The examiner reads the whole Task.' };
+};
+}
+/* ---- content/school/_fig/route_eisys.js ---- */
+{
+/* ROUTE.eisys: the checkride flight's figure ("What the examiner watches") for lesson engine-ignition-and-propeller.
+   Operation of Systems (PA.I.G): K1c, the powerplant and propeller, is on the knowledge test and the oral, and skill
+   element S1 is operating the systems on the flight, the run-up's magneto check among them (mark 1). */
+ROUTE.eisys = (ms, ui) => rvSvg(150, 'The Operation of Systems Task on the checkride. The powerplant and propeller, element K1c, are on the knowledge test and the oral. The flight column lists skill element S1, operating the systems, which the examiner watches from the run-up and its magneto check at mark 1.',
+    '<rect class="k-card s-acc" x="4" y="4" width="80" height="142" rx="10" stroke-width="1.6"/><rect class="k-card s-acc" x="90" y="4" width="80" height="142" rx="10" stroke-width="1.6"/>'
+    + '<rect class="k-card s-line" x="176" y="4" width="140" height="142" rx="10" stroke-width="1.6"/>'
+    + rvT(44, 26, 'Test', { b: 1, a: 'middle' }) + rvT(130, 26, 'Oral', { b: 1, a: 'middle' }) + rvT(246, 26, 'Flight', { b: 1, a: 'middle' })
+    + [44, 130].map(x => `<rect class="k-acc" x="${x - 34}" y="40" width="68" height="22" rx="6"/>` + rvT(x, 55.5, 'I.G.K1c', { c: 'k-on', m: 1, s: 12.5, a: 'middle' })
+      + rvT(x, 82, 'Powerplant', { s: 12.5, a: 'middle' }) + rvT(x, 98, 'and', { s: 12.5, a: 'middle' }) + rvT(x, 114, 'propeller', { s: 12.5, a: 'middle' })).join('')
+    + `<text class="k-ink" x="186" y="54" style="font-size:12.5px"><tspan class="k-acc mono">S1</tspan> Operate systems</text>`
+    + rvT(210, 96, 'Run-up and', { s: 12.5 }) + rvT(210, 112, 'magneto check', { s: 12.5 })
+    + rvMarks([[196, 100]], ms));
+}
+/* ---- content/school/_fig/route_ffground.js ---- */
+{
+/* ROUTE.ffground: the checkride flight's figure ("What the examiner watches") for lesson four-forces-lift-and-angle-of-attack.
+   Performance and Limitations (PA.I.F): K3, aerodynamics, is on the knowledge test and the oral. The Task's two skill
+   elements, S1 weight and balance and S2 performance charts, are not aerodynamics. Nothing here is a flown mark. */
+ROUTE.ffground = (ms, ui) => rvSvg(150, "The Performance and Limitations Task on the checkride. Aerodynamics, element K3, is on the knowledge test and the oral. The flight column lists the Task's two skill elements: S1, weight and balance, and S2, performance charts. Neither of them is aerodynamics.",
+    '<rect class="k-card s-acc" x="4" y="4" width="80" height="142" rx="10" stroke-width="1.6"/><rect class="k-card s-acc" x="90" y="4" width="80" height="142" rx="10" stroke-width="1.6"/>'
+    + '<rect class="k-card s-line" x="176" y="4" width="140" height="142" rx="10" stroke-width="1.6" stroke-dasharray="5 4"/>'
+    + rvT(44, 26, 'Test', { b: 1, a: 'middle' }) + rvT(130, 26, 'Oral', { b: 1, a: 'middle' }) + rvT(246, 26, 'Flight', { b: 1, a: 'middle' })
+    + [44, 130].map(x => `<rect class="k-acc" x="${x - 32}" y="40" width="64" height="22" rx="6"/>` + rvT(x, 55.5, 'I.F.K3', { c: 'k-on', m: 1, s: 12.5, a: 'middle' })
+      + rvT(x, 82, 'Aero-', { s: 12.5, a: 'middle' }) + rvT(x, 98, 'dynamics', { s: 12.5, a: 'middle' })).join('')
+    + `<text class="k-ink" x="186" y="54" style="font-size:12.5px"><tspan class="k-acc mono">S1</tspan> Weight and</text>`
+    + rvT(210, 70, 'balance', { s: 12.5 })
+    + `<text class="k-ink" x="186" y="92" style="font-size:12.5px"><tspan class="k-acc mono">S2</tspan> Performance</text>`
+    + rvT(210, 108, 'charts', { s: 12.5 })
+    + rvT(246, 126, 'Neither is', { c: 'k-muted', s: 12.5, a: 'middle' }) + rvT(246, 140, 'aerodynamics', { c: 'k-muted', s: 12.5, a: 'middle' }));
+}
+/* ---- content/school/_fig/route_pcground.js ---- */
+{
+/* ROUTE.pcground: the checkride flight's figure ("What the examiner watches") for lesson pilot-certificates-and-the-path.
+   Pilot Qualifications (PA.I.A): K1 is on the knowledge test and the oral, and the one skill element S1 is a PIC
+   scenario the examiner gives on the ground. Nothing here is flown. */
+ROUTE.pcground = (ms, ui) => rvSvg(150, "The Pilot Qualifications Task on the checkride. Certification requirements, element K1, are on the knowledge test and the oral. The flight column lists the Task's one skill element, S1, a pilot in command scenario the examiner gives on the ground. None of it is flown.",
+    '<rect class="k-card s-acc" x="4" y="4" width="80" height="142" rx="10" stroke-width="1.6"/><rect class="k-card s-acc" x="90" y="4" width="80" height="142" rx="10" stroke-width="1.6"/>'
+    + '<rect class="k-card s-line" x="176" y="4" width="140" height="142" rx="10" stroke-width="1.6" stroke-dasharray="5 4"/>'
+    + rvT(44, 26, 'Test', { b: 1, a: 'middle' }) + rvT(130, 26, 'Oral', { b: 1, a: 'middle' }) + rvT(246, 26, 'Flight', { b: 1, a: 'middle' })
+    + [44, 130].map(x => `<rect class="k-acc" x="${x - 32}" y="40" width="64" height="22" rx="6"/>` + rvT(x, 55.5, 'I.A.K1', { c: 'k-on', m: 1, s: 12.5, a: 'middle' })
+      + rvT(x, 82, 'Certificate', { s: 12.5, a: 'middle' }) + rvT(x, 98, 'rules', { s: 12.5, a: 'middle' })).join('')
+    + `<text class="k-ink" x="186" y="54" style="font-size:12.5px"><tspan class="k-acc mono">S1</tspan> PIC scenario</text>`
+    + rvT(186, 76, 'on the ground', { s: 12.5 })
+    + rvT(246, 122, 'Not flown on', { c: 'k-muted', s: 12.5, a: 'middle' }) + rvT(246, 138, 'the checkride', { c: 'k-muted', s: 12.5, a: 'middle' }));
+}
+/* ---- content/school/_fig/route_pdground.js ---- */
+{
+/* ROUTE.pdground: the checkride flight's figure ("What the examiner watches") for lesson poh-and-aircraft-documents.
+   The certificates (I.B.K1a, I.B.K4) and the airplane's limitations (I.F.R2) are asked on the test and the oral, and
+   the Airworthiness Task's skill elements S1 and S2 are shown on the ground, never flown. */
+ROUTE.pdground = (ms, ui) => rvSvg(150, "The checkride's view of this lesson. The certificates, elements I.B.K1a and I.B.K4, and the airplane's limitations, element I.F.R2, are on the knowledge test and the oral. The flight column lists the Airworthiness Task's skill elements S1 and S2, shown on the ground. None of it is flown.",
+    '<rect class="k-card s-acc" x="4" y="4" width="80" height="142" rx="10" stroke-width="1.6"/><rect class="k-card s-acc" x="90" y="4" width="80" height="142" rx="10" stroke-width="1.6"/>'
+    + '<rect class="k-card s-line" x="176" y="4" width="140" height="142" rx="10" stroke-width="1.6" stroke-dasharray="5 4"/>'
+    + rvT(44, 26, 'Test', { b: 1, a: 'middle' }) + rvT(130, 26, 'Oral', { b: 1, a: 'middle' }) + rvT(246, 26, 'Flight', { b: 1, a: 'middle' })
+    + [44, 130].map(x => ['I.B.K1a', 'I.B.K4', 'I.F.R2'].map((c, i) => `<rect class="k-acc" x="${x - 32}" y="${40 + 30 * i}" width="64" height="22" rx="6"/>` + rvT(x, 55.5 + 30 * i, c, { c: 'k-on', m: 1, s: 12, a: 'middle' })).join('')).join('')
+    + [['S1', 'Find the papers'], ['S2', 'Airworthy or not']].map(([c, t], i) => `<text class="k-ink" x="186" y="${54 + 22 * i}" style="font-size:12.5px"><tspan class="k-acc mono">${c}</tspan> ${t}</text>`).join('')
+    + rvT(246, 122, 'Shown on the ground,', { c: 'k-muted', s: 12.5, a: 'middle' }) + rvT(246, 138, 'never flown', { c: 'k-muted', s: 12.5, a: 'middle' }));
+}
+/* ---- content/school/_fig/sketch_eiign.js ---- */
+{
+/* SKETCH.eiign: the oral's figure ("Be ready to sketch") for lesson engine-ignition-and-propeller: one cylinder with its
+   two spark plugs, each wired by its own lead to its own magneto, so one magneto failing leaves the other plug firing. */
+SKETCH.eiign = ui => rvSvg(176, 'One cylinder with two spark plugs. The left plug is wired to one magneto and the right plug to the other magneto, each by its own wire. If one magneto fails, the other still fires its plug.',
+    '<rect class="k-card s-ink" x="120" y="40" width="80" height="96" rx="6" stroke-width="1.8"/>'
+    + '<rect class="k-ink" x="124" y="104" width="72" height="18" rx="3"/>'
+    + '<rect class="k-ink" x="134" y="26" width="8" height="18"/><rect class="k-ink" x="178" y="26" width="8" height="18"/>'
+    + '<path class="k-none s-acc" stroke-width="2.2" d="M138 26V14H70V58"/>'
+    + '<path class="k-none s-sblue" stroke-width="2.2" d="M182 26V14H250V58"/>'
+    + '<rect class="k-card s-acc" x="14" y="58" width="94" height="34" rx="8" stroke-width="1.6"/>'
+    + '<rect class="k-card s-sblue" x="212" y="58" width="94" height="34" rx="8" stroke-width="1.6"/>'
+    + rvT(61, 80, 'Magneto 1', { b: 1, a: 'middle' }) + rvT(259, 80, 'Magneto 2', { b: 1, a: 'middle' })
+    + rvT(160, 78, 'Cylinder', { c: 'k-muted', s: 12.5, a: 'middle' })
+    + rvT(160, 164, 'Two plugs, two magnetos, two sets of wires', { c: 'k-muted', s: 12.5, a: 'middle' }));
+}
+/* ---- content/school/_fig/sketch_ffaoa.js ---- */
+{
+/* SKETCH.ffaoa: the oral's figure ("Be ready to sketch") for lesson four-forces-lift-and-angle-of-attack: a wing section
+   flying to the right, its chord line dashed, the relative wind level from ahead, and the angle of attack between them. */
+SKETCH.ffaoa = ui => {
+  const LE = [236, 70], len = 170, a = 15 * Math.PI / 180;
+  const d = [-Math.cos(a), Math.sin(a)], n = [-Math.sin(a), -Math.cos(a)];
+  const p = (u, v) => [LE[0] + len * (u * d[0] + v * n[0]), LE[1] + len * (u * d[1] + v * n[1])].map(f1).join(' ');
+  const foil = `M${p(0, 0)} C${p(0, .08)} ${p(.12, .12)} ${p(.3, .12)} C${p(.55, .12)} ${p(.85, .05)} ${p(1, 0)}`
+    + ` C${p(.85, -.02)} ${p(.5, -.035)} ${p(.25, -.035)} C${p(.08, -.035)} ${p(0, -.02)} ${p(0, 0)} Z`;
+  const r = 62, ex = f1(LE[0] + r * Math.cos(a)), ey = f1(LE[1] - r * Math.sin(a));
+  return rvSvg(172, 'A wing section flying to the right. The relative wind meets it level from ahead. The angle between the dashed chord line and the relative wind is the angle of attack.',
+    `<path class="k-card s-ink" stroke-width="1.8" d="${foil}"/>`
+    + `<path class="k-none s-ink" stroke-width="1.4" stroke-dasharray="5 4" d="M${p(1.08, 0)} L${p(-.45, 0)}"/>`
+    + `<path class="k-none s-cyan" stroke-width="2" d="M316 ${LE[1]}H${LE[0] + 6}"/>`
+    + `<path class="k-cyan" d="M${LE[0] + 6} ${LE[1]}l10 -5v10z"/>`
+    + `<path class="k-none s-amber" stroke-width="2.2" d="M${LE[0] + r} ${LE[1]}A${r} ${r} 0 0 0 ${ex} ${ey}"/>`
+    + rvT(316, 34, 'Angle of attack', { c: 'k-amber', b: 1, a: 'end' })
+    + rvT(316, 92, 'Relative wind', { c: 'k-cyan', b: 1, a: 'end' })
+    + rvT(20, 140, 'Chord line', { b: 1 })
+    + rvT(160, 164, 'Chord line against the relative wind', { c: 'k-muted', s: 12.5, a: 'middle' }));
+};
+}
+/* ---- content/school/_fig/sketch_pchours.js ---- */
+{
+/* SKETCH.pchours: the oral's figure ("Be ready to sketch") for lesson pilot-certificates-and-the-path: the part 61
+   private pilot minimum of 40 hours as one bar, at least 20 with an instructor and at least 10 solo. */
+SKETCH.pchours = ui => rvSvg(150, 'One bar for the 40 hour part 61 minimum. At least 20 hours are flight training with an instructor and at least 10 hours are solo. The last 10 hours may be either.',
+    '<rect class="k-greenlo s-green" x="8" y="40" width="152" height="40" rx="4" stroke-width="1.4"/>' + rvT(84, 65, '20 h instructor', { b: 1, a: 'middle' })
+    + '<rect class="k-sblo s-sblue" x="160" y="40" width="76" height="40" rx="4" stroke-width="1.4"/>' + rvT(198, 65, '10 h solo', { b: 1, a: 'middle' })
+    + '<rect class="k-card s-line" x="236" y="40" width="76" height="40" rx="4" stroke-width="1.2"/>' + rvT(274, 65, 'either', { c: 'k-muted', a: 'middle' })
+    + rvDimH(8, 312, 100) + rvT(160, 122, '40 hours at least, under part 61', { b: 1, a: 'middle' })
+    + rvT(160, 24, 'Private pilot, airplane single-engine', { c: 'k-muted', s: 12.5, a: 'middle' }));
+}
+/* ---- content/school/_fig/sketch_pddocs.js ---- */
+{
+/* SKETCH.pddocs: the oral's figure ("Be ready to sketch") for lesson poh-and-aircraft-documents: the airspeed
+   indicator's markings as one tape, the white arc for the flaps, the green arc, the yellow arc and the red line. */
+SKETCH.pddocs = ui => rvSvg(150, 'One airspeed tape, slow on the left. The white arc runs from VS0 to VFE, the flap range. The green arc runs from VS1 to VNO, the normal range. The yellow arc runs from VNO to VNE, smooth air only. The red line is VNE, never exceed.',
+    '<rect class="k-card s-ink" x="20" y="40" width="110" height="20" rx="3" stroke-width="1.4"/>'
+    + '<rect class="k-greenlo s-green" x="50" y="66" width="160" height="20" rx="3" stroke-width="1.4"/>'
+    + '<rect class="k-amberlo s-amber" x="210" y="66" width="70" height="20" rx="3" stroke-width="1.4"/>'
+    + '<path class="k-none s-red" stroke-width="4" d="M280 32V94"/>'
+    + rvT(75, 54.5, 'Flaps', { s: 12.5, b: 1, a: 'middle' }) + rvT(130, 80.5, 'Normal', { s: 12.5, b: 1, a: 'middle' }) + rvT(245, 80.5, 'Caution', { s: 12.5, b: 1, a: 'middle' })
+    + rvT(20, 32, 'VS0', { m: 1, s: 12.5 }) + rvT(130, 32, 'VFE', { m: 1, s: 12.5, a: 'end' })
+    + rvT(50, 106, 'VS1', { m: 1, s: 12.5 }) + rvT(210, 106, 'VNO', { m: 1, s: 12.5, a: 'middle' }) + rvT(280, 24, 'VNE', { m: 1, s: 12.5, b: 1, a: 'middle', c: 'k-red' })
+    + rvT(160, 136, 'Red line: never exceed', { b: 1, a: 'middle' }));
+}
 /* ---- content/school/_fig/su_air.js ---- */
 {
 /* FIG.su_air: Special use and other airspace (lesson special-use-and-other-airspace). Modes: 'ask' (a chart-style top
@@ -1123,8 +2196,8 @@ FIG.su_air = f => {
 {
 /* FIG.sv_air: Special VFR (lesson special-vfr). Modes: 'ask' (side view of a Class D surface area by day, 800 ft
    overcast and 2 SM in mist, the airplane on the runway), 'solved' (the same, the airplane climbing out cleared for
-   special VFR), 'area' (where special VFR works: the surface area's walls extended up, below 10,000 ft MSL), 'mins'
-   (the four special VFR requirements), 'request' (who grants it: the tower in B, C or D, the nearest facility in E),
+   special VFR; `labY` moves the 800 ft label), 'area' (where special VFR works: the surface area's walls extended up, below 10,000 ft MSL), 'mins'
+   (the four special VFR requirements), 'request' (who grants it: the tower in B, C or D, the nearest facility in E; `foot` replaces 'grants it'),
    'night' (sunrise to sunset, or an instrument-rated pilot and IFR equipment), 'nosvfr' (the chart's NO SVFR label
    above an airport name), 'trap' (the clearance ends at the surface area's edge). */
 FIG.sv_air = f => {
@@ -1140,7 +2213,7 @@ FIG.sv_air = f => {
     b += T(180, 64, 'Overcast at 800 ft', 'am z14 w8 k-cloudink');
     b += L(30, 210, 30, 30, 's-sblue', 2.2, ' stroke-dasharray="7 5"') + L(330, 210, 330, 30, 's-sblue', 2.2, ' stroke-dasharray="7 5"');
     b += T(180, 20, 'Class D surface area, by day', 'am z14 w8 k-sblue');
-    b += dim(300, 74, 300, 210, 'muted', 1.6) + T(292, 152, '800 ft', 'ae z14 w8 halo');
+    b += dim(300, 74, 300, 210, 'muted', 1.6) + T(292, f.labY || 152, '800 ft', 'ae z14 w8 halo');
     b += T(44, 104, 'Visibility 2 SM in mist', 'z14 w7 halo');
     b += R(70, 205, 150, 5, 'k-ink', 2);
     if (mode === 'ask') {
@@ -1185,14 +2258,16 @@ FIG.sv_air = f => {
       c += T(x + 83, 34, t1, 'am z15 w8') + T(x + 83, 54, t2, 'am z14 k-muted');
       c += T(x + 83, 104, v1, `am z16 w8 k-${col}`);
       if (v2) c += T(x + 83, 126, v2, `am z16 w8 k-${col}`);
-      c += T(x + 83, 162, 'grants it', 'am z14 k-muted');
+      c += T(x + 83, 162, f.foot || 'grants it', 'am z14 k-muted');
       return c;
     };
     b += card(8, 'Class B, C or D', 'with a tower', 'The tower', '', 'green');
     b += card(186, 'Class E', 'surface area', 'Nearest tower,', 'FSS or center', 'sblue');
     b += T(180, 208, 'No full flight plan, just your intentions', 'am z14 k-muted');
     b += T(180, 228, 'No set altitude, so stay clear of clouds', 'am z14 k-muted');
-    return { vb: [360, 240], body: b, alt: 'Two cards. In a Class B, C or D surface area with a tower, the tower grants special VFR. In a Class E surface area, the nearest tower, FSS or center grants it. You need no full flight plan, and the clearance gives no set altitude.' };
+    const alt = f.foot ? 'Two cards. In a Class B, C or D surface area with a tower, you ask the tower for special VFR. In a Class E surface area, you ask the nearest tower, FSS or center. You need no full flight plan, and the clearance gives no set altitude.'
+      : 'Two cards. In a Class B, C or D surface area with a tower, the tower grants special VFR. In a Class E surface area, the nearest tower, FSS or center grants it. You need no full flight plan, and the clearance gives no set altitude.';
+    return { vb: [360, 240], body: b, alt };
   }
   if (mode === 'night') {
     b += R(8, 8, 166, 184, 'k-card s-line', 10, ' stroke-width="1.2"') + R(186, 8, 166, 184, 'k-card s-line', 10, ' stroke-width="1.2"');
