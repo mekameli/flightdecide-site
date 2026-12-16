@@ -780,6 +780,149 @@ FIG.ab_veil = () => {
   return { vb: [360, 262], body: b, alt: 'Top view of one example Class B, not to scale. Three blue rings around the airport: the surface area in the middle, then shelves with floors at 3,000 and 5,000 feet MSL. A solid magenta ring 30 nautical miles from the airport marks the Mode C veil around it all.' };
 };
 }
+/* ---- content/school/_fig/ap_air.js ---- */
+{
+/* FIG.ap_air: the atmosphere, pressure and temperature (lesson atmosphere-pressure-and-temperature). Colours: amber
+   warmer air and heat, light blue cooler air and the air column, green the converted answer, the rest ink. Modes:
+   'ask' (a station 5,000 feet up reads 24.92 inHg, what sea level pressure does it report?), 'solved' (about 1 inch
+   added for each 1,000 feet, so it reports 29.92), 'layers' (the four layers, not to scale, and the gases by volume),
+   'column' (a one square inch column weighs 14.7 lb at sea level and 7.4 lb at 18,000 feet), 'warmcold' (a column of
+   colder, standard and warmer air over the same surface pressure), 'heat' (radiation from the sun, conduction at the
+   ground, convection rising, land heating faster than water), 'lapse' (temperature against height: the average lapse
+   rate dashed, and a real sounding with a surface inversion). The trap passes the lesson's trap object, which has
+   rows: with no mode it draws 'trap' (two cards, station pressure at a high field and the sea level pressure it
+   reports). */
+FIG.ap_air = f => {
+  f = f || {};
+  const mode = f.mode || (f.rows ? 'trap' : 'ask');
+  let b = '';
+  /* The scene shared by 'ask' and 'solved': water at sea level on the left, a plateau 5,000 feet up on the right. */
+  const scene = () => {
+    let s = R(0, 210, 124, 26, 'k-water');
+    s += P('M120 210 C150 210 170 96 210 92 H360 V236 H120 Z', 'k-land s-line', ' stroke-width="1.2"');
+    s += L(0, 210, 360, 210, 's-muted', 1.2, ' stroke-dasharray="5 4"');
+    s += L(244, 92, 244, 74, 's-ink', 2);
+    s += Ci(244, 70, 9, 'k-card s-ink', ' stroke-width="1.6"') + L(244, 70, 249, 65, 's-ink', 1.6);
+    s += R(170, 8, 148, 48, 'k-card s-line', 10, ' stroke-width="1.2"');
+    s += T(244, 27, 'Measured here', 'am z14 w7 k-muted') + T(244, 47, '24.92 inHg', 'am z15 w8 mono');
+    return s;
+  };
+
+  if (mode === 'ask') {
+    b += scene();
+    b += R(10, 132, 108, 56, 'k-amberlo s-amber', 10, ' stroke-width="1.6"');
+    b += T(64, 154, 'Sea level', 'am z14 w7') + T(64, 176, 'reports ?', 'am z15 w8 k-amber');
+    b += dim(346, 96, 346, 206, 'muted', 1.6);
+    b += T(336, 156, '5,000 ft', 'ae z14 w8 halo');
+    return { vb: [360, 236], body: b, alt: 'A weather station stands on high ground 5,000 feet above sea level. Its barometer measures 24.92 inches of mercury. A box at sea level asks what sea level pressure the station reports.' };
+  }
+
+  if (mode === 'solved') {
+    b += scene();
+    b += R(10, 132, 108, 56, 'k-greenlo s-green', 10, ' stroke-width="1.6"');
+    b += T(64, 154, 'Sea level', 'am z14 w7') + T(64, 176, '29.92 inHg', 'am z15 w8 mono k-green');
+    b += arrow(346, 96, 346, 206, 'green', 2, 9);
+    for (let i = 0; i < 5; i++) {
+      const y = 96 + (i + .5) * 22;
+      b += L(338, y, 354, y, 's-green', 1.6) + T(332, y + 5, '+1 inch', 'ae z14 w7 k-green halo');
+    }
+    b += T(200, 228, 'About 1 inch for every 1,000 feet', 'am z14 w7 halo');
+    return { vb: [360, 236], body: b, alt: 'The same station 5,000 feet up measures 24.92 inches of mercury. An arrow down to sea level adds 1 inch for each 1,000 feet, five inches in all, so the station reports 29.92 inches at sea level.' };
+  }
+
+  if (mode === 'layers') {
+    b += R(8, 10, 212, 38, 'k-slatelo s-line', 0, ' stroke-width="1"');
+    b += R(8, 48, 212, 38, 'k-mutedlo s-line', 0, ' stroke-width="1"');
+    b += R(8, 86, 212, 54, 'k-card s-line', 0, ' stroke-width="1"');
+    b += R(8, 140, 212, 92, 'k-sblo s-line', 0, ' stroke-width="1"');
+    b += T(18, 34, 'Thermosphere', 'z14 w7 k-muted') + T(18, 72, 'Mesosphere', 'z14 w7 k-muted');
+    b += T(18, 108, 'Stratosphere', 'z14 w7') + T(18, 128, 'stable, little weather', 'z14 k-muted');
+    b += L(8, 140, 220, 140, 's-amber', 2.2, ' stroke-dasharray="6 4"');
+    b += T(212, 158, 'Tropopause', 'ae z14 w7 k-amber');
+    b += T(18, 176, 'Troposphere', 'z15 w8') + T(18, 196, 'almost all weather', 'z14 k-muted');
+    b += cloudAt(184, 216, .8);
+    b += R(236, 10, 36, 173, 'k-sblo s-sblue', 0, ' stroke-width="1.4"');
+    b += R(236, 183, 36, 47, 'k-greenlo s-green', 0, ' stroke-width="1.4"');
+    b += R(236, 230, 36, 2, 'k-amber');
+    b += T(280, 92, 'Nitrogen', 'z14 w7') + T(280, 112, '78%', 'z15 w8 mono k-sblue');
+    b += T(280, 196, 'Oxygen', 'z14 w7') + T(280, 214, '21%', 'z15 w8 mono k-green');
+    b += T(280, 232, 'Other 1%', 'z14 k-muted');
+    return { vb: [360, 240], body: b, alt: 'The layers of the atmosphere, not to scale. From the ground up: the troposphere, where almost all weather happens, the tropopause, the stable stratosphere with little weather, the mesosphere and the thermosphere. A bar beside them shows the air by volume: 78 percent nitrogen, 21 percent oxygen and 1 percent other gases.' };
+  }
+
+  if (mode === 'column') {
+    b += P('M0 200 H150 L200 120 H360 V236 H0 Z', 'k-land s-line', ' stroke-width="1.2"');
+    b += L(8, 16, 352, 16, 's-muted', 1.2, ' stroke-dasharray="5 4"');
+    b += R(40, 16, 70, 184, 'k-sblo s-sblue', 0, ' stroke-width="1.6"');
+    b += R(250, 16, 70, 104, 'k-sblo s-sblue', 0, ' stroke-width="1.6"');
+    b += T(75, 112, '14.7 lb', 'am z15 w8 mono');
+    b += T(285, 74, '7.4 lb', 'am z15 w8 mono');
+    b += T(180, 60, '1 square inch', 'am z14 k-muted') + T(180, 80, 'of air each', 'am z14 k-muted');
+    b += T(75, 222, 'Sea level', 'am z14 w7');
+    b += T(285, 144, '18,000 ft', 'am z14 w7');
+    b += T(352, 196, 'About half', 'ae z15 w8 k-amber') + T(352, 216, 'the weight', 'ae z14 k-muted');
+    return { vb: [360, 236], body: b, alt: 'Two columns of air, each one square inch, reach to the top of the atmosphere. The column over sea level weighs 14.7 pounds. The shorter column over ground at 18,000 feet weighs 7.4 pounds, about half.' };
+  }
+
+  if (mode === 'warmcold') {
+    b += R(0, 200, 360, 36, 'k-land');
+    b += L(0, 200, 360, 200, 's-ink', 1.6);
+    b += R(30, 100, 80, 100, 'k-sblo s-sblue', 0, ' stroke-width="1.6"');
+    b += R(140, 70, 80, 130, 'k-card s-line', 0, ' stroke-width="1.6"');
+    b += R(250, 40, 80, 160, 'k-amberlo s-amber', 0, ' stroke-width="1.6"');
+    b += L(20, 113.6, 340, 26.4, 's-ink', 1.4, ' stroke-dasharray="6 4"');
+    b += T(70, 156, 'Colder', 'am z15 w8 k-sblue');
+    b += T(180, 140, 'Standard', 'am z15 w8');
+    b += T(290, 126, 'Warmer', 'am z15 w8 k-amber');
+    b += T(180, 224, 'Same pressure along the dashed line', 'am z14 w7');
+    return { vb: [360, 236], body: b, alt: 'Three columns of air stand on the same surface pressure. The colder column is short, the standard column is in the middle and the warmer column is tallest. A dashed line joins their tops, where the pressure is the same, so a pressure level sits higher in warm air.' };
+  }
+
+  if (mode === 'heat') {
+    b += R(0, 200, 180, 40, 'k-land') + R(180, 200, 180, 40, 'k-water');
+    b += Ci(316, 40, 20, 'k-amberlo s-amber', ' stroke-width="2"');
+    b += arrow(298, 58, 196, 190, 'amber', 2, 9) + arrow(318, 64, 282, 190, 'amber', 2, 9);
+    b += T(206, 60, 'Radiation', 'z14 w7 k-amber');
+    b += P('M20 192 q8 -6 16 0 t16 0 t16 0 t16 0 t16 0', 'k-none s-amber', ' fill="none" stroke-width="2"');
+    b += T(12, 176, 'Conduction', 'z14 w7');
+    b += arrow(120, 188, 120, 108, 'amber', 2.4, 10);
+    b += arrow(160, 108, 160, 186, 'sblue', 2, 9, '4 4');
+    b += T(140, 96, 'Convection', 'am z14 w7');
+    b += T(90, 225, 'Land heats fast', 'am z14 w8');
+    b += T(270, 225, 'Water heats slowly', 'am z14 w8');
+    return { vb: [360, 240], body: b, alt: 'The sun radiates heat to the land and the water. At the ground, heat passes by conduction into the air touching it. Warm air rises by convection and cooler air sinks. The land heats fast and the water heats slowly.' };
+  }
+
+  if (mode === 'lapse') {
+    b += R(40, 176, 300, 44, 'k-amberlo');
+    b += L(40, 220, 340, 220, 's-ink', 2) + L(40, 220, 40, 24, 's-ink', 2);
+    b += T(48, 38, 'Height', 'z14 w7 k-muted');
+    b += T(48, 200, 'Inversion layer', 'z14 w7 k-amber');
+    b += L(300, 220, 180, 30, 's-muted', 1.8, ' stroke-dasharray="6 4"');
+    b += P('M190 220 L240 176 L147 30', 'k-none s-ink', ' fill="none" stroke-width="2.6" stroke-linejoin="round"');
+    b += T(156, 62, 'Real air', 'ae z14 w7');
+    b += T(262, 110, 'Average:', 'z14 k-muted') + T(262, 128, '2 °C cooler', 'z14 w8') + T(262, 146, 'per 1,000 ft', 'z14 k-muted');
+    b += T(340, 238, 'Warmer to the right', 'ae z14 k-muted');
+    return { vb: [360, 244], body: b, alt: 'Temperature against height. A dashed line shows the average, about 2 degrees Celsius cooler for each 1,000 feet. The real air near the ground gets warmer with height through an inversion layer, then cools with height above it.' };
+  }
+
+  /* 'trap': station pressure at a high field against the sea level pressure the station reports. */
+  b += R(8, 8, 168, 204, 'k-card s-line', 10, ' stroke-width="1.2"');
+  b += R(184, 8, 168, 204, 'k-card s-line', 10, ' stroke-width="1.2"');
+  b += T(92, 34, 'Station pressure', 'am z15 w8');
+  b += T(92, 64, '24.92 inHg', 'am z15 w8 mono');
+  b += T(92, 86, 'at a 5,000 ft field', 'am z14 k-muted');
+  b += P('M20 200 L66 120 L96 140 L130 104 L164 200 Z', 'k-land s-line', ' stroke-width="1.2"');
+  b += Ci(130, 104, 5, 'k-amber');
+  b += T(268, 34, 'Sea level pressure', 'am z14 w8');
+  b += T(268, 64, '29.92 inHg', 'am z15 w8 mono k-green');
+  b += T(268, 86, 'after converting', 'am z14 k-muted');
+  b += R(192, 188, 152, 16, 'k-water');
+  b += arrow(304, 108, 304, 184, 'green', 2.2, 9);
+  b += T(296, 140, '+1 inch per', 'ae z14 w7 k-green') + T(296, 160, '1,000 ft', 'ae z14 w7 k-green');
+  return { vb: [360, 220], body: b, alt: 'Two cards. Station pressure: a field 5,000 feet up measures 24.92 inches of mercury. Sea level pressure: the same station adds about 1 inch for each 1,000 feet and reports 29.92 inches.' };
+};
+}
 /* ---- content/school/_fig/cd_air.js ---- */
 {
 /* FIG.cd_air: Class C and Class D (lesson class-c-and-d-airspace). Modes: 'ask' (a Class D from above, the airplane on
@@ -863,6 +1006,143 @@ FIG.cd_air = f => {
   b += T(330, 224, 'Airport', 'am z14 k-muted');
   b += T(354, 254, 'Not to scale', 'ae z14 k-muted');
   return { vb: [360, 262], body: b, alt: 'Side view of a typical Class C, not to scale. A core reaches 5 nautical miles from the airport, from the surface to 4,000 feet above the airport. A shelf reaches out to 10 nautical miles, from 1,200 to 4,000 feet above the airport. Beyond it, the outer area reaches about 20 nautical miles and is not charted.' };
+};
+}
+/* ---- content/school/_fig/da_ias.js ---- */
+{
+/* FIG.da_ias: for lesson density-altitude. The same indicated airspeed on a standard day at sea level and on a hot,
+   high day: the airspeed indicator reads the same, the true airspeed is higher and the climb is weaker (AWH 8-14,
+   PHAK 11-8). Bars only, no numbers: the pack gives none for this comparison. */
+FIG.da_ias = () => {
+  let b = T(94, 22, 'Standard sea level', 'am z14 w7 k-blue') + T(266, 22, 'Hot, high field', 'am z14 w7 k-amber');
+  const rows = [['Indicated airspeed', 50, 100, 100], ['True airspeed', 104, 100, 130], ['Climb', 158, 110, 60]];
+  rows.forEach(([t, y, a, h]) => {
+    b += T(180, y, t, 'am z14 k-muted');
+    b += R(24, y + 10, 140, 14, 'k-mutedlo', 7) + R(24, y + 10, a, 14, 'k-blue', 7);
+    b += R(196, y + 10, 140, 14, 'k-mutedlo', 7) + R(196, y + 10, h, 14, 'k-amber', 7);
+  });
+  b += T(180, 214, 'Same reading, faster over the ground', 'am z14 w7 k-ink');
+  return { vb: [360, 226], body: b, alt: 'The same airplane at the same indicated airspeed, at standard sea level and at a hot, high field. The indicated airspeed bars match. At the hot, high field the true airspeed bar is longer and the climb bar is shorter.' };
+};
+}
+/* ---- content/school/_fig/ef_air.js ---- */
+{
+/* FIG.ef_air: the engine failure and the emergency landing (lesson engine-failure-and-emergency-landing).
+   Modes: 'ask' (the engine quits, a near field and a better field that looks just out of reach, and a question),
+   'solved' (the same, answered: best glide reaches the near field, a raised nose lands short), 'glide' (the first
+   actions: best glide, trim, a field, the checklist), 'compare' (best glide flies farthest, minimum sink stays up
+   longest), 'field' (seen from above: wires along the road, smoke for the wind, a final over open ground), 'approach'
+   (seen from above: the key position, a base you can move, an aim point past the near edge), 'radio' (the MAYDAY call
+   and squawk 7700). The trap passes the lesson's trap object, which has rows: with no mode it draws 'trap' (two cards,
+   one per row). */
+FIG.ef_air = f => {
+  f = f || {};
+  const mode = f.mode || (f.rows ? 'trap' : 'ask');
+  let b = '';
+  const card = (x, y, w, h, cls) => R(x, y, w, h, cls || 'k-card s-line', 10, ' stroke-width="1.2"');
+  const g = 176;
+  const field = (x1, x2, cls) => R(x1, g - 5, x2 - x1, 7, cls || 'k-ground', 2);
+
+  if (mode === 'ask' || mode === 'solved') {
+    const ok = mode === 'solved';
+    b += L(6, g, 354, g, 's-line', 2);
+    b += field(168, 236, ok ? 'k-green' : 'k-ground') + field(286, 350);
+    b += T(202, g + 22, 'Near field', 'am z14');
+    b += T(318, g + 22, 'Better field', 'am z14');
+    b += sprite('c172s-side', 64, 46, 76, 6);
+    if (!ok) {
+      b += P(`M86 56 L236 ${g - 6}`, 'k-none s-line', ' stroke-width="1.6" stroke-dasharray="5 5"');
+      b += T(64, 20, 'Engine quits', 'am z14 w8 k-amber');
+      b += T(250, 92, 'The better field looks', 'am z14') + T(250, 110, 'just out of reach', 'am z14');
+      return { vb: [360, 214], body: b, alt: 'A small airplane gliding after its engine quits. Its glide reaches a near field. A better field lies just beyond it and looks out of reach.' };
+    }
+    b += P(`M86 56 L228 ${g - 8}`, 'k-none s-green', ' stroke-width="2.4"');
+    b += P(`M86 56 C110 44 128 70 150 ${g - 6}`, 'k-none s-amber', ' stroke-width="2" stroke-dasharray="6 4"');
+    b += T(276, 92, 'Best glide', 'am z14 w8 k-green') + T(276, 110, 'reaches the field', 'am z14 k-green');
+    b += T(124, 128, 'Nose up:', 'ae z14 w8 k-amber') + T(124, 146, 'lands short', 'ae z14 k-amber');
+    return { vb: [360, 214], body: b, alt: 'The same glide. Held at best glide speed, the airplane reaches the near field. With the nose raised to stretch the glide, it slows, sinks faster and lands short.' };
+  }
+
+  if (mode === 'glide') {
+    const rows = [['Pitch for best glide', 'Lower the nose, or slow to it first'], ['Trim', 'Take away the control pressures'],
+      ['Pick a field', 'A general area first, then a spot'], ['Checklist', 'The manufacturer’s procedure, if time permits']];
+    rows.forEach(([k, v], i) => {
+      const y = 6 + i * 40;
+      b += card(8, y, 344, 35);
+      b += R(8, y, 8, 35, i ? 'k-acc' : 'k-green', 3);
+      b += T(26, y + 15, `${i + 1}. ${k}`, 'z14 w8') + T(26, y + 31, v, 'z14 k-muted');
+    });
+    return { vb: [360, 168], body: b, alt: 'Four first actions. One, pitch for best glide: lower the nose, or slow to it first. Two, trim away the control pressures. Three, pick a field: a general area first, then a spot. Four, the manufacturer’s checklist, if time permits.' };
+  }
+
+  if (mode === 'compare') {
+    b += L(6, g, 354, g, 's-line', 2);
+    b += sprite('c172s-side', 40, 40, 60, 6);
+    b += P(`M60 50 L338 ${g - 2}`, 'k-none s-green', ' stroke-width="2.4"');
+    b += P(`M60 50 L214 ${g - 2}`, 'k-none s-acc', ' stroke-width="2.4" stroke-dasharray="7 4"');
+    b += Ci(338, g - 2, 5, 'k-green') + Ci(214, g - 2, 5, 'k-acc');
+    b += T(350, 120, 'Best glide:', 'ae z14 w8 k-green') + T(350, 138, 'the most distance', 'ae z14 k-green');
+    b += T(150, 150, 'Minimum sink:', 'ae z14 w8 k-acc') + T(150, 168, 'the most time', 'ae z14 k-acc');
+    b += T(180, 204, 'Tailwind: farther. Headwind: shorter.', 'am z14 w8');
+    return { vb: [360, 214], body: b, alt: 'Two glides from the same height. At best glide speed the airplane travels the farthest. At the slower minimum sink speed it stays up longer but lands shorter. A tailwind carries a glide farther, and a headwind shortens it.' };
+  }
+
+  if (mode === 'field') {
+    b += L(8, 30, 352, 30, 's-amber', 1.4);
+    [24, 110, 196, 282].forEach(x => { b += Ci(x, 30, 4, 'k-amber'); });
+    b += L(8, 46, 352, 46, 's-muted', 9);
+    b += T(12, 18, 'Wires often run along a road', 'z14 w8 k-amber');
+    b += R(110, 92, 180, 56, 'k-ground s-green', 6, ' stroke-width="2"');
+    b += T(200, 125, 'Open field', 'am z14 w8');
+    b += arrow(14, 120, 104, 120, 'green', 2.6);
+    b += T(58, 106, 'Final', 'am z14 w8 k-green');
+    b += R(326, 176, 10, 22, 'k-muted', 1);
+    [[318, 166, 6], [302, 160, 7], [284, 156, 8]].forEach(([x, y, r]) => { b += Ci(x, y, r, 'k-muted', ' opacity=".55"'); });
+    b += T(276, 194, 'Smoke shows the wind', 'ae z14 k-muted');
+    b += T(180, 214, 'Land into the wind, over open ground', 'am z14 w8');
+    return { vb: [360, 222], body: b, alt: 'A field seen from above. Power lines run along the road beside it. Smoke drifting from a chimney shows the wind. The final approach comes in over open ground, into the wind.' };
+  }
+
+  if (mode === 'approach') {
+    b += R(120, 168, 180, 16, 'k-ground s-green', 3, ' stroke-width="1.6"');
+    b += P('M316 56 H84 Q44 56 44 96 V136 Q44 176 84 176 H108', 'k-none s-green', ' stroke-width="2.4"');
+    b += arrow(96, 176, 140, 176, 'green', 2.4);
+    b += Ci(176, 56, 6, 'k-acc');
+    b += T(176, 38, 'Key position', 'am z14 w8 k-acc');
+    b += Ci(176, 176, 5, 'k-acc');
+    b += T(176, 206, 'Aim past the near edge', 'am z14 w8 k-acc');
+    b += T(80, 116, 'Base', 'z14 k-muted');
+    b += T(208, 98, 'Too high? Slip,', 'z14') + T(208, 116, 'add flaps, or', 'z14') + T(208, 134, 'move the base out', 'z14');
+    return { vb: [360, 214], body: b, alt: 'An approach to a field seen from above. The airplane reaches a key position abeam the field, then flies a base and final to an aim point past the near edge. Too high, you can slip, add flaps or move the base farther out.' };
+  }
+
+  if (mode === 'radio') {
+    b += card(8, 8, 214, 150);
+    b += T(115, 34, 'MAYDAY, MAYDAY,', 'am z15 w8 k-amber') + T(115, 54, 'MAYDAY', 'am z15 w8 k-amber');
+    ['The problem', 'What you intend', 'The help you want'].forEach((t, i) => {
+      b += Ci(28, 84 + i * 26, 4, 'k-acc') + T(40, 89 + i * 26, t, 'z14');
+    });
+    b += card(232, 8, 120, 150);
+    b += T(292, 40, 'Squawk', 'am z14 k-muted');
+    b += R(248, 58, 88, 44, 'k-none s-acc', 6, ' stroke-width="2"');
+    b += T(292, 89, '7700', 'am z22 w8 mono k-acc');
+    b += T(292, 132, 'and keep it set', 'am z14 k-muted');
+    b += T(180, 184, 'Frequency in use first, then 121.5 MHz', 'am z14');
+    b += T(180, 210, 'Keep flying the airplane first', 'am z15 w8 k-green');
+    return { vb: [360, 222], body: b, alt: 'The distress call. Say MAYDAY three times, then the problem, what you intend and the help you want. Squawk 7700 and keep it set. Use the frequency in use first, then 121.5 MHz. Keep flying the airplane first.' };
+  }
+
+  /* trap: one card per row, [left, right] */
+  const rows = (f.rows || []).slice(0, 2);
+  const cols = ['amber', 'green'];
+  rows.forEach(([h, t], i) => {
+    const x = 8 + i * 178;
+    b += card(x, 8, 166, 180, `k-none s-${cols[i]}`);
+    wrapT(h, 146, 15, true).forEach((ln, j) => { b += T(x + 83, 32 + j * 19, ln, `am z15 w8 k-${cols[i]}`); });
+    wrapT(t, 146, 14, false).forEach((ln, j) => { b += T(x + 83, 100 + j * 19, ln, 'am z14'); });
+  });
+  b += T(180, 212, 'Protect the cabin, not the airplane', 'am z14 w8');
+  return { vb: [360, 224], body: b, alt: 'Two cards. ' + rows.map(r => `${r[0]}: ${r[1]}.`).join(' ') + ' Protect the cabin, not the airplane.' };
 };
 }
 /* ---- content/school/_fig/eg_air.js ---- */
@@ -1448,6 +1728,120 @@ FIG.ff_air = f => {
   return { vb: [360, 40], body: T(180, 26, '', 'am z14'), alt: '' };
 };
 }
+/* ---- content/school/_fig/fm_deck.js ---- */
+{
+/* FIG.fm_deck: flight deck management and the passenger briefing (lesson flight-deck-management-and-passenger-briefing).
+   Modes: 'ask' (a door pops open just after lift-off, and a question), 'solved' (the same, answered: fly the airplane
+   and leave the door alone), 'ramp' (refueling, passengers and baggage on the ramp), 'belts' (what 91.107 asks of the
+   pilot in command, and when; optional f.lines, f.foot and f.alt override its rows, footer lines and alt text), 'safety' (the SAFETY list, one letter a row), 'checklist' (the phases that call for a
+   checklist, and do then check), 'sterile' (a flight profile with its two sterile stretches). The trap passes the
+   lesson's trap object, which has rows: with no mode it draws 'trap' (two cards, one per row). */
+FIG.fm_deck = f => {
+  f = f || {};
+  const mode = f.mode || (f.rows ? 'trap' : 'ask');
+  let b = '';
+  const card = (x, y, w, h, cls) => R(x, y, w, h, cls || 'k-card s-line', 10, ' stroke-width="1.2"');
+
+  if (mode === 'ask' || mode === 'solved') {
+    const ok = mode === 'solved';
+    b += L(10, 176, 350, 176, 's-line', 2);
+    b += P('M20 176 C80 176 120 150 200 110', 'k-none s-line', ' stroke-width="1.6" stroke-dasharray="5 5"');
+    b += sprite('c172s-side', 236, 92, 130, -14);
+    b += Ci(246, 94, 15, ok ? 'k-none s-green' : 'k-none s-amber', ' stroke-width="2.4"');
+    if (!ok) {
+      [[-1, -1], [1, -1], [1, 1]].forEach(([dx, dy]) => { b += L(246 + dx * 20, 94 + dy * 20, 246 + dx * 28, 94 + dy * 28, 's-amber', 2.4); });
+      b += T(300, 140, 'Door open', 'am z14 w8 k-amber');
+      b += T(110, 34, 'Just after lift-off,', 'am z14') + T(110, 53, 'with a friend aboard', 'am z14');
+      b += T(180, 202, 'What do you do first?', 'am z15 w8');
+      return { vb: [360, 214], body: b, alt: 'A small airplane climbing just after lift-off, with a friend aboard. Its cabin door has popped open. What do you do first?' };
+    }
+    b += T(300, 140, 'Leave it alone', 'am z14 w8 k-green');
+    b += T(16, 26, 'Fly the airplane', 'z15 w8 k-green');
+    b += T(16, 46, 'Climb to pattern altitude', 'z14') + T(16, 64, 'Normal pattern, normal landing', 'z14');
+    b += T(180, 202, 'Close the door on the ground', 'am z14 w8 k-green');
+    return { vb: [360, 214], body: b, alt: 'The same airplane climbing with its door open. Fly the airplane and leave the door alone. Climb to pattern altitude, fly a normal pattern and make a normal landing. Close the door on the ground.' };
+  }
+
+  if (mode === 'ramp') {
+    const rows = [['Refueling', 'Passengers out, and you watch the fuel go in'], ['Passengers on the ramp', 'Move only as directed, or with an escort'],
+      ['Baggage', 'You supervise the loading, and it is secured'], ['Loose or badly loaded bags', 'Can shift the center of gravity']];
+    rows.forEach(([k, v], i) => {
+      const y = 8 + i * 52, warn = i === 3;
+      b += card(8, y, 344, 46, warn ? 'k-none s-amber' : 'k-card s-line');
+      b += T(22, y + 19, k, 'z14 w8') + T(22, y + 37, v, `z14${warn ? ' k-amber' : ' k-muted'}`);
+      b += Ci(330, y + 23, 7, warn ? 'k-amber' : 'k-green');
+    });
+    return { vb: [360, 216], body: b, alt: 'Four rows. Refueling: passengers out, and you watch the fuel go in. Passengers on the ramp move only as directed, or with an escort. You supervise the baggage loading, and it is secured. Loose or badly loaded bags can shift the center of gravity.' };
+  }
+
+  if (mode === 'belts') {
+    const rows = f.lines || [['Before takeoff', 'Brief each person on how to fasten', 'and unfasten the belt and harness'],
+      ['Before taxi, takeoff, landing', 'Tell each person to fasten', 'the belt and harness'],
+      ['Taxi, takeoff, landing', 'Each person in an approved seat,', 'belt secured about them']];
+    rows.forEach(([k, a, c], i) => {
+      const y = 8 + i * 66;
+      b += card(8, y, 344, 58);
+      b += R(8, y, 8, 58, 'k-acc', 3);
+      b += T(26, y + 20, k, 'z14 w8 k-acc') + T(26, y + 38, a, 'z14') + T(26, y + 55, c, 'z14');
+    });
+    const foot = f.foot || ['The pilot in command makes sure of all three'];
+    foot.forEach((t, i) => { b += T(180, 216 + i * 19, t, 'am z14 w8'); });
+    return { vb: [360, 207 + foot.length * 19], body: b, alt: f.alt || 'Three rows. Before takeoff, brief each person on how to fasten and unfasten the belt and harness. Before taxi, takeoff and landing, tell each person to fasten the belt and harness. During taxi, takeoff and landing, each person sits in an approved seat with the belt secured. The pilot in command makes sure of all three.' };
+  }
+
+  if (mode === 'safety') {
+    const rows = [['S', 'Seat belts, harness, seat locked'], ['A', 'Air vents and cabin controls'], ['F', 'Fire extinguisher'],
+      ['E', 'Exit doors and the evacuation plan'], ['T', 'Traffic, and when to stay quiet'], ['Y', 'Your questions']];
+    rows.forEach(([l, t], i) => {
+      const y = 8 + i * 34;
+      b += R(10, y, 30, 28, 'k-acc', 6);
+      b += T(25, y + 20, l, 'am z15 w8 k-on');
+      b += T(52, y + 19, t, 'z14');
+      if (i < 5) b += L(52, y + 31, 350, y + 31, 's-line', 1);
+    });
+    return { vb: [360, 214], body: b, alt: 'The SAFETY list, one letter a row. S: seat belts, shoulder harness and seat locked. A: air vents and cabin controls. F: fire extinguisher. E: exit doors and the evacuation plan. T: traffic, and when to stay quiet. Y: your questions.' };
+  }
+
+  if (mode === 'checklist') {
+    const ph = ['Preflight inspection', 'Before engine start', 'Engine starting', 'Before taxiing', 'Before takeoff', 'After takeoff',
+      'Cruise', 'Descent', 'Before landing', 'After landing', 'Engine shutdown'];
+    ph.forEach((t, i) => {
+      const col = i < 6 ? 0 : 1, row = i < 6 ? i : i - 6, x = 10 + col * 178, y = 14 + row * 27;
+      b += R(x, y, 16, 16, 'k-none s-green', 3, ' stroke-width="1.6"');
+      b += P(`M${x + 3} ${y + 8} L${x + 7} ${y + 12} L${x + 13} ${y + 4}`, 'k-none s-green', ' stroke-width="2"');
+      b += T(x + 24, y + 13, t, 'z14');
+    });
+    b += card(188, 150, 164, 30, 'k-none s-acc');
+    b += T(270, 170, 'Do it, then check it', 'am z14 w8 k-acc');
+    return { vb: [360, 190], body: b, alt: 'The phases that call for a checklist, each ticked: preflight inspection, before engine start, engine starting, before taxiing, before takeoff, after takeoff, cruise, descent, before landing, after landing and engine shutdown. Do it, then check it.' };
+  }
+
+  if (mode === 'sterile') {
+    const g = 150;
+    b += L(10, g, 350, g, 's-line', 2);
+    b += R(30, 30, 92, g - 30, 'k-amberlo', 0) + R(244, 30, 92, g - 30, 'k-amberlo', 0);
+    b += P(`M30 ${g} L122 84 L244 84 L336 ${g}`, 'k-none s-ink', ' stroke-width="2.4" stroke-linejoin="round"');
+    b += T(76, 22, 'Sterile', 'am z14 w8 k-amber') + T(290, 22, 'Sterile', 'am z14 w8 k-amber');
+    b += T(183, 30, 'Cruise', 'am z14 w8 k-green');
+    b += T(183, 50, 'Talk when the', 'am z14 k-green') + T(183, 68, 'workload is low', 'am z14 k-green');
+    b += T(76, g + 20, 'Departure to', 'am z14') + T(76, g + 38, 'the first altitude', 'am z14');
+    b += T(290, g + 20, 'First vector or', 'am z14') + T(290, g + 38, 'descent to land', 'am z14');
+    return { vb: [360, 200], body: b, alt: 'A flight profile. From departure to the first intermediate altitude the flight deck is sterile. In cruise, talk when the workload is low. From the first radar vector or the descent for the approach to landing, it is sterile again.' };
+  }
+
+  /* trap: one card per row, [left, right] */
+  const rows = (f.rows || []).slice(0, 2);
+  const cols = ['amber', 'green'];
+  rows.forEach(([h, t], i) => {
+    const x = 8 + i * 178;
+    b += card(x, 8, 166, 180, `k-none s-${cols[i]}`);
+    wrapT(h, 146, 15, true).forEach((ln, j) => { b += T(x + 83, 32 + j * 19, ln, `am z15 w8 k-${cols[i]}`); });
+    wrapT(t, 146, 14, false).forEach((ln, j) => { b += T(x + 83, 100 + j * 19, ln, 'am z14'); });
+  });
+  b += T(180, 212, 'Fly first, talk when it is quiet', 'am z14 w8');
+  return { vb: [360, 224], body: b, alt: 'Two cards. ' + rows.map(r => `${r[0]}: ${r[1]}.`).join(' ') + ' Fly first, talk when it is quiet.' };
+};
+}
 /* ---- content/school/_fig/hw_course.js ---- */
 {
 /* FIG.hw_course: how the course and the tests work (lesson start-how-this-course-works). Modes: 'ask' (a passed
@@ -1555,6 +1949,266 @@ FIG.hw_course = f => {
   b += T(269, 138, 'As much as possible', 'am z14 w8 k-green');
   b += T(180, 186, 'Memorizing covers only the left card', 'am z14 w7');
   return { vb: [360, 198], body: b, alt: 'Two cards. A rote question, define it, which the examiner uses only where it fits. A scenario, weather is dropping ahead, now what, which the examiner uses as much as possible. A memorized answer covers only the rote question.' };
+};
+}
+/* ---- content/school/_fig/hx_air.js ---- */
+{
+/* FIG.hx_air: hypoxia, hyperventilation and oxygen (lesson hypoxia-hyperventilation-and-oxygen). Modes:
+   'ask' (a pilot at 13,500 feet with no oxygen aboard, feeling happy and relaxed, and a question mark),
+   'solved' (that feeling is euphoria, an early hypoxia symptom, so descend or go on oxygen),
+   'types' (the four types of hypoxia, each with what fails), 'tuc' (time of useful consciousness as bars by altitude),
+   'hyper' (hypoxia beside hyperventilation: the cause and the cure of each), 'rules' (the oxygen rules as an altitude
+   ladder), 'ears' (the eustachian tube in a climb and in a descent). The trap passes the lesson's trap object, which
+   has rows: with no mode it draws 'trap' (two cards, one per row). */
+FIG.hx_air = f => {
+  f = f || {};
+  const mode = f.mode || (f.rows ? 'trap' : 'ask');
+  let b = '';
+  const card = (x, y, w, h, cls) => R(x, y, w, h, cls || 'k-card s-line', 10, ' stroke-width="1.2"');
+
+  if (mode === 'ask' || mode === 'solved') {
+    const solved = mode === 'solved';
+    b += card(6, 8, 200, 150);
+    b += T(106, 32, 'Cabin altitude', 'am z14 k-muted');
+    b += T(106, 62, '13,500 ft', 'am z22 w8 mono');
+    b += L(20, 78, 192, 78, 's-line', 1);
+    b += T(20, 102, 'Oxygen aboard', 'z14') + T(192, 102, 'None', 'ae z14 w8 k-amber');
+    b += T(20, 130, 'Time up here', 'z14') + T(192, 130, '20 min', 'ae z14 w8 mono');
+    b += card(214, 8, 140, 150, solved ? 'k-none s-amber' : 'k-card s-line');
+    b += T(284, 32, 'You feel', 'am z14 k-muted');
+    b += T(284, 58, 'Happy and', 'am z15 w8') + T(284, 78, 'relaxed', 'am z15 w8');
+    if (!solved) {
+      b += T(284, 134, '?', 'am z40 w8 k-amber');
+      b += T(180, 186, 'Is that feeling a good sign?', 'am z14 w7');
+      return { vb: [360, 198], body: b, alt: 'A cabin altitude of 13,500 feet with no oxygen aboard, after 20 minutes up there. You feel happy and relaxed. A question mark asks whether that feeling is a good sign.' };
+    }
+    b += T(284, 112, 'Euphoria', 'am z15 w8 k-amber');
+    b += T(284, 134, 'an early symptom', 'am z14 k-amber');
+    b += arrow(110, 170, 110, 192, 'green', 1.8, 7);
+    b += T(180, 214, 'Descend, or go on oxygen', 'am z15 w8 k-green');
+    b += T(180, 236, 'Feeling fine does not prove you are fine', 'am z14 k-muted');
+    return { vb: [360, 248], body: b, alt: 'At a cabin altitude of 13,500 feet with no oxygen aboard, the happy and relaxed feeling is euphoria, an early symptom of hypoxia. The cure is to descend or go on oxygen. Feeling fine does not prove you are fine.' };
+  }
+
+  if (mode === 'types') {
+    const t = [['Hypoxic', 'Too little oxygen in', 'Altitude', 'acc'], ['Hypemic', 'Blood cannot carry it', 'Carbon monoxide', 'amber'],
+      ['Stagnant', 'Blood does not flow', 'High G, cold', 'sblue'], ['Histotoxic', 'Cells cannot use it', 'Alcohol, drugs', 'green']];
+    t.forEach(([n, what, ex, col], i) => {
+      const x = 6 + (i % 2) * 178, y = 8 + Math.floor(i / 2) * 104;
+      b += R(x, y, 170, 96, `k-none s-${col}`, 10, ' stroke-width="1.6"');
+      b += T(x + 85, y + 26, n, `am z15 w8 k-${col}`);
+      b += T(x + 85, y + 52, what, 'am z14');
+      b += T(x + 85, y + 78, ex, 'am z14 k-muted');
+    });
+    b += T(180, 236, 'The type is named by what fails', 'am z14 w7');
+    return { vb: [360, 248], body: b, alt: 'Four boxes for the four types of hypoxia. Hypoxic: too little oxygen gets in, as at altitude. Hypemic: the blood cannot carry the oxygen, as with carbon monoxide. Stagnant: the blood does not flow, as with high G or cold. Histotoxic: the cells cannot use the oxygen, as with alcohol or drugs.' };
+  }
+
+  if (mode === 'tuc') {
+    const rows = [['45,000', '9 to 15 s', 0.025], ['40,000', '15 to 20 s', 0.033], ['35,000', '30 to 60 s', 0.1],
+      ['30,000', '1 to 2 min', 0.2], ['25,000', '3 to 5 min', 0.5], ['22,000', '5 to 10 min', 1]];
+    const x0 = 78, W = 180;
+    rows.forEach(([alt, t, k], i) => {
+      const y = 14 + i * 32;
+      b += T(70, y + 16, alt, 'ae z14 mono');
+      b += R(x0, y, Math.max(6, W * k), 22, i < 3 ? 'k-amberlo s-amber' : 'k-greenlo s-green', 4, ' stroke-width="1.2"');
+      b += T(352, y + 16, t, 'ae z14 w8');
+    });
+    b += T(70, 222, 'feet MSL', 'ae z14 k-muted');
+    b += T(180, 222, 'Time to act, no oxygen', 'am z14 w7');
+    return { vb: [360, 234], body: b, alt: 'Bars for the time of useful consciousness without oxygen. At 45,000 feet, 9 to 15 seconds. At 40,000 feet, 15 to 20 seconds. At 35,000 feet, 30 to 60 seconds. At 30,000 feet, 1 to 2 minutes. At 25,000 feet, 3 to 5 minutes. At 22,000 feet, 5 to 10 minutes.' };
+  }
+
+  if (mode === 'hyper') {
+    const col = (x, title, c, cause, cure) => {
+      let s = R(x, 8, 170, 196, `k-none s-${c}`, 10, ' stroke-width="1.6"');
+      s += T(x + 85, 32, title, `am z15 w8 k-${c}`);
+      s += T(x + 85, 60, 'Cause', 'am z14 k-muted');
+      cause.forEach((ln, i) => { s += T(x + 85, 80 + i * 18, ln, 'am z14'); });
+      s += T(x + 85, 138, 'Cure', 'am z14 k-muted');
+      cure.forEach((ln, i) => { s += T(x + 85, 158 + i * 18, ln, 'am z14 w8'); });
+      return s;
+    };
+    b += col(6, 'Hypoxia', 'amber', ['Not enough', 'oxygen'], ['Descend, or', 'use oxygen']);
+    b += col(184, 'Hyperventilation', 'sblue', ['Breathing too', 'fast and deep'], ['Slow the', 'breathing']);
+    b += T(180, 226, 'Same early feelings: dizzy, tingling', 'am z14 w7');
+    return { vb: [360, 238], body: b, alt: 'Two columns. Hypoxia is caused by not enough oxygen, and the cure is to descend or use oxygen. Hyperventilation is caused by breathing too fast and deep, and the cure is to slow the breathing. Both can start with the same feelings, such as dizziness and tingling.' };
+  }
+
+  if (mode === 'rules') {
+    const rows = [['Above 15,000', 'Every occupant is provided oxygen', 'amber'], ['Above 14,000', 'Crew uses it the whole time', 'amber'],
+      [f.above ? 'Above 12,500' : '12,500 to 14,000', 'Crew uses it after 30 min', 'acc'], ['Above 10,000 day', 'Recommended', 'green'], ['Above 5,000 night', 'Recommended', 'green']];
+    rows.forEach(([alt, t, c], i) => {
+      const y = 8 + i * 40;
+      b += R(6, y, 348, 34, `k-none s-${c}`, 8, ' stroke-width="1.4"');
+      b += T(18, y + 22, alt, `z14 w8 k-${c}`) + T(344, y + 22, t, 'ae z14');
+    });
+    b += T(180, 226, 'Cabin pressure altitude, feet MSL', 'am z14 k-muted');
+    return { vb: [360, 238], body: b, alt: `An altitude ladder for supplemental oxygen, in cabin pressure altitude. Above 15,000 feet, every occupant must be provided oxygen. Above 14,000 feet, the crew uses it the whole time. ${f.above ? 'Above 12,500 and up to 14,000 feet' : 'From 12,500 to 14,000 feet'}, the crew uses it after 30 minutes. Oxygen is recommended above 10,000 feet by day and above 5,000 feet at night.` };
+  }
+
+  if (mode === 'ears') {
+    const ear = (x, title, c, dir, note) => {
+      let s = card(x, 8, 170, 190);
+      s += T(x + 85, 30, title, `am z15 w8 k-${c}`);
+      /* lab 'top': the labels sit above the ear, clear of the tube. flow: an arrow beside the tube, out in a climb, in in a descent */
+      const top = f.lab === 'top', y0 = top ? 62 : 56, ly = top ? 52 : 132;
+      s += R(x + 22, y0, 50, 116 - y0, 'k-sblo s-sblue', 25, ' stroke-width="1.4"');
+      s += T(x + 47, ly, 'middle ear', 'am z14 k-muted');
+      s += L(x + 92, y0, x + 92, 116, 's-ink', 3);
+      s += T(x + 118, ly, 'eardrum', 'am z14 k-muted');
+      s += P(`M${x + 47} 116 Q${x + 60} 150 ${x + 110} 160`, 's-sblue', ' fill="none" stroke-width="5"');
+      s += arrow(x + 72, (y0 + 116) / 2, x + 72 + dir * 16, (y0 + 116) / 2, c, 2, 7);
+      if (f.flow) s += dir > 0 ? arrow(x + 64, 129, x + 86, 143, c, 2, 7) : arrow(x + 86, 143, x + 64, 129, c, 2, 7);
+      s += T(x + 85, 186, note, `am z14 w8 k-${c}`);
+      return s;
+    };
+    b += ear(6, 'Climbing', 'green', 1, 'Air vents by itself');
+    b += ear(184, 'Descending', 'amber', -1, 'Swallow or yawn');
+    b += T(180, 220, 'The tube runs to the back of the throat', 'am z14 k-muted');
+    return { vb: [360, 232], body: b, alt: 'The middle ear and its eustachian tube, which runs to the back of the throat. Climbing, the expanding air in the middle ear vents by itself. Descending, you must open the tube by swallowing or yawning.' };
+  }
+
+  /* trap: one card per row, [left, right] */
+  const rows = (f.rows || []).slice(0, 2);
+  const cols = ['amber', 'green'];
+  rows.forEach(([h, t], i) => {
+    const x = 8 + i * 178;
+    b += card(x, 8, 166, 168);
+    wrapT(h, 146, 15, true).forEach((ln, j) => { b += T(x + 83, 32 + j * 19, ln, `am z15 w8 k-${cols[i]}`); });
+    wrapT(t, 146, 14, false).forEach((ln, j) => { b += T(x + 83, 92 + j * 19, ln, 'am z14'); });
+  });
+  b += T(180, 202, 'Plan by altitude, not by feel', 'am z14 w8');
+  return { vb: [360, 214], body: b, alt: 'Two cards. ' + rows.map(r => `${r[0]}: ${r[1]}.`).join(' ') + ' Plan by altitude, not by feel.' };
+};
+}
+/* ---- content/school/_fig/nt_air.js ---- */
+{
+/* FIG.nt_air: the normal takeoff and climb (lesson normal-takeoff-and-climb).
+   Modes: 'ask' (the engine quits at 300 feet on the climb, and a question), 'solved' (the same, answered: lower the nose
+   and land ahead, since the FAA's standard rate turn back ends 1,016 feet below the runway), 'ready' (what you check
+   before you take the runway), 'roll' (the three phases: takeoff roll, lift-off, initial climb), 'climb' (the initial
+   climb at VY: flaps and gear up after a positive rate, takeoff power to 500 feet), 'scan' (eyes outside for pitch, bank
+   and traffic, a glance inside to confirm), 'reject' (the airborne-by point on the runway, and the stop). The trap passes
+   the lesson's trap object, which has rows: with no mode it draws 'trap' (two cards, one per row).
+   v: 2 is the reviewed layout: 'roll' says takeoff power (not full power), 'reject' drops the runway so its labels clear
+   each other, 'solved' puts 300 ft left of its line and the green label clear of the arrow. Without it, the first draft. */
+FIG.nt_air = f => {
+  f = f || {};
+  const mode = f.mode || (f.rows ? 'trap' : 'ask');
+  const v2 = f.v === 2;
+  let b = '';
+  const card = (x, y, w, h, cls) => R(x, y, w, h, cls || 'k-card s-line', 10, ' stroke-width="1.2"');
+  const g = 176;
+  const runway = (x1, x2) => R(x1, g - 6, x2 - x1, 8, 'k-ground', 2) + L(x1 + 8, g - 2, x2 - 8, g - 2, 's-line', 1.4, ' stroke-dasharray="8 6"');
+
+  if (mode === 'ask' || mode === 'solved') {
+    const ok = mode === 'solved';
+    b += L(6, g, 354, g, 's-line', 2);
+    b += runway(10, 130);
+    b += P(`M40 ${g - 4} C90 ${g - 4} 120 ${g - 30} 196 96`, 'k-none s-line', ' stroke-width="1.6" stroke-dasharray="5 5"');
+    b += sprite('c172s-side', 206, 90, 92, ok ? 6 : -12);
+    b += L(206, 112, 206, g - 8, 's-muted', 1.4, ' stroke-dasharray="3 4"');
+    b += ok && v2 ? T(198, 150, '300 ft', 'ae z14 w8') : T(214, 150, '300 ft', 'z14 w8');
+    if (!ok) {
+      b += T(262, 74, 'Engine quits', 'am z14 w8 k-amber');
+      b += T(70, 34, 'Climbing out', 'am z14') + T(70, 53, 'after takeoff', 'am z14');
+      b += T(180, 204, 'Turn back, or land ahead?', 'am z15 w8');
+      return { vb: [360, 214], body: b, alt: 'A small airplane climbing out after takeoff. At 300 feet above the ground the engine quits. Do you turn back to the runway, or land ahead?' };
+    }
+    b += arrow(226, 104, 330, g - 10, 'green', 2.4);
+    b += v2 ? T(352, 34, 'Land ahead', 'ae z14 w8 k-green') + T(352, 52, 'or turn slightly', 'ae z14 k-green')
+      : T(300, 128, 'Land ahead', 'am z14 w8 k-green') + T(300, 146, 'or turn slightly', 'am z14 k-green');
+    b += P('M190 100 C150 60 90 62 74 100', 'k-none s-amber', ' stroke-width="2" stroke-dasharray="6 4"');
+    b += T(112, 34, 'Turn back: 1,016 ft', 'am z14 w8 k-amber') + T(112, 52, 'below the runway', 'am z14 k-amber');
+    b += T(180, 204, 'Lower the nose first', 'am z15 w8 k-green');
+    return { vb: [360, 214], body: b, alt: 'The same airplane. Lower the nose first, then land ahead or with a slight turn. In the FAA example a standard rate turn back from 300 feet ends 1,016 feet below the runway.' };
+  }
+
+  if (mode === 'ready') {
+    const rows = [['Performance charts', 'A safe takeoff and climb, here and today'], ['Run-up and checklist', 'Done before you taxi onto the runway'],
+      ['Configure', 'The way the manufacturer says'], ['Engine and controls', 'Usual readings, full, free and correct'],
+      ['Engine failure plan', 'Which way you would turn, and where'], ['Paths clear', 'No traffic on approach or takeoff']];
+    rows.forEach(([k, v], i) => {
+      const y = 6 + i * 40;
+      b += card(8, y, 344, 35);
+      b += R(8, y, 8, 35, 'k-acc', 3);
+      b += T(26, y + 15, k, 'z14 w8') + T(26, y + 31, v, 'z14 k-muted');
+    });
+    return { vb: [360, 248], body: b, alt: 'Six checks before you take the runway. Performance charts: a safe takeoff and climb here and today. Run-up and checklist done before you taxi onto the runway. Configure the way the manufacturer says. Engine instruments read as usual, controls full, free and correct. An engine failure plan: which way you would turn, and where. Approach and takeoff paths clear of traffic.' };
+  }
+
+  if (mode === 'roll') {
+    b += L(6, g, 354, g, 's-line', 2);
+    b += runway(10, 250);
+    b += sprite('c172s-side', 60, g - 18, 70, 0);
+    b += sprite('c172s-side', 180, g - 26, 70, -8);
+    b += sprite('c172s-side', 300, 92, 70, -12);
+    b += P(`M220 ${g - 22} C250 ${g - 40} 270 118 290 100`, 'k-none s-line', ' stroke-width="1.4" stroke-dasharray="4 4"');
+    [[60, 'Takeoff roll', v2 ? 'Takeoff power' : 'Smooth full power'], [180, 'Lift-off', 'Rotate gently'], [300, 'Initial climb', 'Accelerate to VY']].forEach(([x, h, t], i) => {
+      b += T(x, i === 2 ? 40 : 108, h, 'am z14 w8 k-acc') + T(x, i === 2 ? 58 : 126, t, 'am z14');
+    });
+    b += T(180, 204, 'One continuous maneuver, three steps', 'am z14 w8');
+    return { vb: [360, 214], body: b, alt: v2 ? 'Three steps of one takeoff. The takeoff roll, with the throttle advanced smoothly to takeoff power. The lift-off, with a gentle rotation. The initial climb, accelerating to VY.'
+      : 'Three steps of one takeoff. The takeoff roll, with smooth full power. The lift-off, with a gentle rotation. The initial climb, accelerating to VY.' };
+  }
+
+  if (mode === 'climb') {
+    const top = 52;
+    b += L(6, g, 354, g, 's-line', 2);
+    b += runway(10, 110);
+    b += L(10, top, 354, top, 's-amber', 1.6, ' stroke-dasharray="6 5"');
+    b += T(350, top - 8, '500 ft above terrain', 'ae z14 w8 k-amber');
+    b += P(`M60 ${g - 4} C100 ${g - 4} 120 ${g - 24} 150 ${g - 44} L330 ${top + 6}`, 'k-none s-green', ' stroke-width="2.4"');
+    b += sprite('c172s-side', 260, 92, 64, -12);
+    b += Ci(168, g - 55, 6, 'k-green');
+    b += T(168, g - 92, 'Positive climb:', 'am z14 w8') + T(168, g - 74, 'flaps and gear up', 'am z14');
+    b += T(250, g - 6, 'Takeoff power and VY', 'am z14 w8 k-green');
+    b += T(180, 204, 'Most altitude in the shortest time', 'am z14 w8');
+    return { vb: [360, 214], body: b, alt: 'The initial climb. Once a positive rate of climb shows, the flaps and gear come up. Takeoff power and VY are held until at least 500 feet above the terrain, for the most altitude in the shortest time.' };
+  }
+
+  if (mode === 'scan') {
+    b += card(8, 8, 200, 176, 'k-none s-green');
+    b += card(218, 8, 134, 176, 'k-none s-line');
+    b += T(108, 34, 'Eyes outside', 'am z15 w8 k-green');
+    ['Pitch on the horizon', 'Wings level', 'Traffic ahead and around'].forEach((t, i) => {
+      b += Ci(28, 64 + i * 36, 5, 'k-green') + T(42, 69 + i * 36, t, 'z14');
+    });
+    b += T(285, 34, 'Glance in', 'am z15 w8');
+    ['Airspeed', 'Engine', 'readings'].forEach((t, i) => { b += T(285, 70 + i * 22, t, 'am z14 k-muted'); });
+    b += T(285, 160, 'to confirm', 'am z14 w8');
+    b += T(180, 208, 'Fixating inside lets the bank drift', 'am z14 w8 k-amber');
+    return { vb: [360, 218], body: b, alt: 'On climb-out, eyes outside for the pitch on the horizon, level wings and traffic ahead and around. A glance inside at the airspeed and engine readings confirms. Fixating inside lets the bank drift.' };
+  }
+
+  if (mode === 'reject') {
+    const y = v2 ? 130 : 110, d = v2 ? 20 : 0;
+    b += R(10, y - 16, 340, 32, 'k-ground', 4);
+    b += L(24, y, 336, y, 's-line', 1.6, ' stroke-dasharray="10 8"');
+    b += arrow(30, y + 34, 214, y + 34, 'green', 2.2);
+    b += T(122, y + 56, 'Accelerate', 'am z14 w8 k-green');
+    b += arrow(222, y + 34, 330, y + 34, 'amber', 2.2);
+    b += T(276, y + 56, 'Stop', 'am z14 w8 k-amber');
+    b += L(218, y - 40, 218, y + 18, 's-acc', 2.4);
+    b += P(`M218 ${y - 40} L246 ${y - 33} L218 ${y - 26} Z`, 'k-acc');
+    b += T(218, y - 50, 'Airborne by here', 'am z14 w8 k-acc');
+    b += T(16, 30, 'Not flying yet? Idle power,', 'z14 w8') + T(16, 48, 'brake hard, keep it straight', 'z14 w8');
+    b += T(180, 196 + d, 'Takeoff roll plus landing roll', 'am z14') + T(180, 214 + d, 'estimates the runway to go and stop', 'am z14');
+    return { vb: [360, 224 + d], body: b, alt: 'A runway with a flag at the point where the airplane should be airborne. If it is not flying there, idle power, brake hard and keep it straight. The takeoff ground roll plus the landing ground roll estimates the runway needed to accelerate and stop.' };
+  }
+
+  /* trap: one card per row, [left, right] */
+  const rows = (f.rows || []).slice(0, 2);
+  const cols = ['amber', 'green'];
+  rows.forEach(([h, t], i) => {
+    const x = 8 + i * 178;
+    b += card(x, 8, 166, 180, `k-none s-${cols[i]}`);
+    wrapT(h, 146, 15, true).forEach((ln, j) => { b += T(x + 83, 32 + j * 19, ln, `am z15 w8 k-${cols[i]}`); });
+    wrapT(t, 146, 14, false).forEach((ln, j) => { b += T(x + 83, 100 + j * 19, ln, 'am z14'); });
+  });
+  b += T(180, 212, 'Pitch outside, check inside', 'am z14 w8');
+  return { vb: [360, 224], body: b, alt: 'Two cards. ' + rows.map(r => `${r[0]}: ${r[1]}.`).join(' ') + ' Pitch outside, check inside.' };
 };
 }
 /* ---- content/school/_fig/pc_path.js ---- */
@@ -1936,6 +2590,55 @@ FIG.ra_acs = f => {
   return { vb: [360, 198], body: b, alt: 'Two cards. Skill lines only, S1 to S3, which misses the Notes, the risks and the references. The whole Task, with its references, Objective, Notes and its knowledge, risk and skill elements, which is what can be asked. The examiner reads the whole Task.' };
 };
 }
+/* ---- content/school/_fig/route_apground.js ---- */
+{
+/* ROUTE.apground: the checkride flight's figure ("What the examiner watches") for lesson atmosphere-pressure-and-temperature.
+   Weather Information (PA.I.C): K3a and K3c are on the knowledge test and the oral. The Task's skills are a weather
+   briefing (S1), analyzing at least three K3 conditions (S2) and a go/no-go decision (S3), all done on the ground. */
+ROUTE.apground = (ms, ui) => rvSvg(150, "The Weather Information Task on the checkride. Elements K3a, atmospheric composition and stability, and K3c, temperature and heat exchange, are on the knowledge test and the oral. The flight column lists the Task's skills: S1, a weather briefing, S2, analyzing at least three K3 conditions, and S3, the go or no-go decision. All three happen before the flight.",
+  '<rect class="k-card s-acc" x="4" y="4" width="80" height="142" rx="10" stroke-width="1.6"/><rect class="k-card s-acc" x="90" y="4" width="80" height="142" rx="10" stroke-width="1.6"/>'
+  + '<rect class="k-card s-line" x="176" y="4" width="140" height="142" rx="10" stroke-width="1.6" stroke-dasharray="5 4"/>'
+  + rvT(44, 26, 'Test', { b: 1, a: 'middle' }) + rvT(130, 26, 'Oral', { b: 1, a: 'middle' }) + rvT(246, 26, 'Flight', { b: 1, a: 'middle' })
+  + [44, 130].map(x => [['I.C.K3a', 40], ['I.C.K3c', 68]].map(([c, y]) => `<rect class="k-acc" x="${x - 32}" y="${y}" width="64" height="22" rx="6"/>` + rvT(x, y + 15.5, c, { c: 'k-on', m: 1, s: 12.5, a: 'middle' })).join('')
+    + rvT(x, 112, 'Weather', { s: 12.5, a: 'middle' }) + rvT(x, 128, 'theory', { s: 12.5, a: 'middle' })).join('')
+  + `<text class="k-ink" x="186" y="54" style="font-size:12.5px"><tspan class="k-acc mono">S1</tspan> Get a briefing</text>`
+  + `<text class="k-ink" x="186" y="80" style="font-size:12.5px"><tspan class="k-acc mono">S2</tspan> Analyze three</text>`
+  + rvT(210, 96, 'K3 conditions', { s: 12.5 })
+  + `<text class="k-ink" x="186" y="120" style="font-size:12.5px"><tspan class="k-acc mono">S3</tspan> Go or no-go</text>`
+  + rvT(246, 140, 'All on the ground', { c: 'k-muted', s: 12.5, a: 'middle' }));
+}
+/* ---- content/school/_fig/route_daflight.js ---- */
+{
+/* ROUTE.daflight: the checkride flight's figure ("What the examiner watches") for lesson density-altitude. Density
+   altitude is on the knowledge test and the oral under Performance and Limitations (PA.I.F.K2a) and in the takeoff,
+   go-around, navigation, slow flight, stall and spin Tasks. In the flight the examiner watches two skills: the
+   performance charts used for the day (PA.I.F.S2) and the liftoff at the recommended airspeed (PA.IV.A.S9). */
+ROUTE.daflight = (ms, ui) => rvSvg(150, 'Density altitude on the checkride. Element I.F.K2a and the takeoff, stall and spin elements are on the knowledge test and the oral. The flight column lists two skills the examiner watches: S2, using the performance charts, and S9, lifting off at the recommended airspeed.',
+  '<rect class="k-card s-acc" x="4" y="4" width="80" height="142" rx="10" stroke-width="1.6"/><rect class="k-card s-acc" x="90" y="4" width="80" height="142" rx="10" stroke-width="1.6"/>'
+  + '<rect class="k-card s-line" x="176" y="4" width="140" height="142" rx="10" stroke-width="1.6" stroke-dasharray="5 4"/>'
+  + rvT(44, 26, 'Test', { b: 1, a: 'middle' }) + rvT(130, 26, 'Oral', { b: 1, a: 'middle' }) + rvT(246, 26, 'Flight', { b: 1, a: 'middle' })
+  + [44, 130].map(x => `<rect class="k-acc" x="${x - 32}" y="40" width="64" height="22" rx="6"/>` + rvT(x, 55.5, 'I.F.K2a', { c: 'k-on', m: 1, s: 12.5, a: 'middle' })
+    + rvT(x, 90, 'Takeoff,', { s: 12.5, a: 'middle' }) + rvT(x, 106, 'stalls,', { s: 12.5, a: 'middle' }) + rvT(x, 122, 'spins', { s: 12.5, a: 'middle' })).join('')
+  + `<text class="k-ink" x="186" y="54" style="font-size:12.5px"><tspan class="k-acc mono">I.F S2</tspan> Use the charts</text>`
+  + rvT(186, 72, 'for today', { s: 12.5 })
+  + `<text class="k-ink" x="186" y="102" style="font-size:12.5px"><tspan class="k-acc mono">IV.A S9</tspan> Lift off at</text>`
+  + rvT(186, 120, 'the recommended', { s: 12.5 }) + rvT(186, 138, 'airspeed', { s: 12.5 }));
+}
+/* ---- content/school/_fig/route_efflight.js ---- */
+{
+/* ROUTE.efflight: the checkride flight's figure ("What the examiner watches") for lesson engine-failure-and-emergency-landing.
+   Immediate actions (IX.B.K1), airspeed and the glide (K2, K2a, K2b, K2c), the atmosphere (K3), the stabilized approach
+   (K4), ATC help (K6) and the risks R1 to R6 are asked on the test and the oral. On the flight the examiner watches the
+   Task's six skill elements every time: best glide ±10 knots (S1), configure (S2), select a landing area (S3), plan and
+   follow the flightpath (S4), prepare for landing (S5) and the checklist (S6). */
+ROUTE.efflight = (ms, ui) => rvSvg(300, "The checkride's view of this lesson. Immediate actions, best glide and minimum sink, wind, the atmosphere, the stabilized approach, ATC help and the six risk elements, IX.B.K1, K2, K2a, K2b, K2c, K3, K4, K6 and R1 to R6, are on the knowledge test and the oral. On the flight the examiner watches skill elements S1 to S6 every time.",
+    '<rect class="k-card s-acc" x="4" y="4" width="80" height="292" rx="10" stroke-width="1.6"/><rect class="k-card s-acc" x="90" y="4" width="80" height="292" rx="10" stroke-width="1.6"/>'
+    + '<rect class="k-card s-acc" x="176" y="4" width="140" height="292" rx="10" stroke-width="1.6"/>'
+    + rvT(44, 24, 'Test', { b: 1, a: 'middle' }) + rvT(130, 24, 'Oral', { b: 1, a: 'middle' }) + rvT(246, 24, 'Flight', { b: 1, a: 'middle' })
+    + [44, 130].map(x => ['K1', 'K2', 'K2a', 'K2b', 'K2c', 'K3', 'K4', 'K6', 'R1', 'R2', 'R3', 'R4', 'R5', 'R6'].map((c, i) => `<rect class="k-acc" x="${x - 34}" y="${34 + 18.5 * i}" width="68" height="15" rx="5"/>` + rvT(x, 45.5 + 18.5 * i, 'IX.B.' + c, { c: 'k-on', m: 1, s: 10.5, a: 'middle' })).join('')).join('')
+    + [['S1', 'Best glide ±10'], ['S2', 'Configure'], ['S3', 'Pick the area'], ['S4', 'Fly the path'], ['S5', 'Prepare to land'], ['S6', 'Checklist']].map(([c, t], i) => `<text class="k-ink" x="184" y="${48 + 20 * i}" style="font-size:12px"><tspan class="k-acc mono">${c}</tspan> ${t}</text>`).join('')
+    + rvT(246, 184, 'All six, every time', { c: 'k-muted', s: 11.5, a: 'middle' }));
+}
 /* ---- content/school/_fig/route_eisys.js ---- */
 {
 /* ROUTE.eisys: the checkride flight's figure ("What the examiner watches") for lesson engine-ignition-and-propeller.
@@ -1968,6 +2671,51 @@ ROUTE.ffground = (ms, ui) => rvSvg(150, "The Performance and Limitations Task on
     + rvT(210, 108, 'charts', { s: 12.5 })
     + rvT(246, 126, 'Neither is', { c: 'k-muted', s: 12.5, a: 'middle' }) + rvT(246, 140, 'aerodynamics', { c: 'k-muted', s: 12.5, a: 'middle' }));
 }
+/* ---- content/school/_fig/route_fmground.js ---- */
+{
+/* ROUTE.fmground: the checkride flight's figure ("What the examiner watches") for lesson
+   flight-deck-management-and-passenger-briefing. The briefing rules (II.B.K1), checklists (II.B.K2), securing items
+   (II.B.K4) and passenger distractions (II.B.R3) are asked on the test and the oral, and the Task's skill elements S1
+   (secure all items) and S2 (the passenger briefing) are watched on every checkride flight. */
+ROUTE.fmground = (ms, ui) => rvSvg(150, "The checkride's view of this lesson. The briefing rules, checklists, securing items and passenger distractions, elements II.B.K1, K2, K4 and R3, are on the knowledge test and the oral. On the flight the examiner watches skill elements S1 and S2 every time: you secure all items and brief the passengers.",
+    '<rect class="k-card s-acc" x="4" y="4" width="80" height="142" rx="10" stroke-width="1.6"/><rect class="k-card s-acc" x="90" y="4" width="80" height="142" rx="10" stroke-width="1.6"/>'
+    + '<rect class="k-card s-acc" x="176" y="4" width="140" height="142" rx="10" stroke-width="1.6"/>'
+    + rvT(44, 26, 'Test', { b: 1, a: 'middle' }) + rvT(130, 26, 'Oral', { b: 1, a: 'middle' }) + rvT(246, 26, 'Flight', { b: 1, a: 'middle' })
+    + [44, 130].map(x => ['II.B.K1', 'II.B.K2', 'II.B.K4', 'II.B.R3'].map((c, i) => `<rect class="k-acc" x="${x - 32}" y="${38 + 26 * i}" width="64" height="20" rx="6"/>` + rvT(x, 52 + 26 * i, c, { c: 'k-on', m: 1, s: 11.5, a: 'middle' })).join('')).join('')
+    + [['S1', 'Secure all items'], ['S2', 'Brief passengers']].map(([c, t], i) => `<text class="k-ink" x="186" y="${54 + 22 * i}" style="font-size:12.5px"><tspan class="k-acc mono">${c}</tspan> ${t}</text>`).join('')
+    + rvT(246, 122, 'Watched on every', { c: 'k-muted', s: 12.5, a: 'middle' }) + rvT(246, 138, 'checkride flight', { c: 'k-muted', s: 12.5, a: 'middle' }));
+}
+/* ---- content/school/_fig/route_hxground.js ---- */
+{
+/* ROUTE.hxground: the checkride flight's figure ("What the examiner watches") for lesson
+   hypoxia-hyperventilation-and-oxygen. Human Factors (PA.I.H): hypoxia, hyperventilation, ears and sinuses and scuba
+   (K1a, K1b, K1c, K1l) are on the knowledge test and the oral, and skill element S1, matching symptoms to causes and
+   cures, is asked on the ground. Nothing here is flown. */
+ROUTE.hxground = (ms, ui) => rvSvg(150, "The Human Factors Task on the checkride. Hypoxia, hyperventilation, ear and sinus problems and scuba diving, elements K1a, K1b, K1c and K1l, are on the knowledge test and the oral. The flight column lists skill element S1, matching symptoms to their causes and cures, which the examiner asks on the ground. None of it is flown.",
+    '<rect class="k-card s-acc" x="4" y="4" width="80" height="142" rx="10" stroke-width="1.6"/><rect class="k-card s-acc" x="90" y="4" width="80" height="142" rx="10" stroke-width="1.6"/>'
+    + '<rect class="k-card s-line" x="176" y="4" width="140" height="142" rx="10" stroke-width="1.6" stroke-dasharray="5 4"/>'
+    + rvT(44, 26, 'Test', { b: 1, a: 'middle' }) + rvT(130, 26, 'Oral', { b: 1, a: 'middle' }) + rvT(246, 26, 'Flight', { b: 1, a: 'middle' })
+    + [44, 130].map(x => `<rect class="k-acc" x="${x - 32}" y="40" width="64" height="22" rx="6"/>` + rvT(x, 55.5, 'I.H.K1', { c: 'k-on', m: 1, s: 12.5, a: 'middle' })
+      + rvT(x, 82, 'Hypoxia,', { s: 12.5, a: 'middle' }) + rvT(x, 98, 'breathing,', { s: 12.5, a: 'middle' }) + rvT(x, 114, 'ears, scuba', { s: 12.5, a: 'middle' })).join('')
+    + `<text class="k-ink" x="186" y="54" style="font-size:12.5px"><tspan class="k-acc mono">S1</tspan> Symptom to cure</text>`
+    + rvT(186, 76, 'asked on the ground', { s: 12.5 })
+    + rvT(246, 122, 'Not flown on', { c: 'k-muted', s: 12.5, a: 'middle' }) + rvT(246, 138, 'the checkride', { c: 'k-muted', s: 12.5, a: 'middle' }));
+}
+/* ---- content/school/_fig/route_ntflight.js ---- */
+{
+/* ROUTE.ntflight: the checkride flight's figure ("What the examiner watches") for lesson normal-takeoff-and-climb.
+   Configuration (IV.A.K3), abnormal operations and their planning (R3, R3a, R3b), collision hazards (R4), low-altitude
+   risk (R5) and distractions (R6) are asked on the test and the oral. On the flight the examiner watches the Task's
+   skill elements every time: power (S7), rotation (S9), pitch for VY (S11), configuration
+   (S12), VY to a safe altitude (S13) and directional control (S14); noise abatement (S15) where the airport has it. */
+ROUTE.ntflight = (ms, ui) => rvSvg(196, "The checkride's view of this lesson. Configuration, rejected takeoff and engine failure planning, collision hazards, low-altitude risk and distractions, elements IV.A.K3, R3, R3a, R3b, R4, R5 and R6, are on the knowledge test and the oral. On the flight the examiner watches skill elements S7, S9, S11, S12, S13 and S14 every time, and S15 where the airport has noise abatement procedures.",
+    '<rect class="k-card s-acc" x="4" y="4" width="80" height="188" rx="10" stroke-width="1.6"/><rect class="k-card s-acc" x="90" y="4" width="80" height="188" rx="10" stroke-width="1.6"/>'
+    + '<rect class="k-card s-acc" x="176" y="4" width="140" height="188" rx="10" stroke-width="1.6"/>'
+    + rvT(44, 24, 'Test', { b: 1, a: 'middle' }) + rvT(130, 24, 'Oral', { b: 1, a: 'middle' }) + rvT(246, 24, 'Flight', { b: 1, a: 'middle' })
+    + [44, 130].map(x => ['IV.A.K3', 'IV.A.R3', 'IV.A.R3a', 'IV.A.R3b', 'IV.A.R4', 'IV.A.R5', 'IV.A.R6'].map((c, i) => `<rect class="k-acc" x="${x - 34}" y="${34 + 22 * i}" width="68" height="18" rx="6"/>` + rvT(x, 47 + 22 * i, c, { c: 'k-on', m: 1, s: 11, a: 'middle' })).join('')).join('')
+    + [['S7', 'Smooth power'], ['S9', 'Rotate, to VY'], ['S11', 'Pitch for VY'], ['S12', 'Configure'], ['S13', 'VY +10/-5'], ['S14', 'Track and drift'], ['S15', 'Noise rules*']].map(([c, t], i) => `<text class="k-ink" x="184" y="${46 + 17 * i}" style="font-size:12px"><tspan class="k-acc mono">${c}</tspan> ${t}</text>`).join('')
+    + rvT(246, 184, '*where they apply', { c: 'k-muted', s: 11.5, a: 'middle' }));
+}
 /* ---- content/school/_fig/route_pcground.js ---- */
 {
 /* ROUTE.pcground: the checkride flight's figure ("What the examiner watches") for lesson pilot-certificates-and-the-path.
@@ -1995,6 +2743,301 @@ ROUTE.pdground = (ms, ui) => rvSvg(150, "The checkride's view of this lesson. Th
     + [44, 130].map(x => ['I.B.K1a', 'I.B.K4', 'I.F.R2'].map((c, i) => `<rect class="k-acc" x="${x - 32}" y="${40 + 30 * i}" width="64" height="22" rx="6"/>` + rvT(x, 55.5 + 30 * i, c, { c: 'k-on', m: 1, s: 12, a: 'middle' })).join('')).join('')
     + [['S1', 'Find the papers'], ['S2', 'Airworthy or not']].map(([c, t], i) => `<text class="k-ink" x="186" y="${54 + 22 * i}" style="font-size:12.5px"><tspan class="k-acc mono">${c}</tspan> ${t}</text>`).join('')
     + rvT(246, 122, 'Shown on the ground,', { c: 'k-muted', s: 12.5, a: 'middle' }) + rvT(246, 138, 'never flown', { c: 'k-muted', s: 12.5, a: 'middle' }));
+}
+/* ---- content/school/_fig/route_rtlahso.js ---- */
+{
+/* ROUTE.rtlahso: the checkride flight's figure ("What the examiner watches") for lesson radio-towered-airports-and-lahso.
+   Mark 1 is the first call to the tower about 15 miles out, mark 2 the readback of the landing clearance, and mark 3 the
+   hold short point, or the go-around if the landing is rejected. */
+ROUTE.rtlahso = (ms, ui) => rvSvg(164, "Chart-style map. Your route runs east toward a towered airport. Mark 1 is your first call to the tower, about 15 miles out. Mark 2 is your readback of the landing clearance on final. Mark 3 is at the runway, where you hold short as cleared or go around and tell the tower.",
+    '<rect class="k-land" x="0" y="0" width="320" height="164" rx="10"/>'
+    + '<rect class="k-slate" x="210" y="72" width="96" height="16" rx="2"/>'
+    + '<rect class="k-slate" x="262" y="30" width="14" height="100" rx="2"/>'
+    + '<path class="k-none s-amber" stroke-width="3" d="M254 72V88"/>'
+    + rvLine('M14 80H210') + rvMarks([[46, 80], [150, 80], [236, 80]], ms) + sprite('c172s-top', 100, 80, 30, 90)
+    + rvT(14, 66, ui.flight_fig_route, { s: 12.5 }) + rvT(258, 152, 'Towered airport', { c: 'k-sblue', b: 1, a: 'middle' }));
+}
+/* ---- content/school/_fig/route_scpilot.js ---- */
+{
+/* ROUTE.scpilot: the checkride flight's figure ("What the examiner watches") for lesson reading-the-sectional-chart.
+   A route line on a chart-style map past a Class D, a town and a lake: mark 1 names the airspace ahead (I.E.S2),
+   mark 2 matches a checkpoint on the chart to the ground (VI.A.S2), mark 3 keeps within 3 NM of the route (VI.A.S5). */
+ROUTE.scpilot = (ms, ui) => rvSvg(164, 'Chart-style map. Your route runs east past a Class D in a dashed blue circle, a town and a lake. Mark 1 is where you name the airspace ahead, mark 2 is a checkpoint you match to the ground below, and mark 3 is where you check you are within 3 NM of the route.',
+    '<rect class="k-land" x="0" y="0" width="320" height="164" rx="10"/>'
+    + '<circle class="k-sblo s-sblue" cx="96" cy="38" r="30" stroke-width="2.2" stroke-dasharray="7 5"/>' + rvApt(96, 38)
+    + '<rect class="k-amberlo" x="150" y="96" width="40" height="26" rx="6"/><ellipse class="k-water" cx="262" cy="112" rx="34" ry="16"/>'
+    + rvLine('M14 84H306') + rvMarks([[56, 84], [170, 84], [262, 84]], ms) + sprite('c172s-top', 214, 84, 30, 90)
+    + rvT(14, 150, ui.flight_fig_route, { s: 12.5 }) + rvT(140, 34, 'Class D', { c: 'k-sblue', b: 1 }));
+}
+/* ---- content/school/_fig/route_wbground.js ---- */
+{
+/* ROUTE.wbground: the checkride flight's figure ("What the examiner watches") for lesson weather-sources-and-briefings.
+   Weather Information (PA.I.C): K1, the sources of weather data, is on the knowledge test and the oral. The Task's
+   skills are a weather briefing (S1), analyzing at least three K3 conditions (S2) and a go/no-go decision (S3), all
+   done on the ground. */
+ROUTE.wbground = (ms, ui) => rvSvg(150, "The Weather Information Task on the checkride. Element K1, the sources of weather data, is on the knowledge test and the oral. The flight column lists the Task's skills: S1, a weather briefing, S2, analyzing at least three K3 conditions, and S3, the go or no-go decision. All three happen before the flight.",
+  '<rect class="k-card s-acc" x="4" y="4" width="80" height="142" rx="10" stroke-width="1.6"/><rect class="k-card s-acc" x="90" y="4" width="80" height="142" rx="10" stroke-width="1.6"/>'
+  + '<rect class="k-card s-line" x="176" y="4" width="140" height="142" rx="10" stroke-width="1.6" stroke-dasharray="5 4"/>'
+  + rvT(44, 26, 'Test', { b: 1, a: 'middle' }) + rvT(130, 26, 'Oral', { b: 1, a: 'middle' }) + rvT(246, 26, 'Flight', { b: 1, a: 'middle' })
+  + [44, 130].map(x => `<rect class="k-acc" x="${x - 32}" y="40" width="64" height="22" rx="6"/>` + rvT(x, 55.5, 'I.C.K1', { c: 'k-on', m: 1, s: 12.5, a: 'middle' })
+    + rvT(x, 96, 'Weather', { s: 12.5, a: 'middle' }) + rvT(x, 112, 'sources', { s: 12.5, a: 'middle' })).join('')
+  + `<text class="k-ink" x="186" y="54" style="font-size:12.5px"><tspan class="k-acc mono">S1</tspan> Get a briefing</text>`
+  + `<text class="k-ink" x="186" y="80" style="font-size:12.5px"><tspan class="k-acc mono">S2</tspan> Analyze three</text>`
+  + rvT(210, 96, 'K3 conditions', { s: 12.5 })
+  + `<text class="k-ink" x="186" y="120" style="font-size:12.5px"><tspan class="k-acc mono">S3</tspan> Go or no-go</text>`
+  + rvT(246, 140, 'All on the ground', { c: 'k-muted', s: 12.5, a: 'middle' }));
+}
+/* ---- content/school/_fig/rt_air.js ---- */
+{
+/* FIG.rt_air: Radio calls, towered airports and LAHSO (lesson radio-towered-airports-and-lahso). Modes: 'ask' (the
+   tower clears the airplane on final to land on runway 6R and hold short of taxiway Bravo; what do you read back?),
+   'solved' (the same, with the full readback; `you`: its two lines, the default the draft's), 'freq' (towered: the tower frequency and two-way radio; nontowered: the
+   CTAF and your intentions), 'call' (the four parts of a first call to the tower, about 15 miles out), 'readback' (what
+   goes back to the controller: the call sign, runway, altitude, vectors, hold short), 'lahso' (top view: the available
+   landing distance from the threshold to the hold short point, and the 1,000 ft and 3 SM minimum), 'reject' (a go-around
+   after accepting LAHSO: keep clear of the crossing traffic and tell the tower). */
+FIG.rt_air = f => {
+  f = f || {};
+  const mode = f.mode || 'ask';
+  let b = '';
+  const bubble = (x, y, w, who, t1, t2, col) => {
+    let c = R(x, y, w, t2 ? 58 : 40, 'k-card s-line', 10, ' stroke-width="1.2"');
+    c += T(x + 12, y + 17, who, `z14 w8 k-${col}`);
+    c += T(x + 12, y + 34, t1, 'z14');
+    if (t2) c += T(x + 12, y + 51, t2, 'z14');
+    return c;
+  };
+  if (mode === 'ask' || mode === 'solved') {
+    b += R(0, 136, 360, 92, 'k-land');
+    b += R(20, 180, 320, 22, 'k-slate', 3) + T(34, 196, '6R', 'z14 w8 k-on');
+    b += R(226, 140, 18, 88, 'k-slate', 2) + T(250, 156, 'B', 'z15 w8 k-amber halo');
+    b += L(214, 180, 214, 202, 's-amber', 3) + L(209, 180, 209, 202, 's-amber', 2, ' stroke-dasharray="3 3"');
+    b += sprite('c172s-side', 70, 160, 46, 6);
+    b += bubble(8, 8, 344, 'Tower', 'Cessna 246L, cleared to land runway 6R,', 'hold short of taxiway Bravo.', 'sblue');
+    if (mode === 'ask') {
+      b += T(180, 112, '?', 'am z30 w8 k-amber');
+      b += T(180, 246, 'What do you read back?', 'am z14 w7');
+      return { vb: [360, 256], body: b, alt: 'An airplane on final for runway 6 right. Taxiway Bravo crosses the runway ahead, with a yellow hold short line before it. The tower says: Cessna 246L, cleared to land runway 6R, hold short of taxiway Bravo. What do you read back?' };
+    }
+    b += R(8, 72, 344, 58, 'k-card s-green', 10, ' stroke-width="1.6"');
+    const you = Array.isArray(f.you) && f.you.length === 2 ? f.you : ['246L, wilco, cleared to land 6R,', 'hold short of Bravo.'];
+    b += T(20, 89, 'You', 'z14 w8 k-green') + T(20, 106, you[0], 'z14') + T(20, 123, you[1], 'z14');
+    b += T(180, 246, 'Call sign, runway and hold short', 'am z14 w8 k-green');
+    return { vb: [360, 256], body: b, alt: `The same landing, solved. You answer: ${you.join(' ')} The readback has the call sign, the runway and the words hold short.` };
+  }
+  if (mode === 'freq') {
+    const card = (x, t1, t2, rows, col) => {
+      let c = R(x, 8, 166, 196, 'k-card s-line', 10, ' stroke-width="1.2"');
+      c += T(x + 83, 32, t1, `am z15 w8 k-${col}`) + T(x + 83, 52, t2, 'am z14 k-muted');
+      rows.forEach((r, i) => { c += T(x + 83, 92 + i * 26, r, i === 0 ? 'am z15 w8' : 'am z14'); });
+      return c;
+    };
+    b += card(8, 'Towered', 'tower operating', ['Tower frequency', 'Two-way radio', 'required', 'A clearance to land'], 'sblue');
+    b += card(186, 'Nontowered', 'no tower operating', ['The CTAF', 'UNICOM, MULTICOM,', 'FSS or tower', 'Say your intentions'], 'green');
+    b += T(180, 228, 'Listed in aeronautical publications', 'am z14 k-muted');
+    return { vb: [360, 240], body: b, alt: 'Two cards. At an airport with an operating tower, you call the tower frequency, two-way radio is required, and you need a clearance to land. At an airport with no operating tower, you use the CTAF, which may be UNICOM, MULTICOM, FSS or a tower frequency, and you say your intentions.' };
+  }
+  if (mode === 'call') {
+    const parts = [['1', 'Who you call', 'Tower'], ['2', 'Who you are', 'Cessna 246L'], ['3', 'Where you are', '15 miles south'], ['4', 'What you want', 'Landing, with Charlie']];
+    parts.forEach(([n, k, v], i) => {
+      const y = 8 + i * 50;
+      b += R(8, y, 344, 42, 'k-card s-line', 8, ' stroke-width="1.2"');
+      b += Ci(30, y + 21, 12, 'k-acc') + T(30, y + 26, n, 'am z14 w8 k-on');
+      b += T(52, y + 18, k, 'z14 k-muted') + T(52, y + 35, v, 'z15 w8');
+    });
+    b += T(180, 228, 'First call about 15 miles out', 'am z14 w7');
+    return { vb: [360, 240], body: b, alt: 'Four numbered rows for a first call to the tower. One, who you call: the tower. Two, who you are: Cessna 246L. Three, where you are: 15 miles south. Four, what you want: landing, with information Charlie. Make the first call about 15 miles out.' };
+  }
+  if (mode === 'readback') {
+    const rows = [['Your call sign', 'every readback'], ['Runway', 'with left, right or center'], ['Altitude', 'one two thousand five hundred'], ['Heading', 'vectors, in their order'], ['Hold short of', 'every LAHSO clearance']];
+    rows.forEach(([k, v], i) => {
+      const y = 8 + i * 42;
+      b += R(8, y, 344, 36, 'k-card s-line', 8, ' stroke-width="1.2"');
+      b += T(22, y + 23, k, 'z15 w8') + T(340, y + 23, v, 'ae z14 k-muted');
+    });
+    b += T(180, 236, 'Numbers read back catch a misheard one', 'am z14 w7');
+    return { vb: [360, 248], body: b, alt: 'Five rows of what to read back. Your call sign, in every readback. The runway, with left, right or center. An altitude, said as digits. Headings and vectors, in the order given. The words hold short of, in every LAHSO clearance.' };
+  }
+  if (mode === 'lahso') {
+    b += R(0, 0, 360, 220, 'k-land');
+    b += R(16, 88, 328, 40, 'k-slate', 3);
+    b += R(250, 8, 40, 204, 'k-slate', 3);
+    b += L(238, 88, 238, 128, 's-amber', 3.4) + L(232, 88, 232, 128, 's-amber', 2.4, ' stroke-dasharray="4 3"');
+    b += R(184, 132, 48, 16, 'k-red', 2) + T(208, 145, '15-33', 'am z14 w8 k-on');
+    b += T(30, 113, '6R', 'z15 w8 k-on');
+    b += T(270, 24, 'Crossing runway', 'am z14 w7 k-on');
+    b += dim(26, 70, 228, 70, 'green', 1.8) + T(127, 62, 'Available landing distance', 'am z14 w8 k-green halo');
+    b += sprite('c172s-top', 70, 108, 30, 90);
+    b += T(232, 168, 'Hold short', 'ae z14 w8 k-amber halo');
+    b += T(180, 196, 'Ceiling 1,000 ft and 3 SM at least', 'am z14 w7 halo');
+    return { vb: [360, 220], body: b, alt: 'Top view of runway 6 right with a crossing runway ahead. A yellow hold short line sits before the intersection, with a red sign beside it. A green dimension shows the available landing distance from the threshold to the hold short line. LAHSO needs a ceiling of at least 1,000 feet and 3 statute miles of visibility.' };
+  }
+  /* mode 'reject' */
+  b += R(0, 160, 360, 60, 'k-land') + L(0, 160, 360, 160, 's-ink', 2);
+  b += R(20, 156, 320, 6, 'k-slate', 2);
+  b += L(250, 162, 250, 214, 's-muted', 1.4, ' stroke-dasharray="4 3"') + T(250, 210, 'Bravo', 'am z14 k-muted');
+  b += L(236, 150, 236, 166, 's-amber', 3);
+  b += P('M60 150 C120 150 160 130 220 98 L330 56', 'k-none s-green', ' stroke-width="2" stroke-dasharray="6 4"');
+  b += sprite('c172s-side', 210, 104, 50, -16);
+  b += T(16, 28, 'Go around', 'z15 w8 k-green') + T(16, 48, 'Keep clear of the crossing traffic', 'z14');
+  b += T(16, 68, 'Tell the tower right away', 'z14 w7 k-sblue');
+  return { vb: [360, 224], body: b, alt: 'Side view of a go-around after accepting a LAHSO clearance. The airplane climbs away over the runway before the hold short line at taxiway Bravo. Keep clear of the crossing traffic, and tell the tower right away.' };
+};
+}
+/* ---- content/school/_fig/sc_chart.js ---- */
+{
+/* FIG.sc_chart: reading the sectional chart (lesson reading-the-sectional-chart). Modes: 'ask' (one quadrant with its
+   maximum elevation figure, a peak and a tower), 'solved' (the same, with how the figure was worked out), 'grid'
+   (meridians, parallels and one 30 by 30 minute quadrant), 'airports' (a towered airport in blue and one without a
+   tower in magenta, with their data lines and a key), 'airspace' (the lines that mark each airspace), 'terrain'
+   (contour lines close together and far apart) and 'obst' (an obstruction's MSL top and AGL height, side view; `tall`
+   draws the chart's taller symbol for an obstruction 1,000 ft AGL or higher). */
+FIG.sc_chart = f => {
+  f = f || {};
+  const mode = f.mode || 'ask';
+  let b = '';
+  const ell = (cx, cy, rx, ry, cls, w) => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" class="${cls}" stroke-width="${w || 1.3}"/>`;
+  const obst = (x, y) => P(`M${x - 6} ${y + 10} L${x} ${y - 10} L${x + 6} ${y + 10}`, 'k-none s-ink', ' stroke-width="2.2" stroke-linejoin="round"') + Ci(x, y + 13, 2.2, 'k-ink');
+  const obstTall = (x, y) => P(`M${x - 7} ${y + 14} L${x} ${y - 20} L${x + 7} ${y + 14}`, 'k-none s-ink', ' stroke-width="2.6" stroke-linejoin="round"') + Ci(x, y + 17, 2.4, 'k-ink');
+  if (mode === 'ask' || mode === 'solved') {
+    const H = mode === 'solved' ? 300 : 236;
+    b += R(0, 0, 360, H, 'k-land', 10);
+    b += ell(262, 96, 92, 66, 'k-greenlo s-muted') + ell(262, 96, 62, 44, 'k-amberlo s-muted') + ell(262, 96, 34, 24, 'k-amberlo s-muted');
+    b += Ci(262, 96, 3.5, 'k-ink') + T(262, 84, '3165', 'am z14 w8 halo');
+    b += obst(70, 168) + T(84, 166, '2894', 'z14 w8 halo') + T(84, 184, '(312)', 'z14 k-muted halo');
+    for (let x = 30; x < 360; x += 30) b += L(x, 0, x, 7, 's-ink', 1.4) + L(x, 236, x, 229, 's-ink', 1.4);
+    for (let y = 30; y < 236; y += 30) b += L(0, y, 7, y, 's-ink', 1.4) + L(360, y, 353, y, 's-ink', 1.4);
+    b += T(150, 150, '3', 'am w8 k-sblue halo', ' style="font-size:64px"') + T(182, 128, '5', 'am w8 k-sblue halo', ' style="font-size:38px"');
+    if (mode === 'solved') {
+      b += L(0, 236, 360, 236, 's-line', 1.2);
+      b += T(18, 258, 'Peak 3,165 + 100 error + 200 allowance', 'z14 w7');
+      b += T(18, 280, '= 3,465, rounded up: 3,500 ft MSL', 'z14 w8 k-sblue');
+      b += T(166, 200, 'MEF 35', 'am z15 w8 k-sblue halo');
+    }
+    return { vb: [360, H], body: b, alt: mode === 'solved'
+      ? 'The same quadrant, solved. The peak of 3,165 feet is higher than the tower top of 2,894 feet. Adding 100 feet for possible error and 200 feet for uncharted obstacles gives 3,465 feet, rounded up to 3,500 feet MSL, printed as a large 3 and a smaller 5.'
+      : 'One quadrant of a sectional chart, simplified, with tick marks along its edges. Contour rings rise to a peak marked 3165. A tower symbol is marked 2894 with 312 in parentheses below it. In the middle stands a large 3 with a smaller 5 beside it.' };
+  }
+  if (mode === 'grid') {
+    b += R(0, 0, 360, 276, 'k-land', 10);
+    b += R(180, 30, 140, 90, 'k-amberlo s-amber', 0, ' stroke-width="2.2"');
+    for (const x of [40, 180, 320]) b += L(x, 30, x, 210, 's-ink', x === 180 ? 1.4 : 2);
+    for (const y of [30, 120, 210]) b += L(40, y, 320, y, 's-ink', y === 120 ? 1.4 : 2);
+    for (let x = 54; x < 320; x += 14) b += L(x, 116, x, 124, 's-ink', 1.1);
+    for (let y = 44; y < 210; y += 14) b += L(176, y, 184, y, 's-ink', 1.1);
+    b += T(46, 24, '39°N', 'z14 w8') + T(46, 114, "38°30'N", 'z14 w7') + T(46, 204, '38°N', 'z14 w8');
+    b += T(40, 230, '78°W', 'am z14 w8') + T(180, 230, "77°30'W", 'am z14 w7') + T(320, 230, '77°W', 'am z14 w8');
+    b += T(250, 70, 'One quadrant', 'am z15 w8') + T(250, 92, "30' by 30'", 'am z14 k-muted');
+    b += T(180, 252, 'Meridians run north and south', 'am z14 k-muted') + T(180, 270, 'Parallels run east and west', 'am z14 k-muted');
+    return { vb: [360, 276], body: b, alt: 'A grid of three meridians, 78 degrees, 77 degrees 30 minutes and 77 degrees west, and three parallels, 39 degrees, 38 degrees 30 minutes and 38 degrees north. Small ticks mark the minutes along the middle lines. One box, 30 minutes by 30 minutes, is shaded as one quadrant.' };
+  }
+  if (mode === 'airports') {
+    const apt = (x, y, s, ticks) => Ci(x, y, 15, 'k-none ' + s, ' stroke-width="2.6"') + L(x - 9, y + 6, x + 9, y - 6, s, 4, ' stroke-linecap="round"')
+      + (ticks ? [[0, -1], [1, 0], [0, 1], [-1, 0]].map(([dx, dy]) => L(x + dx * 16, y + dy * 16, x + dx * 23, y + dy * 23, s, 3)).join('') : '');
+    b += R(8, 8, 166, 136, 'k-card s-line', 10, ' stroke-width="1.2"') + R(186, 8, 166, 136, 'k-card s-line', 10, ' stroke-width="1.2"');
+    b += apt(91, 46, 's-sblue', 1) + T(91, 94, 'LAKEVIEW', 'am z14 w8 k-sblue') + T(91, 114, 'CT 118.3 ★', 'am z14 k-sblue') + T(91, 134, '1234 L 54 122.95', 'am z14 k-sblue');
+    b += apt(269, 46, 's-smag', 0) + T(269, 94, 'PINE RIDGE', 'am z14 w8 k-smag') + T(269, 114, '1080 - 32 122.8', 'am z14 k-smag');
+    b += R(8, 154, 344, 116, 'k-card s-line', 10, ' stroke-width="1.2"');
+    [['1234', 'Elevation in feet'], ['L', 'Runway lights'], ['54', 'Longest runway, 5,400 ft'], ['-', 'No runway edge lights'], ['Ticks', 'Fuel available']].forEach(([k, t], i) => {
+      b += T(22, 176 + 20 * i, k, 'z14 w8') + T(84, 176 + 20 * i, t, 'z14');
+    });
+    return { vb: [360, 278], body: b, alt: 'Two airports. Lakeview, in blue, has a control tower on 118.3 with a star for part-time hours, tick marks around its symbol for fuel, and the data line 1234 L 54 122.95. Pine Ridge, in magenta, has no tower and the data line 1080 dash 32 122.8. A key below explains elevation, lights, runway length in hundreds of feet, the dash for no runway edge lights and the fuel ticks.' };
+  }
+  if (mode === 'airspace') {
+    const rows = [
+      [L(16, 0, 100, 0, 's-sblue', 3.2), 'Class B'],
+      [L(16, 0, 100, 0, 's-smag', 3.2), 'Class C'],
+      [L(16, 0, 100, 0, 's-sblue', 3, ' stroke-dasharray="9 6"'), 'Class D'],
+      [L(16, 0, 100, 0, 's-smag', 3, ' stroke-dasharray="9 6"'), 'Class E from the surface'],
+      [[0, 3, 6, 9].map((d, i) => L(16, d, 100, d, 's-smag', 3, ` opacity="${[1, .6, .35, .15][i]}"`)).join(''), 'Class E from 700 ft AGL'],
+      [[0, 3, 6, 9].map((d, i) => L(16, d, 100, d, 's-sblue', 3, ` opacity="${[1, .6, .35, .15][i]}"`)).join(''), 'Class E, floor not 700 ft']
+    ];
+    b += R(0, 0, 360, 266, 'k-land', 10);
+    rows.forEach(([g, t], i) => {
+      const y = 28 + 42 * i;
+      b += `<g transform="translate(0 ${y})">${g}</g>` + T(116, y + 5, t, 'z14 w8');
+    });
+    return { vb: [360, 266], body: b, alt: 'Six chart lines and what they mark. A solid blue line is Class B. A solid magenta line is Class C. A dashed blue line is Class D. A dashed magenta line is Class E from the surface. A fading magenta band is Class E from 700 feet above the ground. A fading blue band is a Class E floor other than 700 feet.' };
+  }
+  if (mode === 'terrain') {
+    b += R(8, 34, 166, 176, 'k-card s-line', 10, ' stroke-width="1.2"') + R(186, 34, 166, 176, 'k-card s-line', 10, ' stroke-width="1.2"');
+    b += T(180, 22, 'Each line joins points of equal elevation', 'am z14 k-muted');
+    [64, 52, 40, 28, 16].forEach((r, i) => { b += ell(91, 122, r, r * .8, (i < 2 ? 'k-greenlo' : 'k-amberlo') + ' s-muted'); });
+    [76, 40].forEach((r, i) => { b += ell(269, 122, r, r * .8, (i < 1 ? 'k-greenlo' : 'k-amberlo') + ' s-muted'); });
+    b += T(91, 234, 'Lines close: steep', 'am z14 w8') + T(269, 234, 'Lines apart: gentle', 'am z14 w8');
+    return { vb: [360, 244], body: b, alt: 'Two hills seen from above, drawn with contour lines. On the left, five rings packed close together show a steep slope. On the right, two rings far apart show a gentle slope. Lower rings are tinted green and higher rings a warmer tone.' };
+  }
+  /* mode 'obst' */
+  const Y = a => 250 - a * .1097;
+  b += R(0, Y(500), 360, 250 - Y(500), 'k-land') + L(0, Y(500), 360, Y(500), 's-ink', 2);
+  b += L(0, 250, 360, 250, 's-muted', 1.4, ' stroke-dasharray="6 5"') + T(354, 268, 'Sea level', 'ae z14 k-muted');
+  b += L(110, Y(500), 110, Y(1549), 's-ink', 3) + Ci(110, Y(1549), 3.5, 'k-red');
+  b += L(110, Y(1100), 86, Y(500), 's-muted', 1.1) + L(110, Y(1100), 134, Y(500), 's-muted', 1.1);
+  b += dim(150, Y(1549), 150, Y(500), 'ink', 1.6) + T(158, 128, '1,049 ft AGL', 'z14 w8');
+  b += dim(300, Y(1549), 300, 250, 'ink', 1.6) + T(292, 168, '1,549 ft MSL', 'ae z14 w8');
+  b += T(180, 225, 'Ground: 500 ft MSL', 'am z14 w7');
+  b += R(214, 6, 140, 64, 'k-card s-line', 8, ' stroke-width="1.2"') + (f.tall ? obstTall(236, 34) : obst(236, 34)) + T(296, 32, '1549', 'am z15 w8') + T(296, 56, '(1049)', 'am z14 k-muted');
+  return { vb: [360, 274], body: b, alt: 'Side view of a tower on ground 500 feet above sea level. On the chart its label reads 1549 with 1049 in parentheses below' + (f.tall ? ', beside the taller symbol for an obstruction 1,000 feet AGL or higher.' : '.') + ' The top of the tower is 1,549 feet above sea level, MSL. The tower itself is 1,049 feet tall, AGL.' };
+};
+}
+/* ---- content/school/_fig/sketch_apinv.js ---- */
+{
+/* SKETCH.apinv: the oral's figure ("Be ready to sketch") for lesson atmosphere-pressure-and-temperature: temperature
+   against height with a surface inversion. The air warms with height through the layer, its top acts as a lid, and
+   above it the air cools with height again. */
+SKETCH.apinv = ui => rvSvg(176, 'Temperature against height. Near the ground the air gets warmer with height through an inversion layer of smooth, stable air. The top of the layer acts as a lid that keeps haze or fog below. Above it the air gets cooler with height.',
+  '<rect class="k-amberlo" x="20" y="104" width="280" height="46"/>'
+  + '<path class="k-none s-amber" stroke-width="2" stroke-dasharray="6 4" d="M20 104H300"/>'
+  + '<path class="k-none s-ink" stroke-width="2" d="M20 150H300M20 150V12"/>'
+  + '<path class="k-none s-ink" stroke-width="2.6" stroke-linejoin="round" d="M90 150L150 104L90 20"/>'
+  + rvT(28, 26, 'Height', { c: 'k-muted', b: 1 })
+  + rvT(300, 46, 'Cooler with height above', { c: 'k-muted', a: 'end' })
+  + rvT(300, 98, 'Top acts as a lid', { c: 'k-amber', b: 1, a: 'end' })
+  + rvT(300, 124, 'Smooth, stable air', { a: 'end' })
+  + rvT(300, 142, 'Haze or fog below', { a: 'end' })
+  + rvT(300, 168, 'Warmer to the right', { c: 'k-muted', s: 12.5, a: 'end' }));
+}
+/* ---- content/school/_fig/sketch_datwo.js ---- */
+{
+/* SKETCH.datwo: the oral's figure ("Be ready to sketch") for lesson density-altitude: one altitude scale with the
+   FAA's worked example on it (PHAK 11-20). Field elevation 5,883 ft, the 30.10 setting takes 165 ft off for a
+   pressure altitude of 5,718 ft, and 70 °F lifts it to a density altitude of about 7,700 ft. */
+SKETCH.datwo = ui => {
+  const Y = a => f1(140 - (a - 5500) * .052), x = 70;
+  const yd = Y(7700), yf = Y(5883), yp = Y(5718);
+  return rvSvg(172, 'One altitude scale. The field sits at 5,883 feet. With 30.10 in the window, 165 feet comes off for a pressure altitude of 5,718 feet. A 70 °F day lifts it to a density altitude of about 7,700 feet.',
+    `<path class="k-none s-ink" stroke-width="1.8" d="M${x} 162V18"/>`
+    + `<path class="k-none s-amber" stroke-width="2.2" d="M${x - 10} ${yd}H${x + 10}"/>`
+    + `<path class="k-none s-ink" stroke-width="2" d="M${x - 10} ${yf}H${x + 10}"/>`
+    + `<path class="k-none s-cyan" stroke-width="2.2" d="M${x - 10} ${yp}H${x + 10}"/>`
+    + `<path class="k-none s-amber" stroke-width="1.8" stroke-dasharray="5 4" d="M${x - 22} ${yp}V${+yd + 8}"/>`
+    + `<path class="k-amber" d="M${x - 22} ${yd}l-5 9h10z"/>`
+    + rvT(86, +yd + 5, 'Density altitude 7,700 ft', { c: 'k-amber', b: 1 })
+    + rvT(86, +yd + 22, 'Step 2: correct for 70 °F', { c: 'k-muted', s: 12.5 })
+    + rvT(86, +yf - 4, 'Field 5,883 ft', {})
+    + rvT(86, +yp + 14, 'Pressure altitude 5,718 ft', { c: 'k-cyan', b: 1 })
+    + rvT(86, +yp + 30, 'Step 1: 30.10 takes off 165 ft', { c: 'k-muted', s: 12.5 }));
+};
+}
+/* ---- content/school/_fig/sketch_efplan.js ---- */
+{
+/* SKETCH.efplan: the oral's figure ("Be ready to sketch") for lesson engine-failure-and-emergency-landing: the engine
+   quits, the airplane glides at best glide to a key position beside the chosen field, then flies base and final into
+   the wind to an aim point past the near edge. */
+SKETCH.efplan = ui => rvSvg(150, 'The engine quits high above the ground. The airplane glides at best glide speed to a key position beside the chosen field, then flies a base and a final into the wind to an aim point past the near edge of the field.',
+    '<path class="k-ground" d="M150 118H300V128H150Z"/>'
+    + '<path class="k-none s-line" stroke-width="2" d="M4 128H316"/>'
+    + '<circle class="k-amber" cx="34" cy="30" r="5"/>'
+    + rvT(8, 16, 'Engine quits', { s: 12.5, b: 1, c: 'k-amber' })
+    + '<path class="k-none s-ink" stroke-width="2" stroke-dasharray="5 4" d="M38 34C80 50 120 56 176 62"/>'
+    + rvT(96, 72, 'Best glide', { s: 12.5, a: 'middle' })
+    + '<circle class="k-acc" cx="182" cy="62" r="5"/>'
+    + rvT(190, 50, 'Key position', { s: 12.5, b: 1, c: 'k-acc' })
+    + '<path class="k-none s-green" stroke-width="2.4" d="M186 66C120 90 120 120 196 122"/>'
+    + '<circle class="k-acc" cx="200" cy="122" r="4"/>'
+    + rvT(230, 146, 'Aim past the edge', { s: 12.5, b: 1, a: 'middle', c: 'k-acc' })
+    + '<path class="k-none s-ink" stroke-width="1.8" d="M308 96H262M262 96L270 91M262 96L270 101"/>'
+    + rvT(286, 88, 'Wind', { s: 12.5, b: 1, a: 'middle' }));
 }
 /* ---- content/school/_fig/sketch_eiign.js ---- */
 {
@@ -2035,6 +3078,48 @@ SKETCH.ffaoa = ui => {
     + rvT(160, 164, 'Chord line against the relative wind', { c: 'k-muted', s: 12.5, a: 'middle' }));
 };
 }
+/* ---- content/school/_fig/sketch_fmsterile.js ---- */
+{
+/* SKETCH.fmsterile: the oral's figure ("Be ready to sketch") for lesson flight-deck-management-and-passenger-briefing:
+   one flight profile with its two sterile stretches, departure to the first altitude and the arrival from the first
+   vector or descent, and the quiet cruise between them where you keep the passengers informed. */
+SKETCH.fmsterile = ui => rvSvg(150, 'One flight profile. From departure to the first intermediate altitude the flight deck is sterile. In cruise, with the workload low, you keep the passengers informed. From the first radar vector or the descent for the approach to landing, it is sterile again.',
+    '<rect class="k-amberlo" x="20" y="30" width="70" height="90"/><rect class="k-amberlo" x="230" y="30" width="70" height="90"/>'
+    + '<path class="k-none s-line" stroke-width="2" d="M10 120H310"/>'
+    + '<path class="k-none s-ink" stroke-width="2.4" stroke-linejoin="round" d="M20 120L90 60H230L300 120"/>'
+    + rvT(55, 24, 'Sterile', { s: 12.5, b: 1, a: 'middle', c: 'k-amber' }) + rvT(265, 24, 'Sterile', { s: 12.5, b: 1, a: 'middle', c: 'k-amber' })
+    + rvT(160, 50, 'Cruise: keep them informed', { s: 12.5, a: 'middle', c: 'k-green' })
+    + rvT(55, 138, 'Departure', { s: 12.5, a: 'middle' }) + rvT(265, 138, 'Arrival', { s: 12.5, a: 'middle' }));
+}
+/* ---- content/school/_fig/sketch_hxrules.js ---- */
+{
+/* SKETCH.hxrules: the oral's figure ("Be ready to sketch") for lesson hypoxia-hyperventilation-and-oxygen: the
+   supplemental oxygen rules of 14 CFR 91.211(a) as an altitude ladder in cabin pressure altitude. */
+SKETCH.hxrules = ui => rvSvg(150, 'An altitude ladder of the oxygen rules, in cabin pressure altitude. From 12,500 to 14,000 feet the required crew uses oxygen after 30 minutes. Above 14,000 feet the crew uses it the whole time. Above 15,000 feet every occupant is provided oxygen.',
+    rvLine('M62 128 L62 14')
+    + [[120, '12,500'], [80, '14,000'], [40, '15,000']].map(([y, a]) => L(58, y, 312, y, 's-line', 1) + rvT(54, y + 4, a, { s: 12.5, a: 'end', m: 1 })).join('')
+    + rvT(70, 104, 'Crew uses it after 30 min', { s: 12.5, c: 'k-acc', b: 1 })
+    + rvT(70, 64, 'Crew uses it the whole time', { s: 12.5, c: 'k-amber', b: 1 })
+    + rvT(70, 26, 'Every occupant is provided it', { s: 12.5, c: 'k-amber', b: 1 })
+    + rvT(160, 142, 'Cabin pressure altitude, feet MSL', { c: 'k-muted', s: 12.5, a: 'middle' }));
+}
+/* ---- content/school/_fig/sketch_ntplan.js ---- */
+{
+/* SKETCH.ntplan: the oral's figure ("Be ready to sketch") for lesson normal-takeoff-and-climb: the runway with the
+   point where the airplane should be airborne (still on the ground there, you stop), and the climb-out where the
+   engine quits: the glide goes ahead or slightly to the side, never a low turn back. */
+SKETCH.ntplan = ui => rvSvg(150, 'The runway with a flag at the point where the airplane should be airborne. Still on the ground there, you reject the takeoff. On the climb-out the engine quits: you lower the nose and glide to a landing ahead or slightly to the side, not back to the runway.',
+    '<path class="k-ground" d="M10 112H170V124H10Z"/>'
+    + '<path class="k-none s-line" stroke-width="2" d="M4 124H316"/>'
+    + '<path class="k-none s-acc" stroke-width="2.2" d="M110 124V88"/><path class="k-acc" d="M110 88L130 94L110 100Z"/>'
+    + rvT(110, 80, 'Airborne by here', { s: 12.5, b: 1, a: 'middle', c: 'k-acc' })
+    + '<path class="k-none s-ink" stroke-width="2" stroke-dasharray="5 4" d="M150 112C180 104 200 80 226 54"/>'
+    + '<circle class="k-amber" cx="226" cy="54" r="5"/>'
+    + rvT(230, 40, 'Engine quits', { s: 12.5, b: 1, a: 'middle', c: 'k-amber' })
+    + '<path class="k-none s-green" stroke-width="2.4" d="M230 58L300 120"/>'
+    + rvT(262, 142, 'Glide ahead', { s: 12.5, b: 1, a: 'middle', c: 'k-green' })
+    + rvT(60, 142, 'Not flying? Stop', { s: 12.5, a: 'middle' }));
+}
 /* ---- content/school/_fig/sketch_pchours.js ---- */
 {
 /* SKETCH.pchours: the oral's figure ("Be ready to sketch") for lesson pilot-certificates-and-the-path: the part 61
@@ -2059,6 +3144,63 @@ SKETCH.pddocs = ui => rvSvg(150, 'One airspeed tape, slow on the left. The white
     + rvT(20, 32, 'VS0', { m: 1, s: 12.5 }) + rvT(130, 32, 'VFE', { m: 1, s: 12.5, a: 'end' })
     + rvT(50, 106, 'VS1', { m: 1, s: 12.5 }) + rvT(210, 106, 'VNO', { m: 1, s: 12.5, a: 'middle' }) + rvT(280, 24, 'VNE', { m: 1, s: 12.5, b: 1, a: 'middle', c: 'k-red' })
     + rvT(160, 136, 'Red line: never exceed', { b: 1, a: 'middle' }));
+}
+/* ---- content/school/_fig/sketch_rtlahso.js ---- */
+{
+/* SKETCH.rtlahso: the oral's figure ("Be ready to sketch") for lesson radio-towered-airports-and-lahso. Top view of a
+   landing runway and a crossing runway: the available landing distance runs from the threshold to the hold short line. */
+SKETCH.rtlahso = ui => rvSvg(170, 'Top view of a landing runway with a crossing runway ahead. A yellow hold short line sits before the intersection. A dimension shows the available landing distance from the threshold to the hold short line, and your landing distance must fit inside it.',
+    '<rect class="k-land" x="0" y="0" width="320" height="170" rx="10"/>'
+    + '<rect class="k-slate" x="12" y="78" width="296" height="32" rx="3"/>'
+    + '<rect class="k-slate" x="228" y="8" width="32" height="154" rx="3"/>'
+    + '<path class="k-none s-amber" stroke-width="3.2" d="M214 78V110"/>'
+    + '<path class="k-none s-amber" stroke-width="2" stroke-dasharray="3 3" d="M209 78V110"/>'
+    + rvDimH(18, 214, 60, 's-green') + rvT(116, 52, 'Available landing distance', { c: 'k-green', b: 1, a: 'middle' })
+    + rvT(116, 134, 'Your landing distance must fit', { s: 12.5, a: 'middle' })
+    + rvT(212, 152, 'Hold short', { c: 'k-amber', b: 1, a: 'end' })
+    + rvT(22, 99, '6R', { c: 'k-on', b: 1 }));
+}
+/* ---- content/school/_fig/sketch_scobst.js ---- */
+{
+/* SKETCH.scobst: the oral's figure ("Be ready to sketch") for lesson reading-the-sectional-chart: an obstruction's chart
+   label. The upper number is the top of the tower in feet MSL, the number in parentheses its height above the ground,
+   and the difference is the ground elevation at its base. */
+SKETCH.scobst = ui => rvSvg(180, 'A tower on rising ground. Its chart label reads 1549 over 1049 in parentheses. The top of the tower is 1,549 ft MSL. The tower itself is 1,049 ft tall above the ground. So the ground at its base is 500 ft MSL.',
+    '<rect class="k-land" x="0" y="124" width="320" height="34"/><path class="k-none s-ink" stroke-width="2" d="M0 124H320"/>'
+    + '<path class="k-none s-muted" stroke-width="1.4" stroke-dasharray="6 5" d="M0 158H320"/>'
+    + '<path class="k-none s-ink" stroke-width="3" d="M90 124V26"/><circle class="k-red" cx="90" cy="26" r="3.5"/>'
+    + rvDimV(130, 26, 124) + rvDimV(250, 26, 158)
+    + rvT(138, 80, '1,049 AGL', { b: 1 }) + rvT(244, 100, '1,549 MSL', { b: 1, a: 'end' })
+    + rvT(16, 46, '1549', { m: 1, b: 1 }) + rvT(16, 64, '(1049)', { m: 1, c: 'k-muted' })
+    + rvT(316, 146, 'Ground 500 MSL', { s: 12.5, a: 'end' }) + rvT(316, 174, 'Sea level', { c: 'k-muted', s: 12.5, a: 'end' }));
+}
+/* ---- content/school/_fig/sketch_scobst2.js ---- */
+{
+/* SKETCH.scobst2: scobst with the ground label moved clear of the MSL dimension line. The oral's figure ("Be ready to sketch") for lesson reading-the-sectional-chart: an obstruction's chart
+   label. The upper number is the top of the tower in feet MSL, the number in parentheses its height above the ground,
+   and the difference is the ground elevation at its base. */
+SKETCH.scobst2 = ui => rvSvg(180, 'A tower on rising ground. Its chart label reads 1549 over 1049 in parentheses. The top of the tower is 1,549 ft MSL. The tower itself is 1,049 ft tall above the ground. So the ground at its base is 500 ft MSL.',
+    '<rect class="k-land" x="0" y="124" width="320" height="34"/><path class="k-none s-ink" stroke-width="2" d="M0 124H320"/>'
+    + '<path class="k-none s-muted" stroke-width="1.4" stroke-dasharray="6 5" d="M0 158H320"/>'
+    + '<path class="k-none s-ink" stroke-width="3" d="M90 124V26"/><circle class="k-red" cx="90" cy="26" r="3.5"/>'
+    + rvDimV(130, 26, 124) + rvDimV(250, 26, 158)
+    + rvT(138, 80, '1,049 AGL', { b: 1 }) + rvT(244, 100, '1,549 MSL', { b: 1, a: 'end' })
+    + rvT(16, 46, '1549', { m: 1, b: 1 }) + rvT(16, 64, '(1049)', { m: 1, c: 'k-muted' })
+    + rvT(140, 146, 'Ground 500 MSL', { s: 12.5 }) + rvT(316, 174, 'Sea level', { c: 'k-muted', s: 12.5, a: 'end' }));
+}
+/* ---- content/school/_fig/sketch_wbtypes.js ---- */
+{
+/* SKETCH.wbtypes: the oral's figure ("Be ready to sketch") for lesson weather-sources-and-briefings: a timeline to
+   departure, with the outlook briefing six or more hours out and a standard or abbreviated briefing before you go. */
+SKETCH.wbtypes = ui => rvSvg(150, 'A timeline from now to departure. Six or more hours out, you ask for an outlook briefing. Closer to departure, you get a standard or abbreviated briefing. An abbreviated briefing is an update, or one or two items.',
+    '<rect class="k-amberlo" x="20" y="56" width="140" height="40"/>'
+    + '<rect class="k-card s-acc" x="186" y="56" width="104" height="40" rx="6" stroke-width="1.6"/>'
+    + '<path class="k-none s-ink" stroke-width="2" d="M20 100H300"/><circle class="k-ink" cx="290" cy="100" r="5"/>'
+    + rvT(90, 48, 'Six or more hours out', { s: 12, a: 'middle', c: 'k-muted' })
+    + rvT(90, 81, 'Outlook', { b: 1, a: 'middle', c: 'k-amber' })
+    + rvT(238, 73, 'Standard or', { s: 12.5, b: 1, a: 'middle', c: 'k-acc' }) + rvT(238, 89, 'abbreviated', { s: 12.5, b: 1, a: 'middle', c: 'k-acc' })
+    + rvT(20, 120, 'Now', { s: 12.5 }) + rvT(300, 120, 'Departure', { s: 12.5, a: 'end' })
+    + rvT(160, 142, 'Abbreviated: an update, or one or two items', { s: 12, a: 'middle', c: 'k-muted' }));
 }
 /* ---- content/school/_fig/su_air.js ---- */
 {
@@ -2395,6 +3537,123 @@ FIG.vm_air = f => {
   b += R(206, 106, 126, 8, 'k-ink', 2);
   b += T(269, 148, 'Reported at', 'am z14 w7') + T(269, 168, 'the airport', 'am z14 k-muted');
   return { vb: [360, 200], body: b, alt: 'Two cards. Flight visibility is judged forward from the cockpit of an airplane in flight. Ground visibility is a report of 3 statute miles at the airport, drawn above a runway.' };
+};
+}
+/* ---- content/school/_fig/wb_brief.js ---- */
+{
+/* FIG.wb_brief: weather sources and preflight briefings (lesson weather-sources-and-briefings).
+   Modes: 'ask' (planning tonight for a flight 13 hours away, and a question), 'solved' (the same, answered: an outlook
+   briefing now, then a standard or abbreviated one before takeoff), 'rule' (what 91.103 asks of the pilot in command),
+   'chain' (who makes the weather: the FAA's requirements, the NWS offices, and the repackagers), 'where' (where a pilot
+   gets it: Flight Service, a self-brief online, the AWC website, FIS-B in flight; `self` may reword the self-brief row), 'types' (the three briefing types and
+   when each fits), 'standard' (the standard briefing's elements in order). The trap passes the lesson's trap object,
+   which has rows: with no mode it draws 'trap' (two cards, one per row). */
+FIG.wb_brief = f => {
+  f = f || {};
+  const mode = f.mode || (f.rows ? 'trap' : 'ask');
+  let b = '';
+  const card = (x, y, w, h, cls) => R(x, y, w, h, cls || 'k-card s-line', 10, ' stroke-width="1.2"');
+  const tick = (x, y, top, low, cls) => Ci(x, y, 6, cls) + T(x, y + 26, top, 'am z14 w8') + T(x, y + 44, low, 'am z14 k-muted');
+
+  if (mode === 'ask') {
+    b += T(180, 26, 'Planning tonight for tomorrow', 'am z15 w8');
+    b += L(30, 120, 330, 120, 's-line', 2.4);
+    b += dim(50, 84, 290, 84, 'amber', 2);
+    b += T(170, 72, '13 hours away', 'am z15 w8 k-amber');
+    b += tick(50, 120, 'Tonight', '8 p.m.', 'k-acc') + tick(290, 120, 'Takeoff', '9 a.m.', 'k-ink');
+    b += T(180, 200, 'Which briefing do you ask for?', 'am z15 w8');
+    return { vb: [360, 212], body: b, alt: 'A timeline. You plan tonight at 8 p.m. for a takeoff at 9 a.m. tomorrow, 13 hours away. Which briefing do you ask for?' };
+  }
+
+  if (mode === 'solved') {
+    b += L(30, 120, 330, 120, 's-line', 2.4);
+    b += T(12, 30, 'Now, 13 hours out', 'z14 w8 k-green');
+    b += card(14, 46, 72, 32, 'k-greenlo s-green') + T(50, 67, 'Outlook', 'am z14 w8 k-green');
+    b += T(348, 30, 'Before takeoff', 'ae z14 w8 k-green');
+    b += card(230, 40, 120, 48, 'k-greenlo s-green') + T(290, 60, 'Standard or', 'am z14 w8 k-green') + T(290, 78, 'abbreviated', 'am z14 w8 k-green');
+    b += L(50, 80, 50, 112, 's-green', 1.6, ' stroke-dasharray="4 4"') + L(290, 90, 290, 112, 's-green', 1.6, ' stroke-dasharray="4 4"');
+    b += tick(50, 120, 'Tonight', '8 p.m.', 'k-green') + tick(290, 120, 'Takeoff', '9 a.m.', 'k-green');
+    b += T(180, 200, 'The outlook is for planning only', 'am z14 w8');
+    return { vb: [360, 212], body: b, alt: 'The same timeline, answered. Tonight, 13 hours out, you ask for an outlook briefing. Before takeoff you get a standard or abbreviated briefing, because the outlook is for planning only.' };
+  }
+
+  if (mode === 'rule') {
+    const rows = [['Every flight, before you begin', 'Become familiar with all available', 'information about that flight'],
+      ['IFR, or away from the airport', 'Weather reports and forecasts, fuel,', 'alternatives and known ATC delays'],
+      ['Any flight', 'Runway lengths, and the takeoff', 'and landing distance information']];
+    rows.forEach(([k, a, c], i) => {
+      const y = 8 + i * 66, wx = i === 1;
+      b += card(8, y, 344, 58, wx ? 'k-none s-acc' : 'k-card s-line');
+      b += R(8, y, 8, 58, 'k-acc', 3);
+      b += T(26, y + 20, k, 'z14 w8 k-acc') + T(26, y + 38, a, 'z14') + T(26, y + 55, c, 'z14');
+    });
+    b += T(180, 222, 'Preflight action, 14 CFR 91.103', 'am z14 w8');
+    return { vb: [360, 234], body: b, alt: 'Preflight action, 14 CFR 91.103, in three rows. Before beginning every flight, the pilot in command becomes familiar with all available information about it. For IFR or a flight away from the airport, that includes weather reports and forecasts, fuel, alternatives and known ATC delays. For any flight, it includes runway lengths and the takeoff and landing distance information.' };
+  }
+
+  if (mode === 'chain') {
+    b += card(8, 8, 344, 40, 'k-none s-acc');
+    b += T(180, 33, 'FAA: sets all the requirements', 'am z15 w8 k-acc');
+    b += arrow(180, 50, 180, 68, 'ink', 2, 9);
+    b += card(8, 70, 344, 98);
+    b += T(22, 92, 'National Weather Service', 'z15 w8');
+    b += T(22, 116, 'Forecast offices: TAFs', 'z14') + T(22, 136, 'AWC in Kansas City: AIRMETs, SIGMETs', 'z14') + T(22, 156, 'Center Weather Service Units: CWAs', 'z14');
+    b += arrow(180, 170, 180, 188, 'ink', 2, 9);
+    b += card(8, 190, 344, 52);
+    b += T(180, 211, 'Commercial providers repackage it,', 'am z14') + T(180, 231, 'with no change to the weather itself', 'am z14');
+    return { vb: [360, 250], body: b, alt: 'Who makes the weather, top to bottom. The FAA sets all the requirements. The National Weather Service makes the products: its forecast offices issue TAFs, the Aviation Weather Center in Kansas City issues AIRMETs and SIGMETs, and the Center Weather Service Units issue CWAs. Commercial providers repackage it, with no change to the weather itself.' };
+  }
+
+  if (mode === 'where') {
+    const selfRow = f.self || 'Meets the rule, with NOTAMs and TFRs too';
+    const rows = [['Flight Service', 'Call 1-800-WX-BRIEF, or brief online'], ['A self-brief online', selfRow],
+      ['aviationweather.gov', 'Run by the Aviation Weather Center'], ['FIS-B, in flight', 'Free over 978 MHz UAT, not all NOTAMs']];
+    rows.forEach(([k, v], i) => {
+      const y = 8 + i * 52;
+      b += card(8, y, 344, 46);
+      b += R(8, y, 8, 46, i === 3 ? 'k-cyan' : 'k-acc', 3);
+      b += T(26, y + 19, k, 'z14 w8') + T(26, y + 37, v, 'z14 k-muted');
+    });
+    return { vb: [360, 216], body: b, alt: 'Where you get the weather, in four rows. Flight Service: call 1-800-WX-BRIEF, or brief online. A self-brief online: ' + selfRow + '. aviationweather.gov is run by the Aviation Weather Center. FIS-B in flight is free over 978 MHz UAT, but it does not carry all NOTAMs.' };
+  }
+
+  if (mode === 'types') {
+    const rows = [['Standard', 'No earlier briefing or online preview'], ['Abbreviated', 'An update, or one or two items'], ['Outlook', 'Departure six or more hours away']];
+    rows.forEach(([k, v], i) => {
+      const y = 8 + i * 52;
+      b += card(8, y, 344, 46);
+      b += R(8, y, 8, 46, 'k-acc', 3);
+      b += T(26, y + 19, k, 'z14 w8 k-acc') + T(26, y + 37, v, 'z14');
+    });
+    b += T(180, 184, 'After an outlook, get a standard', 'am z14 w8') + T(180, 203, 'or abbreviated briefing before you go', 'am z14 w8');
+    return { vb: [360, 214], body: b, alt: 'The three briefing types. Standard: when you have had no earlier briefing or online preview. Abbreviated: an update, or one or two items. Outlook: when departure is six or more hours away. After an outlook, get a standard or abbreviated briefing before you go.' };
+  }
+
+  if (mode === 'standard') {
+    const items = ['Adverse conditions', 'VFR flight not recommended', 'Synopsis', 'Current conditions', 'En route forecast',
+      'Destination forecast', 'Winds aloft', 'NOTAMs', 'ATC delays'];
+    items.forEach((t, i) => {
+      const y = 8 + i * 26, vnr = i === 1;
+      b += Ci(22, y + 10, 10, vnr ? 'k-amber' : 'k-acc');
+      b += T(22, y + 15, String(i + 1), 'am z14 w8 k-on');
+      b += T(42, y + 15, t, `z14${vnr ? ' w8 k-amber' : ''}`);
+    });
+    b += T(180, 256, 'Item 2 is advisory only', 'am z14 w8 k-amber');
+    b += T(180, 278, 'Then items on request, such as', 'am z14 w8') + T(180, 297, 'the temperatures aloft', 'am z14 w8');
+    return { vb: [360, 308], body: b, alt: 'The standard briefing, in order: adverse conditions, VFR flight not recommended (advisory only), synopsis, current conditions, en route forecast, destination forecast, winds aloft, NOTAMs and ATC delays. Then items on request, such as the temperatures aloft.' };
+  }
+
+  /* trap: one card per row, [left, right] */
+  const rows = (f.rows || []).slice(0, 2);
+  const cols = ['amber', 'green'];
+  rows.forEach(([h, t], i) => {
+    const x = 8 + i * 178;
+    b += card(x, 8, 166, 180, `k-none s-${cols[i]}`);
+    wrapT(h, 146, 15, true).forEach((ln, j) => { b += T(x + 83, 32 + j * 19, ln, `am z15 w8 k-${cols[i]}`); });
+    wrapT(t, 146, 14, false).forEach((ln, j) => { b += T(x + 83, 100 + j * 19, ln, 'am z14'); });
+  });
+  b += T(180, 212, 'Weather alone is not the whole briefing', 'am z14 w8');
+  return { vb: [360, 224], body: b, alt: 'Two cards. ' + rows.map(r => `${r[0]}: ${r[1]}.`).join(' ') + ' Weather alone is not the whole briefing.' };
 };
 }
 window.FDFig = Object.freeze({
