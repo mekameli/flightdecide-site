@@ -780,6 +780,153 @@ FIG.ab_veil = () => {
   return { vb: [360, 262], body: b, alt: 'Top view of one example Class B, not to scale. Three blue rings around the airport: the surface area in the middle, then shelves with floors at 3,000 and 5,000 feet MSL. A solid magenta ring 30 nautical miles from the airport marks the Mode C veil around it all.' };
 };
 }
+/* ---- content/school/_fig/al_air.js ---- */
+{
+/* FIG.al_air: airport lighting (lesson airport-lighting). Every light keeps its real colour in both themes (inline
+   fills) and sits on a dark night panel, so its words carry their own light fills too.
+   Modes: 'ask' (a night final with a two-bar VASI showing red over white, and a question), 'solved' (the same, answered:
+   on the glide path), 'beacon' (the beacon colours by airport type, and a red-lit obstruction), 'slope' (the VASI, the
+   PAPI, the tri-color and the pulsating indicator, each high, on path and low), 'runway' (top view: green threshold, red
+   end, white edges with the yellow caution zone, the centerline lights, REIL, then the taxiway's blue edges, green
+   centerline, red stop bar and flashing yellow guard lights), 'pcl' (pilot controlled lighting: 7, 5 or 3 clicks within
+   5 seconds, 15 minutes on), 'rwsl' (runway status lights: red RELs at the hold line, red THLs ahead of an airplane in
+   position while the runway is occupied). */
+FIG.al_air = f => {
+  f = f || {};
+  const mode = f.mode || 'ask';
+  let b = '';
+  const NIGHT = 'fill:#0B1220', PAVE = 'fill:#1E293B';
+  const WH = '#F8FAFC', RD = '#EF4444', GN = '#22C55E', AM = '#F59E0B', YL = '#FACC15', BL = '#3B82F6', INK = '#E2E8F0', DIM = '#94A3B8';
+  const night = (x, y, w, h) => R(x, y, w, h, 'k-none', 8, ` style="${NIGHT}"`);
+  const tx = (x, y, t, cls, col, fs) => T(x, y, t, cls, ` style="fill:${col || INK}${fs ? `;font-size:${fs}px` : ''}"`);
+  const lt = (x, y, col, r) => { r = r || 4; return Ci(x, y, r * 2, 'k-none', ` style="fill:${col}" opacity=".22"`) + Ci(x, y, r, 'k-none', ` style="fill:${col}"`); };
+  const pulse = (x, y, col, r) => { r = r || 4; return lt(x, y, col, r) + Ci(x, y, r * 3.2, 'k-none', ` style="fill:none;stroke:${col}" stroke-width="1.2" stroke-dasharray="2 3"`); };
+  const flash = (x, y, col, r) => {
+    r = r || 3.4;
+    let s = lt(x, y, col, r);
+    [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([dx, dy]) => { s += L(x + dx * (r + 3), y + dy * (r + 3), x + dx * (r + 8), y + dy * (r + 8), 'k-none', 1.4, ` style="stroke:${col}"`); });
+    return s;
+  };
+
+  if (mode === 'ask' || mode === 'solved') {
+    b += night(0, 0, 360, 250);
+    b += P('M120 205 L240 205 L192 100 L168 100 Z', 'k-none', ` style="${PAVE}"`);
+    for (let i = 0; i < 8; i++) {
+      const t = 1 - Math.pow(1 - i / 8, 1.4), r = 3.2 - 1.8 * t, y = 205 - 105 * t;
+      b += lt(120 + 48 * t, y, WH, r) + lt(240 - 48 * t, y, WH, r);
+    }
+    for (let x = 116; x <= 244; x += 16) b += lt(x, 211, GN, 3);
+    [112, 121, 130].forEach(x => { b += lt(x, 150, RD, 3); });
+    [84, 96, 108].forEach(x => { b += lt(x, 186, WH, 4); });
+    b += tx(76, 155, 'Far bar', 'ae z14 w7', DIM) + tx(74, 191, 'Near bar', 'ae z14 w7', DIM);
+    if (mode === 'ask') {
+      b += tx(180, 34, 'A two-bar VASI on a night final', 'am z15 w8');
+      b += tx(180, 238, 'Red over white. Where are you?', 'am z15 w8');
+      return { vb: [360, 250], body: b, alt: 'A night final approach. The runway edge lights run ahead in two white lines, with green threshold lights across the near end. A two-bar VASI sits on the left side of the runway: the far bar shows red and the near bar shows white. Where are you?' };
+    }
+    b += tx(180, 32, 'Red over white: on the glide path', 'am z15 w8', GN);
+    b += tx(180, 56, 'All white: too high. All red: too low.', 'am z14 w7');
+    b += tx(180, 238, 'Far bar red, near bar white', 'am z14 w7', DIM);
+    return { vb: [360, 250], body: b, alt: 'The same night final, solved. The far VASI bar is red and the near bar is white, so you are on the glide path. Both bars white means you are too high, and both bars red means you are too low.' };
+  }
+
+  if (mode === 'beacon') {
+    b += night(0, 0, 360, 240);
+    b += tx(16, 30, 'Airport beacons', 'z15 w8');
+    const rows = [[[WH, GN], 'Land airport'], [[WH, YL], 'Water airport'], [[GN, YL, WH], 'Heliport'], [[WH, WH, GN], 'Military airport']];
+    rows.forEach(([cols, t], i) => {
+      const y = 70 + i * 36;
+      cols.forEach((c, j) => { b += lt(22 + j * 14, y - 5, c, 4.6); });
+      b += tx(66, y, t, 'z14 w7');
+    });
+    b += tx(16, 214, '24 to 30 flashes a minute', 'z14 w7', DIM);
+    b += L(240, 212, 360, 212, 'k-none', 1.4, ` style="stroke:${DIM}"`);
+    b += L(282, 210, 297, 70, 'k-none', 2, ` style="stroke:${DIM}"`) + L(318, 210, 303, 70, 'k-none', 2, ` style="stroke:${DIM}"`);
+    [100, 140, 180].forEach(y => {
+      const dx = (210 - y) * 15 / 140;
+      b += L(282 + dx, y, 318 - dx, y, 'k-none', 1.2, ` style="stroke:${DIM}"`);
+    });
+    b += lt(300, 64, RD, 5) + lt(291, 138, RD, 3.6) + lt(309, 138, RD, 3.6);
+    b += tx(300, 40, 'Red at night', 'am z14 w7', RD);
+    b += tx(300, 230, 'Obstruction', 'am z14 w8');
+    return { vb: [360, 240], body: b, alt: 'Left: airport beacon colors. White and green marks a land airport, white and yellow a water airport, green, yellow and white a heliport. A military airport shows two quick white flashes between the green. Beacons for airports flash 24 to 30 times a minute. Right: a tall tower, an obstruction, lit with red lights at night.' };
+  }
+
+  if (mode === 'slope') {
+    b += R(0, 0, 360, 304, 'k-none', 10, ' style="fill:#111827"');
+    const panel = (x, y, title, draw, note) => {
+      let s = night(x, y, 172, 144) + tx(x + 86, y + 24, title, 'am z14 w8');
+      ['High', 'On path', 'Low'].forEach((h, i) => { s += tx(x + 29 + i * 57, y + 50, h, 'am w7', DIM, 13); });
+      [0, 1, 2].forEach(i => { s += draw(x + 29 + i * 57, y + 92, i); });
+      return s + tx(x + 86, y + 130, note, 'am w7', DIM, 12.5);
+    };
+    const vasi = [[WH, WH], [RD, WH], [RD, RD]];
+    b += panel(4, 6, 'VASI', (cx, cy, i) => [-9, 0, 9].map(d => lt(cx + d, cy - 11, vasi[i][0], 3.2) + lt(cx + d, cy + 11, vasi[i][1], 3.2)).join(''), 'Far bar on top');
+    const papi = [[WH, WH, WH, WH], [WH, WH, RD, RD], [RD, RD, RD, RD]];
+    b += panel(184, 6, 'PAPI', (cx, cy, i) => papi[i].map((c, j) => lt(cx - 16.5 + j * 11, cy, c, 3.4)).join(''), 'Four lights in one row');
+    const tri = [AM, GN, RD];
+    b += panel(4, 156, 'Tri-color', (cx, cy, i) => lt(cx, cy, tri[i], 6), 'Watch for dark amber');
+    b += panel(184, 156, 'Pulsating', (cx, cy, i) => i === 1 ? lt(cx, cy, WH, 5) : pulse(cx, cy, i ? RD : WH, 5), 'Pulsing: well off path');
+    return { vb: [360, 304], body: b, alt: 'Four visual glide path systems, each shown high, on path and low. VASI: both bars white when high, the far bar red over the near bar white on path, both red when low. PAPI, four lights in a row: all white when high, two white and two red on path, all red when low. Tri-color: amber when high, green on path, red when low, with a dark amber possible going from green to red. Pulsating: a pulsing white light when high, a steady white on path, and a red that pulses when well below.' };
+  }
+
+  if (mode === 'runway') {
+    b += night(0, 0, 360, 300);
+    b += R(34, 56, 300, 56, 'k-none', 0, ` style="${PAVE}"`);
+    b += R(150, 112, 36, 188, 'k-none', 0, ` style="${PAVE}"`);
+    for (let y = 58; y <= 110; y += 8.6) { b += lt(30, y, GN, 2.8) + lt(338, y, RD, 2.8); }
+    for (let x = 52; x <= 320; x += 22) { const c = x >= 254 ? YL : WH; b += lt(x, 56, c, 2.6) + lt(x, 112, c, 2.6); }
+    for (let x = 50, i = 0; x <= 326; x += 12, i++) { b += lt(x, 84, x < 236 ? WH : x < 290 ? (i % 2 ? RD : WH) : RD, 1.8); }
+    b += flash(16, 46, WH) + flash(16, 122, WH);
+    for (let y = 186; y <= 290; y += 17) { b += lt(146, y, BL, 2.8) + lt(190, y, BL, 2.8); }
+    for (let y = 172; y <= 292; y += 14) b += lt(168, y, GN, 2.2);
+    for (let x = 153; x <= 183; x += 7.5) b += lt(x, 150, RD, 2.4);
+    b += flash(124, 150, YL, 2.8) + flash(212, 150, YL, 2.8);
+    b += tx(36, 34, 'Green: threshold', 'z14 w8', GN);
+    b += tx(330, 34, 'Red: runway end', 'ae z14 w8', RD);
+    b += tx(352, 134, 'Caution zone', 'ae z14 w8', YL) + tx(352, 150, 'last 2,000 ft', 'ae w7', DIM, 13);
+    b += tx(8, 140, 'REIL', 'z14 w8') + tx(8, 156, 'flashing white', 'w7', DIM, 13);
+    b += tx(136, 186, 'Stop bar', 'ae z14 w8', RD) + tx(204, 186, 'Guard lights', 'z14 w8', YL);
+    b += tx(136, 240, 'Blue: edge', 'ae z14 w8', BL) + tx(204, 240, 'Green: centerline', 'z14 w8', GN);
+    return { vb: [360, 300], body: b, alt: 'Top view of a lit runway at night, the approach from the left. Green lights mark the threshold and red lights the far end. White edge lights turn yellow over the last stretch, the caution zone. The centerline lights are white, then alternate red and white, then turn all red near the end. Two flashing white REIL lights sit beside the threshold. A taxiway leaves the runway: blue edge lights, green centerline lights, a red stop bar across it and a pair of flashing yellow guard lights on each side.' };
+  }
+
+  if (mode === 'pcl') {
+    b += R(0, 0, 360, 230, 'k-card s-line', 12, ' stroke-width="1.2"');
+    b += T(180, 30, 'Key the mike within 5 seconds', 'am z15 w8');
+    [[7, 'Highest'], [5, 'Medium or lower'], [3, 'Lowest']].forEach(([n, t], i) => {
+      const y = 76 + i * 46;
+      b += T(18, y + 5, `${n} clicks`, 'z15 w8');
+      for (let j = 0; j < n; j++) b += R(104 + j * 13, y - 9, 8, 18, 'k-acc', 2);
+      b += T(350, y + 5, t, 'ae z15 w8');
+    });
+    b += T(180, 212, 'Lights stay on 15 minutes', 'am z15 w8 k-green');
+    return { vb: [360, 230], body: b, alt: 'Pilot controlled lighting. Key the microphone 7 times within 5 seconds for the highest intensity, 5 times for medium or lower, 3 times for the lowest. The lights stay on 15 minutes from the last activation.' };
+  }
+
+  if (mode === 'rwsl') {
+    b += night(0, 0, 360, 270);
+    b += R(0, 50, 360, 60, 'k-none', 0, ` style="${PAVE}"`);
+    b += L(0, 80, 360, 80, 'k-none', 1.6, ` style="stroke:${DIM}" stroke-dasharray="14 10" opacity=".6"`);
+    b += R(104, 110, 32, 160, 'k-none', 0, ` style="${PAVE}"`);
+    b += L(104, 140, 136, 140, 'k-none', 2, ` style="stroke:${YL}" stroke-dasharray="5 4"`) + L(104, 145, 136, 145, 'k-none', 2, ` style="stroke:${YL}" stroke-dasharray="5 4"`);
+    b += L(104, 150, 136, 150, 'k-none', 2.2, ` style="stroke:${YL}"`) + L(104, 155, 136, 155, 'k-none', 2.2, ` style="stroke:${YL}"`);
+    [146, 134, 124, 114].forEach(y => { b += lt(120, y, RD, 2.6); });
+    b += lt(124, 104, RD, 2.6) + lt(130, 96, RD, 2.6);
+    for (let x = 80; x <= 236; x += 12) b += lt(x, 74, RD, 2.4) + lt(x, 86, RD, 2.4);
+    b += sprite('c172s-top', 38, 80, 34, 90);
+    b += sprite('c172s-top', 300, 80, 34, 0);
+    b += sprite('c172s-top', 120, 196, 34, 0);
+    b += tx(180, 30, 'THL: red, do not take off', 'am z14 w8', RD);
+    b += tx(352, 132, 'Runway occupied', 'ae z14 w7', DIM);
+    b += tx(148, 172, 'REL: red, stay stopped', 'z14 w8', RD);
+    b += tx(148, 214, 'Lights going out is not', 'z14 w7') + tx(148, 232, 'a clearance', 'z14 w7');
+    return { vb: [360, 270], body: b, alt: 'Runway status lights at night, top view. An airplane holds on a taxiway short of the runway. Red runway entrance lights run from its hold line onto the runway: stay stopped. Another airplane is in position on the runway, and two rows of red takeoff hold lights run ahead of it because a third airplane occupies the runway: do not take off. Lights going out is not a clearance.' };
+  }
+
+  return FIG.al_air({ mode: 'ask' });
+};
+}
 /* ---- content/school/_fig/ap_air.js ---- */
 {
 /* FIG.ap_air: the atmosphere, pressure and temperature (lesson atmosphere-pressure-and-temperature). Colours: amber
@@ -1535,6 +1682,105 @@ FIG.dg_air = f => {
   }
 
   return { vb: [360, 40], body: T(180, 26, '', 'am z14'), alt: '' };
+};
+}
+/* ---- content/school/_fig/ed_air.js ---- */
+{
+/* FIG.ed_air: the emergency descent (lesson emergency-descent).
+   Modes: 'ask' (smoke in the cabin at 8,000 feet, and a question), 'solved' (the same, answered: a descending turn at
+   idle power in a 30 to 45 degree bank, looking below), 'why' (the three classic reasons: fire, severe smoke, a loss of
+   cabin pressure), 'bank' (the immediate actions as four cards), 'speed' (the fastest speed the limits allow, below VNE,
+   and the gear, flap and turbulence limits), 'recover' (seen from the side: the level-off started above the target
+   altitude, with a landing area in view). The trap passes the lesson's trap object, which has rows: with no mode it
+   draws 'trap' (two cards, one per row). */
+FIG.ed_air = f => {
+  f = f || {};
+  const mode = f.mode || (f.rows ? 'trap' : 'ask');
+  let b = '';
+  const card = (x, y, w, h, cls) => R(x, y, w, h, cls || 'k-card s-line', 10, ' stroke-width="1.2"');
+  const g = 184;
+  const smoke = (x, y) => [[0, 0, 7], [-12, -6, 8], [-26, -10, 9]].map(([dx, dy, r]) => Ci(x + dx, y + dy, r, 'k-muted', ' opacity=".5"')).join('');
+
+  if (mode === 'ask' || mode === 'solved') {
+    const ok = mode === 'solved';
+    b += L(6, g, 354, g, 's-line', 2);
+    b += R(250, g - 5, 90, 7, ok ? 'k-green' : 'k-ground', 2);
+    b += sprite('c172s-side', 70, 52, 76, ok ? 14 : 0);
+    b += smoke(40, 40);
+    b += T(10, 18, '8,000 ft', 'z14 w8 k-amber');
+    if (!ok) {
+      b += T(250, 60, 'Smoke in the cabin', 'am z14 w8 k-amber');
+      b += T(250, 100, 'How do you get', 'am z14') + T(250, 118, 'down fast?', 'am z14');
+      return { vb: [360, 214], body: b, alt: 'A small airplane at 8,000 feet with smoke trailing from it. Smoke is filling the cabin, and the pilot needs to get down fast.' };
+    }
+    b += P(`M96 64 C190 70 230 96 190 118 C150 140 170 160 250 ${g - 8}`, 'k-none s-green', ' stroke-width="2.4"');
+    b += T(250, 40, 'Bank 30 to 45°', 'am z14 w8 k-green');
+    b += T(250, 58, 'power at idle', 'am z14 k-green');
+    b += T(116, 140, 'Look below', 'ae z14 w8 k-acc') + T(116, 158, 'in the turn', 'ae z14 k-acc');
+    b += T(296, 128, 'Below VNE', 'am z14 w8 k-amber');
+    b += T(296, g + 22, 'Landing area', 'am z14');
+    return { vb: [360, 214], body: b, alt: 'The same airplane, answered. It descends in a turn with a 30 to 45 degree bank and the power at idle. The turn lets the pilot look below for traffic, the speed stays below VNE, and a landing area is in view.' };
+  }
+
+  if (mode === 'why' || mode === 'bank') {
+    const rows = mode === 'why'
+      ? [['Fire', 'An uncontrollable fire on board'], ['Severe smoke', 'Smoke filling the cabin'], ['Lost pressure', 'A sudden loss of cabin pressure']]
+      : [['Clear the area', 'Turn, and look below for traffic'], ['Bank 30 to 45°', 'Keeps positive G on the airplane'],
+        ['Power to idle', 'Propeller to low pitch, as a brake'], ['Gear and flaps', 'As the manufacturer recommends']];
+    rows.forEach(([k, v], i) => {
+      const y = 6 + i * 40;
+      b += card(8, y, 344, 35);
+      b += R(8, y, 8, 35, mode === 'why' ? 'k-amber' : (i ? 'k-acc' : 'k-green'), 3);
+      b += T(26, y + 15, mode === 'why' ? k : `${i + 1}. ${k}`, 'z14 w8') + T(26, y + 31, v, 'z14 k-muted');
+    });
+    if (mode === 'why') {
+      b += T(180, 146, 'At altitude, hypoxia is the main danger', 'am z14 w8 k-amber');
+      return { vb: [360, 158], body: b, alt: 'Three reasons for an emergency descent: an uncontrollable fire on board, severe smoke filling the cabin, and a sudden loss of cabin pressure. At altitude, hypoxia is the main danger.' };
+    }
+    return { vb: [360, 168], body: b, alt: 'Four immediate actions. One, clear the area: turn and look below for traffic. Two, bank 30 to 45 degrees to keep positive G. Three, power to idle and the propeller to low pitch, so it acts as a brake. Four, gear and flaps as the manufacturer recommends.' };
+  }
+
+  if (mode === 'speed') {
+    b += R(14, 40, 332, 22, 'k-card s-line', 6, ' stroke-width="1.2"');
+    b += R(214, 40, 92, 22, 'k-green', 6, ' opacity=".55"');
+    b += L(306, 30, 306, 72, 's-amber', 3);
+    b += T(306, 22, 'VNE', 'am z14 w8 mono k-amber');
+    b += T(260, 90, 'Fastest the limits allow', 'am z14 w8 k-green');
+    b += arrow(40, 51, 200, 51, 'muted', 2, 9);
+    b += T(24, 90, 'Airspeed', 'z14 k-muted');
+    [['Gear down', 'stay below VLE'], ['Flaps down', 'stay below VFE'], ['Turbulence', 'stay below VA']].forEach(([k, v], i) => {
+      const y = 108 + i * 30;
+      b += card(8, y, 344, 26);
+      b += T(20, y + 18, k, 'z14 w8') + T(340, y + 18, v, 'ae z14 k-acc');
+    });
+    return { vb: [360, 206], body: b, alt: 'An airspeed bar. The descent is flown at the fastest speed the limits allow, just below the never-exceed speed, VNE. With the gear down, stay below VLE. With the flaps down, stay below VFE. In turbulence, stay below VA.' };
+  }
+
+  if (mode === 'recover') {
+    const lvl = 132;
+    b += L(6, g, 354, g, 's-line', 2);
+    b += R(226, g - 5, 110, 7, 'k-green', 2);
+    b += T(281, g + 22, 'Landing area in view', 'am z14');
+    b += L(6, lvl, 354, lvl, 's-acc', 1.4, ' stroke-dasharray="6 5"');
+    b += T(350, lvl - 8, 'Target altitude', 'ae z14 k-acc');
+    b += P(`M20 30 C70 60 110 96 140 112 C160 124 180 ${lvl} 220 ${lvl} H330`, 'k-none s-green', ' stroke-width="2.4"');
+    b += Ci(140, 112, 5, 'k-amber');
+    b += T(150, 92, 'Start the level-off early', 'z14 w8 k-amber');
+    b += T(20, 160, 'Level off within 100 ft', 'z14 w8');
+    return { vb: [360, 214], body: b, alt: 'The descent seen from the side. The pilot starts the level-off well above the target altitude, so the airplane levels within 100 feet of it, with a landing area in view below.' };
+  }
+
+  /* trap: one card per row, [left, right] */
+  const rows = (f.rows || []).slice(0, 2);
+  const cols = ['amber', 'green'];
+  rows.forEach(([h, t], i) => {
+    const x = 8 + i * 178;
+    b += card(x, 8, 166, 180, `k-none s-${cols[i]}`);
+    wrapT(h, 146, 15, true).forEach((ln, j) => { b += T(x + 83, 32 + j * 19, ln, `am z15 w8 k-${cols[i]}`); });
+    wrapT(t, 146, 14, false).forEach((ln, j) => { b += T(x + 83, 86 + j * 19, ln, 'am z14'); });
+  });
+  b += T(180, 212, 'Fast, but inside the limits', 'am z14 w8');
+  return { vb: [360, 224], body: b, alt: 'Two cards. ' + rows.map(r => `${r[0]}: ${r[1]}.`).join(' ') + ' Fast, but inside the limits.' };
 };
 }
 /* ---- content/school/_fig/ef_air.js ---- */
@@ -4275,6 +4521,280 @@ FIG.mc_cmp = f => {
   return { vb: [360, 40], body: T(180, 26, '', 'am z14'), alt: '' };
 };
 }
+/* ---- content/school/_fig/mf_sys.js ---- */
+{
+/* FIG.mf_sys: system malfunctions, fire and open doors (lesson system-malfunctions-fire-and-doors).
+   Modes: 'ask' (a cabin door pops open just after lift-off, and a question), 'solved' (the same, answered: climb to
+   pattern altitude, fly a normal pattern and land, rather than a steep turn low down), 'fire' (the engine fire's first
+   actions: mixture to idle cut off, fuel selector OFF, ignition left ON, no restart), 'cabin' (an electrical or cabin
+   fire: the smell, the breakers, master and alternator off, the extinguisher before the vents, land), 'flaps' (no
+   flaps needs up to half again the runway, and a split flap rolls toward the wing with less flap), 'pitch' (a broken
+   elevator cable or linkage: the trim tab still moves the elevator, and a gear leg that will not come down), 'door'
+   (what to do and not do when a door opens). The trap passes the lesson's trap object, which has rows: with no mode
+   it draws 'trap' (two cards, one per row). */
+FIG.mf_sys = f => {
+  f = f || {};
+  const mode = f.mode || (f.rows ? 'trap' : 'ask');
+  let b = '';
+  const card = (x, y, w, h, cls) => R(x, y, w, h, cls || 'k-card s-line', 10, ' stroke-width="1.2"');
+  const g = 176;
+  const list = (rows, bar) => rows.forEach(([k, v], i) => {
+    const y = 6 + i * 40;
+    b += card(8, y, 344, 35);
+    b += R(8, y, 8, 35, bar ? bar(i) : 'k-acc', 3);
+    b += T(26, y + 15, k, 'z14 w8') + T(26, y + 31, v, 'z14 k-muted');
+  });
+
+  if (mode === 'ask' || mode === 'solved') {
+    const ok = mode === 'solved';
+    b += L(6, g, 354, g, 's-line', 2);
+    b += R(6, g - 4, 150, 6, 'k-ground', 2);
+    b += T(80, g + 22, 'Runway', 'am z14');
+    if (!ok) {
+      b += P(`M70 ${g - 6} L150 120`, 'k-none s-line', ' stroke-width="1.6" stroke-dasharray="5 5"');
+      b += sprite('c172s-side', 170, 108, 76, -8);
+      b += L(166, 102, 180, 86, 's-amber', 3);
+      b += T(250, 66, 'Bang: the door', 'am z14 w8 k-amber') + T(250, 84, 'pops open', 'am z14 w8 k-amber');
+      b += T(250, 138, 'Just after lift-off', 'am z14');
+      return { vb: [360, 214], body: b, alt: 'A small airplane has just lifted off the runway. With a loud bang, a cabin door pops open.' };
+    }
+    b += P(`M70 ${g - 6} L170 104 L300 40`, 'k-none s-green', ' stroke-width="2.4"');
+    b += Ci(300, 40, 5, 'k-green');
+    b += T(296, 24, 'Pattern altitude', 'ae z14 w8 k-green');
+    b += P(`M70 ${g - 6} L120 140 C140 124 170 132 160 ${g - 8}`, 'k-none s-amber', ' stroke-width="2" stroke-dasharray="6 4"');
+    b += T(180, 152, 'Rushed back:', 'z14 w8 k-amber') + T(180, 170, 'a steep turn down low', 'z14 k-amber');
+    b += T(200, 114, 'Climb, fly a normal', 'z14 k-green') + T(200, 132, 'pattern and land', 'z14 k-green');
+    return { vb: [360, 214], body: b, alt: 'The same departure. The green path climbs on to normal traffic pattern altitude for a normal pattern and landing. A dashed amber path rushes back with a steep turn close to the ground.' };
+  }
+
+  if (mode === 'fire') {
+    list([['1. Mixture to idle cut off', 'This shuts off the fuel to the engine'], ['2. Fuel selector OFF', 'The fire may then die for lack of fuel'],
+      ['3. Leave the ignition ON', 'It burns the fuel left in the lines'], ['4. Never restart the engine', 'Plan the forced landing instead']],
+      i => (i === 3 ? 'k-amber' : 'k-green'));
+    b += T(180, 184, 'Black smoke: oil. Orange flames: fuel.', 'am z14 w8');
+    return { vb: [360, 196], body: b, alt: 'An engine fire, four first actions. One, mixture to idle cut off, which shuts off the fuel to the engine. Two, fuel selector OFF, so the fire may die for lack of fuel. Three, leave the ignition ON to burn the fuel left in the lines. Four, never restart the engine, and plan the forced landing instead. Thick black smoke points to an oil fire, and bright orange flames to a fuel fire.' };
+  }
+
+  if (mode === 'cabin') {
+    list([['Smell of burning insulation', 'Usually the first sign of the fire'], ['Check the circuit breakers', 'Then instruments, avionics and lights'],
+      ['Master and alternator OFF', 'If you cannot find the circuit'], ['Extinguisher, then the vents', 'Close them if the smoke gets worse'],
+      ['Land as soon as possible', 'Burning materials may keep burning']], i => (i === 4 ? 'k-amber' : 'k-acc'));
+    return { vb: [360, 208], body: b, alt: 'An electrical or cabin fire, five steps. The usual first sign is the smell of burning insulation. Check the circuit breakers, then the instruments, avionics and lights. If you cannot find the faulty circuit, turn the master and alternator off. Use the extinguisher before you open the vents, and close them if the smoke gets worse. Land as soon as possible, because burning materials may keep burning.' };
+  }
+
+  if (mode === 'flaps') {
+    b += T(8, 18, 'No flaps: more runway', 'z14 w8');
+    b += R(8, 28, 140, 14, 'k-green', 3) + T(156, 40, 'Normal', 'z14');
+    b += R(8, 50, 210, 14, 'k-amber', 3) + T(226, 62, 'Up to 50% more', 'z14 w8 k-amber');
+    b += L(8, 82, 352, 82, 's-line', 1);
+    b += T(8, 106, 'Split flap', 'z14 w8');
+    b += sprite('c172s-top', 100, 158, 80, 0);
+    b += T(44, 214, 'Flap down', 'am z14 k-amber') + T(156, 214, 'Flap up', 'am z14 k-muted');
+    b += T(190, 120, 'Rolls toward the', 'z14 w8') + T(190, 138, 'wing with less flap', 'z14');
+    b += T(190, 162, 'Opposite aileron', 'z14') + T(190, 180, 'and opposite rudder', 'z14');
+    b += T(190, 198, 'A faster approach', 'z14') + T(190, 216, 'with no big flare', 'z14');
+    return { vb: [360, 224], body: b, alt: 'Two flap failures. With no flaps, the landing can need up to 50 percent more runway than normal. With a split flap, one flap is down and the other up, and the airplane rolls toward the wing with less flap. You hold it with opposite aileron and rudder, fly the approach faster than normal and avoid a hard flare.' };
+  }
+
+  if (mode === 'pitch') {
+    b += card(8, 6, 344, 88);
+    b += T(22, 28, 'Elevator cable or linkage fails', 'z14 w8');
+    b += L(30, 66, 120, 66, 's-line', 3);
+    b += R(120, 60, 60, 12, 'k-muted', 3);
+    b += R(180, 62, 20, 8, 'k-green', 2);
+    b += T(204, 60, 'The trim tab still', 'z14 k-green') + T(204, 78, 'moves the elevator', 'z14 k-green');
+    b += card(8, 104, 344, 100);
+    b += T(22, 126, 'A gear leg will not come down', 'z14 w8');
+    b += T(22, 150, 'Pick an airport with crash and rescue', 'z14');
+    b += T(22, 170, 'Burn off fuel to land slower', 'z14');
+    b += T(22, 190, 'All gear up may be the safest choice', 'z14 k-amber');
+    return { vb: [360, 212], body: b, alt: 'Two failures. When an elevator cable or linkage fails, the trim tab can still move the elevator within limits. When a landing gear leg will not come down, pick an airport with crash and rescue services, burn off fuel to land slower, and know that landing with all the gear up may be the safest choice.' };
+  }
+
+  if (mode === 'door') {
+    list([['Fly the airplane', 'The door seldom affects its flight'], ['Leave the door alone', 'Keep your seat belt and harness on'],
+      ['Do not rush back', 'Climb to pattern altitude, then land'], ['Slip away from the door', 'A slip toward it can open it wider'],
+      ['Run the landing checklist', 'Close the door once on the ground']], i => (i < 2 ? 'k-green' : 'k-acc'));
+    return { vb: [360, 208], body: b, alt: 'When a door opens in flight. Fly the airplane, because the open door seldom affects how it flies. Leave the door alone, and keep your seat belt and harness on. Do not rush back: climb to pattern altitude and land normally. A slip away from the door may push it closed, while a slip toward it can open it wider. Run the landing checklist, and close the door once you are on the ground.' };
+  }
+
+  // trap: two cards from the lesson's rows
+  const rows = f.rows || [['', ''], ['', '']];
+  rows.slice(0, 2).forEach(([k, v], i) => {
+    const y = 6 + i * 96;
+    b += card(8, y, 344, 88, i ? 'k-card s-green' : 'k-card s-amber');
+    b += T(22, y + 24, k, `z14 w8 ${i ? 'k-green' : 'k-amber'}`);
+    wrapT(v, 316, 14).slice(0, 3).forEach((ln, j) => { b += T(22, y + 46 + j * 18, ln, 'z14'); });
+  });
+  return { vb: [360, 198], body: b, alt: rows.map(([k, v]) => `${k}: ${v}`).join('. ') };
+};
+}
+/* ---- content/school/_fig/ms_air.js ---- */
+{
+/* FIG.ms_air: airport markings and signs (lesson airport-markings-and-signs). The pavement, the markings and the signs
+   keep their real colours in both themes (inline fills): white runway markings, yellow taxiway and holding markings, red
+   mandatory signs with white words, black location signs with yellow words, yellow direction signs with black words.
+   Modes: 'ask' (top view: a taxiway meets runway 15-33, with its holding position marking and red sign; points A before
+   the solid lines, B inside the marking, C past the dashed lines; where do you stop without a clearance?), 'solved'
+   (A, before the solid lines), 'runway' (the threshold stripes, the number, the centerline, the aiming point about
+   1,000 ft in and the touchdown zone bars), 'threshold' (a displaced threshold behind its yellow chevrons and
+   demarcation bar, the white arrows, arrowheads and threshold bar; then a closed runway with yellow crosses), 'taxiway'
+   (the yellow centerline, the enhanced centerline before the hold line, the double edge lines and a painted location
+   sign), 'hold' (the three holding markings: runway, ILS critical area, taxiway intersection), 'signs' (five sign
+   types in their colours), 'trap' (leaving the runway: not clear until the whole airplane is past the solid lines). The
+   trap passes the lesson's trap object, which has rows: with no mode it draws 'trap'. */
+FIG.ms_air = f => {
+  f = f || {};
+  const mode = f.mode || (f.rows ? 'trap' : 'ask');
+  let b = '';
+  const PAVE = 'fill:#3B4252', WHITE = 'fill:#F8FAFC', YEL = 'fill:#FACC15', RED = 'fill:#C8102E', BLK = 'fill:#111111';
+  const pave = (x, y, w, h) => R(x, y, w, h, 'k-none', 0, ` style="${PAVE}"`);
+  const mark = (x, y, w, h, col) => R(x, y, w, h, 'k-none', 0, ` style="${col}"`);
+  const yline = (x1, y1, x2, y2, w, dash) => L(x1, y1, x2, y2, 'k-none', w, ` style="stroke:#FACC15"${dash ? ` stroke-dasharray="${dash}"` : ''}`);
+  const wline = (x1, y1, x2, y2, w, dash) => L(x1, y1, x2, y2, 'k-none', w, ` style="stroke:#F8FAFC"${dash ? ` stroke-dasharray="${dash}"` : ''}`);
+  const sign = (x, y, w, h, bg, fg, t, border) => {
+    let s = R(x, y, w, h, 'k-none', 3, ` style="${bg}${border ? ';stroke:#FACC15;stroke-width:2' : ''}"`);
+    if (t) s += T(x + w / 2, y + h / 2 + 6, t, 'am z16 w8', ` style="${fg}"`);
+    return s;
+  };
+  /* A runway holding position marking across a taxiway from x1 to x2, its top line at y and its lines g apart: the
+     dashed pair on top (the runway side) and the solid pair below, where an airplane coming up from below holds. */
+  const holdMark = (x1, x2, y, g) => {
+    g = g || 6;
+    return yline(x1, y, x2, y, 2.4, '6 5') + yline(x1, y + g, x2, y + g, 2.4, '6 5') + yline(x1, y + 2 * g, x2, y + 2 * g, 2.8) + yline(x1, y + 3 * g, x2, y + 3 * g, 2.8);
+  };
+  const pin = (x, y, n, cls) => Ci(x, y, 12, cls) + T(x, y + 5, n, 'am z15 w8 k-on');
+
+  if (mode === 'ask' || mode === 'solved') {
+    b += R(0, 0, 360, 260, 'k-land');
+    b += pave(0, 10, 360, 50) + wline(0, 35, 360, 35, 2, '18 12');
+    b += T(16, 28, 'Runway 15-33', 'z14 w8', ` style="${WHITE}"`);
+    b += pave(150, 60, 60, 200) + yline(180, 120, 180, 260, 2.4);
+    b += holdMark(150, 210, 94, 9);
+    b += sign(80, 104, 62, 24, RED, WHITE, '15-33');
+    const pts = [['A', 146], ['B', 107], ['C', 76]];
+    if (mode === 'ask') {
+      b += sprite('c172s-top', 180, 226, 40, 0);
+      pts.forEach(([n, y]) => { b += L(186, y, 226, y, 's-ink', 1.2, ' stroke-dasharray="3 3"') + pin(240, y, n, 'k-acc'); });
+      b += T(74, 204, 'Where do', 'am z15 w8') + T(74, 224, 'you stop?', 'am z15 w8');
+      return { vb: [360, 260], body: b, alt: 'Top view. A taxiway leads up to runway 15-33. Across the taxiway is a holding position marking: two dashed yellow lines on the runway side and two solid yellow lines on your side. A red sign reads 15-33. Point A is before the solid lines, point B is inside the marking and point C is past the dashed lines at the runway edge. Where do you stop?' };
+    }
+    b += sprite('c172s-top', 180, 176, 40, 0);
+    b += pin(240, 146, 'A', 'k-green') + pin(240, 107, 'B', 'k-red') + pin(240, 76, 'C', 'k-red');
+    b += T(74, 184, 'Stop before', 'am z15 w8 k-green') + T(74, 204, 'the solid lines', 'am z15 w8 k-green');
+    b += T(74, 232, 'Cross only', 'am z14 w7') + T(74, 250, 'when cleared', 'am z14 w7');
+    return { vb: [360, 260], body: b, alt: 'The same taxiway, solved. The airplane stops at point A, before the two solid yellow lines, so no part of it crosses the marking. Points B and C are wrong. At a towered airport you cross only when cleared.' };
+  }
+
+  if (mode === 'runway') {
+    b += R(0, 0, 360, 200, 'k-land');
+    b += pave(0, 40, 360, 110);
+    for (let i = 0; i < 4; i++) { b += mark(12, 48 + i * 10, 44, 6, WHITE) + mark(12, 116 + i * 10, 44, 6, WHITE); }
+    b += T(84, 95, '33', 'am z30 w8', ` style="${WHITE}" transform="rotate(90 84 95)"`);
+    b += wline(112, 95, 356, 95, 2.4, '20 12');
+    b += mark(138, 66, 30, 6, WHITE) + mark(138, 76, 30, 6, WHITE) + mark(138, 108, 30, 6, WHITE) + mark(138, 118, 30, 6, WHITE);
+    b += mark(206, 62, 54, 14, WHITE) + mark(206, 114, 54, 14, WHITE);
+    b += mark(290, 70, 26, 6, WHITE) + mark(290, 80, 26, 6, WHITE) + mark(290, 110, 26, 6, WHITE) + mark(290, 120, 26, 6, WHITE);
+    b += T(50, 30, 'Threshold', 'am z14 w8 halo');
+    b += T(233, 30, 'Aiming point, about 1,000 ft', 'am z14 w8 halo');
+    b += T(84, 170, 'Number', 'am z14 w8 halo');
+    b += T(352, 170, 'Touchdown zone bars', 'ae z14 w8 halo');
+    b += T(180, 192, 'Runway markings are white', 'am z14 w7 k-muted');
+    return { vb: [360, 200], body: b, alt: 'Top view of a runway end, the approach from the left. Eight white threshold stripes, the number 33, then the white centerline. Two broad white aiming point stripes sit about 1,000 feet in. Pairs of touchdown zone bars mark distance in 500 foot steps. Runway markings are white.' };
+  }
+
+  if (mode === 'threshold') {
+    b += R(0, 0, 360, 256, 'k-land');
+    /* Top: a displaced threshold, the approach from the left. */
+    b += pave(0, 24, 360, 76);
+    [10, 34].forEach(x => { b += yline(x, 34, x + 16, 62, 4) + yline(x + 16, 62, x, 90, 4); });
+    b += mark(64, 24, 4, 76, YEL);
+    [92, 132].forEach(x => { b += wline(x, 62, x + 20, 62, 3) + head(x + 28, 62, 0, 'k-none', 10).replace('class="k-none"', `class="k-none" style="${WHITE}"`); });
+    [36, 62, 88].forEach(y => { b += head(196, y, 0, 'k-none', 12).replace('class="k-none"', `class="k-none" style="${WHITE}"`); });
+    b += mark(200, 24, 8, 76, WHITE);
+    for (let i = 0; i < 3; i++) { b += mark(214, 30 + i * 9, 34, 5, WHITE) + mark(214, 76 + i * 9, 34, 5, WHITE); }
+    b += wline(258, 62, 356, 62, 2.4, '18 12');
+    b += T(36, 16, 'Yellow', 'am z14 w8 k-amber halo') + T(250, 16, 'White', 'am z14 w8 halo');
+    b += T(34, 118, 'Chevrons', 'am z14 w7 halo') + T(134, 118, 'No landing', 'am z14 w7 halo');
+    b += T(352, 118, 'Land past the bar', 'ae z14 w8 k-green halo');
+    /* Bottom: a closed runway. */
+    b += pave(8, 150, 344, 50);
+    [36, 126, 228, 324].forEach(x => { b += yline(x - 14, 161, x + 14, 189, 6) + yline(x + 14, 161, x - 14, 189, 6); });
+    b += T(180, 142, 'Closed runway', 'am z14 w8 halo');
+    b += T(180, 222, 'Permanent: crosses every 1,000 ft', 'am z14 w7 halo');
+    b += T(180, 242, 'Temporary: crosses at each end', 'am z14 w7 halo');
+    return { vb: [360, 256], body: b, alt: 'Two runway drawings. Top: yellow chevrons and a yellow demarcation bar sit before the runway. Past them, white arrows on the centerline lead to white arrowheads and a white threshold bar, the displaced threshold. Land past the bar. Bottom: a closed runway with yellow crosses. A permanently closed runway has crosses at each end and every 1,000 feet, a temporarily closed one at each end only.' };
+  }
+
+  if (mode === 'taxiway') {
+    b += R(0, 0, 360, 250, 'k-land');
+    b += pave(0, 0, 360, 36);
+    b += pave(104, 36, 152, 214);
+    b += yline(130, 36, 130, 250, 2) + yline(135, 36, 135, 250, 2) + yline(225, 36, 225, 250, 2) + yline(230, 36, 230, 250, 2);
+    b += holdMark(135, 225, 46);
+    b += yline(180, 66, 180, 250, 2.6);
+    b += yline(171, 70, 171, 130, 2, '8 6') + yline(189, 70, 189, 130, 2, '8 6');
+    b += sign(192, 156, 26, 26, BLK, YEL, 'A', true);
+    b += sprite('c172s-top', 180, 222, 40, 0);
+    b += T(98, 86, 'Enhanced', 'ae z14 w8 halo') + T(98, 104, 'centerline', 'ae z14 w8 halo') + T(98, 122, 'to 150 ft', 'ae z14 w8 k-amber halo');
+    b += T(98, 192, 'Double', 'ae z14 w7 halo') + T(98, 210, 'edge line', 'ae z14 w7 halo');
+    b += T(262, 62, 'Hold line', 'z14 w8 k-amber halo');
+    b += T(262, 166, 'Location', 'z14 w7 halo') + T(262, 184, 'marking', 'z14 w7 halo');
+    return { vb: [360, 250], body: b, alt: 'Top view of a taxiway leading up to a runway. A solid yellow centerline runs up the middle. For the last stretch before the holding position marking, up to 150 feet, yellow dashes run on both sides of it: the enhanced centerline. A continuous double yellow line marks each taxiway edge. A black square with a yellow A, painted to the right of the centerline, names the taxiway you are on.' };
+  }
+
+  if (mode === 'hold') {
+    b += R(0, 0, 360, 232, 'k-land');
+    const cols = [[60, 'Runway'], [180, 'ILS area'], [300, 'Taxiway']];
+    cols.forEach(([cx, t]) => {
+      b += pave(cx - 50, 36, 100, 120) + T(cx, 24, t, 'am z14 w8 halo');
+      b += P(`M${cx} 150 V120`, 'k-none', ' style="stroke:#F8FAFC" stroke-width="2"') + head(cx, 112, -90, 'k-none', 10).replace('class="k-none"', `class="k-none" style="${WHITE}"`);
+    });
+    b += holdMark(10, 110, 64);
+    b += yline(130, 64, 230, 64, 2.6) + yline(130, 82, 230, 82, 2.6);
+    [140, 150, 175, 185, 210, 220].forEach(x => { b += yline(x, 64, x, 82, 2.6); });
+    b += yline(250, 74, 350, 74, 2.6, '8 6');
+    b += T(60, 178, 'Stop before', 'am z14 w7 halo') + T(60, 196, 'solid lines', 'am z14 w7 halo');
+    b += T(180, 178, 'Stop if ATC', 'am z14 w7 halo') + T(180, 196, 'says hold', 'am z14 w7 halo');
+    b += T(300, 178, 'Stop if ATC', 'am z14 w7 halo') + T(300, 196, 'says hold', 'am z14 w7 halo');
+    b += T(180, 224, 'All holding markings are yellow', 'am z14 w7 k-muted');
+    return { vb: [360, 232], body: b, alt: 'Three holding markings, each on a taxiway you approach from below. Runway: two dashed and two solid yellow lines, solid on your side, so stop before the solid lines. ILS critical area: a yellow ladder, two solid lines joined by pairs of rungs, where you stop when ATC tells you to hold. Taxiway intersection: a single dashed yellow line, where you stop when ATC tells you to hold.' };
+  }
+
+  if (mode === 'signs') {
+    const rows = [
+      [RED, WHITE, '15-33', false, 'Mandatory', 'Stop here unless cleared'],
+      [BLK, YEL, 'A', true, 'Location', 'Where you are now'],
+      [YEL, BLK, 'B', false, 'Direction', 'A turn onto a taxiway'],
+      [YEL, BLK, 'FBO', false, 'Destination', 'The way to a place'],
+      [BLK, WHITE, '2', false, 'Distance left', '2,000 ft of runway left']
+    ];
+    rows.forEach(([bg, fg, t, bd, name, what], i) => {
+      const y = 8 + i * 48;
+      b += sign(10, y + 4, 96, 34, bg, fg, '', bd);
+      if (t === 'B') b += T(42, y + 28, 'B', 'am z16 w8', ` style="${fg}"`) + P(`M60 ${y + 21} H86`, 'k-none', ` style="stroke:#111111" stroke-width="3"`) + head(92, y + 21, 0, 'k-none', 10).replace('class="k-none"', `class="k-none" style="${BLK}"`);
+      else if (t === 'FBO') b += P(`M30 ${y + 34} V${y + 14}`, 'k-none', ` style="stroke:#111111" stroke-width="3"`) + head(30, y + 9, -90, 'k-none', 10).replace('class="k-none"', `class="k-none" style="${BLK}"`) + T(66, y + 28, 'FBO', 'am z16 w8', ` style="${fg}"`);
+      else b += T(58, y + 28, t, 'am z16 w8', ` style="${fg}"`);
+      b += T(120, y + 18, name, 'z15 w8') + T(120, y + 37, what, 'z14 k-muted');
+    });
+    b += T(180, 264, 'The sixth type: information signs', 'am z14 w7 k-muted');
+    return { vb: [360, 272], body: b, alt: 'Five airport signs. Mandatory: red with white 15-33, stop here unless cleared. Location: black with a yellow A and a yellow border, where you are now. Direction: yellow with a black B and an arrow, a turn onto a taxiway. Destination: yellow with a black arrow and FBO, the way to a place. Distance remaining: black with a white 2, 2,000 feet of runway left. The sixth type is information signs.' };
+  }
+
+  /* 'trap': leaving the runway, the marking seen from its dashed side. */
+  b += R(0, 0, 360, 244, 'k-land');
+  b += pave(0, 8, 360, 60) + wline(0, 38, 360, 38, 2, '18 12');
+  b += pave(40, 68, 100, 120) + pave(220, 68, 100, 120);
+  b += holdMark(40, 140, 80, 8) + holdMark(220, 320, 80, 8);
+  b += yline(90, 68, 90, 188, 2) + yline(270, 68, 270, 188, 2);
+  b += sprite('c172s-top', 90, 98, 44, 180);
+  b += sprite('c172s-top', 270, 146, 44, 180);
+  b += T(90, 210, 'Not clear yet', 'am z15 w8 k-red halo');
+  b += T(270, 210, 'Clear of runway', 'am z15 w8 k-green halo');
+  b += T(180, 236, 'Whole airplane past the solid lines', 'am z14 w7 halo');
+  return { vb: [360, 244], body: b, alt: 'Two airplanes leaving a runway onto taxiways. Each taxiway has a holding position marking, seen from the runway as two dashed lines, then two solid lines. The left airplane still sits across the marking, so it is not clear yet. The right airplane is fully past the solid lines, so it is clear of the runway.' };
+};
+}
 /* ---- content/school/_fig/nt_air.js ---- */
 {
 /* FIG.nt_air: the normal takeoff and climb (lesson normal-takeoff-and-climb).
@@ -4857,8 +5377,9 @@ FIG.pf_walk = f => {
   }
 
   if (mode === 'records') {
-    const rows = [['Annual', '12 calendar months'], ['100-hour', 'If flown for hire'], ['Transponder', '24 calendar months'],
-      ['ELT', '12 months'], ['ADs, parts, inoperative', 'Status current']];
+    /* f.rows, when the spec gives them, replaces the five status rows ([item, interval]) */
+    const rows = f.rows || [['Annual', '12 calendar months'], ['100-hour', 'If flown for hire'], ['Transponder', '24 calendar months'],
+      ['ELT', '12 calendar months'], ['ADs, parts, inoperative', 'Status current']];
     b += T(14, 22, 'Airworthiness status', 'z15 w8') + T(346, 22, 'From the logbooks', 'ae z14 k-muted');
     rows.forEach(([k, v], i) => {
       const y = 32 + i * 34;
@@ -4869,7 +5390,7 @@ FIG.pf_walk = f => {
     b += T(20, 230, 'Aboard the airplane', 'z14 w8 k-green');
     b += T(20, 252, 'Airworthiness and registration certificates', 'z14');
     b += T(20, 272, 'Limitations, weight and balance data', 'z14');
-    return { vb: [360, 290], body: b, alt: 'The airworthiness status, from the logbooks: the annual within 12 calendar months, the 100-hour if the airplane is flown for hire, the transponder within 24 calendar months, the ELT within 12 months, and the status of ADs, life limited parts and inoperative equipment. Below, aboard the airplane: the airworthiness and registration certificates, the operating limitations and the weight and balance data.' };
+    return { vb: [360, 290], body: b, alt: 'The airworthiness status, from the logbooks: the annual within 12 calendar months, the 100-hour if the airplane is flown for hire, the transponder within 24 calendar months, the ELT within 12 calendar months, and the status of ADs, life limited parts and inoperative equipment. Below, aboard the airplane: the airworthiness and registration certificates, the operating limitations and the weight and balance data.' };
   }
 
   if (mode === 'cabin') {
@@ -5565,6 +6086,21 @@ FIG.rk_risk = f => {
   return { vb: [360, 220], body: b, alt: 'Two cards. ' + rows.map(r => `${r[0]}: ${r[1]}.`).join(' ') + ' Fly to the stricter of the two.' };
 };
 }
+/* ---- content/school/_fig/route_alnight.js ---- */
+{
+/* ROUTE.alnight: the checkride flight's figure ("What the examiner watches") for lesson airport-lighting. A night
+   arrival to an airport with pilot controlled lighting: mark 1, before the final segment, is where you select the right
+   frequency and key the mike to turn the lights on (PA.III.A.S1). */
+ROUTE.alnight = (ms, ui) => rvSvg(150, 'A night arrival to an airport whose runway lights are pilot controlled. At mark 1, before the final segment, you select the right frequency and key the microphone to turn the lights on.',
+    '<rect x="0" y="0" width="320" height="150" rx="10" style="fill:#0B1220"/>'
+    + '<rect x="196" y="96" width="110" height="14" style="fill:#1E293B"/>'
+    + [204, 222, 240, 258, 276, 294].map(x => `<circle cx="${x}" cy="96" r="2.4" style="fill:#F8FAFC"/><circle cx="${x}" cy="110" r="2.4" style="fill:#F8FAFC"/>`).join('')
+    + '<circle cx="196" cy="99" r="2.4" style="fill:#22C55E"/><circle cx="196" cy="107" r="2.4" style="fill:#22C55E"/>'
+    + rvLine('M24 40C80 40 120 103 190 103') + rvMarks([[118, 76]], ms)
+    + '<text x="20" y="30" style="fill:#E2E8F0;font-size:12.5px">Night arrival</text>'
+    + '<text x="16" y="128" style="fill:#E2E8F0;font-size:12.5px" font-weight="800">Select the frequency,</text>'
+    + '<text x="16" y="144" style="fill:#E2E8F0;font-size:12.5px" font-weight="800">key the mike 7 times</text>');
+}
 /* ---- content/school/_fig/route_apground.js ---- */
 {
 /* ROUTE.apground: the checkride flight's figure ("What the examiner watches") for lesson atmosphere-pressure-and-temperature.
@@ -5652,6 +6188,21 @@ ROUTE.dgflight = (ms, ui) => rvSvg(150, "The checkride's view of this lesson. Gr
     + rvT(212, 90, 'ground effect', { s: 12.5 })
     + rvT(212, 108, 'to VX or VY', { s: 12.5 })
     + rvT(246, 136, 'Soft-field takeoff', { c: 'k-muted', s: 12, a: 'middle' }));
+}
+/* ---- content/school/_fig/route_edflight.js ---- */
+{
+/* ROUTE.edflight: the checkride flight's figure ("What the examiner watches") for lesson emergency-descent.
+   The situations (IX.A.K1), immediate actions (K2), airspeed limits (K3), airplane performance (K4) and the risks R1 to
+   R4 are asked on the test and the oral. On the flight the examiner watches the Task's eight skill elements every time:
+   clear the area (S1), airspeed and configuration (S2), orientation and recovery (S3), bank 30 to 45 degrees (S4),
+   airspeed +0/-10 and the level-off ±100 feet (S5), the checklist (S6), radio calls (S7) and SRM (S8). */
+ROUTE.edflight = (ms, ui) => rvSvg(300, "The checkride's view of this lesson. The situations, immediate actions, airspeed limits, airplane performance and the four risk elements, IX.A.K1 to K4 and R1 to R4, are on the knowledge test and the oral. On the flight the examiner watches skill elements S1 to S8 every time.",
+    '<rect class="k-card s-acc" x="4" y="4" width="80" height="292" rx="10" stroke-width="1.6"/><rect class="k-card s-acc" x="90" y="4" width="80" height="292" rx="10" stroke-width="1.6"/>'
+    + '<rect class="k-card s-acc" x="176" y="4" width="140" height="292" rx="10" stroke-width="1.6"/>'
+    + rvT(44, 24, 'Test', { b: 1, a: 'middle' }) + rvT(130, 24, 'Oral', { b: 1, a: 'middle' }) + rvT(246, 24, 'Flight', { b: 1, a: 'middle' })
+    + [44, 130].map(x => ['K1', 'K2', 'K3', 'K4', 'R1', 'R2', 'R3', 'R4'].map((c, i) => `<rect class="k-acc" x="${x - 34}" y="${34 + 22 * i}" width="68" height="17" rx="5"/>` + rvT(x, 46.5 + 22 * i, 'IX.A.' + c, { c: 'k-on', m: 1, s: 10.5, a: 'middle' })).join('')).join('')
+    + [['S1', 'Clear the area'], ['S2', 'Speed, configure'], ['S3', 'Orient, recover'], ['S4', 'Bank 30 to 45°'], ['S5', '+0/-10 kt, ±100 ft'], ['S6', 'Checklist'], ['S7', 'Radio calls'], ['S8', 'SRM']].map(([c, t], i) => `<text class="k-ink" x="184" y="${48 + 20 * i}" style="font-size:12px"><tspan class="k-acc mono">${c}</tspan> ${t}</text>`).join('')
+    + rvT(246, 224, 'All eight, every time', { c: 'k-muted', s: 11.5, a: 'middle' }));
 }
 /* ---- content/school/_fig/route_efflight.js ---- */
 {
@@ -5936,6 +6487,40 @@ ROUTE.mccmp = (ms, ui) => rvSvg(150, 'Where this lesson is tested. On the knowle
     + rvT(210, 76, 'Turns to headings', { s: 12.5 })
     + rvMarks([[196, 72]], ms));
 }
+/* ---- content/school/_fig/route_mfsys.js ---- */
+{
+/* ROUTE.mfsys: the checkride flight's figure ("What the examiner watches") for lesson system-malfunctions-fire-and-doors.
+   System abnormalities and their detection and management (PA.I.G.K2, R1, R2), gear, flap and trim failures (IX.C.K2e,
+   K2f), smoke and fire (K3), an open door or window (K5) and the risks R1 to R4 are asked on the test and the oral. On
+   the flight the examiner watches skill element IX.C.S1, your action for a simulated emergency (mark 1), and IX.C.S2,
+   the checklist (mark 2). */
+ROUTE.mfsys = (ms, ui) => rvSvg(258, "Where this lesson is tested. On the knowledge test and the oral: system abnormalities and how you detect and manage them, gear, flap and trim failures, smoke and fire, an open door or window, and the risks of checklist use, distraction, an undesired aircraft state and startle, I.G.K2, R1, R2 and IX.C.K2e, K2f, K3, K5 and R1 to R4. On the flight the examiner watches your action for a simulated emergency at mark 1 and the checklist at mark 2.",
+    '<rect class="k-card s-acc" x="4" y="4" width="80" height="250" rx="10" stroke-width="1.6"/><rect class="k-card s-acc" x="90" y="4" width="80" height="250" rx="10" stroke-width="1.6"/>'
+    + '<rect class="k-card s-line" x="176" y="4" width="140" height="250" rx="10" stroke-width="1.6"/>'
+    + rvT(44, 24, 'Test', { b: 1, a: 'middle' }) + rvT(130, 24, 'Oral', { b: 1, a: 'middle' }) + rvT(246, 24, 'Flight', { b: 1, a: 'middle' })
+    + [44, 130].map(x => ['I.G.K2', 'I.G.R1', 'I.G.R2', 'IX.C.K2e', 'IX.C.K2f', 'IX.C.K3', 'IX.C.K5', 'IX.C.R1', 'IX.C.R2', 'IX.C.R3', 'IX.C.R4'].map((c, i) => `<rect class="k-acc" x="${x - 34}" y="${34 + 19.5 * i}" width="68" height="16" rx="5"/>` + rvT(x, 46 + 19.5 * i, c, { c: 'k-on', m: 1, s: 10.5, a: 'middle' })).join('')).join('')
+    + `<text class="k-ink" x="186" y="58" style="font-size:12.5px"><tspan class="k-acc mono">IX.C.S1</tspan> Action</text>`
+    + rvT(210, 80, 'For the emergency', { s: 12.5 })
+    + `<text class="k-ink" x="186" y="130" style="font-size:12.5px"><tspan class="k-acc mono">IX.C.S2</tspan> Checklist</text>`
+    + rvT(210, 152, 'Every item', { s: 12.5 })
+    + rvMarks([[196, 76], [196, 148]], ms));
+}
+/* ---- content/school/_fig/route_msground.js ---- */
+{
+/* ROUTE.msground: the checkride flight's figure ("What the examiner watches") for lesson airport-markings-and-signs.
+   Your taxi route from the ramp to the runway: mark 1 is the taxi itself, following the markings, signs and
+   clearances, and mark 2 the runway holding position marking, where you stop before the solid lines. */
+ROUTE.msground = (ms, ui) => rvSvg(164, 'Top view of a taxi route. It runs from the ramp along a taxiway to a runway. Mark 1 is on the taxiway, where you follow the markings, signs and clearances. Mark 2 is at the holding position marking before the runway, where you stop before the solid lines.',
+    '<rect class="k-land" x="0" y="0" width="320" height="164" rx="10"/>'
+    + '<rect x="0" y="12" width="320" height="36" style="fill:#3B4252"/>'
+    + '<rect x="24" y="112" width="110" height="40" style="fill:#3B4252"/>'
+    + '<rect x="134" y="124" width="140" height="18" style="fill:#3B4252"/>'
+    + '<rect x="256" y="48" width="18" height="94" style="fill:#3B4252"/>'
+    + '<path d="M256 58H274M256 62H274" stroke-width="1.6" stroke-dasharray="3 2" style="stroke:#FACC15;fill:none"/>'
+    + '<path d="M256 66H274M256 70H274" stroke-width="1.8" style="stroke:#FACC15;fill:none"/>'
+    + rvLine('M80 132H265V80') + rvMarks([[190, 133], [265, 88]], ms) + sprite('c172s-top', 112, 132, 26, 90)
+    + rvT(30, 106, 'Ramp', { b: 1 }) + rvT(14, 70, ui.flight_fig_route, { s: 12.5 }) + '<text x="160" y="34" text-anchor="middle" style="fill:#F8FAFC;font-size:13px">Runway</text>');
+}
 /* ---- content/school/_fig/route_ntflight.js ---- */
 {
 /* ROUTE.ntflight: the checkride flight's figure ("What the examiner watches") for lesson normal-takeoff-and-climb.
@@ -6133,6 +6718,23 @@ ROUTE.tlflight = (ms, ui) => rvSvg(196, "The checkride's view of this lesson. Th
     + rvT(184, 132, 'Ground reference', { b: 1, s: 12 })
     + `<text class="k-ink" x="184" y="152" style="font-size:11.5px"><tspan class="k-acc mono">B.S4</tspan> Even radius*</text>`
     + rvT(246, 184, '*S-turns or a point', { c: 'k-muted', s: 11, a: 'middle' }));
+}
+/* ---- content/school/_fig/route_txground.js ---- */
+{
+/* ROUTE.txground: the checkride flight's figure ("What the examiner watches") for lesson
+   taxiing-hot-spots-and-runway-incursions. Mark 1 is the readback of the taxi clearance at the ramp, mark 2 the airport
+   diagram in view as you taxi (hollow: only where one is published; the review's RV.f.m2, 12-17), mark 3 the hold short line before the crossing runway, and mark 4 the departure
+   runway, where you check the heading before you add power. */
+ROUTE.txground = (ms, ui) => rvSvg(164, "Top view of an airport. Your taxi route runs from the ramp along a taxiway, across a crossing runway and onto the departure runway. Mark 1 is your readback of the taxi clearance at the ramp. Mark 2 is your airport diagram, out and in view as you taxi. Mark 3 is the hold short line before the crossing runway. Mark 4 is on the departure runway, where you check your heading before takeoff.",
+    '<rect class="k-land" x="0" y="0" width="320" height="164" rx="10"/>'
+    + '<rect class="k-slate" x="14" y="24" width="292" height="22" rx="2"/>'
+    + '<rect class="k-slate" x="168" y="46" width="20" height="110" rx="2"/>'
+    + '<rect class="k-slate" x="14" y="112" width="290" height="14" rx="2"/>'
+    + '<rect class="k-slate" x="283" y="46" width="14" height="70" rx="2"/>'
+    + '<path class="k-none s-amber" stroke-width="3" d="M160 110V128"/>'
+    + rvLine('M40 150V119H290V35H60') + rvMarks([[40, 148], [66, 119], [152, 119], [120, 35]], ms)
+    + sprite('c172s-top', 108, 119, 26, 90)
+    + rvT(14, 96, ui.flight_fig_route, { s: 12.5 }) + rvT(240, 18, 'Departure runway', { c: 'k-sblue', b: 1, a: 'middle' }));
 }
 /* ---- content/school/_fig/route_vsasi.js ---- */
 {
@@ -6551,6 +7153,21 @@ FIG.sf_air = f => {
   return { vb: [360, 40], body: T(180, 26, '', 'am z14'), alt: '' };
 };
 }
+/* ---- content/school/_fig/sketch_alvasi.js ---- */
+{
+/* SKETCH.alvasi: the oral's figure ("Be ready to sketch") for lesson airport-lighting. A two-bar VASI as the pilot sees
+   it, three ways: both bars white when high, the far bar red over the near bar white on the glide path, both bars red
+   when low. */
+SKETCH.alvasi = ui => rvSvg(150, 'A two-bar VASI as the pilot sees it, three ways. Too high: both bars white. On the glide path: the far bar red over the near bar white. Too low: both bars red.',
+    '<rect x="0" y="0" width="320" height="150" rx="10" style="fill:#0B1220"/>'
+    + [['High', '#F8FAFC', '#F8FAFC', 'Both white'], ['On path', '#EF4444', '#F8FAFC', 'Red over white'], ['Low', '#EF4444', '#EF4444', 'Both red']].map(([h, top, bot, t], i) => {
+      const cx = 56 + i * 104;
+      return `<text x="${cx}" y="28" text-anchor="middle" font-weight="800" style="fill:#E2E8F0;font-size:13px">${h}</text>`
+        + [-14, 0, 14].map(d => `<circle cx="${cx + d}" cy="62" r="5" style="fill:${top}"/><circle cx="${cx + d}" cy="92" r="5" style="fill:${bot}"/>`).join('')
+        + `<text x="${cx}" y="128" text-anchor="middle" style="fill:#94A3B8;font-size:12px">${t}</text>`;
+    }).join('')
+    + '<text x="8" y="66" style="fill:#94A3B8;font-size:11px">Far</text><text x="8" y="96" style="fill:#94A3B8;font-size:11px">Near</text>');
+}
 /* ---- content/school/_fig/sketch_apinv.js ---- */
 {
 /* SKETCH.apinv: the oral's figure ("Be ready to sketch") for lesson atmosphere-pressure-and-temperature: temperature
@@ -6641,6 +7258,24 @@ SKETCH.dgsoft = ui => rvSvg(160, 'A soft-field takeoff. A shaded band reaches on
     + '<circle class="k-acc" cx="190" cy="114" r="4.5"/>'
     + rvT(196, 154, 'VX or VY', { s: 12.5, b: 1, c: 'k-acc', a: 'middle' })
     + rvT(150, 30, 'Climb out: induced drag returns', { s: 12.5, b: 1, c: 'k-amber', a: 'middle' }));
+}
+/* ---- content/school/_fig/sketch_edplan.js ---- */
+{
+/* SKETCH.edplan: the oral's figure ("Be ready to sketch") for lesson emergency-descent: from cruise the airplane rolls
+   into a 30 to 45 degree bank at idle power and descends in a turn, below VNE, looking below for traffic; the level-off
+   starts above the target altitude, with a landing area in view. */
+SKETCH.edplan = ui => rvSvg(150, 'From cruise the airplane rolls into a 30 to 45 degree bank with the power at idle and descends in a turn, below VNE, looking below for traffic. The level-off starts above the target altitude, with a landing area in view.',
+    '<path class="k-none s-line" stroke-width="2" d="M4 136H316"/>'
+    + '<path class="k-green" d="M226 132H300V138H226Z"/>'
+    + rvT(263, 128, 'Landing area', { s: 12, a: 'middle' })
+    + '<circle class="k-amber" cx="24" cy="22" r="5"/>'
+    + rvT(34, 18, 'Bank 30 to 45°, idle', { s: 12.5, b: 1, c: 'k-amber' })
+    + '<path class="k-none s-green" stroke-width="2.4" d="M28 26C90 34 120 50 100 66C80 82 96 96 150 100H300"/>'
+    + rvT(126, 50, 'Below VNE', { s: 12.5, b: 1, c: 'k-acc' })
+    + rvT(64, 92, 'Look below', { s: 12.5, a: 'end' })
+    + '<path class="k-none s-acc" stroke-width="1.4" stroke-dasharray="5 4" d="M150 100H312"/>'
+    + '<circle class="k-amber" cx="132" cy="98" r="4"/>'
+    + rvT(218, 92, 'Level off early, ±100 ft', { s: 12.5, b: 1, a: 'middle' }));
 }
 /* ---- content/school/_fig/sketch_efplan.js ---- */
 {
@@ -6981,6 +7616,44 @@ SKETCH.mccmp2 = ui => {
     + ands(cx + r + 8, 'start') + ands(cx - r - 8, 'end'));
 };
 }
+/* ---- content/school/_fig/sketch_mffire.js ---- */
+{
+/* SKETCH.mffire: the oral's figure ("Be ready to sketch") for lesson system-malfunctions-fire-and-doors: the fuel path
+   from the tank through the fuel selector and the mixture to the engine. In an engine fire the selector goes OFF and
+   the mixture to idle cut off, while the ignition stays ON to burn the fuel left in the lines. */
+SKETCH.mffire = ui => rvSvg(150, 'The fuel path from the tank, through the fuel selector and the mixture, to the engine. In an engine fire the fuel selector goes OFF and the mixture goes to idle cut off. The ignition stays ON, so the engine burns the fuel left in the lines between the selector and the engine.',
+    '<rect class="k-card s-line" x="6" y="40" width="64" height="40" rx="8" stroke-width="1.6"/>'
+    + rvT(38, 65, 'Tank', { s: 12.5, b: 1, a: 'middle' })
+    + '<rect class="k-card s-amber" x="90" y="40" width="64" height="40" rx="8" stroke-width="2"/>'
+    + rvT(122, 58, 'Selector', { s: 12, b: 1, a: 'middle' }) + rvT(122, 73, 'OFF', { s: 12, b: 1, a: 'middle', c: 'k-amber' })
+    + '<rect class="k-card s-amber" x="174" y="40" width="64" height="40" rx="8" stroke-width="2"/>'
+    + rvT(206, 58, 'Mixture', { s: 12, b: 1, a: 'middle' }) + rvT(206, 73, 'Cut off', { s: 12, b: 1, a: 'middle', c: 'k-amber' })
+    + '<rect class="k-card s-line" x="258" y="40" width="58" height="40" rx="8" stroke-width="1.6"/>'
+    + rvT(287, 65, 'Engine', { s: 12.5, b: 1, a: 'middle' })
+    + '<path class="k-none s-ink" stroke-width="2" d="M70 60H90M154 60H174M238 60H258"/>'
+    + '<path class="k-none s-green" stroke-width="2.4" stroke-dasharray="5 4" d="M154 96H300"/>'
+    + rvT(220, 114, 'Ignition ON uses it up', { s: 12, a: 'middle', c: 'k-green' })
+    + rvT(160, 142, 'Fire out? Do not restart the engine.', { s: 12.5, b: 1, a: 'middle' }));
+}
+/* ---- content/school/_fig/sketch_mshold.js ---- */
+{
+/* SKETCH.mshold: the oral's figure ("Be ready to sketch") for lesson airport-markings-and-signs. Top view of a taxiway
+   meeting a runway: the holding position marking's two dashed lines face the runway, its two solid lines face you, and
+   you stop before the solid lines. */
+SKETCH.mshold = ui => rvSvg(176, 'Top view of a taxiway meeting a runway. Across the taxiway, two dashed yellow lines face the runway and two solid yellow lines face the taxiing airplane. A red sign reads 15-33. You stop before the solid lines until cleared.',
+    '<rect class="k-land" x="0" y="0" width="320" height="176" rx="10"/>'
+    + '<rect x="0" y="10" width="320" height="44" style="fill:#3B4252"/>'
+    + '<rect x="90" y="54" width="60" height="122" style="fill:#3B4252"/>'
+    + '<path d="M90 70H150M90 77H150" stroke-width="2.4" stroke-dasharray="6 5" style="stroke:#FACC15;fill:none"/>'
+    + '<path d="M90 84H150M90 91H150" stroke-width="2.6" style="stroke:#FACC15;fill:none"/>'
+    + '<path d="M120 91V176" stroke-width="2.2" style="stroke:#FACC15;fill:none"/>'
+    + '<rect x="24" y="78" width="56" height="22" rx="3" style="fill:#C8102E"/>'
+    + '<text x="52" y="94" text-anchor="middle" font-weight="800" style="fill:#F8FAFC;font-size:13px">15-33</text>'
+    + rvT(160, 76, 'Dashed: runway side', { b: 1 })
+    + rvT(160, 96, 'Solid: you stop here', { c: 'k-green', b: 1 })
+    + '<text x="160" y="36" text-anchor="middle" style="fill:#F8FAFC;font-size:13px">Runway</text>'
+    + sprite('c172s-top', 120, 140, 34, 0));
+}
 /* ---- content/school/_fig/sketch_ntplan.js ---- */
 {
 /* SKETCH.ntplan: the oral's figure ("Be ready to sketch") for lesson normal-takeoff-and-climb: the runway with the
@@ -7028,13 +7701,13 @@ SKETCH.pddocs = ui => rvSvg(150, 'One airspeed tape, slow on the left. The white
 /* SKETCH.pfwalk: the oral's figure ("Be ready to sketch") for lesson preflight-inspection: the airplane from above
    with the walkaround's loop, starting at the cabin door and going counterclockwise, and the records checked first. */
 SKETCH.pfwalk = ui => rvSvg(150, 'The airplane from above. The records come first. Then the walkaround starts at the cabin door and goes counterclockwise around the airplane until it is all inspected.',
-    '<rect class="k-card s-line" x="8" y="40" width="70" height="70" rx="8" stroke-width="1.4"/>'
-    + rvT(43, 70, 'Records', { s: 12.5, b: 1, a: 'middle' }) + rvT(43, 88, 'first', { s: 12.5, a: 'middle', c: 'k-muted' })
-    + '<path class="k-none s-acc" stroke-width="1.6" d="M82 75H104"/>'
-    + '<ellipse class="k-none s-green" cx="204" cy="75" rx="96" ry="62" stroke-width="2" stroke-dasharray="6 5"/>'
-    + sprite('c172s-top', 204, 75, 92, 0)
-    + '<path class="k-green" d="M108 68l-6 12l12 0z"/>'
-    + rvT(204, 148, 'Counterclockwise from the door', { s: 12.5, a: 'middle', c: 'k-green' }));
+    '<rect class="k-card s-line" x="8" y="35" width="70" height="70" rx="8" stroke-width="1.4"/>'
+    + rvT(43, 65, 'Records', { s: 12.5, b: 1, a: 'middle' }) + rvT(43, 83, 'first', { s: 12.5, a: 'middle', c: 'k-muted' })
+    + '<path class="k-none s-acc" stroke-width="1.6" d="M82 70H104"/>'
+    + '<ellipse class="k-none s-green" cx="204" cy="68" rx="96" ry="56" stroke-width="2" stroke-dasharray="6 5"/>'
+    + sprite('c172s-top', 204, 68, 86, 0)
+    + '<path class="k-green" d="M108 62l-6 12l12 0z"/>'
+    + rvT(204, 143, 'Counterclockwise from the door', { s: 12.5, a: 'middle', c: 'k-green' }));
 }
 /* ---- content/school/_fig/sketch_ppshare.js ---- */
 {
@@ -7202,6 +7875,25 @@ SKETCH.tlforces = ui => {
     + rvT(204, 110, 'More bank needs', { c: 'k-muted' })
     + rvT(204, 128, 'more total lift', { c: 'k-muted' }));
 };
+}
+/* ---- content/school/_fig/sketch_txhot.js ---- */
+{
+/* SKETCH.txhot: the oral's figure ("Be ready to sketch") for lesson taxiing-hot-spots-and-runway-incursions. An airport
+   diagram with the taxi route traced from the ramp to the departure runway, the hot spot circled where it crosses
+   another runway, and the hold short point marked before it. */
+SKETCH.txhot = ui => rvSvg(170, 'An airport diagram with two crossing runways. A traced line runs from the ramp along the taxiway to the end of the departure runway. Where the route crosses the other runway, a dashed red circle marks the hot spot, and a yellow line marks where you hold short.',
+    '<rect class="k-land" x="0" y="0" width="320" height="170" rx="10"/>'
+    + '<rect class="k-slate" x="14" y="56" width="292" height="22" rx="2"/>'
+    + '<rect class="k-slate" x="200" y="8" width="22" height="154" rx="2"/>'
+    + '<rect class="k-slate" x="14" y="110" width="292" height="10" rx="2"/>'
+    + '<rect class="k-card s-line" x="14" y="132" width="70" height="30" rx="6" stroke-width="1.2"/>'
+    + '<path class="k-none s-green" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M49 132V115H300V80"/>'
+    + '<path class="k-none s-amber" stroke-width="3" d="M190 106V124"/>'
+    + '<circle cx="211" cy="115" r="20" fill="none" stroke-width="2.2" stroke-dasharray="5 4" style="stroke:#EF4444"/>'
+    + rvT(49, 152, 'Ramp', { b: 1, a: 'middle' })
+    + rvT(236, 146, 'Hot spot', { c: 'k-red', b: 1 })
+    + rvT(186, 100, 'Hold short', { c: 'k-amber', b: 1, a: 'end' })
+    + rvT(14, 30, 'Trace the route before you move', { s: 12.5 }));
 }
 /* ---- content/school/_fig/sketch_vsasi.js ---- */
 {
@@ -7845,6 +8537,125 @@ FIG.tl_air = f => {
   }
 
   return { vb: [360, 40], body: T(180, 26, '', 'am z14'), alt: '' };
+};
+}
+/* ---- content/school/_fig/tx_air.js ---- */
+{
+/* FIG.tx_air: taxiing, hot spots and runway incursions (lesson taxiing-hot-spots-and-runway-incursions). The pavement,
+   the yellow holding markings and the red holding position sign keep their real colours in both themes (inline fills).
+   Modes: 'ask' (top view: ground clears Cessna 4RT to runway 31 via Bravo, holding short of runway 35; Bravo crosses
+   runway 35 inside a hot spot, and the airplane nears the holding marking: what now?), 'solved' (stopped before the
+   solid lines, crossing only when cleared), 'plan' (an airport diagram with the taxi route traced from the ramp to
+   runway 27 and the hot spot where the route crosses runway 36), 'read' (what to read back from a taxi clearance),
+   'hold' (the holding marking seen entering a runway, solid lines first, and leaving it, dashed lines first), 'lights'
+   (which lights, from before taxi to the takeoff clearance), 'incursion' (the three areas behind runway incursions and
+   the share caused by pilots). */
+FIG.tx_air = f => {
+  f = f || {};
+  const mode = f.mode || 'ask';
+  let b = '';
+  const PAVE = 'fill:#3B4252', WHITE = 'fill:#F8FAFC', RED = 'fill:#C8102E';
+  const pave = (x, y, w, h) => R(x, y, w, h, 'k-none', 0, ` style="${PAVE}"`);
+  const yline = (x1, y1, x2, y2, w, dash) => L(x1, y1, x2, y2, 'k-none', w, ` style="stroke:#FACC15"${dash ? ` stroke-dasharray="${dash}"` : ''}`);
+  const sign = (x, y, w, h, t) => R(x, y, w, h, 'k-none', 3, ` style="${RED}"`) + T(x + w / 2, y + h / 2 + 5, t, 'am z15 w8', ` style="${WHITE}"`);
+  /* A holding marking across a taxiway from x1 to x2, its top line at y, lines g apart. `up`: an airplane coming up
+     from below meets the solid pair first (entering the runway above); otherwise the dashed pair comes first. */
+  const holdMark = (x1, x2, y, g, up) => {
+    const d = [0, 1].map(i => yline(x1, y + i * g + (up ? 0 : 2 * g), x2, y + i * g + (up ? 0 : 2 * g), 2.4, '6 5')).join('');
+    const s = [0, 1].map(i => yline(x1, y + i * g + (up ? 2 * g : 0), x2, y + i * g + (up ? 2 * g : 0), 2.8)).join('');
+    return d + s;
+  };
+  const card = (x, y, w, h, line) => R(x, y, w, h, 'k-card ' + (line || 's-line'), 10, ' stroke-width="1.2"');
+
+  if (mode === 'ask' || mode === 'solved') {
+    b += R(0, 66, 360, 204, 'k-land');
+    b += card(8, 8, 344, 50);
+    b += T(20, 27, 'Ground', 'z14 w8 k-sblue') + T(78, 27, 'Cessna 4RT, runway 31, taxi via Bravo,', 'z14');
+    b += T(78, 46, 'hold short of runway 35.', 'z14');
+    b += pave(150, 66, 60, 204) + pave(0, 100, 360, 40);
+    b += L(0, 120, 360, 120, 'k-none', 2, ' style="stroke:#F8FAFC" stroke-dasharray="18 12"');
+    b += T(14, 94, 'Runway 35', 'z14 w8 halo');
+    b += yline(180, 172, 180, 270, 2.2) + yline(180, 66, 180, 100, 2.2);
+    b += T(220, 84, 'To runway 31', 'z14 w7 halo');
+    b += holdMark(150, 210, 146, 6, true);
+    b += sign(88, 146, 54, 22, '35');
+    b += `<ellipse cx="180" cy="120" rx="58" ry="40" fill="none" stroke-width="2.2" stroke-dasharray="5 4" style="stroke:#EF4444"/>`;
+    b += T(296, 166, 'Hot spot', 'am z14 w8 k-red halo');
+    if (mode === 'ask') {
+      b += sprite('c172s-top', 180, 236, 40, 0);
+      b += T(74, 222, 'At the hold line,', 'am z15 w8') + T(74, 242, 'what now?', 'am z15 w8');
+      return { vb: [360, 270], body: b, alt: 'Top view. Ground says: Cessna 4RT, runway 31, taxi via Bravo, hold short of runway 35. Taxiway Bravo crosses runway 35 on its way to runway 31, and the crossing is circled as a hot spot. Your airplane nears the holding marking for runway 35, solid yellow lines first, with a red 35 sign beside it. At the hold line, what now?' };
+    }
+    b += sprite('c172s-top', 180, 192, 40, 0);
+    b += T(74, 214, 'Stop before', 'am z15 w8 k-green') + T(74, 234, 'the solid lines', 'am z15 w8 k-green');
+    b += T(290, 214, 'Cross only', 'am z14 w7') + T(290, 232, 'when cleared', 'am z14 w7');
+    return { vb: [360, 270], body: b, alt: 'The same taxiway, solved. The airplane has stopped with no part of it past the first solid yellow line. It waits there until ATC clears it to cross runway 35.' };
+  }
+
+  if (mode === 'plan') {
+    b += R(0, 0, 360, 240, 'k-land');
+    b += pave(20, 92, 320, 26) + T(30, 110, '9', 'z14 w8', ` style="${WHITE}"`) + T(330, 110, '27', 'ae z14 w8', ` style="${WHITE}"`);
+    b += pave(232, 10, 26, 200) + T(245, 28, '36', 'am z14 w8', ` style="${WHITE}"`);
+    b += R(20, 160, 320, 10, 'k-slate', 2);
+    b += R(330, 118, 10, 46, 'k-slate', 2);
+    b += R(20, 186, 80, 44, 'k-card s-line', 6, ' stroke-width="1.2"') + T(60, 213, 'Ramp', 'am z14 w8');
+    b += P('M60 186 V165 H335 V124', 'k-none s-green', ' stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"');
+    b += Ci(245, 165, 22, 'k-none', ' stroke-width="2.2" stroke-dasharray="5 4" style="stroke:#EF4444"');
+    /* `clear`: the Hot spot label below and right of its circle, clear of Your route (the review's F2, 12-17). */
+    b += f.clear ? T(272, 206, 'Hot spot', 'z14 w8 k-red halo') : T(206, 150, 'Hot spot', 'ae z14 w8 k-red halo');
+    b += T(140, 152, 'Your route', 'am z14 w8 k-green halo');
+    b += T(20, 40, 'Diagram out,', 'z15 w8') + T(20, 60, 'route traced', 'z15 w8');
+    return { vb: [360, 240], body: b, alt: 'An airport diagram with runway 9-27 and runway 36 crossing it. A green line traces your taxi route from the ramp along the parallel taxiway to the end of runway 27. Where the route crosses runway 36, a dashed red circle marks a hot spot. Keep the diagram out with your route traced.' };
+  }
+
+  if (mode === 'read') {
+    const rows = [['The runway assignment', 'runway 31'], ['A clearance to enter', 'a specific runway'], ['Hold short of', 'every one, word for word'], ['Line up and wait', 'with the runway'], ['Your call sign', 'every readback']];
+    rows.forEach(([k, v], i) => {
+      const y = 8 + i * 42;
+      b += card(8, y, 344, 36);
+      b += T(22, y + 23, k, 'z15 w8') + T(340, y + 23, v, 'ae z14 k-muted');
+    });
+    b += T(180, 236, 'ATC must get your hold short readback', 'am z14 w7');
+    return { vb: [360, 248], body: b, alt: 'Five rows of what to read back from a taxi clearance. The runway assignment, such as runway 31. Any clearance to enter a specific runway. Every hold short instruction, word for word. A line up and wait instruction, with its runway. Your call sign, in every readback. ATC must get your readback of every hold short instruction.' };
+  }
+
+  if (mode === 'hold') {
+    const panel = (x, up, h1, h2, h3, col) => {
+      let c = pave(x, 8, 166, 34) + T(x + 83, 30, 'Runway', 'am z14 w8', ` style="${WHITE}"`);
+      c += pave(x + 53, 42, 60, 132);
+      c += holdMark(x + 53, x + 113, 56, 6, true);
+      c += sprite('c172s-top', x + 83, 100, 34, up ? 180 : 0);
+      c += T(x + 83, 196, h1, `am z15 w8 k-${col}`) + T(x + 83, 216, h2, 'am z14') + T(x + 83, 234, h3, 'am z14');
+      return c;
+    };
+    b += R(0, 0, 360, 246, 'k-land');
+    b += panel(4, false, 'Entering', 'Stop before the', 'solid lines', 'amber');
+    b += panel(190, true, 'Leaving', 'Cross both lines', 'to be clear', 'green');
+    return { vb: [360, 246], body: b, alt: 'Two top views of the same holding marking. On the left, entering: the airplane comes up the taxiway, meets the two solid yellow lines first, and stops before them until cleared. On the right, leaving the runway: the airplane meets the two dashed lines first and must cross both the dashed and the solid lines to be clear. No clearance is needed to cross them when leaving.' };
+  }
+
+  if (mode === 'lights') {
+    const rows = [['Before taxi', 'Nav and anti-collision'], ['Moving', 'Taxi light on'], ['Stopped or yielding', 'Taxi light off'], ['On or across a runway', 'All exterior lights'], ['Line up and wait', 'All but landing lights'], ['Takeoff clearance', 'Landing lights on']];
+    rows.forEach(([k, v], i) => {
+      const y = 8 + i * 36;
+      b += card(8, y, 344, 30);
+      b += T(22, y + 20, k, 'z14 w8') + T(340, y + 20, v, 'ae z14 k-sblue w7');
+    });
+    b += T(180, 238, 'Strobes off if they dazzle others', 'am z14 w7');
+    return { vb: [360, 248], body: b, alt: 'Six rows of which lights to use. Before taxi, navigation, position and anti-collision lights. Moving, the taxi light on. Stopped or yielding, the taxi light off. On or across any runway, all exterior lights. Line up and wait, all lights except the landing lights. At the takeoff clearance, the landing lights on. Turn strobes off if they would dazzle other pilots or ground crew.' };
+  }
+
+  /* mode 'incursion' */
+  const areas = [['Communications', 'Read back, ask, say unable'], ['Airport knowledge', 'Diagram, hot spots, signs'], ['Flight deck procedures', 'Heads up, checklists stopped']];
+  areas.forEach(([k, v], i) => {
+    const y = 8 + i * 54;
+    b += card(8, y, 344, 46);
+    b += Ci(30, y + 23, 12, 'k-acc') + T(30, y + 28, String(i + 1), 'am z14 w8 k-on');
+    b += T(52, y + 20, k, 'z15 w8') + T(52, y + 38, v, 'z14 k-muted');
+  });
+  b += card(8, 176, 344, 48, 's-amber');
+  b += T(180, 196, 'About 65% of runway incursions', 'am z14 w8 k-amber') + T(180, 214, 'are caused by pilots', 'am z14 w8 k-amber');
+  return { vb: [360, 232], body: b, alt: 'Three numbered cards for the three major areas behind runway incursions. One, communications: read back, ask, and say unable. Two, airport knowledge: the diagram, hot spots and signs. Three, flight deck procedures: heads up, with checklists done while stopped. Below, about 65 percent of runway incursions are caused by pilots.' };
 };
 }
 /* ---- content/school/_fig/vm_air.js ---- */
