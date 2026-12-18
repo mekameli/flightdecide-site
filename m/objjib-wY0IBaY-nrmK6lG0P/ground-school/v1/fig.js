@@ -3406,6 +3406,141 @@ FIG.fo_fuel = f => {
   return { vb: [360, 40], body: T(180, 26, '', 'am z14'), alt: '' };
 };
 }
+/* ---- content/school/_fig/fv_air.js ---- */
+{
+/* FIG.fv_air: fog, haze, smoke and visibility (lesson fog-visibility-and-obstructions). Colours: light blue moist or
+   cold air and cold surfaces, amber warm water and what goes wrong, green what stays clear, the fog itself the cloud
+   fill, the rest ink. Modes: 'ask' (a breeze carries moist air off cold water toward a coastal airport in daylight: fog?),
+   'solved' (advection fog rolls over the coast with a breeze up to about 15 kt, at any time of day), 'spread'
+   (temperature falling toward the dew point through the night, fog once the spread is within 2 °C or 4 °F),
+   'radiation' (a clear night with light wind, the ground cools and fog pools in the valley, winds up to about 5 kt
+   deepen it), 'wind' (advection fog with wind up to about 15 kt, upslope fog with 5 to 15 kt, stronger wind lifts both
+   into low stratus), 'other' (frontal, steam and freezing fog), 'haze' (clear air to air above the haze top, a poor
+   slant view down through it). The trap passes the lesson's trap object, which has rows: with no mode it draws 'trap'
+   (what is reported against what the pilot may see). Not to scale. */
+FIG.fv_air = f => {
+  f = f || {};
+  const mode = f.mode || (f.rows ? 'trap' : 'ask');
+  let b = '';
+
+  const coast = () => R(0, 176, 170, 60, 'k-sblo') + R(170, 176, 190, 60, 'k-land') + L(0, 176, 360, 176, 's-ink', 1.6)
+    + R(214, 184, 120, 8, 'k-card s-line', 2, ' stroke-width="1.2"')
+    + T(85, 216, 'Cold water', 'am z14 w7 k-sblue') + T(274, 216, 'Airport', 'am z14 w7')
+    + Ci(312, 34, 14, 'k-amber');
+
+  if (mode === 'ask') {
+    b += coast();
+    b += arrow(24, 140, 236, 140, 'sblue', 2.6, 11);
+    b += T(120, 126, 'Moist air, steady breeze', 'am z14 w7 halo');
+    b += T(296, 146, 'Fog?', 'am z15 w8 k-amber halo');
+    b += T(312, 68, 'Daytime', 'am z14 k-muted');
+    return { vb: [360, 236], body: b, alt: 'A coastal airport in the daytime. A steady breeze carries moist air off cold water toward the airport. A question mark asks whether fog can form.' };
+  }
+
+  if (mode === 'solved') {
+    b += coast();
+    b += P('M0 120 H214 C246 120 262 142 264 176 H0 Z', 'k-cloud s-line', ' stroke-width="1.2" opacity=".94"');
+    b += T(110, 154, 'Advection fog', 'am z15 w8');
+    b += arrow(30, 96, 236, 96, 'sblue', 2.4, 10);
+    b += T(130, 84, 'Breeze up to about 15 kt', 'am z14 w7 halo');
+    b += T(348, 68, 'Any time of day', 'ae z14 k-muted');
+    return { vb: [360, 236], body: b, alt: 'Advection fog rolls in off the cold water and over the coastal airport. A breeze of up to about 15 knots carries it, and it can move in at any time of day or night.' };
+  }
+
+  if (mode === 'spread') {
+    b += R(244, 20, 104, 182, 'k-greenlo', 8);
+    b += L(40, 202, 348, 202, 's-ink', 2) + L(40, 202, 40, 16, 's-ink', 2);
+    b += P('M50 60 C140 70 220 124 336 152', 'k-none s-amber', ' fill="none" stroke-width="2.8" stroke-linecap="round"');
+    b += P('M50 172 C150 170 230 166 336 160', 'k-none s-sblue', ' fill="none" stroke-width="2.8" stroke-linecap="round"');
+    b += R(250, 168, 92, 16, 'k-cloud s-line', 8, ' stroke-width="1.2"');
+    b += T(50, 44, 'Temperature', 'z14 w7 k-amber');
+    b += T(50, 192, 'Dew point', 'z14 w7 k-sblue');
+    b += T(340, 40, '2 °C (4 °F)', 'ae z14 w8 k-green') + T(340, 58, 'or less', 'ae z14 w8 k-green');
+    b += T(340, 80, 'Fog can form', 'ae z14 k-green');
+    b += T(44, 224, 'Evening', 'z14 k-muted') + T(348, 224, 'Before sunrise', 'ae z14 k-muted');
+    return { vb: [360, 232], body: b, alt: 'Temperature and dew point through the night. The temperature falls toward the dew point. Once the spread between them is 2 degrees Celsius, 4 degrees Fahrenheit, or less, fog can form near the ground.' };
+  }
+
+  if (mode === 'radiation') {
+    b += R(60, 160, 240, 44, 'k-cloud', 0, ' opacity=".95"');
+    b += P('M0 120 C60 120 100 204 180 204 C260 204 300 120 360 120 V236 H0 Z', 'k-land s-line', ' stroke-width="1.2"');
+    b += Ci(318, 30, 12, 'k-card s-line', ' stroke-width="1.4"');
+    [[24, 24], [70, 46], [292, 62], [342, 74]].forEach(([x, y]) => { b += Ci(x, y, 2, 'k-muted'); });
+    b += arrow(30, 116, 30, 82, 'muted', 2, 8, '4 4') + arrow(336, 116, 336, 82, 'muted', 2, 8, '4 4');
+    b += T(180, 36, 'Clear sky, light wind', 'am z15 w8');
+    b += T(180, 58, 'The ground cools at night', 'am z14 k-muted');
+    b += T(180, 186, 'Fog pools in low ground', 'am z14 w7 halo');
+    b += T(180, 226, 'Winds up to about 5 kt deepen it', 'am z14 halo');
+    return { vb: [360, 236], body: b, alt: 'Radiation fog on a clear night with light wind. The ground cools as it loses heat to the sky, and the air touching it cools to its dew point. Fog pools in the low ground of the valley. Winds up to about 5 knots deepen it.' };
+  }
+
+  if (mode === 'wind') {
+    b += R(6, 8, 170, 196, 'k-card s-line', 10, ' stroke-width="1.2"') + R(184, 8, 170, 196, 'k-card s-line', 10, ' stroke-width="1.2"');
+    b += T(91, 32, 'Advection fog', 'am z15 w8');
+    b += T(91, 58, 'Moist air', 'am z14 k-sblue');
+    b += arrow(20, 72, 160, 72, 'sblue', 2.4, 10);
+    b += T(91, 104, 'Up to about 15 kt', 'am z14 w8');
+    b += R(16, 130, 150, 30, 'k-cloud s-line', 8, ' stroke-width="1.2"') + T(91, 150, 'Fog', 'am z14 w7');
+    b += R(16, 164, 150, 26, 'k-sblo', 4) + T(91, 182, 'Colder surface', 'am z14 k-sblue');
+    b += T(269, 32, 'Upslope fog', 'am z15 w8');
+    b += T(269, 58, '5 to 15 kt', 'am z14 w8');
+    b += T(269, 76, 'Moist, stable air', 'am z14 k-muted');
+    b += P('M194 194 L300 116 L344 116 V194 Z', 'k-land s-line', ' stroke-width="1.2"');
+    b += R(268, 98, 80, 26, 'k-cloud s-line', 12, ' stroke-width="1.2"') + T(308, 116, 'Fog', 'am z14 w7');
+    b += arrow(206, 172, 266, 126, 'sblue', 2.4, 10);
+    b += T(180, 228, 'Stronger wind lifts it into low stratus', 'am z14 k-muted');
+    return { vb: [360, 236], body: b, alt: 'Two fogs that need wind. Advection fog: moist air moves over a colder surface, and winds up to about 15 knots deepen it. Upslope fog: moist, stable air is pushed up a slope by winds of 5 to 15 knots. Stronger wind lifts either one into low stratus.' };
+  }
+
+  if (mode === 'other') {
+    [4, 124, 244].forEach(x => { b += R(x, 8, 112, 204, 'k-card s-line', 10, ' stroke-width="1.2"'); });
+    b += T(60, 32, 'Frontal', 'am z15 w8');
+    b += cloudAt(60, 66, .8);
+    [30, 48, 66, 84].forEach((x, i) => { b += L(x, 84 + (i % 2) * 6, x - 6, 104 + (i % 2) * 6, 's-sblue', 2, ' stroke-linecap="round"'); });
+    b += R(14, 134, 92, 26, 'k-cloud s-line', 8, ' stroke-width="1.2"');
+    b += T(60, 186, 'Rain falls', 'am z14') + T(60, 204, 'into cold air', 'am z14');
+    b += T(180, 32, 'Steam', 'am z15 w8');
+    b += arrow(136, 66, 226, 66, 'sblue', 2.2, 9);
+    b += T(180, 56, 'Cold air', 'am z14 k-sblue');
+    [146, 166, 186, 206].forEach(x => { b += P(`M${x} 152 C${x - 6} 138 ${x + 6} 124 ${x} 108`, 'k-none s-muted', ' fill="none" stroke-width="2" stroke-linecap="round"'); });
+    b += R(134, 152, 92, 16, 'k-amberlo', 4);
+    b += T(180, 186, 'Cold air over', 'am z14') + T(180, 204, 'warm water', 'am z14');
+    b += T(300, 32, 'Freezing', 'am z15 w8');
+    b += T(300, 60, '32 °F or colder', 'am z14');
+    b += R(254, 84, 92, 52, 'k-cloud', 12, ' opacity=".8"');
+    b += sprite('c172s-side', 300, 112, 86);
+    [[266, 92], [334, 96], [276, 132], [326, 130]].forEach(([x, y]) => { b += Ci(x, y, 3, 'k-sblue'); });
+    b += T(300, 186, 'Ice can coat', 'am z14') + T(300, 204, 'the airplane', 'am z14');
+    return { vb: [360, 220], body: b, alt: 'Three more fogs. Frontal fog: rain falls into cold air near its dew point and saturates it. Steam fog: very cold air moves over warmer water, and rising streamers look like steam. Freezing fog: at 32 degrees Fahrenheit or colder, its droplets freeze on contact, and ice can coat the airplane.' };
+  }
+
+  if (mode === 'haze') {
+    b += R(0, 110, 360, 96, 'k-mutedlo');
+    b += L(0, 110, 360, 110, 's-muted', 1.4, ' stroke-dasharray="5 4"');
+    b += R(0, 206, 360, 30, 'k-land') + L(0, 206, 360, 206, 's-ink', 1.6);
+    b += R(236, 210, 90, 7, 'k-card s-line', 2, ' stroke-width="1.2"');
+    b += T(352, 102, 'Haze top', 'ae z14 w7 k-muted');
+    b += sprite('c172s-side', 84, 68, 64);
+    b += arrow(126, 66, 336, 66, 'green', 2.2, 9);
+    b += T(232, 54, 'Clear air to air', 'am z14 w7 k-green');
+    b += arrow(110, 84, 250, 200, 'amber', 2.2, 9, '5 4');
+    b += T(214, 148, 'Poor view down', 'z14 w7 k-amber halo');
+    b += T(12, 196, 'Haze, smoke or dust', 'z14 k-muted');
+    return { vb: [360, 236], body: b, alt: 'An airplane flies just above the top of a haze layer. Looking across, air to air, the view is clear. Looking down at a slant through the haze, toward the runway, the view is poor.' };
+  }
+
+  /* 'trap': what the report says against what the pilot may see. */
+  b += R(8, 8, 168, 204, 'k-card s-line', 10, ' stroke-width="1.2"');
+  b += R(184, 8, 168, 204, 'k-card s-line', 10, ' stroke-width="1.2"');
+  b += T(92, 34, 'Reported', 'am z15 w8 k-green');
+  b += T(268, 34, 'What you may see', 'am z15 w8 k-amber');
+  [[76, '3 SM in dust', 'No airfield in sight'], [128, 'Clear above haze', 'Poor view down'], [180, 'VFR in the valley', 'Fog on the ridges']].forEach(([y, l, r], i) => {
+    if (i) { b += L(18, y - 28, 166, y - 28, 's-line', 1) + L(194, y - 28, 342, y - 28, 's-line', 1); }
+    b += T(92, y, l, 'am z14 w7') + T(268, y, r, 'am z14 w7');
+  });
+  return { vb: [360, 220], body: b, alt: 'Two cards. What is reported: 3 miles visibility in dust, clear air above a haze layer, and a VFR ceiling at a valley station. What you may see: no airfield in sight from above, a poor view down through the haze, and fog on the ridges.' };
+};
+}
 /* ---- content/school/_fig/gc_glass.js ---- */
 {
 /* FIG.gc_glass: glass cockpits, avionics and automation (lesson glass-cockpit-avionics-and-automation), built up one
@@ -7374,6 +7509,24 @@ ROUTE.fosysop = (ms, ui) => rvSvg(150, 'The Operation of Systems Task on the che
     + rvT(210, 96, 'Using the fuel', { s: 12.5 }) + rvT(210, 112, 'selector', { s: 12.5 })
     + rvMarks([[196, 100]], ms));
 }
+/* ---- content/school/_fig/route_fvground.js ---- */
+{
+/* ROUTE.fvground: the checkride flight's figure ("What the examiner watches") for lesson fog-visibility-and-obstructions.
+   Weather Information (PA.I.C): K3j (fog and mist) and K3l (obstructions to visibility) are on the knowledge test and
+   the oral. The Task's skills are a weather briefing (S1), analyzing at least three K3 conditions (S2) and a go/no-go
+   decision (S3), all done on the ground. */
+ROUTE.fvground = (ms, ui) => rvSvg(156, "The Weather Information Task on the checkride. Elements K3j, fog and mist, and K3l, obstructions to visibility, are on the knowledge test and the oral. The flight column lists the Task's skills: S1, a weather briefing, S2, analyzing at least three K3 conditions, and S3, the go or no-go decision. All three happen before the flight.",
+  '<rect class="k-card s-acc" x="4" y="4" width="80" height="148" rx="10" stroke-width="1.6"/><rect class="k-card s-acc" x="90" y="4" width="80" height="148" rx="10" stroke-width="1.6"/>'
+  + '<rect class="k-card s-line" x="176" y="4" width="140" height="148" rx="10" stroke-width="1.6" stroke-dasharray="5 4"/>'
+  + rvT(44, 24, 'Test', { b: 1, a: 'middle' }) + rvT(130, 24, 'Oral', { b: 1, a: 'middle' }) + rvT(246, 24, 'Flight', { b: 1, a: 'middle' })
+  + [44, 130].map(x => [['I.C.K3j', 40], ['I.C.K3l', 70]].map(([c, y]) => `<rect class="k-acc" x="${x - 32}" y="${y}" width="64" height="22" rx="6"/>` + rvT(x, y + 15.5, c, { c: 'k-on', m: 1, s: 12.5, a: 'middle' })).join('')
+    + rvT(x, 124, 'Fog and', { s: 12.5, a: 'middle' }) + rvT(x, 140, 'visibility', { s: 12.5, a: 'middle' })).join('')
+  + `<text class="k-ink" x="186" y="54" style="font-size:12.5px"><tspan class="k-acc mono">S1</tspan> Get a briefing</text>`
+  + `<text class="k-ink" x="186" y="80" style="font-size:12.5px"><tspan class="k-acc mono">S2</tspan> Analyze three</text>`
+  + rvT(210, 96, 'K3 conditions', { s: 12.5 })
+  + `<text class="k-ink" x="186" y="120" style="font-size:12.5px"><tspan class="k-acc mono">S3</tspan> Go or no-go</text>`
+  + rvT(246, 144, 'All on the ground', { c: 'k-muted', s: 12.5, a: 'middle' }));
+}
 /* ---- content/school/_fig/route_gcglass.js ---- */
 {
 /* ROUTE.gcglass: the checkride flight's figure ("What the examiner watches") for lesson
@@ -8830,6 +8983,27 @@ SKETCH.fofuel = ui => rvSvg(186, 'A gravity-feed fuel system drawn from the top 
     + rvT(48, 20, 'Vent', { c: 'k-muted', s: 12.5 }) + rvT(160, 62, 'Selector', { s: 12.5, a: 'middle' })
     + rvT(160, 145, 'Strainer', { s: 12.5, a: 'middle' }) + rvT(266, 165, 'Carburetor', { s: 12.5, a: 'middle' })
     + rvT(122, 180, 'Drain', { c: 'k-muted', s: 12.5, a: 'end' }));
+}
+/* ---- content/school/_fig/sketch_fvfog.js ---- */
+{
+/* SKETCH.fvfog: the oral's figure ("Be ready to sketch") for lesson fog-visibility-and-obstructions: radiation fog
+   beside advection fog. Radiation fog forms on a clear, calm night as the ground cools the air, and clears after
+   sunrise. Advection fog needs wind, up to about 15 kt, carrying moist air over a colder surface, and can move in by day
+   or night. */
+SKETCH.fvfog = ui => rvSvg(166, 'Radiation fog beside advection fog. Radiation fog forms on a clear, calm night as the ground cools the air above it, and it clears after sunrise. Advection fog needs wind, up to about 15 knots, to carry moist air over a colder surface, and it can move in by day or night.',
+  '<path class="k-none s-line" stroke-width="1.2" stroke-dasharray="4 4" d="M160 6V160"/>'
+  + '<rect class="k-cloud s-line" stroke-width="1.2" x="10" y="108" width="140" height="18" rx="9"/>'
+  + '<rect class="k-cloud s-line" stroke-width="1.2" x="172" y="108" width="140" height="18" rx="9"/>'
+  + rvGround(128, 150) + '<path class="k-none s-ink" stroke-width="2" d="M170 128H320"/>'
+  + arrow(182, 52, 300, 52, 'acc', 2.2, 9)
+  + rvT(80, 22, 'Radiation fog', { b: 1, a: 'middle' })
+  + rvT(80, 48, 'Clear, calm night', { a: 'middle' })
+  + rvT(80, 70, 'Ground cools the air', { c: 'k-muted', s: 12.5, a: 'middle' })
+  + rvT(80, 152, 'Clears after sunrise', { c: 'k-muted', s: 12.5, a: 'middle' })
+  + rvT(242, 22, 'Advection fog', { b: 1, a: 'middle' })
+  + rvT(242, 76, 'Wind up to 15 kt', { a: 'middle' })
+  + rvT(242, 96, 'over colder ground', { c: 'k-muted', s: 12.5, a: 'middle' })
+  + rvT(242, 152, 'Day or night', { c: 'k-muted', s: 12.5, a: 'middle' }));
 }
 /* ---- content/school/_fig/sketch_gcdata.js ---- */
 {
