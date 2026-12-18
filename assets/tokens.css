@@ -1,4 +1,4 @@
-/* GENERATED from the :root and site-footer blocks of pages.css by scripts/gen_tokens_css.py.
+/* GENERATED from the :root, top-bar and site-footer blocks of pages.css by scripts/gen_tokens_css.py.
    Do not edit: change the value in pages.css and rerun the script. */
 :root {
   --bg: #0F172A;
@@ -22,6 +22,39 @@
   --radius-sm: 10px;
   --max-content: 800px;
 }
+
+/* top-bar:start */
+/* The bar pinned to the top of the screen (2026-12-18). Every page's: the
+   bar nav (nav.site-nav) and the homepage, demo and plain pages' own navs
+   (nav.top-bar). gen_tokens_css.py copies this block into tokens.css, so the
+   pages that load only tokens.css get it too.
+   iOS 26 Safari floats its address pill over the page. Once the page scrolls,
+   it pins a sticky or fixed bar BELOW that pill, and the page's text keeps
+   scrolling in the strip above the bar: the bar reads as an island in the
+   middle of the text. The fix is the ::before fill: the bar's colour reaches
+   up into that strip, which makes one band from the top of the screen down,
+   whatever Safari does with the strip itself. The bar is solid as well, so
+   it matches the fill and gives Safari a solid colour to tint its toolbar
+   with (how Safari colours that strip for pinned bars: WebKit bug 295569).
+   The fill lies above the bar's top edge: off-screen in every other browser,
+   and above the start of the document at the top of a page, because the nav
+   is the first thing in <body> on every page (test_build_site.py holds that).
+   The `html` prefix outranks each page's own `nav {}` rule. */
+html :is(nav.site-nav, nav.top-bar) {
+  background: var(--bg);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+html :is(nav.site-nav, nav.top-bar)::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  height: 100vh;
+  background: var(--bg);
+}
+/* top-bar:end */
 
 /* site-footer:start */
 /* The site footer (FD-748 P5): one design on every page. The markup is

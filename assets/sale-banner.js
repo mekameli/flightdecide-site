@@ -1,130 +1,132 @@
-/* Launch bar for the Learn tab (FD-1089, release day of 2.4.0), shared by
-   every entry page except the homepage, whose hero already leads with Learn.
-   It was the fall 2026 sale bar (FD-595); the file name stays because 143
-   pages and the page generators load it by that name.
+/* The lessons bar on every page that has no app bar of its own: the news,
+   compare and aircraft pages, /links/, press, support, demo and the guide
+   (each page's `sale_banner` flag says which; 2026-12-18, Mehdi: "for
+   the bottom ad, advertise the lessons now in the app and link to the app
+   store"). It is the learning pages' bar (site/components/learn-app-bar.html.j2,
+   FD-1098) with the same look: the app icon, the lessons in a line, Apple's
+   badge to the App Store, and a close that hides it on every page for 14 days.
+   It replaced the Learn tab's launch bar (FD-1089), which sent people to the
+   homepage instead of the App Store. Before that it was the fall 2026 sale bar
+   (FD-595); the file name stays because the pages and their generators load
+   it by that name (build_site's `sale_banner` flag).
 
-   Fixed to the BOTTOM on purpose. These pages were built at different times
-   with different headers, and a top strip would have to be reconciled with
-   each one; the bottom edge is free everywhere, so one rule fits all.
+   Built here rather than in each page because those pages come from several
+   generators and the hand-written templates: this one file reaches all of
+   them without a rebuild. The link is app_store.site_url("website-lessons-bar");
+   scripts/tests/test_build_site.py holds this copy to it.
 
-   It expires itself. FD-595 recorded the failure mode: "Nothing on the website
-   removes the offer copy by itself", leaving a human teardown as the only
-   thing standing between a finished campaign and stale copy. Here the window
-   is a constant, and after it passes the bar stops rendering on every page at
-   once. A missed teardown then costs a dead script tag, not stale news.
-
-   It names no price (scripts/check_website_prices.sh holds it to zero
-   figures): the homepage's pricing section is where the prices live. */
+   The app is for iPhone and iPad, so an Android visitor never gets the bar.
+   It names no price and no count (scripts/check_website_prices.sh holds this
+   file to zero price figures). */
 (function () {
   'use strict';
 
-  var STORAGE_KEY = 'fd-learn-launch-2026-dismissed';
-  var ENDS_AT = Date.UTC(2027, 0, 31, 23, 59, 59); // 2027-01-31: two months after the Learn tab's launch
-  var TARGET = '/#learn';
+  // Shared with assets/learn-app-bar.js: one close hides the lessons bar
+  // everywhere on the site for two weeks.
+  var DISMISS_KEY = 'fd-learn-app-bar-hidden-at';
+  var HIDE_FOR = 14 * 24 * 3600 * 1000;
+  var APP_STORE = 'https://apps.apple.com/app/flightdecide/id6761793626?ct=website-lessons-bar';
+  var CSS = '/assets/learn-app-bar.css';
 
-  if (Date.now() > ENDS_AT) return;
+  if (/Android/i.test(navigator.userAgent || '')) return;
 
-  // A viewer who dismissed it stays dismissed. Storage can throw outright in
-  // private modes, and a launch bar is not worth a broken page, so any failure
-  // here just means the bar shows.
+  // Never on the homepage, whose hero already sells the app, nor on /learn/,
+  // which carries the bar in its own markup.
+  var path = location.pathname;
+  if (path === '/' || path === '/index.html' || path === '/learn/' || path === '/learn/index.html') return;
+
   try {
-    if (window.localStorage.getItem(STORAGE_KEY)) return;
-  } catch (err) { /* no storage: show the bar */ }
+    var at = +window.localStorage.getItem(DISMISS_KEY);
+    if (at && Date.now() - at < HIDE_FOR) return;
+  } catch (e) { /* no storage: show it */ }
 
-  // Never on the page it links into, nor on the /learn/ hub. The learning
-  // pages (/learn/, its guides, the explainers) don't load this file at all:
-  // they carry the Learn app bar instead (FD-1098).
-  if (location.pathname === '/' || location.pathname === '/index.html'
-      || location.pathname === '/learn/' || location.pathname === '/learn/index.html') return;
+  function make(tag, className, text) {
+    var node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text) node.textContent = text;
+    return node;
+  }
 
   function build() {
-    // Captured before the bar widens it, so dismissing restores what the
-    // page had rather than clearing a value the page set itself.
-    var priorPadding = document.body.style.paddingBottom || '';
+    // A page that already has the bar in its markup keeps that one.
+    if (document.querySelector('.learn-app-bar')) return;
 
-    // The news is the loudest thing, its one line sits quietly beside it, and
-    // exactly one solid green element carries the action. The close button shares the
-    // CTA's height and sits in normal flex flow rather than being absolutely
-    // positioned, which is what made it drift out of line once the bar
-    // wrapped to two lines on a phone.
-    var style = document.createElement('style');
-    style.textContent = [
-      '.fd-sale-bar{position:fixed;left:0;right:0;bottom:0;z-index:9000;',
-      'display:flex;align-items:center;justify-content:center;gap:14px;',
-      'flex-wrap:wrap;padding:9px 14px;',
-      'background:rgba(15,23,42,0.97);border-top:1px solid rgba(34,197,94,0.45);',
-      '-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);',
-      "font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',system-ui,sans-serif;",
-      'line-height:1.4;color:#F0F0F5;}',
-      '.fd-sale-msg{display:flex;align-items:baseline;gap:9px;',
-      'flex-wrap:wrap;justify-content:center;min-width:0;}',
-      '.fd-sale-pct{font-size:16px;font-weight:800;letter-spacing:-0.2px;',
-      'color:#22C55E;line-height:1;}',
-      '.fd-sale-sub{font-size:13px;color:#94A3B8;}',
-      '.fd-sale-cta,.fd-sale-close{height:36px;box-sizing:border-box;',
-      'display:inline-flex;align-items:center;justify-content:center;',
-      'flex:0 0 auto;font-family:inherit;}',
-      '.fd-sale-cta{padding:0 16px;border-radius:999px;background:#22C55E;',
-      'color:#06240F;font-weight:700;font-size:13px;text-decoration:none;',
-      'white-space:nowrap;transition:background 0.2s;}',
-      '.fd-sale-cta:hover{background:#4ADE80;}',
-      '.fd-sale-close{width:36px;padding:0;background:transparent;border:0;',
-      'color:#94A3B8;font-size:20px;line-height:1;cursor:pointer;',
-      'border-radius:9px;transition:color 0.2s,background 0.2s;}',
-      '.fd-sale-close:hover{color:#F0F0F5;background:rgba(255,255,255,0.07);}',
-      '@media (pointer:coarse){.fd-sale-cta,.fd-sale-close{height:44px;}.fd-sale-close{width:44px;}}',
-      '@media (max-width:560px){.fd-sale-bar{gap:10px;padding:8px 10px;}',
-      '.fd-sale-pct{font-size:15px;}.fd-sale-sub{font-size:12px;}}'
-    ].join('');
-    document.head.appendChild(style);
+    var bar = make('aside', 'learn-app-bar fd-sale-bar');
+    bar.setAttribute('aria-label', 'Get the FlightDecide lessons on the App Store');
+    bar.hidden = true; // shown once its stylesheet has loaded
 
-    var bar = document.createElement('div');
-    bar.className = 'fd-sale-bar';
-    bar.setAttribute('role', 'region');
-    bar.setAttribute('aria-label', 'New in the FlightDecide app');
+    var icon = make('img', 'learn-app-bar-icon');
+    icon.src = '/assets/brand/apple-touch-icon.png';
+    icon.alt = '';
+    icon.width = 40;
+    icon.height = 40;
+    icon.decoding = 'async';
 
-    var msg = document.createElement('span');
-    msg.className = 'fd-sale-msg';
+    var text = make('p', 'learn-app-bar-text');
+    // "Pilot lessons" where there is room; "Lessons" on a phone, where the
+    // longer line would wrap and grow the bar (learn-app-bar.css).
+    var lead = make('strong');
+    lead.appendChild(make('span', 'learn-app-bar-wide', 'Pilot lessons'));
+    lead.appendChild(make('span', 'learn-app-bar-narrow', 'Lessons'));
+    lead.appendChild(document.createTextNode(' in your pocket'));
+    lead.appendChild(make('span', 'learn-app-bar-where', ', on your iPhone or iPad'));
+    lead.appendChild(document.createTextNode('.'));
+    text.appendChild(lead);
+    text.appendChild(document.createTextNode(' '));
+    text.appendChild(make('span', 'learn-app-bar-long', 'Read them offline, and new ones arrive every week.'));
+    text.appendChild(make('span', 'learn-app-bar-short', 'Read offline, new weekly.'));
 
-    var pct = document.createElement('strong');
-    pct.className = 'fd-sale-pct';
-    pct.textContent = 'New: the Learn tab';
+    var cta = make('a', 'learn-app-bar-cta');
+    cta.href = APP_STORE;
+    var badge = make('img');
+    badge.src = '/assets/brand/app-store-badge.svg';
+    badge.alt = 'Download on the App Store';
+    badge.width = 120;
+    badge.height = 40;
+    badge.decoding = 'async';
+    cta.appendChild(badge);
 
-    var sub = document.createElement('span');
-    sub.className = 'fd-sale-sub';
-    sub.textContent = 'New pilot lessons in the app every week. Any 3 are free.';
-
-    msg.appendChild(pct);
-    msg.appendChild(sub);
-
-    var link = document.createElement('a');
-    link.className = 'fd-sale-cta';
-    link.href = TARGET;
-    link.textContent = 'See the lessons';
-
-    var close = document.createElement('button');
+    var close = make('button', 'learn-app-bar-close', '×');
     close.type = 'button';
-    close.className = 'fd-sale-close';
-    close.setAttribute('aria-label', 'Dismiss the Learn tab notice');
-    close.textContent = '\u00d7';
-    close.addEventListener('click', function () {
-      bar.remove();
-      document.body.style.paddingBottom = priorPadding;
-      try { window.localStorage.setItem(STORAGE_KEY, '1'); } catch (err) { /* fine */ }
-    });
+    close.setAttribute('aria-label', 'Hide this for two weeks');
 
-    bar.appendChild(msg);
-    bar.appendChild(link);
+    bar.appendChild(icon);
+    bar.appendChild(text);
+    bar.appendChild(cta);
     bar.appendChild(close);
     document.body.appendChild(bar);
 
-    // Keep the footer reachable above the bar rather than pinned under it.
-    document.body.style.paddingBottom = (bar.offsetHeight + 16) + 'px';
+    // Keep the end of the page reachable above the bar.
+    var prior = document.body.style.paddingBottom || '';
+    function pad() {
+      document.body.style.paddingBottom = (bar.offsetHeight + 16) + 'px';
+    }
+    function show() {
+      if (!bar.isConnected) return;
+      bar.hidden = false;
+      pad();
+      window.addEventListener('resize', pad);
+    }
+    close.addEventListener('click', function () {
+      bar.hidden = true;
+      window.removeEventListener('resize', pad);
+      document.body.style.paddingBottom = prior;
+      try { window.localStorage.setItem(DISMISS_KEY, String(Date.now())); } catch (e) { /* fine */ }
+    });
+
+    // The bar's look lives in learn-app-bar.css. Without it the bar would
+    // show as bare text, so it stays hidden unless the sheet loads.
+    if (document.querySelector('link[rel="stylesheet"][href="' + CSS + '"]')) {
+      show();
+    } else {
+      var sheet = document.createElement('link');
+      sheet.rel = 'stylesheet';
+      sheet.href = CSS;
+      sheet.addEventListener('load', show);
+      document.head.appendChild(sheet);
+    }
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', build);
-  } else {
-    build();
-  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', build);
+  else build();
 })();
