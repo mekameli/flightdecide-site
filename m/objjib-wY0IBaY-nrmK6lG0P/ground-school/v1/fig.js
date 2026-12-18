@@ -780,6 +780,154 @@ FIG.ab_veil = () => {
   return { vb: [360, 262], body: b, alt: 'Top view of one example Class B, not to scale. Three blue rings around the airport: the surface area in the middle, then shelves with floors at 3,000 and 5,000 feet MSL. A solid magenta ring 30 nautical miles from the airport marks the Mode C veil around it all.' };
 };
 }
+/* ---- content/school/_fig/af_air.js ---- */
+{
+/* FIG.af_air: air masses and fronts (lesson air-masses-and-fronts). Colours: amber warm air, light blue cold air, the
+   chart symbols in the chart's own red, blue and purple, the rest ink. Fronts are drawn from the side, not to scale.
+   Modes: 'ask' (you fly toward a warm front under cirrus at 15,000 feet: what do the clouds do?), 'solved' (they lower
+   and thicken into a 6,000 foot ceiling, then low cloud and rain), 'masses' (polar or tropical by temperature,
+   continental or maritime by moisture: the five air masses, and maritime arctic that seldom forms), 'modify' (over
+   warmer ground the air turns unstable with cumulus and showers, over colder ground stable with stratus and fog),
+   'warm' (a warm front sliding up a gentle slope over the cold air, layered cloud and rain ahead of it), 'cold' (a cold
+   front plowing under the warm air on a steep slope, a narrow band of storms), 'chart' (the four front symbols and
+   their colours). The trap passes the lesson's trap object, which has rows: with no mode it draws 'trap' (two cards,
+   the slow warm front against the fast cold front). */
+FIG.af_air = f => {
+  f = f || {};
+  const mode = f.mode || (f.rows ? 'trap' : 'ask');
+  let b = '';
+  /* The scene shared by 'ask' and 'solved': cold air under a warm front's gentle slope, the airplane flying toward the
+     front on the right. */
+  const fy = x => 204 - (330 - x) * 0.4161;
+  const scene = () => {
+    let s = P(`M0 ${f1(fy(0))} L330 204 L0 204 Z`, 'k-sblo');
+    s += R(0, 204, 360, 32, 'k-land') + L(0, 204, 360, 204, 's-ink', 1.6);
+    s += L(0, fy(0), 330, 204, 's-ink', 2);
+    s += P('M20 40 q22 -9 48 -4 M60 50 q22 -9 48 -4 M104 38 q22 -9 48 -4', 'k-none s-line', ' fill="none" stroke-width="1.6"');
+    s += T(16, 22, 'Cirrus, 15,000 ft', 'z14 w7');
+    s += T(352, 40, 'Warm air', 'ae z15 w8 k-amber');
+    s += T(16, 196, 'Cold air', 'z15 w8 k-sblue');
+    s += sprite('c172s-side', 92, 162, 56);
+    s += arrow(128, 162, 168, 162, 'muted', 2, 8, '4 4');
+    return s;
+  };
+
+  if (mode === 'ask') {
+    b += scene();
+    b += T(250, 150, '?', 'am z30 w8 k-amber');
+    b += T(180, 228, 'Flying toward a warm front', 'am z14 w7');
+    return { vb: [360, 236], body: b, alt: 'A cross-section of a warm front. Cold air lies under the gentle slope of the front, with warm air above it. An airplane flies under scattered cirrus at 15,000 feet toward the front. A question mark asks what the clouds do ahead.' };
+  }
+
+  if (mode === 'solved') {
+    b += scene();
+    b += P(`M40 76 L330 118 L330 204 L40 ${f1(fy(40))} Z`, 'k-cloud s-line', ' stroke-width="1.2"');
+    for (const x of [252, 270, 288, 306, 324]) b += L(x, fy(x) + 4, x - 6, 202, 's-sblue', 1.6, ' stroke-dasharray="4 4"');
+    b += T(206, 126, 'Ceiling 6,000 ft', 'am z14 w7');
+    b += T(352, 96, 'Low cloud, rain', 'ae z14 w7');
+    b += T(180, 228, 'Lower and thicker toward the front', 'am z14 w7');
+    return { vb: [360, 236], body: b, alt: 'The same warm front. Toward the front the cloud deepens from cirrus at 15,000 feet into layers with a 6,000 foot ceiling, then low cloud and rain near the front itself.' };
+  }
+
+  if (mode === 'masses') {
+    b += T(164, 22, 'Continental', 'am z14 w8') + T(164, 40, 'dry', 'am z14 k-muted');
+    b += T(292, 22, 'Maritime', 'am z14 w8') + T(292, 40, 'moist', 'am z14 k-muted');
+    const rows = [['Arctic', 'very cold'], ['Polar', 'cool to cold'], ['Tropical', 'warm to hot']];
+    rows.forEach(([n, sub], i) => {
+      const y = 52 + i * 52;
+      b += T(12, y + 20, n, 'z14 w8') + T(12, y + 38, sub, 'z14 k-muted');
+    });
+    const cell = (x, y, code, txt, cls, dash) => R(x, y, 120, 46, cls, 8, ' stroke-width="1.4"' + (dash ? ' stroke-dasharray="5 4"' : ''))
+      + T(x + 60, y + 20, code, 'am z15 w8 mono' + (dash ? ' k-muted' : '')) + T(x + 60, y + 38, txt, 'am z14' + (dash ? ' k-muted' : ''));
+    b += cell(104, 52, 'cA', 'Cold, dry', 'k-sblo s-sblue') + cell(232, 52, 'mA', 'Seldom forms', 'k-card s-muted', 1);
+    b += cell(104, 104, 'cP', 'Cold, dry', 'k-sblo s-sblue') + cell(232, 104, 'mP', 'Cool, moist', 'k-sblo s-sblue');
+    b += cell(104, 156, 'cT', 'Hot, dry', 'k-amberlo s-amber') + cell(232, 156, 'mT', 'Warm, moist', 'k-amberlo s-amber');
+    b += T(180, 224, 'Named for where the air formed', 'am z14 w7');
+    return { vb: [360, 232], body: b, alt: 'A grid of air masses. Rows give the temperature: arctic, polar and tropical. Columns give the moisture: continental is dry and maritime is moist. Continental arctic and continental polar are cold and dry, maritime polar is cool and moist, continental tropical is hot and dry, and maritime tropical is warm and moist. Maritime arctic seldom forms.' };
+  }
+
+  if (mode === 'modify') {
+    b += R(4, 4, 172, 224, 'k-card s-line', 10, ' stroke-width="1.2"') + R(184, 4, 172, 224, 'k-card s-line', 10, ' stroke-width="1.2"');
+    b += T(90, 26, 'Over warmer ground', 'am z14 w8');
+    b += R(12, 150, 156, 16, 'k-amberlo s-amber', 3, ' stroke-width="1.4"');
+    b += arrow(30, 146, 30, 104, 'amber', 2.2, 9) + arrow(150, 146, 150, 104, 'amber', 2.2, 9);
+    b += cloudAt(90, 76, 1.15);
+    for (const x of [76, 90, 104]) b += L(x, 92, x - 4, 140, 's-sblue', 1.6, ' stroke-dasharray="4 4"');
+    b += T(90, 190, 'Unstable', 'am z15 w8 k-amber') + T(90, 212, 'Cumulus, showers', 'am z14');
+    b += T(270, 26, 'Over colder ground', 'am z14 w8');
+    b += R(192, 150, 156, 16, 'k-sblo s-sblue', 3, ' stroke-width="1.4"');
+    b += R(200, 84, 140, 18, 'k-cloud s-line', 9, ' stroke-width="1.2"');
+    b += L(200, 124, 340, 124, 's-muted', 1.6, ' stroke-dasharray="6 5"') + L(206, 136, 334, 136, 's-muted', 1.6, ' stroke-dasharray="6 5"');
+    b += T(270, 190, 'Stable', 'am z15 w8 k-sblue') + T(270, 212, 'Stratus, fog', 'am z14');
+    return { vb: [360, 232], body: b, alt: 'Two panels. Over warmer ground the air is heated from below and rises, so it turns unstable with cumulus clouds and showers. Over colder ground nothing rises, so the air turns stable with low stratus and fog.' };
+  }
+
+  if (mode === 'warm') {
+    const sy = x => 200 - (x - 60) * 0.411;
+    b += P('M60 200 L352 80 L352 200 Z', 'k-sblo');
+    b += R(0, 200, 360, 32, 'k-land') + L(0, 200, 360, 200, 's-ink', 1.6);
+    b += P(`M80 ${f1(sy(80))} L352 80 L352 72 L80 150 Z`, 'k-cloud s-line', ' stroke-width="1.2"');
+    b += L(60, 200, 352, 80, 's-ink', 2);
+    for (const x of [92, 110, 128, 146]) b += L(x, sy(x) + 4, x - 4, 198, 's-sblue', 1.6, ' stroke-dasharray="4 4"');
+    b += arrow(20, 110, 140, 62, 'amber', 2.4, 10);
+    b += T(16, 40, 'Warm air', 'z15 w8 k-amber');
+    b += T(340, 186, 'Cold air', 'ae z15 w8 k-sblue');
+    b += T(250, 152, 'Gentle slope', 'am z14 w7');
+    b += T(352, 56, 'Layered cloud, rain', 'ae z14 w7');
+    b += T(16, 222, 'Moves 10 to 25 mph', 'z14 w7') + arrow(178, 217, 214, 217, 'ink', 2, 8);
+    return { vb: [360, 232], body: b, alt: 'A cross-section of a warm front moving right. Warm air slides up a gentle slope over the cold air ahead of it. Layered cloud spreads far ahead of the front, with rain falling near it. A warm front moves 10 to 25 miles per hour.' };
+  }
+
+  if (mode === 'cold') {
+    const nose = 'M0 64 C90 70 170 116 206 200';
+    b += P(nose + ' L0 200 Z', 'k-sblo');
+    b += R(0, 200, 360, 32, 'k-land') + L(0, 200, 360, 200, 's-ink', 1.6);
+    b += P(nose, 'k-none s-ink', ' fill="none" stroke-width="2"');
+    b += P('M196 36 L304 30 L286 46 L216 48 Z', 'k-cloud s-line', ' stroke-width="1.2"');
+    b += P('M224 152 C214 120 226 80 236 46 L262 46 C272 80 284 120 276 152 Z', 'k-cloud s-line', ' stroke-width="1.2"');
+    for (const x of [236, 250, 264]) b += L(x, 158, x - 4, 198, 's-sblue', 1.6, ' stroke-dasharray="4 4"');
+    b += arrow(330, 188, 300, 100, 'amber', 2.4, 10);
+    b += arrow(96, 172, 140, 172, 'sblue', 2.2, 9);
+    b += T(16, 24, 'Narrow band of storms', 'z14 w7');
+    b += T(352, 76, 'Warm air', 'ae z15 w8 k-amber');
+    b += T(100, 124, 'Steep slope', 'am z14 w7');
+    b += T(16, 178, 'Cold air', 'z15 w8 k-sblue');
+    b += T(16, 222, 'Moves 25 to 30 mph', 'z14 w7') + arrow(178, 217, 214, 217, 'ink', 2, 8);
+    return { vb: [360, 232], body: b, alt: 'A cross-section of a cold front moving right. Dense cold air plows under the warm air on a steep slope and forces it up fast. A tall storm cloud with rain stands in a narrow band just ahead of the front. A cold front moves 25 to 30 miles per hour.' };
+  }
+
+  if (mode === 'chart') {
+    const fronts = [['Warm front', 'Red', 'red'], ['Cold front', 'Blue', 'blue'], ['Stationary front', 'Red and blue', 'red'], ['Occluded front', 'Purple', 'violet']];
+    const semi = (x, y, up, cls) => P(`M${x - 9} ${y} A9 9 0 0 ${up ? 1 : 0} ${x + 9} ${y} Z`, cls);
+    const tri = (x, y, cls) => P(`M${x - 9} ${y} L${x} ${y - 14} L${x + 9} ${y} Z`, cls);
+    fronts.forEach(([name, col, c], i) => {
+      const y0 = 12 + i * 50, yl = y0 + 22;
+      if (i === 0) b += L(16, yl, 156, yl, 's-red', 3) + [30, 62, 94, 126].map(x => semi(x, yl, 1, 'k-red')).join('');
+      if (i === 1) b += L(16, yl, 156, yl, 's-blue', 3) + [30, 62, 94, 126].map(x => tri(x, yl, 'k-blue')).join('');
+      if (i === 2) {
+        b += L(16, yl, 46, yl, 's-blue', 3) + L(46, yl, 78, yl, 's-red', 3) + L(78, yl, 110, yl, 's-blue', 3) + L(110, yl, 156, yl, 's-red', 3);
+        b += tri(30, yl, 'k-blue') + semi(62, yl, 0, 'k-red') + tri(94, yl, 'k-blue') + semi(126, yl, 0, 'k-red');
+      }
+      if (i === 3) b += L(16, yl, 156, yl, 's-violet', 3) + tri(30, yl, 'k-violet') + semi(62, yl, 1, 'k-violet') + tri(94, yl, 'k-violet') + semi(126, yl, 1, 'k-violet');
+      b += T(172, y0 + 20, name, 'z15 w8') + T(172, y0 + 40, col, 'z14 w7 k-' + c);
+    });
+    return { vb: [360, 214], body: b, alt: 'The four front symbols on a surface chart. A warm front is a red line with semicircles. A cold front is a blue line with triangles. A stationary front alternates blue triangles and red semicircles on opposite sides. An occluded front is a purple line with triangles and semicircles on the same side.' };
+  }
+
+  /* 'trap': the slow warm front against the fast cold front. */
+  b += R(8, 8, 168, 208, 'k-card s-line', 10, ' stroke-width="1.2"') + R(184, 8, 168, 208, 'k-card s-line', 10, ' stroke-width="1.2"');
+  b += T(92, 34, 'Warm front', 'am z15 w8 k-amber');
+  b += P('M24 120 L164 80 L164 120 Z', 'k-sblo') + L(20, 120, 164, 120, 's-ink', 1.6) + L(24, 120, 164, 80, 's-ink', 1.8);
+  b += R(70, 84, 94, 12, 'k-cloud s-line', 6, ' stroke-width="1"');
+  b += T(92, 150, 'Slow, 10 to 25 mph', 'am z14') + T(92, 172, 'Low cloud and rain', 'am z14') + T(92, 194, 'Can last for days', 'am z14');
+  b += T(268, 34, 'Cold front', 'am z15 w8 k-sblue');
+  b += P('M196 72 C230 74 262 92 276 120 L196 120 Z', 'k-sblo') + L(196, 120, 344, 120, 's-ink', 1.6);
+  b += P('M196 72 C230 74 262 92 276 120', 'k-none s-ink', ' fill="none" stroke-width="1.8"');
+  b += cloudAt(306, 90, .8);
+  b += T(268, 150, 'Fast, 25 to 30 mph', 'am z14') + T(268, 172, 'Storms in a band', 'am z14') + T(268, 194, 'Clears in hours', 'am z14');
+  return { vb: [360, 224], body: b, alt: 'Two cards. A warm front moves slowly, 10 to 25 miles per hour, up a gentle slope, with low cloud and rain that can last for days. A cold front moves fast, 25 to 30 miles per hour, on a steep slope, with storms in a narrow band that clear in hours.' };
+};
+}
 /* ---- content/school/_fig/al_air.js ---- */
 {
 /* FIG.al_air: airport lighting (lesson airport-lighting). Every light keeps its real colour in both themes (inline
@@ -1069,6 +1217,161 @@ FIG.ap_air = f => {
   b += arrow(304, 108, 304, 184, 'green', 2.2, 9);
   b += T(296, 140, '+1 inch per', 'ae z14 w7 k-green') + T(296, 160, '1,000 ft', 'ae z14 w7 k-green');
   return { vb: [360, 220], body: b, alt: 'Two cards. Station pressure: a field 5,000 feet up measures 24.92 inches of mercury. Sea level pressure: the same station adds about 1 inch for each 1,000 feet and reports 29.92 inches.' };
+};
+}
+/* ---- content/school/_fig/ca_air.js ---- */
+{
+/* FIG.ca_air: Collision avoidance and right-of-way (lesson collision-avoidance-and-right-of-way). Modes: 'ask' (top
+   view: another airplane converges from your right at your altitude; who gives way?), 'solved' (the same: it has the
+   right-of-way, and you pass well clear behind it), 'where' (where most midair collisions happen: in good weather by
+   day, within 5 miles of an airport and near a VOR), 'rules' (the right-of-way ladder: distress, balloon, glider,
+   towing or refueling, airship, airplane), 'meet' (three panels: head-on, both alter course to the right; overtaking,
+   pass on the right; landing, the aircraft on final and the lower one), 'scan' (the windshield scanned in steps of
+   10 degrees, 1 second each, and a target that holds its spot and grows), 'clear' (gentle banks left and right in a
+   climb, and the time split of 4 to 5 seconds inside for every 16 seconds outside).
+   The trap passes the lesson's trap object, which has rows: with no mode it draws 'trap' (two cards, one per row).
+   Options: `clear: 1` in 'solved' draws the other airplane further left, so your green path passes well behind its tail
+   and under no label, with Same altitude below the path and Right-of-way in ink above the airplane; `airship` in
+   'rules' replaces row 5's line (91.113(d)(3): over all other powered aircraft, except one towing or refueling). */
+FIG.ca_air = f => {
+  f = f || {};
+  const mode = f.mode || (f.rows ? 'trap' : 'ask');
+  let b = '';
+  const card = (x, y, w, h, cls) => R(x, y, w, h, cls || 'k-card s-line', 10, ' stroke-width="1.2"');
+
+  if (mode === 'solved' && f.clear) {
+    b += R(0, 0, 360, 214, 'k-land', 10);
+    b += L(110, 158, 110, 96, 's-muted', 1.6, ' stroke-dasharray="5 4"');
+    b += L(216, 96, 110, 96, 's-muted', 1.6, ' stroke-dasharray="5 4"');
+    b += sprite('c172s-top', 110, 180, 40, 0);
+    b += sprite('c172s-top', 236, 96, 40, -90);
+    b += T(146, 194, 'You', 'z14 w8 halo');
+    b += T(236, 62, 'Right-of-way', 'am z14 w8 halo');
+    b += T(236, 162, 'Same altitude', 'am z14 w7 halo');
+    b += P('M110 158 C112 130 150 126 196 130 C250 134 304 132 318 72', 'k-none s-green', ' stroke-width="2.4" stroke-dasharray="7 4"');
+    b += head(320, 64, -77, 'k-green', 11);
+    b += T(16, 28, 'It is on your right, so you give way', 'z14 w8 halo');
+    b += T(180, 238, 'Pass well clear behind it', 'am z15 w8 k-green');
+    return { vb: [360, 250], body: b, alt: 'The same picture, solved. The airplane on your right has the right-of-way, so you give way. Your green path curves to the right and passes well clear behind its tail, never over, under or ahead of it.' };
+  }
+
+  if (mode === 'ask' || mode === 'solved') {
+    b += R(0, 0, 360, 214, 'k-land', 10);
+    b += L(110, 158, 110, 96, 's-muted', 1.6, ' stroke-dasharray="5 4"');
+    b += L(268, 96, 110, 96, 's-muted', 1.6, ' stroke-dasharray="5 4"');
+    b += sprite('c172s-top', 110, 180, 40, 0);
+    b += sprite('c172s-top', 292, 96, 40, -90);
+    b += T(146, 194, 'You', 'z14 w8 halo');
+    b += T(292, 132, 'Same altitude', 'am z14 w7 halo');
+    if (mode === 'ask') {
+      b += Ci(110, 96, 9, 'k-none s-amber', ' stroke-width="2.4"');
+      b += T(180, 70, '?', 'am z40 w8 k-amber halo');
+      b += T(180, 238, 'Who gives way?', 'am z15 w8');
+      return { vb: [360, 250], body: b, alt: 'Top view. You fly north. Another airplane flies west toward your path from your right, at your altitude. The two dashed tracks meet ahead of you. Who gives way?' };
+    }
+    b += P('M110 158 C112 130 150 124 196 128 C246 132 300 124 322 78', 'k-none s-green', ' stroke-width="2.4" stroke-dasharray="7 4"');
+    b += head(324, 72, -70, 'k-green', 11);
+    b += T(292, 62, 'Right-of-way', 'am z14 w8 k-green halo');
+    b += T(16, 28, 'It is on your right, so you give way', 'z14 w8 halo');
+    b += T(180, 238, 'Pass well clear behind it', 'am z15 w8 k-green');
+    return { vb: [360, 250], body: b, alt: 'The same picture, solved. The airplane on your right has the right-of-way, so you give way. Your green path curves to the right and passes well clear behind it, never over, under or ahead of it.' };
+  }
+
+  if (mode === 'where') {
+    b += R(0, 0, 360, 200, 'k-land', 10);
+    b += Ci(150, 116, 74, 'k-none s-amber', ' stroke-width="1.8" stroke-dasharray="6 4"');
+    b += R(122, 111, 56, 10, 'k-slate', 2);
+    b += T(150, 30, 'Within 5 miles of an airport', 'am z14 w8 k-amber halo');
+    b += L(300, 132, 360, 92, 's-sblue', 1.4) + L(300, 132, 360, 168, 's-sblue', 1.4) + L(300, 132, 250, 200, 's-sblue', 1.4);
+    b += P('M300 120 L310 126 L310 138 L300 144 L290 138 L290 126 Z', 'k-card s-sblue', ' stroke-width="2"');
+    b += T(300, 172, 'Near a VOR', 'am z14 w8 k-sblue halo');
+    b += sprite('c172s-top', 96, 74, 22, 135);
+    b += sprite('c172s-top', 206, 158, 22, -60);
+    b += sprite('c172s-top', 268, 98, 22, 200);
+    b += Ci(30, 30, 11, 'k-amber');
+    b += T(180, 222, 'Most happen in good weather, by day', 'am z14 w8');
+    return { vb: [360, 232], body: b, alt: 'An airport with a dashed ring 5 miles around it, several airplanes inside the ring, and a VOR nearby where airways meet. Most midair collisions happen in good weather and in daylight, within 5 miles of an airport or near navigation aids.' };
+  }
+
+  if (mode === 'rules') {
+    const rows = [['Aircraft in distress', 'Over all other air traffic', 'red'], ['Balloon', 'Over any other category', 'acc'],
+      ['Glider', 'Over powered aircraft', 'acc'], ['Towing or refueling', 'Over all other powered aircraft', 'acc'],
+      ['Airship', f.airship || 'Over the airplanes below it', 'acc'], ['Airplane', 'Gives way to all of the above', 'muted']];
+    rows.forEach(([k, v, col], i) => {
+      const y = 8 + i * 48;
+      b += card(8, y, 344, 42);
+      b += Ci(30, y + 21, 12, `k-${col}`) + T(30, y + 26, String(i + 1), 'am z14 w8 k-on');
+      b += T(52, y + 18, k, 'z15 w8') + T(52, y + 35, v, 'z14 k-muted');
+    });
+    b += T(180, 314, 'Same category: the one on the right', 'am z14 w8 k-green');
+    return { vb: [360, 324], body: b, alt: `A ladder of six rows, highest right-of-way first. One, an aircraft in distress, over all other air traffic. Two, a balloon, over any other category. Three, a glider, over powered aircraft. Four, an aircraft towing or refueling another, over all other powered aircraft. Five, an airship, ${(f.airship || 'over the airplanes below it').replace(/^O/, 'o')}. Six, an airplane, which gives way to all of the above. In the same category, the aircraft on the right has the right-of-way.` };
+  }
+
+  if (mode === 'meet') {
+    const pan = (i, title, l1, l2) => {
+      const x = 6 + i * 118;
+      return card(x, 8, 112, 200) + T(x + 56, 30, title, 'am z15 w8') + T(x + 56, 180, l1, 'am z14') + T(x + 56, 197, l2, 'am z14 w7 k-green');
+    };
+    b += pan(0, 'Head-on', 'Each one turns', 'to the right');
+    b += sprite('c172s-top', 72, 146, 26, 0);
+    b += P('M72 128 C72 110 80 100 96 92', 'k-none s-green', ' stroke-width="2.2"') + head(100, 90, -28, 'k-green', 9);
+    b += sprite('c172s-top', 52, 62, 26, 180);
+    b += P('M52 80 C52 98 44 108 28 116', 'k-none s-green', ' stroke-width="2.2"') + head(24, 118, 152, 'k-green', 9);
+    b += pan(1, 'Overtaking', 'The faster one', 'passes right');
+    b += sprite('c172s-top', 172, 70, 26, 0);
+    b += T(172, 52, 'Has it', 'am z14 w7 k-green halo');
+    b += sprite('c172s-top', 172, 150, 26, 0);
+    b += P('M172 132 C172 116 192 112 200 96', 'k-none s-green', ' stroke-width="2.2"') + head(202, 92, -64, 'k-green', 9);
+    b += pan(2, 'Landing', 'Final, lower', 'land first');
+    b += L(250, 156, 334, 156, 's-ink', 3);
+    b += sprite('c172s-side', 296, 132, 40, 12);
+    b += T(296, 114, 'Has it', 'am z14 w7 k-green halo');
+    b += sprite('c172s-side', 268, 72, 40, 6);
+    b += T(268, 54, 'Higher', 'am z14 k-muted halo');
+    return { vb: [360, 216], body: b, alt: 'Three panels. Head-on: two airplanes meet nose to nose, and each one alters course to the right. Overtaking: the airplane ahead has the right-of-way, and the faster one behind passes on the right. Landing: the airplane on final and lower has the right-of-way over the one above it.' };
+  }
+
+  if (mode === 'scan') {
+    b += R(8, 8, 344, 72, 'k-bluelo', 10) + R(8, 80, 344, 70, 'k-land', 10);
+    b += R(8, 8, 344, 142, 'k-none s-ink', 10, ' stroke-width="2"');
+    b += L(8, 80, 352, 80, 's-ink', 1.6);
+    for (let i = 0; i < 8; i++) {
+      const x = 40 + i * 40;
+      b += Ci(x, 62, 10, 'k-card s-acc', ' stroke-width="1.8"') + T(x, 67, String(i + 1), 'am z14 w8 k-acc');
+      if (i < 7) b += arrow(x + 12, 62, x + 28, 62, 'muted', 1.4, 6);
+    }
+    b += Ci(246, 34, 4, 'k-red') + Ci(246, 34, 10, 'k-none s-red', ' stroke-width="1.4"');
+    b += T(232, 38, 'Holds its spot, grows', 'ae z14 w8 k-red halo');
+    b += T(180, 120, 'Start on the left, move right', 'am z14 w7 halo');
+    b += T(180, 176, 'Steps of 10° at most, 1 second each', 'am z14 w8');
+    b += T(180, 200, 'No motion but growing: act now', 'am z14 w8 k-red');
+    return { vb: [360, 212], body: b, alt: 'Your windshield with the horizon across it. Eight numbered stops run from left to right, each step no more than 10 degrees, with at least 1 second on each. A red target holds one spot and grows, so it is likely on a collision course and you take evasive action.' };
+  }
+
+  if (mode === 'clear') {
+    b += card(8, 8, 344, 116);
+    b += T(20, 30, 'Climbing: gentle banks left and right', 'z14 w8');
+    b += P('M40 104 C80 104 80 60 120 60 C160 60 160 104 200 104 C240 104 240 60 280 60', 'k-none s-green', ' stroke-width="2.2" stroke-dasharray="6 4"');
+    b += sprite('c172s-top', 300, 60, 26, 90);
+    b += T(330, 118, 'Look before you turn', 'ae z14 k-muted');
+    b += card(8, 134, 344, 74);
+    b += R(20, 166, 64, 18, 'k-amber', 4) + R(84, 166, 256, 18, 'k-green', 4);
+    b += T(52, 158, 'Inside', 'am z14 w8 k-amber') + T(212, 158, 'Outside, 16 seconds', 'am z14 w8 k-green');
+    b += T(20, 200, '4 to 5 seconds', 'z14');
+    return { vb: [360, 216], body: b, alt: 'Top: a climbing airplane flies a gentle path banking left and right, so you can see the sky around it, and you look before every turn. Bottom: a time bar. About 4 to 5 seconds inside on the instruments for every 16 seconds outside.' };
+  }
+
+  /* trap: one card per row, [left, right] */
+  const rows = (f.rows || []).slice(0, 2);
+  const cols = ['amber', 'green'];
+  rows.forEach(([h, t], i) => {
+    const x = 8 + i * 178;
+    b += card(x, 8, 166, 168);
+    wrapT(h, 146, 15, true).forEach((ln, j) => { b += T(x + 83, 32 + j * 19, ln, `am z15 w8 k-${cols[i]}`); });
+    wrapT(t, 146, 14, false).forEach((ln, j) => { b += T(x + 83, 92 + j * 19, ln, 'am z14'); });
+  });
+  b += T(180, 202, 'The right-of-way never makes you hold on', 'am z14 w8');
+  return { vb: [360, 214], body: b, alt: 'Two cards. ' + rows.map(r => `${r[0]}: ${r[1]}.`).join(' ') + ' The right-of-way never makes you hold on.' };
 };
 }
 /* ---- content/school/_fig/cd_air.js ---- */
@@ -3694,6 +3997,142 @@ FIG.hx_air = f => {
   return { vb: [360, 214], body: b, alt: 'Two cards. ' + rows.map(r => `${r[0]}: ${r[1]}.`).join(' ') + ' Plan by altitude, not by feel.' };
 };
 }
+/* ---- content/school/_fig/ic_air.js ---- */
+{
+/* FIG.ic_air: icing, frost and ice protection (lesson icing-frost-and-ice-protection). Colours: light blue the cold air,
+   the frost and the supercooled water, cyan the airflow and clear ice, amber warm air and heat, red the loss and the
+   warning, green the answer, the rest ink. Modes: 'ask' (thin, smooth frost on a wing on a clear, calm morning: take
+   off?), 'solved' (frost breaks up the airflow: lift down as much as 30 percent, drag up as much as 40 percent),
+   'temps' (what clouds hold from the freezing level up: mostly supercooled water from 0 to -10 °C, droplets and ice
+   crystals from -10 to -20 °C, ice crystals below -20 °C, half of the icing reports between -8 and -12 °C), 'types'
+   (rime, clear and mixed ice on a leading edge), 'front' (rain from warm air above a front falls into cold air and
+   freezes on contact, ice pellets at the surface), 'frost' (a clear, calm night cools the wing below the dew point and
+   below freezing), 'protect' (anti-ice prevents, deice removes, and a heated pitot alone is not approval for icing).
+   The trap passes the lesson's trap object, which has rows: with no mode it draws 'trap' (one card a row). Not to
+   scale. */
+FIG.ic_air = f => {
+  f = f || {};
+  const mode = f.mode || (f.rows ? 'trap' : 'ask');
+  let b = '';
+  /* An airfoil with its nose at (x, y) and chord n; upper surface alone for the frost line. */
+  const upper = (x, y, n) => `M${x} ${y} C${x} ${y - .12 * n} ${x + .25 * n} ${y - .14 * n} ${x + .4 * n} ${y - .13 * n} C${x + .7 * n} ${y - .1 * n} ${x + .9 * n} ${y - .03 * n} ${x + n} ${y}`;
+  const wing = (x, y, n) => P(upper(x, y, n) + ` C${x + .8 * n} ${y + .02 * n} ${x + .3 * n} ${y + .06 * n} ${x + .12 * n} ${y + .05 * n} C${x + .03 * n} ${y + .045 * n} ${x} ${y + .03 * n} ${x} ${y} Z`, 'k-card s-ink', ' stroke-width="1.8"');
+  const frost = (x, y, n) => P(upper(x, y, n), 'k-none s-sblue', ' fill="none" stroke-width="5" stroke-dasharray="2 2"');
+  const moon = (x, y) => Ci(x, y, 11, 'k-card s-line', ' stroke-width="1.4"') + [[-60, 6], [-36, 22], [-90, 18]].map(([dx, dy]) => Ci(x + dx, y + dy, 1.8, 'k-muted')).join('');
+
+  if (mode === 'ask') {
+    b += moon(326, 26);
+    b += T(14, 30, 'Clear, calm morning', 'z14 w7');
+    b += T(180, 80, 'Thin, smooth frost', 'am z14 w7 k-sblue halo');
+    b += arrow(180, 88, 180, 106, 'sblue', 2, 8);
+    b += wing(40, 136, 280) + frost(40, 136, 280);
+    b += T(180, 206, 'Take off?', 'am z15 w8 k-amber');
+    return { vb: [360, 220], body: b, alt: 'A wing on a clear, calm morning, its upper surface covered by a thin, smooth layer of frost. The question asks whether you can take off.' };
+  }
+
+  if (mode === 'solved') {
+    b += T(180, 24, 'Frost breaks up the airflow', 'am z14 w7');
+    b += wing(40, 92, 280) + frost(40, 92, 280);
+    b += P('M14 70 C60 56 110 50 150 52', 'k-none s-cyan', ' fill="none" stroke-width="2"');
+    b += P('M160 50 q10 -10 20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0', 'k-none s-cyan', ' fill="none" stroke-width="2"');
+    b += R(8, 136, 168, 58, 'k-redlo s-red', 10, ' stroke-width="1.4"');
+    b += T(92, 158, 'Lift', 'am z14 w7') + T(92, 182, 'up to 30% less', 'am z14 w8 mono k-red');
+    b += R(184, 136, 168, 58, 'k-redlo s-red', 10, ' stroke-width="1.4"');
+    b += T(268, 158, 'Drag', 'am z14 w7') + T(268, 182, 'up to 40% more', 'am z14 w8 mono k-red');
+    b += T(180, 222, 'Every bit of frost comes off first', 'am z14 w7 k-green');
+    return { vb: [360, 232], body: b, alt: 'Air flows smoothly toward a frosted wing, then breaks into ripples over the rough frost. Lift can drop by as much as 30 percent and drag can rise by as much as 40 percent. Every bit of frost comes off before flight.' };
+  }
+
+  if (mode === 'temps') {
+    const band = (y, h, cls, temp, what) => R(8, y, 344, h, cls, 0) + T(22, y + 24, temp, 'z14 w8 mono') + T(150, y + 24, what, 'z14');
+    b += band(8, 60, 'k-mutedlo', 'Below -20 °C', 'Ice crystals');
+    b += band(68, 60, 'k-cyanlo', '-10 to -20 °C', 'Droplets and ice crystals');
+    b += band(128, 60, 'k-sblo', '0 to -10 °C', 'Mostly supercooled water');
+    b += R(8, 116, 6, 24, 'k-red');
+    b += T(22, 176, 'Half of reports: -8 to -12 °C', 'z14 w7 k-red');
+    b += L(8, 188, 352, 188, 's-amber', 2, ' stroke-dasharray="6 4"');
+    b += T(346, 182, 'Freezing level', 'ae z14 w7 k-amber');
+    b += R(8, 190, 344, 40, 'k-amberlo', 0) + T(22, 214, 'Warmer than 0 °C', 'z14 w8') + T(150, 214, 'No structural ice', 'z14 k-muted');
+    return { vb: [360, 236], body: b, alt: 'What a cloud holds by temperature, from the freezing level up. Warmer than 0 degrees Celsius, no structural ice forms. From 0 to minus 10 the cloud is mostly supercooled water. From minus 10 to minus 20, droplets and ice crystals. Colder than minus 20, ice crystals. Half of all icing reports fall between minus 8 and minus 12.' };
+  }
+
+  if (mode === 'types') {
+    const nose = (cx, cy) => P(`M${cx + 46} ${cy - 24} C${cx - 6} ${cy - 24} ${cx - 26} ${cy - 12} ${cx - 26} ${cy} C${cx - 26} ${cy + 12} ${cx - 6} ${cy + 24} ${cx + 46} ${cy + 24}`, 'k-card s-ink', ' stroke-width="1.8"');
+    const rime = (cx, cy) => P(`M${cx - 20} ${cy - 16} L${cx - 30} ${cy - 12} L${cx - 34} ${cy - 6} L${cx - 42} ${cy - 3} L${cx - 36} ${cy} L${cx - 44} ${cy + 4} L${cx - 34} ${cy + 7} L${cx - 30} ${cy + 13} L${cx - 20} ${cy + 16} C${cx - 26} ${cy + 8} ${cx - 26} ${cy - 8} ${cx - 20} ${cy - 16} Z`, 'k-cloud s-line', ' stroke-width="1.2"');
+    const horns = (cx, cy) => P(`M${cx - 14} ${cy - 20} L${cx - 38} ${cy - 30} L${cx - 26} ${cy - 8} Z M${cx - 14} ${cy + 20} L${cx - 38} ${cy + 30} L${cx - 26} ${cy + 8} Z`, 'k-cyanlo s-cyan', ' stroke-width="1.4"');
+    const col = (cx, title, cls, lines) => T(cx, 28, title, 'am z15 w8 ' + cls) + lines.map((t, i) => T(cx, 150 + i * 20, t, 'am z14' + (i ? ' k-muted' : ''))).join('');
+    b += nose(62, 86) + rime(62, 86);
+    b += nose(180, 86) + horns(180, 86);
+    b += nose(298, 86) + rime(298, 86) + P('M284 66 L260 56 L272 78 Z', 'k-cyanlo s-cyan', ' stroke-width="1.4"');
+    b += col(62, 'Rime', '', ['Rough, milky', 'Small drops', 'Below -15 °C']);
+    b += col(180, 'Clear', 'k-red', ['Hard to see', 'Large drops', 'Above -10 °C']);
+    b += col(298, 'Mixed', '', ['Rime and clear', 'together', '-10 to -15 °C']);
+    return { vb: [360, 206], body: b, alt: 'Three wing leading edges. Rime ice is rough and milky, grows forward from the edge, forms from small drops and is most likely colder than minus 15 degrees Celsius. Clear ice forms horns above and below the edge, comes from large drops, is hard to see and is most likely warmer than minus 10. Mixed ice is rime and clear together, most likely between minus 10 and minus 15.' };
+  }
+
+  if (mode === 'front') {
+    const k = 156 / 344, yl = x => 206 - (x - 8) * k;
+    b += P('M8 206 L352 50 L352 8 L8 8 Z', 'k-amberlo');
+    b += P('M8 206 L352 50 L352 210 L8 210 Z', 'k-sblo');
+    b += L(8, 206, 352, 50, 's-ink', 2.4);
+    b += R(0, 210, 360, 30, 'k-land') + L(0, 210, 360, 210, 's-ink', 1.6);
+    b += T(16, 70, 'Warm air above 0 °C', 'z14 w7 k-amber');
+    b += T(346, 112, 'Cold air', 'ae z14 w7 k-sblue') + T(346, 130, 'below 0 °C', 'ae z14 w7 k-sblue');
+    b += cloudAt(204, 40, 1.3);
+    [176, 194, 212, 230].forEach(x => {
+      for (let y = 62; y < yl(x) - 8; y += 16) b += L(x, y, x - 3, y + 9, 's-cyan', 2, ' stroke-linecap="round"');
+      for (let y = yl(x) + 6; y < 176; y += 16) b += L(x, y, x - 3, y + 9, 's-sblue', 2, ' stroke-linecap="round"');
+      b += Ci(x - 2, 190, 3, 'k-card s-sblue', ' stroke-width="1.4"') + Ci(x - 6, 202, 3, 'k-card s-sblue', ' stroke-width="1.4"');
+    });
+    b += T(166, 120, 'Rain', 'ae z14 w7 k-cyan halo');
+    b += T(346, 158, 'Freezing rain', 'ae z14 w7 k-sblue halo');
+    b += T(346, 198, 'Ice pellets', 'ae z14 w7 halo');
+    b += T(180, 230, 'Ice pellets mean freezing rain above', 'am z14 w7');
+    return { vb: [360, 240], body: b, alt: 'A cross section of a front, not to scale. Warm air above freezing rides over a wedge of cold air below freezing. Rain falls from a cloud in the warm air into the cold air below, where it becomes supercooled freezing rain. Near the ground it freezes into ice pellets, so ice pellets mean freezing rain above.' };
+  }
+
+  if (mode === 'frost') {
+    b += moon(326, 26);
+    b += T(14, 30, 'Clear, calm night', 'z14 w7');
+    [90, 160, 230].forEach(x => { b += arrow(x, 96, x, 64, 'muted', 1.8, 8, '4 4'); });
+    b += T(180, 54, 'The wing cools the air touching it', 'am z14 k-muted halo');
+    b += wing(40, 136, 280) + frost(40, 136, 280);
+    b += T(180, 182, 'Below the dew point and below 0 °C', 'am z14 w7');
+    b += T(180, 204, 'Frost forms right on the wing', 'am z14 w7 k-sblue');
+    return { vb: [360, 216], body: b, alt: 'On a clear, calm night a parked wing cools. It cools the air touching it below the dew point and below freezing, so frost forms right on the wing.' };
+  }
+
+  if (mode === 'protect') {
+    const nose = (cx, cy) => P(`M${cx + 40} ${cy - 22} C${cx - 4} ${cy - 22} ${cx - 22} ${cy - 11} ${cx - 22} ${cy} C${cx - 22} ${cy + 11} ${cx - 4} ${cy + 22} ${cx + 40} ${cy + 22}`, 'k-card s-ink', ' stroke-width="1.8"');
+    b += R(8, 8, 168, 172, 'k-card s-line', 10, ' stroke-width="1.2"');
+    b += R(184, 8, 168, 172, 'k-card s-line', 10, ' stroke-width="1.2"');
+    b += T(92, 34, 'Anti-ice', 'am z15 w8 k-amber') + T(92, 54, 'prevents ice', 'am z14 k-muted');
+    b += nose(108, 108);
+    [-14, 0, 14].forEach(d => { b += P(`M44 ${108 + d} q6 -5 12 0 t12 0`, 'k-none s-amber', ' fill="none" stroke-width="2" stroke-linecap="round"'); });
+    b += T(92, 166, 'Heat, on before ice', 'am z14');
+    b += T(268, 34, 'Deice', 'am z15 w8 k-sblue') + T(268, 54, 'removes ice', 'am z14 k-muted');
+    b += nose(284, 108);
+    b += P('M262 92 q-8 8 -2 16 q-6 8 2 16', 'k-none s-ink', ' fill="none" stroke-width="2"');
+    b += P('M244 84 l-10 -4 l2 10 Z M240 120 l-12 6 l8 6 Z M230 102 l-10 2 l6 6 Z', 'k-cyanlo s-cyan', ' stroke-width="1.2"');
+    b += T(268, 166, 'A boot cracks it off', 'am z14');
+    b += R(8, 190, 344, 38, 'k-redlo s-red', 8, ' stroke-width="1.2"');
+    b += T(180, 214, 'Heated pitot only: not certified for icing', 'am z14');
+    return { vb: [360, 234], body: b, alt: 'Two cards. Anti-ice prevents ice: heat on the leading edge, turned on before ice forms. Deice removes ice: an inflating boot cracks the ice off the leading edge. Below, a warning: an airplane with only a heated pitot tube is not certified for flight in icing.' };
+  }
+
+  /* 'trap': one card a row, what the airplane has on the left and what it means on the right. */
+  const rows = f.rows || [];
+  let y = 8;
+  rows.forEach(([l, r]) => {
+    const ll = wrapT(l, 132, 14, true), rl = wrapT(r, 170, 14, false), n = Math.max(ll.length, rl.length), h = 22 + n * 18;
+    b += R(8, y, 344, h, 'k-card s-line', 10, ' stroke-width="1.2"');
+    b += ll.map((t, i) => T(20, y + 26 + i * 18, t, 'z14 w8')).join('');
+    b += rl.map((t, i) => T(166, y + 26 + i * 18, t, 'z14')).join('');
+    y += h + 8;
+  });
+  return { vb: [360, y], body: b, alt: rows.map(([l, r]) => l + ': ' + r + '.').join(' ') };
+};
+}
 /* ---- content/school/_fig/ie_equip.js ---- */
 {
 /* FIG.ie_equip: required and inoperative equipment (lesson required-and-inoperative-equipment). Modes:
@@ -3958,6 +4397,246 @@ FIG.im_maint = f => {
   });
   b += T(180, 228, 'Comply with the AD, and weigh the SAIB', 'am z14 w8');
   return { vb: [360, 240], body: b, alt: 'Two cards. ' + rows.map(r => `${r[0]}: ${r[1]}.`).join(' ') + ' Comply with the AD, and weigh the SAIB.' };
+};
+}
+/* ---- content/school/_fig/lp_air.js ---- */
+{
+/* FIG.lp_air: after landing, parking and securing (lesson after-landing-parking-and-securing).
+   Modes: 'ask' (the airplane slowing on the runway after landing, and a question: where do you run the after-landing
+   checklist?), 'solved' (the same, answered: stopped beyond the holding position markings), 'exit' (the turnoff at taxi
+   speed, the hold short markings and the stop past them), 'check' (the common after-landing checklist items), 'park' (the parking spot from above: nose into the wind, out
+   of other airplanes' propeller blast, rolled straight), 'ramp' (passengers walked off the ramp with an escort, clear
+   of the propeller), 'walk' (the post-flight walk around and the write-up). The trap passes the lesson's trap object,
+   which has rows: with no mode it draws 'trap' (two cards, one per row). */
+FIG.lp_air = f => {
+  f = f || {};
+  const mode = f.mode || (f.rows ? 'trap' : 'ask');
+  let b = '';
+  const card = (x, y, w, h, cls) => R(x, y, w, h, cls || 'k-card s-line', 10, ' stroke-width="1.2"');
+  /* the runway seen from above, its taxiway turnoff and the hold short markings */
+  const field = () => {
+    let s = R(8, 20, 344, 56, 'k-ground', 4);
+    s += L(18, 48, 342, 48, 's-line', 2, ' stroke-dasharray="14 10"');
+    s += R(226, 76, 44, 100, 'k-ground', 2);
+    /* hold short markings: two dashed lines on the runway side, two solid lines on the side where an airplane holds */
+    s += L(226, 112, 270, 112, 's-amber', 2.4, ' stroke-dasharray="5 4"') + L(226, 117, 270, 117, 's-amber', 2.4, ' stroke-dasharray="5 4"');
+    s += L(226, 123, 270, 123, 's-amber', 2.4) + L(226, 128, 270, 128, 's-amber', 2.4);
+    s += T(298, 40, 'Runway', 'z14 w8 k-muted') + T(278, 122, 'Hold short', 'z14 k-amber');
+    return s;
+  };
+
+  if (mode === 'ask' || mode === 'solved') {
+    const ok = mode === 'solved';
+    b += field();
+    b += sprite('c172s-top', ok ? 248 : 120, ok ? 156 : 48, 46, ok ? 180 : 90);
+    if (!ok) {
+      b += arrow(150, 48, 210, 48, 'cyan', 2.4);
+      b += T(180, 200, 'Landed and slowing on the runway.', 'am z14');
+      b += T(180, 222, 'Where do you run the checklist?', 'am z15 w8');
+      return { vb: [360, 232], body: b, alt: 'An airplane slowing on the runway after landing, with a taxiway turnoff and its hold short markings ahead. Where do you run the after-landing checklist?' };
+    }
+    b += Ci(248, 156, 30, 'k-none s-green', ' stroke-width="2"');
+    b += T(180, 206, 'Stopped, clear of the runway', 'am z15 w8 k-green');
+    b += T(180, 226, 'Now the checklist, one item at a time', 'am z14');
+    return { vb: [360, 236], body: b, alt: 'The airplane has turned off the runway and stopped beyond the hold short markings. Only now do you run the after-landing checklist.' };
+  }
+
+  if (mode === 'exit') {
+    b += field();
+    b += sprite('c172s-top', 248, 156, 46, 180);
+    b += P('M150 48 C200 48 248 52 248 96', 'k-none s-cyan', ' stroke-width="2.4" stroke-dasharray="6 5"');
+    b += T(100, 98, 'Taxi speed first', 'am z14 w8 k-cyan');
+    b += T(100, 116, 'then turn off', 'am z14');
+    b += T(180, 206, 'Every part past the hold short line', 'am z14 w8 k-green');
+    b += T(180, 226, 'Then stop and hold for ATC', 'am z14');
+    return { vb: [360, 236], body: b, alt: 'Slow to taxi speed on the runway, then turn off at the first available taxiway. You are clear when every part of the airplane is past the hold short markings. Then stop and hold unless ATC says otherwise.' };
+  }
+
+  if (mode === 'check') {
+    b += T(180, 20, 'Stopped and clear: then the checklist', 'am z15 w8 k-green');
+    const rows = [['Power', '1,000 rpm, mixture leaned'], ['Fuel', 'Tanks, fuel pumps off'], ['Flaps', 'Up, handle identified'],
+      ['Cowl flaps', 'For the temperature'], ['Trim', 'Neutral or takeoff'], ['Lights', 'Off if not needed'], ['Avionics', 'Set for the taxi']];
+    rows.forEach(([k, v], i) => {
+      const y = 32 + i * 32;
+      b += card(8, y, 344, 28);
+      b += R(8, y, 8, 28, i === 2 ? 'k-amber' : 'k-acc', 3);
+      b += T(26, y + 19, k, 'z14 w8') + T(130, y + 19, v, 'z14 k-muted');
+    });
+    return { vb: [360, 260], body: b, alt: 'Stopped and clear of the runway, then the after-landing checklist. Common items: power to about 1,000 rpm with the mixture leaned, fuel tanks and fuel pumps off, flaps up with the handle identified first, cowl flaps for the temperature, trim to neutral or takeoff, lights off if not needed, and avionics set for the taxi.' };
+  }
+
+  if (mode === 'park') {
+    b += card(8, 8, 196, 210, 'k-none s-line');
+    b += sprite('c172s-top', 106, 128, 70, 0);
+    b += arrow(106, 26, 106, 66, 'cyan', 2.6, 11) + T(118, 36, 'Wind', 'z14 w8 k-cyan');
+    /* tie-down points at the wings and the tail */
+    [[72, 128], [140, 128], [106, 166]].forEach(([x, y]) => { b += Ci(x, y, 4, 'k-acc'); });
+    b += T(106, 208, 'Nose into the wind', 'am z14 w8');
+    ['Out of prop blast', 'Rolled straight', 'Chocks in', 'Controls locked', 'Tied down'].forEach((t, i) => {
+      b += Ci(222, 32 + i * 36, 5, 'k-green') + T(236, 37 + i * 36, t, 'z14');
+    });
+    return { vb: [360, 226], body: b, alt: 'The parking spot seen from above. The airplane points its nose into the wind, away from other airplanes’ propeller blast, and has rolled straight ahead to center the nose gear. The chocks are in, the controls are locked and the airplane is tied down at its wings and tail.' };
+  }
+
+  if (mode === 'ramp') {
+    const g = 150;
+    b += L(6, g, 354, g, 's-line', 2);
+    b += sprite('c172s-side', 230, g - 36, 200, 0);
+    /* the propeller arc at the nose, a zone to keep clear of */
+    b += R(310, 74, 42, 76, 'k-amberlo s-amber', 8, ' stroke-width="1.4" stroke-dasharray="5 4"');
+    b += T(306, 62, 'Keep clear', 'am z14 w8 k-amber');
+    /* the walking path, away from the nose */
+    b += arrow(170, g + 22, 24, g + 22, 'green', 2.4);
+    b += T(24, g + 46, 'Escorted, on the path you show', 'z14 w8 k-green');
+    b += T(16, 30, 'Engine off first', 'z14 w8') + T(16, 48, 'then passengers out', 'z14');
+    return { vb: [360, g + 58], body: b, alt: 'Passengers leave the airplane after the engine is shut down. They walk away from the nose and the propeller, on the path the pilot shows them, with an escort when the pilot cannot watch them.' };
+  }
+
+  if (mode === 'walk') {
+    const rows = [['Cowling', 'Oil or fuel streaks, oil breather'], ['Under the wings', 'Fuel stains near the tanks'],
+      ['Landing gear', 'Tires and brakes, hydraulic leaks'], ['Cowling inlets', 'Nothing blocking them'],
+      ['Oil and fuel', 'Oil to its level, fuel for the next use'], ['Write it up', 'Every fault in the record']];
+    rows.forEach(([k, v], i) => {
+      const y = 6 + i * 40;
+      b += card(8, y, 344, 35);
+      b += R(8, y, 8, 35, i === 5 ? 'k-amber' : 'k-acc', 3);
+      b += T(26, y + 15, k, 'z14 w8') + T(26, y + 31, v, 'z14 k-muted');
+    });
+    return { vb: [360, 248], body: b, alt: 'The post-flight walk around. Check the cowling for oil or fuel streaks and the oil breather for discharge. Look under the wings for fuel stains. Check the landing gear, tires and brakes for damage and leaks. Check the cowling inlets are clear. Bring the oil to its level and add fuel for the next use. Write every fault in the record.' };
+  }
+
+  /* trap: one card per row, [left, right] */
+  const rows = (f.rows || []).slice(0, 2);
+  const cols = ['amber', 'green'];
+  rows.forEach(([h, t], i) => {
+    const x = 8 + i * 178;
+    b += card(x, 8, 166, 180, `k-none s-${cols[i]}`);
+    wrapT(h, 146, 15, true).forEach((ln, j) => { b += T(x + 83, 32 + j * 19, ln, `am z15 w8 k-${cols[i]}`); });
+    wrapT(t, 146, 14, false).forEach((ln, j) => { b += T(x + 83, 100 + j * 19, ln, 'am z14'); });
+  });
+  b += T(180, 212, 'Stop first, then touch a handle', 'am z14 w8');
+  return { vb: [360, 224], body: b, alt: 'Two cards. ' + rows.map(r => `${r[0]}: ${r[1]}.`).join(' ') + ' Stop first, then touch a handle.' };
+};
+}
+/* ---- content/school/_fig/ls_air.js ---- */
+{
+/* FIG.ls_air: light signals, lost communications and declaring an emergency (lesson
+   light-signals-lost-comms-and-emergencies). Every light keeps its real colour in both themes (inline fills).
+   Modes: 'ask' (radio out in the pattern, the tower aims a flashing green at the airplane; what does it mean?), 'solved'
+   (the same, answered: return for landing, a steady green follows), 'lights' (the six light gun signals on a night panel,
+   each with its meaning on the ground and in flight), 'nordo' (receiver out, transmitter out, both out: what you do for
+   each), 'squawk' (the transponder set to 7600, continue VFR and land as soon as practicable), 'ladder' (urgency below
+   distress: PAN-PAN at the first doubt, MAYDAY for fire, failure or damage), 'deviate' (an emergency deviation: tell ATC
+   as soon as possible, then a report within 48 hours if ATC asks). Optional text overrides: f.tx (the transmitter-out
+   row's first line, 'nordo'), f.vfr ([heading, line 1, line 2], 'squawk'), f.rep ([heading, line], row 3 of 'deviate'). */
+FIG.ls_air = f => {
+  f = f || {};
+  const mode = f.mode || 'ask';
+  let b = '';
+  const NIGHT = 'fill:#0B1220';
+  const WH = '#F8FAFC', RD = '#EF4444', GN = '#22C55E', INK = '#E2E8F0', DIM = '#94A3B8';
+  const tx = (x, y, t, cls, col, fs) => T(x, y, t, cls, ` style="${col ? `fill:${col}` : ''}${fs ? `${col ? ';' : ''}font-size:${fs}px` : ''}"`);
+  const lt = (x, y, col, r) => { r = r || 4; return Ci(x, y, r * 2, 'k-none', ` style="fill:${col}" opacity=".22"`) + Ci(x, y, r, 'k-none', ` style="fill:${col}"`); };
+  const flash = (x, y, col, r) => {
+    r = r || 4;
+    let s = lt(x, y, col, r);
+    [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([dx, dy]) => { s += L(x + dx * (r + 3), y + dy * (r + 3), x + dx * (r + 7), y + dy * (r + 7), 'k-none', 1.4, ` style="stroke:${col}"`); });
+    return s;
+  };
+  const tower = (x, y) => R(x - 7, y, 14, 200 - y, 'k-slate', 2) + R(x - 20, y - 24, 40, 24, 'k-card s-line', 4, ' stroke-width="1.4"')
+    + L(x - 14, y - 12, x + 14, y - 12, 's-line', 1.2);
+
+  if (mode === 'ask' || mode === 'solved') {
+    b += R(0, 200, 360, 26, 'k-land') + L(0, 200, 360, 200, 's-ink', 1.6);
+    b += R(150, 206, 190, 10, 'k-slate', 2);
+    b += tower(48, 116);
+    b += P('M64 98 L256 112 L256 134 L64 108 Z', 'k-none', ` style="fill:${GN}" opacity=".18"`);
+    b += flash(68, 103, GN, 4.4);
+    b += sprite('c172s-side', 286, 122, 64, 0);
+    b += T(16, 28, 'Radio out, in the pattern', 'z15 w8');
+    b += T(16, 48, 'The tower aims a flashing green at you', 'z14');
+    if (mode === 'ask') {
+      b += T(286, 86, '?', 'am z30 w8 k-amber');
+      b += T(180, 248, 'What does it mean?', 'am z15 w8');
+      return { vb: [360, 258], body: b, alt: 'Your radio is out and you are flying the traffic pattern at a towered airport. The tower aims a flashing green light at your airplane. What does it mean?' };
+    }
+    b += T(180, 246, 'Return for landing', 'am z15 w8 k-green');
+    b += T(180, 266, 'A steady green then clears you to land', 'am z14');
+    return { vb: [360, 276], body: b, alt: 'The same airplane, answered. In flight, a flashing green from the tower means return for landing. A steady green follows at the proper time, and that is the signal that clears you to land.' };
+  }
+  if (mode === 'lights') {
+    b += R(0, 0, 360, 292, 'k-none', 10, ` style="${NIGHT}"`);
+    b += tx(160, 26, 'On the ground', 'am z14 w8', DIM) + tx(296, 26, 'In flight', 'am z14 w8', DIM);
+    const rows = [
+      [['s', GN], 'Steady', 'green', 'Cleared for takeoff', 'Cleared to land'],
+      [['f', GN], 'Flashing', 'green', 'Cleared to taxi', 'Return for landing'],
+      [['s', RD], 'Steady', 'red', 'Stop', 'Give way, circle'],
+      [['f', RD], 'Flashing', 'red', 'Clear the runway', 'Unsafe, do not land'],
+      [['f', WH], 'Flashing', 'white', 'Back to start point', 'Not used'],
+      [['a', ''], 'Red and', 'green', 'Extreme caution', 'Extreme caution']
+    ];
+    rows.forEach(([g, n1, n2, gr, air], i) => {
+      const y = 40 + i * 42, cy = y + 19;
+      if (i) b += L(12, y, 348, y, 'k-none', 1, ` style="stroke:#334155"`);
+      if (g[0] === 's') b += lt(24, cy, g[1], 5);
+      else if (g[0] === 'f') b += flash(24, cy, g[1], 4.4);
+      else b += lt(18, cy, RD, 4) + lt(32, cy, GN, 4);
+      b += tx(46, cy - 3, n1, 'z14 w8', INK) + tx(46, cy + 13, n2, 'z14 w8', INK);
+      b += tx(160, cy + 5, gr, 'am w7', INK, 12.5) + tx(296, cy + 5, air, 'am w7', INK, 12.5);
+    });
+    return { vb: [360, 292], body: b, alt: 'The six light gun signals on a night panel, each with its meaning on the ground and in flight. Steady green: cleared for takeoff, or cleared to land. Flashing green: cleared to taxi, or return for landing. Steady red: stop, or give way to other aircraft and continue circling. Flashing red: taxi clear of the runway in use, or airport unsafe, do not land. Flashing white: return to starting point on the airport, and not used in flight. Alternating red and green: exercise extreme caution, on the ground and in flight.' };
+  }
+  if (mode === 'nordo') {
+    const rows = [
+      ['Receiver out', 'amber', 'Stay outside or above Class D', 'Tell the tower, then watch for lights'],
+      ['Transmitter out', 'sblue', f.tx || 'Same steps, and listen to the tower', 'Rock the wings, or blink at night'],
+      ['Both out', 'red', 'Stay outside Class D, learn the flow', 'Enter the pattern, watch for lights']
+    ];
+    rows.forEach(([h, col, l1, l2], i) => {
+      const y = 8 + i * 74;
+      b += R(8, y, 344, 66, 'k-card s-line', 10, ' stroke-width="1.2"');
+      b += R(8, y, 6, 66, `k-${col}`, 3);
+      b += T(26, y + 20, h, `z15 w8 k-${col}`);
+      b += tx(26, y + 39, l1, '', '', 13.5) + tx(26, y + 57, l2, '', '', 13.5);
+    });
+    b += T(180, 248, 'Fix the radio before you fly again', 'am z14 w7');
+    return { vb: [360, 258], body: b, alt: 'Three rows. Receiver out: stay outside or above Class D airspace, tell the tower your type, position, altitude and intention to land, then watch for light signals. Transmitter out: follow the same steps and listen on the tower frequency, and acknowledge by rocking the wings by day or blinking the landing light at night. Both out: stay outside Class D until you know the traffic flow, then enter the pattern and watch for light signals. Have the radio repaired before you fly again.' };
+  }
+  if (mode === 'squawk') {
+    b += R(60, 8, 240, 72, 'k-card s-line', 10, ' stroke-width="1.4"');
+    b += R(78, 22, 204, 44, 'k-none', 6, ` style="${NIGHT}"`);
+    b += tx(180, 55, '7600', 'am z30 w8 mono', '#F59E0B');
+    b += T(180, 104, 'Two-way radio lost', 'am z15 w8');
+    b += T(180, 124, 'You may be outside radar coverage', 'am z14 k-muted');
+    b += R(8, 142, 344, 82, 'k-card s-green', 10, ' stroke-width="1.6"');
+    const vfr = f.vfr || ['In VFR conditions', 'Continue under VFR and land', 'as soon as practicable, not possible'];
+    b += T(24, 166, vfr[0], 'z15 w8 k-green');
+    b += T(24, 188, vfr[1], 'z14');
+    b += T(24, 208, vfr[2], 'z14');
+    return { vb: [360, 232], body: b, alt: 'A transponder set to code 7600, the code for a loss of two-way radio. You may be outside radar coverage. In VFR conditions, continue under VFR and land as soon as practicable, which does not mean as soon as possible.' };
+  }
+  if (mode === 'ladder') {
+    const step = (y, col, h, call, l1) => R(70, y, 282, 74, 'k-card s-line', 10, ' stroke-width="1.2"') + R(70, y, 6, 74, `k-${col}`, 3)
+      + T(88, y + 22, h, `z15 w8 k-${col}`) + T(340, y + 22, call, `ae z15 w8 mono k-${col}`) + tx(88, y + 44, l1[0], '', '', 13.5) + tx(88, y + 62, l1[1], '', '', 13.5);
+    b += step(8, 'red', 'Distress', 'MAYDAY', ['Fire, mechanical failure,', 'structural damage']);
+    b += step(94, 'amber', 'Urgency', 'PAN-PAN', ['Doubt about position, fuel,', 'weather or safety']);
+    b += arrow(36, 168, 36, 30, 'muted', 2.2, 10);
+    b += T(26, 184, 'Ask', 'z14 w8 k-green') + T(26, 200, 'here', 'z14 w8 k-green');
+    b += L(46, 192, 66, 150, 's-green', 2);
+    b += T(206, 196, 'Each said three times', 'am z14 k-muted');
+    b += T(180, 228, 'Frequency in use, or 121.5 MHz', 'am z15 w8');
+    return { vb: [360, 240], body: b, alt: 'Two levels of emergency. Urgency, below: doubt about position, fuel, weather or safety, and the call starts with PAN-PAN. Distress, above: fire, mechanical failure or structural damage, and the call starts with MAYDAY. Each is said three times. Ask for help at the urgency level, before it climbs to distress. Call on the frequency in use, or on 121.5 MHz.' };
+  }
+  /* mode 'deviate' */
+  const parts = [['1', 'An emergency', 'You deviate from the clearance', 'red'], ['2', 'As soon as possible', 'Tell ATC about the deviation', 'sblue'], ['3', ...(f.rep || ['Within 48 hours', 'A report, if ATC asks for one']), 'amber']];
+  parts.forEach(([n, k, v, col], i) => {
+    const y = 8 + i * 64;
+    b += R(8, y, 344, 56, 'k-card s-line', 8, ' stroke-width="1.2"');
+    b += Ci(32, y + 28, 13, `k-${col}`) + T(32, y + 33, n, 'am z14 w8 k-on');
+    b += T(56, y + 23, k, `z15 w8 k-${col}`) + T(56, y + 43, v, 'z14');
+  });
+  b += T(180, 220, 'The report goes to the facility manager', 'am z14 w7');
+  return { vb: [360, 232], body: b, alt: 'Three numbered rows. One: an emergency makes you deviate from your ATC clearance. Two: tell ATC about the deviation as soon as possible. Three: if ATC gave you priority and asks for it, send a detailed report within 48 hours to the manager of that ATC facility.' };
 };
 }
 /* ---- content/school/_fig/lt_air.js ---- */
@@ -4799,6 +5478,174 @@ FIG.ms_air = f => {
   return { vb: [360, 244], body: b, alt: 'Two airplanes leaving a runway onto taxiways. Each taxiway has a holding position marking, seen from the runway as two dashed lines, then two solid lines. The left airplane still sits across the marking, so it is not clear yet. The right airplane is fully past the solid lines, so it is clear of the runway.' };
 };
 }
+/* ---- content/school/_fig/mv_air.js ---- */
+{
+/* FIG.mv_air: moisture, stability and clouds (lesson moisture-stability-and-clouds). Colours: amber the air
+   temperature and warmer or rising air, light blue the dew point, water vapor and cooler air, green the worked answer,
+   the rest ink. Modes: 'ask' (85 °F and a dew point of 71 °F at the surface, how high is the cumulus base?), 'solved'
+   (temperature and dew point against height, closing about 4.4 °F per 1,000 feet and meeting near 3,180 feet AGL),
+   'humidity' (the same 17 g of water vapor in air at 10, 20 and 30 °C: 100 percent with 8 g condensing, 100 percent,
+   and 56 percent), 'saturate' (the four ways air reaches saturation), 'stability' (a lifted parcel colder than the air
+   around it sinks back under stratus, a warmer one keeps rising into towering cumulus), 'base' (the cloud base worked
+   out step by step), 'clouds' (the low, middle and high families with their 6,500 and 20,000 foot limits, and a
+   cumulonimbus). The trap passes the lesson's trap object, which has rows: with no mode it draws 'trap' (two cards,
+   stable air smooth but murky, unstable air clear but bumpy). Not to scale. */
+FIG.mv_air = f => {
+  f = f || {};
+  const mode = f.mode || (f.rows ? 'trap' : 'ask');
+  let b = '';
+
+  if (mode === 'ask') {
+    b += R(0, 210, 360, 26, 'k-land') + L(0, 210, 360, 210, 's-ink', 1.6);
+    b += R(10, 20, 128, 52, 'k-amberlo s-amber', 10, ' stroke-width="1.6"');
+    b += T(74, 40, 'Temperature', 'am z14 w7') + T(74, 62, '85 °F', 'am z15 w8 mono k-amber');
+    b += R(10, 82, 128, 52, 'k-sblo s-sblue', 10, ' stroke-width="1.6"');
+    b += T(74, 102, 'Dew point', 'am z14 w7') + T(74, 124, '71 °F', 'am z15 w8 mono k-sblue');
+    b += T(74, 160, 'At the surface', 'am z14 k-muted');
+    b += cloudAt(246, 70, 1.6);
+    b += L(160, 86, 330, 86, 's-amber', 1.6, ' stroke-dasharray="5 4"');
+    b += arrow(246, 204, 246, 100, 'amber', 2.4, 10);
+    b += T(238, 160, 'Air rises', 'ae z14 w7 halo');
+    b += dim(344, 90, 344, 206, 'muted', 1.6);
+    b += T(334, 154, 'Base ?', 'ae z15 w8 k-amber halo');
+    return { vb: [360, 236], body: b, alt: 'On a summer afternoon the surface temperature is 85 degrees Fahrenheit and the dew point is 71. Air rises from the ground into a cumulus cloud. A question mark asks how high above the ground its base is.' };
+  }
+
+  if (mode === 'solved') {
+    b += L(40, 220, 340, 220, 's-ink', 2) + L(40, 220, 40, 20, 's-ink', 2);
+    b += T(48, 34, 'Height', 'z14 w7 k-muted');
+    b += cloudAt(202, 64, 1.2);
+    b += L(40, 80, 340, 80, 's-green', 1.6, ' stroke-dasharray="5 4"');
+    b += T(48, 72, 'Cloud base', 'z14 w7 k-green') + T(48, 100, 'about 3,180 ft', 'z14 w8 k-green');
+    b += L(300, 220, 202, 80, 's-amber', 2.6, ' stroke-linecap="round"');
+    b += L(220, 220, 202, 80, 's-sblue', 2.6, ' stroke-linecap="round"');
+    b += Ci(202, 80, 5, 'k-green');
+    b += T(352, 126, 'Temperature', 'ae z14 w7 k-amber') + T(352, 144, 'drops 5.4 °F', 'ae z14 k-amber') + T(352, 162, 'per 1,000 ft', 'ae z14 k-muted');
+    b += T(196, 176, 'Dew point', 'ae z14 w7 k-sblue') + T(196, 194, 'drops 1 °F', 'ae z14 k-sblue');
+    b += T(48, 136, '14 ÷ 4.4 = 3.18', 'z14 w8 mono');
+    b += T(300, 238, '85 °F', 'am z14 w8 k-amber') + T(220, 238, '71 °F', 'am z14 w8 k-sblue');
+    return { vb: [360, 244], body: b, alt: 'Temperature and dew point against height. From the surface, the temperature line at 85 degrees Fahrenheit drops 5.4 degrees per 1,000 feet and the dew point line at 71 drops 1 degree. The 14 degree spread closes 4.4 degrees per 1,000 feet, and 14 divided by 4.4 is 3.18. The lines meet at the cloud base, about 3,180 feet above the ground.' };
+  }
+
+  if (mode === 'humidity') {
+    b += T(180, 20, 'The same 17 g of water vapor', 'am z14 w7');
+    const bar = (x, cap, fill, pct, label) => {
+      let s = R(x, 196 - cap * 5, 70, cap * 5, 'k-card s-sblue', 0, ' stroke-width="1.6"');
+      s += R(x, 196 - fill * 5, 70, fill * 5, 'k-sblo');
+      s += T(x + 35, 196 - cap * 5 - 6, cap + ' g', 'am z14 w7 k-muted');
+      s += T(x + 35, 186, pct, 'am z15 w8 mono');
+      s += T(x + 35, 216, label, 'am z14 w8');
+      return s;
+    };
+    b += bar(40, 9, 9, '100%', '10 °C') + bar(145, 17, 17, '100%', '20 °C') + bar(250, 30, 17, '56%', '30 °C');
+    [52, 68, 84, 100].forEach((x, i) => { b += Ci(x, 138 - (i % 2) * 8, 4, 'k-sblue'); });
+    b += T(75, 116, '8 g condenses', 'am z14 w7 k-sblue');
+    b += T(180, 238, 'Warmer air can hold more water vapor', 'am z14 k-muted');
+    return { vb: [360, 244], body: b, alt: 'Three boxes show how much water vapor a cubic meter of air can hold: 9 grams at 10 degrees Celsius, 17 at 20 and 30 at 30. The same 17 grams of water vapor fills the 20 degree air, 100 percent. In 30 degree air it is 56 percent. In 10 degree air only 9 grams fit, so 8 grams condense and the air stays at 100 percent.' };
+  }
+
+  if (mode === 'saturate') {
+    const card = (x, y, title) => R(x, y, 172, 104, 'k-card s-line', 10, ' stroke-width="1.2"') + T(x + 86, y + 22, title, 'am z14 w7');
+    let x = 6, y = 8;
+    b += card(x, y, 'Warm over cold');
+    b += T(x + 86, y + 46, 'warm air', 'am z14 k-amber');
+    b += arrow(x + 20, y + 62, x + 152, y + 62, 'amber', 2.4, 10);
+    b += R(x + 10, y + 80, 152, 14, 'k-sblo', 4) + T(x + 86, y + 92, 'cold surface', 'am z14 k-sblue');
+    x = 182;
+    b += card(x, y, 'Cold and warm mix');
+    b += arrow(x + 16, y + 56, x + 72, y + 56, 'sblue', 2.4, 10) + arrow(x + 156, y + 56, x + 100, y + 56, 'amber', 2.4, 10);
+    b += cloudAt(x + 86, y + 88, .7);
+    x = 6; y = 120;
+    b += card(x, y, 'Night cooling');
+    b += Ci(x + 142, y + 48, 10, 'k-card s-line', ' stroke-width="1.4"');
+    b += arrow(x + 40, y + 38, x + 40, y + 68, 'sblue', 2, 8) + arrow(x + 82, y + 38, x + 82, y + 68, 'sblue', 2, 8);
+    b += R(x + 10, y + 72, 152, 12, 'k-cloud', 4) + R(x + 10, y + 84, 152, 10, 'k-land');
+    x = 182;
+    b += card(x, y, 'Air lifted');
+    b += P(`M${x + 10} ${y + 94} L${x + 110} ${y + 52} L${x + 162} ${y + 52} V${y + 94} Z`, 'k-land s-line', ' stroke-width="1.2"');
+    b += arrow(x + 24, y + 80, x + 94, y + 50, 'amber', 2.4, 10);
+    b += cloudAt(x + 130, y + 42, .7);
+    return { vb: [360, 232], body: b, alt: 'Four ways air reaches saturation. Warm air moves over a cold surface. Cold air and warm air mix, and a cloud forms. Air cools at night against the cooler ground, and fog forms. Air is lifted up a slope, and a cloud forms at the top.' };
+  }
+
+  if (mode === 'stability') {
+    b += L(180, 10, 180, 230, 's-line', 1, ' stroke-dasharray="4 4"');
+    b += T(88, 24, 'Stable air', 'am z15 w8 k-sblue');
+    b += R(16, 44, 144, 24, 'k-cloud s-line', 12, ' stroke-width="1.2"') + T(88, 61, 'Stratus', 'am z14 w7');
+    b += arrow(66, 154, 66, 100, 'muted', 2, 9, '4 4') + arrow(110, 100, 110, 154, 'sblue', 2.4, 10);
+    b += Ci(88, 174, 14, 'k-sblo s-sblue', ' stroke-width="1.6"');
+    b += T(88, 208, 'Colder than the air', 'am z14') + T(88, 226, 'around, sinks back', 'am z14 k-muted');
+    b += T(272, 24, 'Unstable air', 'am z15 w8 k-amber');
+    b += cloudAt(272, 124, 1.6) + cloudAt(272, 96, 1.3) + cloudAt(272, 66, 1);
+    b += Ci(272, 180, 14, 'k-amberlo s-amber', ' stroke-width="1.6"');
+    b += arrow(272, 164, 272, 144, 'amber', 2.4, 10);
+    b += T(272, 208, 'Warmer than the air', 'am z14') + T(272, 226, 'around, keeps rising', 'am z14 k-muted');
+    return { vb: [360, 236], body: b, alt: 'Two lifted parcels of air. In stable air the parcel is colder than the air around it, so it sinks back, and the clouds are flat stratus. In unstable air the parcel is warmer than the air around it, so it keeps rising, and the clouds build into towering cumulus.' };
+  }
+
+  if (mode === 'base') {
+    b += R(8, 8, 344, 204, 'k-card s-line', 10, ' stroke-width="1.2"');
+    const row = (y, label, val, cls) => T(24, y, label, 'z14 w7') + T(336, y, val, 'ae z15 w8 mono' + (cls ? ' ' + cls : ''));
+    b += row(42, 'Spread at the surface', '14 °F');
+    b += row(78, 'Closes per 1,000 ft', '4.4 °F', 'k-sblue');
+    b += row(114, 'Divide the spread', '14 ÷ 4.4');
+    b += row(150, 'Base above the ground', '3,180 ft', 'k-green');
+    b += L(24, 166, 336, 166, 's-line', 1);
+    b += T(24, 194, 'Add field elevation for MSL', 'z14 k-muted');
+    return { vb: [360, 220], body: b, alt: 'The cloud base worked out step by step. The spread at the surface is 14 degrees Fahrenheit. It closes about 4.4 degrees for each 1,000 feet. 14 divided by 4.4 gives a base about 3,180 feet above the ground. Add the field elevation for the height above sea level.' };
+  }
+
+  if (mode === 'clouds') {
+    b += R(0, 226, 360, 24, 'k-land') + L(0, 226, 360, 226, 's-ink', 1.6);
+    b += L(0, 160, 236, 160, 's-muted', 1.2, ' stroke-dasharray="5 4"') + L(0, 70, 236, 70, 's-muted', 1.2, ' stroke-dasharray="5 4"');
+    b += T(226, 154, '6,500 ft AGL', 'ae z14 w7 k-muted') + T(226, 64, '20,000 ft AGL', 'ae z14 w7 k-muted');
+    b += T(12, 40, 'High', 'z14 w8') + T(12, 58, 'ice crystals', 'z14 k-muted');
+    b += P('M110 36 q30 -14 60 -4 M140 46 q30 -12 64 -2', 'k-none s-line', ' fill="none" stroke-width="2" stroke-linecap="round"');
+    b += T(12, 106, 'Middle', 'z14 w8');
+    b += cloudAt(140, 116, .6) + cloudAt(196, 108, .5);
+    b += T(12, 186, 'Low', 'z14 w8') + T(12, 204, 'fog counts too', 'z14 k-muted');
+    b += R(130, 188, 100, 18, 'k-cloud s-line', 9, ' stroke-width="1.2"');
+    b += P('M262 226 C258 180 270 140 280 110 C270 90 262 70 268 52 L240 40 H352 L330 52 C338 80 332 110 340 140 C350 170 352 200 348 226 Z', 'k-cloud s-line', ' stroke-width="1.4"');
+    b += T(304, 244, 'Cumulonimbus', 'am z14 w8 halo');
+    return { vb: [360, 250], body: b, alt: 'The cloud families by height above the ground, not to scale. Low clouds and fog reach up to about 6,500 feet. Middle clouds sit from about 6,500 to 20,000 feet. High clouds of ice crystals sit above 20,000 feet. A cumulonimbus builds from low down up through all three levels.' };
+  }
+
+  /* 'trap': stable air, smooth but murky, against unstable air, clear but bumpy. */
+  b += R(8, 8, 168, 204, 'k-card s-line', 10, ' stroke-width="1.2"');
+  b += R(184, 8, 168, 204, 'k-card s-line', 10, ' stroke-width="1.2"');
+  b += T(92, 34, 'Stable air', 'am z15 w8 k-sblue');
+  b += R(24, 50, 136, 20, 'k-cloud s-line', 10, ' stroke-width="1.2"');
+  b += T(92, 104, 'Smooth ride', 'am z14 w7 k-green') + T(92, 128, 'Poor visibility', 'am z14 w7 k-amber');
+  b += R(16, 164, 152, 36, 'k-mutedlo', 6) + T(92, 187, 'Stratus, fog, haze', 'am z14 k-muted');
+  b += T(268, 34, 'Unstable air', 'am z15 w8 k-amber');
+  b += cloudAt(268, 66, 1);
+  b += T(268, 104, 'Good visibility', 'am z14 w7 k-green') + T(268, 128, 'Turbulent ride', 'am z14 w7 k-amber');
+  b += T(268, 187, 'Cumulus, showers', 'am z14 k-muted');
+  return { vb: [360, 220], body: b, alt: 'Two cards. Stable air: a smooth ride but poor visibility, with stratus, fog and haze. Unstable air: good visibility but a turbulent ride, with cumulus and showers.' };
+};
+}
+/* ---- content/school/_fig/mv_hum.js ---- */
+{
+/* FIG.mv_hum: FIG.mv_air's 'humidity' mode with the condensing drops and "8 g condenses" lifted clear of the 10 °C
+   box's "9 g" (the review of moisture-stability-and-clouds, F2). The same 17 g of water vapor in air at 10, 20 and
+   30 °C: 100 percent with 8 g condensing, 100 percent, and 56 percent. Light blue the water vapor, the rest ink. */
+FIG.mv_hum = () => {
+  let b = T(180, 20, 'The same 17 g of water vapor', 'am z14 w7');
+  const bar = (x, cap, fill, pct, label) => {
+    let s = R(x, 196 - cap * 5, 70, cap * 5, 'k-card s-sblue', 0, ' stroke-width="1.6"');
+    s += R(x, 196 - fill * 5, 70, fill * 5, 'k-sblo');
+    s += T(x + 35, 196 - cap * 5 - 6, cap + ' g', 'am z14 w7 k-muted');
+    s += T(x + 35, 186, pct, 'am z15 w8 mono');
+    s += T(x + 35, 216, label, 'am z14 w8');
+    return s;
+  };
+  b += bar(40, 9, 9, '100%', '10 °C') + bar(145, 17, 17, '100%', '20 °C') + bar(250, 30, 17, '56%', '30 °C');
+  [52, 68, 84, 100].forEach((x, i) => { b += Ci(x, 120 - (i % 2) * 8, 4, 'k-sblue'); });
+  b += T(75, 96, '8 g condenses', 'am z14 w7 k-sblue');
+  b += T(180, 238, 'Warmer air can hold more water vapor', 'am z14 k-muted');
+  return { vb: [360, 244], body: b, alt: 'Three boxes show how much water vapor a cubic meter of air can hold: 9 grams at 10 degrees Celsius, 17 at 20 and 30 at 30. The same 17 grams of water vapor fills the 20 degree air, 100 percent. In 30 degree air it is 56 percent. In 10 degree air only 9 grams fit, so 8 grams condense and the air stays at 100 percent.' };
+};
+}
 /* ---- content/school/_fig/ng_air.js ---- */
 {
 /* FIG.ng_air: night operations (lesson night-operations). Modes:
@@ -4846,7 +5693,8 @@ FIG.ng_air = f => {
     b += lamp(300, ey, 'white', 5);
     b += T(214, ey + 5, 'night blind spot', 'am z14 w8 k-amber');
     b += L(ex + 18, ey, 300, ey - 70, 's-green', 2, ' stroke-dasharray="6 4"');
-    b += T(300, ey - 78, 'look here', 'am z14 w8 k-green');
+    /* v 2: 'look here' sits under the end of the dashed line, clear of the title (the 12-17 review's F2) */
+    b += f.v === 2 ? T(344, ey - 46, 'look here', 'ae z14 w8 k-green') : T(300, ey - 78, 'look here', 'am z14 w8 k-green');
     b += T(180, 34, 'Stare at a dim light and it fades', 'am z14 w7');
     b += T(180, 176, 'Look 5 to 10 degrees off center', 'am z15 w8 k-green');
     return { vb: [360, 212], body: b, alt: 'An eye looking straight at a dim light. The centre of its view, shaded amber, is the night blind spot, where the light fades. A green dashed line looks slightly above the light instead: look 5 to 10 degrees off center to see it.' };
@@ -4889,6 +5737,27 @@ FIG.ng_air = f => {
     b += T(206, 182, 'white tail', 'z14 w7');
     b += T(180, 32, 'Like the lights on a boat', 'am z14 k-muted');
     return { vb: [360, 212], body: b, alt: 'An airplane seen from above, nose up. A red position light sits on the left wingtip, a green light on the right wingtip and a white light on the tail.' };
+  }
+
+  if (mode === 'approach' && f.v === 2) {
+    /* v 2: the three paths carry no words over them; a key below names each (the 12-17 review's F6: the labels
+       crossed the lines) */
+    const rx = 296, ry = 112;
+    b += R(rx - 4, ry, 60, 8, 'k-ground s-line', 2, ' stroke-width="1"');
+    b += L(6, ry + 8, 354, ry + 8, 's-line', 1.2);
+    b += L(24, 36, rx, ry, 's-green', 2.6);
+    b += L(24, 12, rx, ry, 's-amber', 2, ' stroke-dasharray="7 5"');
+    b += P(`M24 74 Q180 102 ${rx - 30} ${ry + 4}`, 'k-none s-amber', ' stroke-width="2" stroke-dasharray="3 4"');
+    const key = [['s-amber', ' stroke-dasharray="7 5"', 2, 'Bright lights: you fly high', 'k-amber'],
+      ['s-green', '', 2.6, 'normal glide path', 'k-green'],
+      ['s-amber', ' stroke-dasharray="3 4"', 2, 'Black hole: you can land short', 'k-amber']];
+    key.forEach(([s, dash, w, t, k], i) => {
+      const y = 150 + i * 22;
+      b += L(24, y - 5, 58, y - 5, s, w, dash);
+      b += T(68, y, t, `z14 w7 ${k}`);
+    });
+    b += T(180, 228, 'Trust the glide path lights and the altimeter', 'am z14 w7');
+    return { vb: [360, 240], body: b, alt: 'Three approaches to a runway at night, seen from the side. The green line is the normal glide path. A dashed amber line above it is the high approach that bright runway lights cause. A dotted amber curve below it is the black-hole approach that lands short. Trust the glide path lights and the altimeter.' };
   }
 
   if (mode === 'approach') {
@@ -6209,6 +7078,22 @@ FIG.rk_risk = f => {
   return { vb: [360, 220], body: b, alt: 'Two cards. ' + rows.map(r => `${r[0]}: ${r[1]}.`).join(' ') + ' Fly to the stricter of the two.' };
 };
 }
+/* ---- content/school/_fig/route_afground.js ---- */
+{
+/* ROUTE.afground: the Flight tab's figure for lesson air-masses-and-fronts. Its code, I.C.K3e, is on the knowledge
+   test and the oral, and the task's three skills all happen on the ground, so nothing is flown. */
+ROUTE.afground = (ms, ui) => rvSvg(150, "Where this lesson is tested. The knowledge test and the oral both cover I.C.K3e, air masses and fronts. On the checkride you get a briefing, analyze three K3 conditions and make a go or no-go call, all on the ground.",
+  '<rect class="k-card s-acc" x="4" y="4" width="80" height="142" rx="10" stroke-width="1.6"/><rect class="k-card s-acc" x="90" y="4" width="80" height="142" rx="10" stroke-width="1.6"/>'
+  + '<rect class="k-card s-line" x="176" y="4" width="140" height="142" rx="10" stroke-width="1.6" stroke-dasharray="5 4"/>'
+  + rvT(44, 26, 'Test', { b: 1, a: 'middle' }) + rvT(130, 26, 'Oral', { b: 1, a: 'middle' }) + rvT(246, 26, 'Flight', { b: 1, a: 'middle' })
+  + [44, 130].map(x => `<rect class="k-acc" x="${x - 32}" y="52" width="64" height="22" rx="6"/>` + rvT(x, 67.5, 'I.C.K3e', { c: 'k-on', m: 1, s: 12.5, a: 'middle' })
+    + rvT(x, 112, 'Air masses', { s: 12.5, a: 'middle' }) + rvT(x, 128, 'and fronts', { s: 12.5, a: 'middle' })).join('')
+  + `<text class="k-ink" x="186" y="54" style="font-size:12.5px"><tspan class="k-acc mono">S1</tspan> Get a briefing</text>`
+  + `<text class="k-ink" x="186" y="80" style="font-size:12.5px"><tspan class="k-acc mono">S2</tspan> Analyze three</text>`
+  + rvT(210, 96, 'K3 conditions', { s: 12.5 })
+  + `<text class="k-ink" x="186" y="120" style="font-size:12.5px"><tspan class="k-acc mono">S3</tspan> Go or no-go</text>`
+  + rvT(246, 140, 'All on the ground', { c: 'k-muted', s: 12.5, a: 'middle' }));
+}
 /* ---- content/school/_fig/route_alnight.js ---- */
 {
 /* ROUTE.alnight: the checkride flight's figure ("What the examiner watches") for lesson airport-lighting. A night
@@ -6240,6 +7125,35 @@ ROUTE.apground = (ms, ui) => rvSvg(150, "The Weather Information Task on the che
   + rvT(210, 96, 'K3 conditions', { s: 12.5 })
   + `<text class="k-ink" x="186" y="120" style="font-size:12.5px"><tspan class="k-acc mono">S3</tspan> Go or no-go</text>`
   + rvT(246, 140, 'All on the ground', { c: 'k-muted', s: 12.5, a: 'middle' }));
+}
+/* ---- content/school/_fig/route_caflight.js ---- */
+{
+/* ROUTE.caflight: the checkride flight's figure ("What the examiner watches") for lesson collision-avoidance-and-right-of-way.
+   Mark 1 is the entry to the traffic pattern, level at pattern altitude after clearing the area, and mark 2 is the
+   downwind leg, where you keep spacing behind the traffic ahead. */
+ROUTE.caflight = (ms, ui) => rvSvg(164, 'Chart-style map of a traffic pattern around a runway. Your route joins the downwind leg on a 45 degree entry. Mark 1 is that entry, flown level after you clear the area. Mark 2 is on the downwind leg, where you keep your spacing behind another airplane in the pattern.',
+    '<rect class="k-land" x="0" y="0" width="320" height="164" rx="10"/>'
+    + '<rect class="k-slate" x="110" y="112" width="140" height="14" rx="2"/>'
+    + '<path class="k-none s-ink" stroke-width="1.4" opacity=".5" d="M110 119H70V48H290V119H250"/>'
+    + rvLine('M24 14L96 48') + rvMarks([[60, 31], [190, 48]], ms)
+    + sprite('c172s-top', 140, 48, 24, -90) + sprite('c172s-top', 250, 48, 24, -90)
+    + rvT(14, 150, ui.flight_fig_route, { s: 12.5 }) + rvT(180, 146, 'Runway', { c: 'k-muted', a: 'middle', s: 12.5 }));
+}
+/* ---- content/school/_fig/route_caflight2.js ---- */
+{
+/* ROUTE.caflight2: the checkride flight's figure ("What the examiner watches") for lesson collision-avoidance-and-right-of-way,
+   drawn as a standard left-hand pattern (AIM 4-3: all turns to the left unless otherwise indicated). Mark 1 is the 45
+   degree entry to the downwind leg at midfield, flown level after you clear the area. Mark 2 is the downwind leg, flown
+   right to left with the runway on your left, where you keep spacing behind the traffic ahead. Replaces caflight, whose
+   entry joined at the corner and read as a right-hand pattern. */
+ROUTE.caflight2 = (ms, ui) => rvSvg(164, 'Chart-style map of a left-hand traffic pattern around a runway. Your route joins the downwind leg on a 45 degree entry at midfield. Mark 1 is that entry, flown level after you clear the area. Mark 2 is on the downwind leg, flown with the runway on your left, where you keep your spacing behind another airplane ahead of you.',
+    '<rect class="k-land" x="0" y="0" width="320" height="164" rx="10"/>'
+    + '<rect class="k-slate" x="110" y="112" width="140" height="14" rx="2"/>'
+    + '<path class="k-none s-ink" stroke-width="1.4" opacity=".5" d="M110 119H70V48H290V119H250"/>'
+    + head(70, 90, 90, 'k-ink', 8)
+    + rvLine('M238 0L190 48') + rvMarks([[226, 12], [158, 48]], ms)
+    + sprite('c172s-top', 204, 34, 22, 225) + sprite('c172s-top', 112, 48, 24, -90)
+    + rvT(14, 150, ui.flight_fig_route, { s: 12.5 }) + rvT(180, 146, 'Runway', { c: 'k-muted', a: 'middle', s: 12.5 }));
 }
 /* ---- content/school/_fig/route_clground.js ---- */
 {
@@ -6518,6 +7432,23 @@ ROUTE.hxground = (ms, ui) => rvSvg(150, "The Human Factors Task on the checkride
     + rvT(186, 76, 'asked on the ground', { s: 12.5 })
     + rvT(246, 122, 'Not flown on', { c: 'k-muted', s: 12.5, a: 'middle' }) + rvT(246, 138, 'the checkride', { c: 'k-muted', s: 12.5, a: 'middle' }));
 }
+/* ---- content/school/_fig/route_icground.js ---- */
+{
+/* ROUTE.icground: the checkride flight's figure ("What the examiner watches") for lesson icing-frost-and-ice-protection.
+   Weather Information (PA.I.C) K3i and K3k and Operation of Systems (PA.I.G) K1j are on the knowledge test and the oral.
+   On the flight the examiner watches skill element I.G.S1, operating the airplane's systems by its checklist, the pitot
+   heat among them (mark 1). */
+ROUTE.icground = (ms, ui) => rvSvg(166, 'Icing on the checkride. Elements K3i, icing and freezing level information, and K3k, frost, of Weather Information, and K1j, deicing and anti-icing, of Operation of Systems, are on the knowledge test and the oral. The flight column lists skill element I.G.S1, operating the systems with the checklist, the pitot heat among them, at mark 1.',
+  '<rect class="k-card s-acc" x="4" y="4" width="80" height="158" rx="10" stroke-width="1.6"/><rect class="k-card s-acc" x="90" y="4" width="80" height="158" rx="10" stroke-width="1.6"/>'
+  + '<rect class="k-card s-line" x="176" y="4" width="140" height="158" rx="10" stroke-width="1.6"/>'
+  + rvT(44, 26, 'Test', { b: 1, a: 'middle' }) + rvT(130, 26, 'Oral', { b: 1, a: 'middle' }) + rvT(246, 26, 'Flight', { b: 1, a: 'middle' })
+  + [44, 130].map(x => [['I.C.K3i', 40], ['I.C.K3k', 70], ['I.G.K1j', 100]].map(([c, y]) => `<rect class="k-acc" x="${x - 34}" y="${y}" width="68" height="22" rx="6"/>` + rvT(x, y + 15.5, c, { c: 'k-on', m: 1, s: 12.5, a: 'middle' })).join('')
+    + rvT(x, 140, 'Icing, frost', { s: 12.5, a: 'middle' }) + rvT(x, 156, 'and ice gear', { s: 12.5, a: 'middle' })).join('')
+  + `<text class="k-ink" x="186" y="54" style="font-size:12.5px"><tspan class="k-acc mono">S1</tspan> Operate systems</text>`
+  + rvT(210, 74, 'Pitot heat and', { s: 12.5 }) + rvT(210, 90, 'any ice gear,', { s: 12.5 }) + rvT(210, 106, 'by the checklist', { s: 12.5 })
+  + rvT(246, 146, 'Frost off first', { c: 'k-muted', s: 12.5, a: 'middle' })
+  + rvMarks([[196, 78]], ms));
+}
 /* ---- content/school/_fig/route_ieground.js ---- */
 {
 /* ROUTE.ieground: the checkride flight's figure ("What the examiner watches") for lesson
@@ -6546,6 +7477,37 @@ ROUTE.imground = (ms, ui) => rvSvg(180, "The checkride's view of this lesson. In
     + [44, 130].map(x => ['I.B.K1b', 'I.B.K1c', 'I.B.K1d', 'I.B.K1e', 'I.B.K2'].map((c, i) => `<rect class="k-acc" x="${x - 32}" y="${38 + 26 * i}" width="64" height="20" rx="6"/>` + rvT(x, 52.5 + 26 * i, c, { c: 'k-on', m: 1, s: 12, a: 'middle' })).join('')).join('')
     + [['S1', 'Find the papers'], ['S2', 'Airworthy or not']].map(([c, t], i) => `<text class="k-ink" x="186" y="${60 + 24 * i}" style="font-size:12.5px"><tspan class="k-acc mono">${c}</tspan> ${t}</text>`).join('')
     + rvT(246, 146, 'Shown on the ground,', { c: 'k-muted', s: 12.5, a: 'middle' }) + rvT(246, 162, 'never flown', { c: 'k-muted', s: 12.5, a: 'middle' }));
+}
+/* ---- content/school/_fig/route_lpground.js ---- */
+{
+/* ROUTE.lpground: the checkride flight's figure ("What the examiner watches") for lesson
+   after-landing-parking-and-securing. Shutdown, securing and the post-flight inspection (XII.A.K1), documenting
+   discrepancies (K2), activities and distractions (R1), airport security (R3) and passengers on the ramp (R4) are asked
+   on the test and the oral. On the flight the examiner watches the skill elements every time: parking with care for
+   people and property (XII.A.S2), the checklists (S3), the post-flight inspection and the write-up (S4) and securing the
+   airplane (S5). */
+ROUTE.lpground = (ms, ui) => {
+  const codes = ['XII.A.K1', 'XII.A.K2', 'XII.A.R1', 'XII.A.R3', 'XII.A.R4'];
+  return rvSvg(250, "The checkride's view of this lesson. Shutdown, securing and the post-flight inspection, documenting discrepancies, activities and distractions, airport security and passengers on the ramp, elements XII.A.K1, K2, R1, R3 and R4, are on the knowledge test and the oral. On the flight the examiner watches skill elements XII.A.S2 to S5 every time.",
+    '<rect class="k-card s-acc" x="4" y="4" width="80" height="242" rx="10" stroke-width="1.6"/><rect class="k-card s-acc" x="90" y="4" width="80" height="242" rx="10" stroke-width="1.6"/>'
+    + '<rect class="k-card s-acc" x="176" y="4" width="140" height="242" rx="10" stroke-width="1.6"/>'
+    + rvT(44, 24, 'Test', { b: 1, a: 'middle' }) + rvT(130, 24, 'Oral', { b: 1, a: 'middle' }) + rvT(246, 24, 'Flight', { b: 1, a: 'middle' })
+    + [44, 130].map(x => codes.map((c, i) => `<rect class="k-acc" x="${x - 34}" y="${34 + 19 * i}" width="68" height="16" rx="6"/>` + rvT(x, 46 + 19 * i, c, { c: 'k-on', m: 1, s: 11, a: 'middle' })).join('')).join('')
+    + rvT(184, 46, 'After landing', { b: 1, s: 12 })
+    + [['A.S2', 'Park'], ['A.S3', 'Checklists'], ['A.S4', 'Inspect, log'], ['A.S5', 'Secure']].map(([c, t], i) => `<text class="k-ink" x="184" y="${64 + 17 * i}" style="font-size:12px"><tspan class="k-acc mono">${c}</tspan> ${t}</text>`).join(''));
+};
+}
+/* ---- content/school/_fig/route_lsnordo.js ---- */
+{
+/* ROUTE.lsnordo: the checkride flight's figure ("What the examiner watches") for lesson
+   light-signals-lost-comms-and-emergencies. Mark 1 is where you select the next frequency, mark 2 the tower's call you
+   acknowledge and follow, and mark 3 a stretch flown by reference to instruments, if the examiner asks for one. */
+ROUTE.lsnordo = (ms, ui) => rvSvg(164, 'Chart-style map. Your route runs east toward a towered airport. Mark 1 is where you select and activate the next frequency. Mark 2 is near the airport, where you acknowledge the tower and follow its instructions. Mark 3, between them, is a stretch flown by reference to instruments, if the examiner asks for one.',
+    '<rect class="k-land" x="0" y="0" width="320" height="164" rx="10"/>'
+    + '<circle class="k-none s-sblue" cx="262" cy="80" r="40" stroke-width="2" stroke-dasharray="6 4"/>'
+    + '<rect class="k-slate" x="240" y="74" width="44" height="12" rx="2"/>'
+    + rvLine('M14 80H240') + rvMarks([[40, 80], [214, 80], [146, 80]], ms) + sprite('c172s-top', 96, 80, 30, 90)
+    + rvT(14, 66, ui.flight_fig_route, { s: 12.5 }) + rvT(262, 140, 'Towered airport', { c: 'k-sblue', b: 1, a: 'middle' }));
 }
 /* ---- content/school/_fig/route_ltflight.js ---- */
 {
@@ -6643,6 +7605,24 @@ ROUTE.msground = (ms, ui) => rvSvg(164, 'Top view of a taxi route. It runs from 
     + '<path d="M256 66H274M256 70H274" stroke-width="1.8" style="stroke:#FACC15;fill:none"/>'
     + rvLine('M80 132H265V80') + rvMarks([[190, 133], [265, 88]], ms) + sprite('c172s-top', 112, 132, 26, 90)
     + rvT(30, 106, 'Ramp', { b: 1 }) + rvT(14, 70, ui.flight_fig_route, { s: 12.5 }) + '<text x="160" y="34" text-anchor="middle" style="fill:#F8FAFC;font-size:13px">Runway</text>');
+}
+/* ---- content/school/_fig/route_mvground.js ---- */
+{
+/* ROUTE.mvground: the checkride flight's figure ("What the examiner watches") for lesson moisture-stability-and-clouds.
+   Weather Information (PA.I.C): K3a, K3d and K3f are on the knowledge test and the oral. The Task's skills are a
+   weather briefing (S1), analyzing at least three K3 conditions (S2) and a go/no-go decision (S3), all done on the
+   ground. */
+ROUTE.mvground = (ms, ui) => rvSvg(156, "The Weather Information Task on the checkride. Elements K3a, atmospheric composition and stability, K3d, moisture and precipitation, and K3f, clouds, are on the knowledge test and the oral. The flight column lists the Task's skills: S1, a weather briefing, S2, analyzing at least three K3 conditions, and S3, the go or no-go decision. All three happen before the flight.",
+  '<rect class="k-card s-acc" x="4" y="4" width="80" height="148" rx="10" stroke-width="1.6"/><rect class="k-card s-acc" x="90" y="4" width="80" height="148" rx="10" stroke-width="1.6"/>'
+  + '<rect class="k-card s-line" x="176" y="4" width="140" height="148" rx="10" stroke-width="1.6" stroke-dasharray="5 4"/>'
+  + rvT(44, 24, 'Test', { b: 1, a: 'middle' }) + rvT(130, 24, 'Oral', { b: 1, a: 'middle' }) + rvT(246, 24, 'Flight', { b: 1, a: 'middle' })
+  + [44, 130].map(x => [['I.C.K3a', 34], ['I.C.K3d', 60], ['I.C.K3f', 86]].map(([c, y]) => `<rect class="k-acc" x="${x - 32}" y="${y}" width="64" height="22" rx="6"/>` + rvT(x, y + 15.5, c, { c: 'k-on', m: 1, s: 12.5, a: 'middle' })).join('')
+    + rvT(x, 124, 'Weather', { s: 12.5, a: 'middle' }) + rvT(x, 140, 'theory', { s: 12.5, a: 'middle' })).join('')
+  + `<text class="k-ink" x="186" y="54" style="font-size:12.5px"><tspan class="k-acc mono">S1</tspan> Get a briefing</text>`
+  + `<text class="k-ink" x="186" y="80" style="font-size:12.5px"><tspan class="k-acc mono">S2</tspan> Analyze three</text>`
+  + rvT(210, 96, 'K3 conditions', { s: 12.5 })
+  + `<text class="k-ink" x="186" y="120" style="font-size:12.5px"><tspan class="k-acc mono">S3</tspan> Go or no-go</text>`
+  + rvT(246, 144, 'All on the ground', { c: 'k-muted', s: 12.5, a: 'middle' }));
 }
 /* ---- content/school/_fig/route_ngground.js ---- */
 {
@@ -6874,6 +7854,37 @@ ROUTE.tlflight = (ms, ui) => rvSvg(196, "The checkride's view of this lesson. Th
     + `<text class="k-ink" x="184" y="152" style="font-size:11.5px"><tspan class="k-acc mono">B.S4</tspan> Even radius*</text>`
     + rvT(246, 184, '*S-turns or a point', { c: 'k-muted', s: 11, a: 'middle' }));
 }
+/* ---- content/school/_fig/route_tpflight.js ---- */
+{
+/* ROUTE.tpflight: the checkride flight's figure ("What the examiner watches") for lesson
+   nontowered-airports-and-traffic-patterns. Mark 1 is the taxi, where you set the controls for the wind. Mark 2 is the 45
+   entry, mark 3 the downwind leg at pattern altitude, and mark 4 the turn to final with the runway in sight. */
+ROUTE.tpflight = (ms, ui) => rvSvg(164, 'Chart-style map of a nontowered airport. Mark 1 is on the taxiway, where you set the controls for the wind. Mark 2 is on the 45 degree entry to the downwind leg. Mark 3 is on the downwind leg, flown at pattern altitude. Mark 4 is on final, lined up with the runway in use.',
+    '<rect class="k-land" x="0" y="0" width="320" height="164" rx="10"/>'
+    + '<rect class="k-slate" x="150" y="110" width="130" height="16" rx="2"/>'
+    + rvLine('M245 10L205 50') + rvLine('M205 50H120V118H150')
+    + rvMarks([[128, 140], [232, 24], [176, 50], [134, 118]], ms) + sprite('c172s-top', 212, 43, 26, 225)
+    + rvT(14, 24, ui.flight_fig_route, { s: 12.5 }) + rvT(215, 156, 'Nontowered airport', { c: 'k-sblue', b: 1, a: 'middle' }));
+}
+/* ---- content/school/_fig/route_tsground.js ---- */
+{
+/* ROUTE.tsground: the checkride flight's figure ("What the examiner watches") for lesson
+   thunderstorms-microbursts-and-wind-shear. Thunderstorms are a knowledge element (I.C.K3h), and wind shear,
+   microbursts and turbulence are risk elements (III.B.R3, R2b of seven Area IV Tasks, the Area VII stall and slow
+   flight Tasks), on the knowledge test and the oral. No skill element is about them alone, so nothing is marked on the
+   flight. */
+ROUTE.tsground = (ms, ui) => rvSvg(150, 'Thunderstorms and wind shear on the checkride. Elements I.C.K3h, III.B.R3, R2b of the Area IV takeoff and landing Tasks and the Area VII risk elements are on the knowledge test and the oral. The flight column says they are risks the examiner weighs, with no skill element of their own.',
+  '<rect class="k-card s-acc" x="4" y="4" width="80" height="142" rx="10" stroke-width="1.6"/><rect class="k-card s-acc" x="90" y="4" width="80" height="142" rx="10" stroke-width="1.6"/>'
+  + '<rect class="k-card s-line" x="176" y="4" width="140" height="142" rx="10" stroke-width="1.6" stroke-dasharray="5 4"/>'
+  + rvT(44, 26, 'Test', { b: 1, a: 'middle' }) + rvT(130, 26, 'Oral', { b: 1, a: 'middle' }) + rvT(246, 26, 'Flight', { b: 1, a: 'middle' })
+  + [44, 130].map(x => [['I.C.K3h', 36], ['III.B.R3', 62], ['IV.*.R2b', 88], ['VII.*', 114]].map(([c, y]) => `<rect class="k-acc" x="${x - 34}" y="${y}" width="68" height="22" rx="6"/>` + rvT(x, y + 15.5, c, { c: 'k-on', m: 1, s: 12, a: 'middle' })).join('')).join('')
+  + rvT(186, 52, 'Risks weighed', { s: 12.5 })
+  + rvT(186, 70, 'on takeoff,', { s: 12.5 })
+  + rvT(186, 88, 'landing and', { s: 12.5 })
+  + rvT(186, 106, 'stalls, with no', { s: 12.5 })
+  + rvT(186, 124, 'skill of its own', { s: 12.5 })
+  + rvT(246, 140, 'Nothing flown alone', { c: 'k-muted', s: 12, a: 'middle' }));
+}
 /* ---- content/school/_fig/route_txground.js ---- */
 {
 /* ROUTE.txground: the checkride flight's figure ("What the examiner watches") for lesson
@@ -6925,6 +7936,54 @@ ROUTE.wbground = (ms, ui) => rvSvg(150, "The Weather Information Task on the che
   + rvT(210, 96, 'K3 conditions', { s: 12.5 })
   + `<text class="k-ink" x="186" y="120" style="font-size:12.5px"><tspan class="k-acc mono">S3</tspan> Go or no-go</text>`
   + rvT(246, 140, 'All on the ground', { c: 'k-muted', s: 12.5, a: 'middle' }));
+}
+/* ---- content/school/_fig/route_wnground.js ---- */
+{
+/* ROUTE.wnground: "What the examiner watches" for lesson wind-and-turbulence. Its elements (PA.I.C.K3b wind and
+   K3g turbulence) are tested on the knowledge test and the oral, and on the flight test nothing is flown: on the
+   ground you get a briefing, analyze three K3 conditions and make a go or no-go call. */
+ROUTE.wnground = (ms, ui) => rvSvg(150, "Where wind and turbulence are tested: the knowledge test and the oral exam both cover elements I.C.K3b and I.C.K3g under weather theory. On the flight test nothing is flown: on the ground you get a briefing, analyze three K3 conditions and make a go or no-go call.",
+  '<rect class="k-card s-acc" x="4" y="4" width="80" height="142" rx="10" stroke-width="1.6"/><rect class="k-card s-acc" x="90" y="4" width="80" height="142" rx="10" stroke-width="1.6"/>'
+  + '<rect class="k-card s-line" x="176" y="4" width="140" height="142" rx="10" stroke-width="1.6" stroke-dasharray="5 4"/>'
+  + rvT(44, 26, 'Test', { b: 1, a: 'middle' }) + rvT(130, 26, 'Oral', { b: 1, a: 'middle' }) + rvT(246, 26, 'Flight', { b: 1, a: 'middle' })
+  + [44, 130].map(x => [['I.C.K3b', 40], ['I.C.K3g', 68]].map(([c, y]) => `<rect class="k-acc" x="${x - 32}" y="${y}" width="64" height="22" rx="6"/>` + rvT(x, y + 15.5, c, { c: 'k-on', m: 1, s: 12.5, a: 'middle' })).join('')
+    + rvT(x, 112, 'Weather', { s: 12.5, a: 'middle' }) + rvT(x, 128, 'theory', { s: 12.5, a: 'middle' })).join('')
+  + `<text class="k-ink" x="186" y="54" style="font-size:12.5px"><tspan class="k-acc mono">S1</tspan> Get a briefing</text>`
+  + `<text class="k-ink" x="186" y="80" style="font-size:12.5px"><tspan class="k-acc mono">S2</tspan> Analyze three</text>`
+  + rvT(210, 96, 'K3 conditions', { s: 12.5 })
+  + `<text class="k-ink" x="186" y="120" style="font-size:12.5px"><tspan class="k-acc mono">S3</tspan> Go or no-go</text>`
+  + rvT(246, 140, 'All on the ground', { c: 'k-muted', s: 12.5, a: 'middle' }));
+}
+/* ---- content/school/_fig/route_wtground.js ---- */
+{
+/* ROUTE.wtground: the checkride flight's figure ("What the examiner watches") for lesson wake-turbulence. Wake
+   turbulence is a risk element (II.F.R3, III.B.R3 and R2d of seven Area IV Tasks), on the knowledge test and the oral.
+   No skill element of these Tasks is about wake turbulence alone, so nothing is marked on the flight. */
+ROUTE.wtground = (ms, ui) => rvSvg(150, 'Wake turbulence on the checkride. Elements II.F.R3, III.B.R3 and R2d of the Area IV takeoff and landing Tasks are on the knowledge test and the oral. The flight column says it is a risk element of those Tasks, with no skill element of its own.',
+  '<rect class="k-card s-acc" x="4" y="4" width="80" height="142" rx="10" stroke-width="1.6"/><rect class="k-card s-acc" x="90" y="4" width="80" height="142" rx="10" stroke-width="1.6"/>'
+  + '<rect class="k-card s-line" x="176" y="4" width="140" height="142" rx="10" stroke-width="1.6" stroke-dasharray="5 4"/>'
+  + rvT(44, 26, 'Test', { b: 1, a: 'middle' }) + rvT(130, 26, 'Oral', { b: 1, a: 'middle' }) + rvT(246, 26, 'Flight', { b: 1, a: 'middle' })
+  + [44, 130].map(x => [['II.F.R3', 36], ['III.B.R3', 62], ['IV.*.R2d', 88]].map(([c, y]) => `<rect class="k-acc" x="${x - 34}" y="${y}" width="68" height="22" rx="6"/>` + rvT(x, y + 15.5, c, { c: 'k-on', m: 1, s: 12, a: 'middle' })).join('')
+    + rvT(x, 130, 'Wake risk', { s: 12.5, a: 'middle' })).join('')
+  + rvT(186, 52, 'A risk element', { s: 12.5 })
+  + rvT(186, 70, 'in II.F, III.B', { s: 12.5 })
+  + rvT(186, 88, 'and seven IV', { s: 12.5 })
+  + rvT(186, 106, 'Tasks, with no', { s: 12.5 })
+  + rvT(186, 124, 'skill of its own', { s: 12.5 })
+  + rvT(246, 140, 'Nothing flown alone', { c: 'k-muted', s: 12, a: 'middle' }));
+}
+/* ---- content/school/_fig/route_xpflight.js ---- */
+{
+/* ROUTE.xpflight: the checkride flight's figure ("What the examiner watches") for lesson
+   transponders-ads-b-and-radar-services. Mark 1 is the first call to approach for flight following and the code it
+   assigns, mark 2 a traffic call you answer and any instruction you follow, and mark 3 the end of the service: tell the
+   controller, then squawk 1200. */
+ROUTE.xpflight = (ms, ui) => rvSvg(164, 'Chart-style map. Your route runs east across the area of a radar facility. Mark 1 is your first call to approach for flight following, with the code it assigns. Mark 2 is a traffic call you answer while you follow its instructions. Mark 3 is where you tell the controller you are done, then squawk 1200.',
+    '<rect class="k-land" x="0" y="0" width="320" height="164" rx="10"/>'
+    + '<circle class="k-none s-sblue" cx="160" cy="80" r="62" stroke-width="2" stroke-dasharray="6 4"/>'
+    + rvLine('M14 80H306') + rvMarks([[60, 80], [160, 80], [262, 80]], ms) + sprite('c172s-top', 110, 80, 30, 90)
+    + rvApt(296, 80)
+    + rvT(14, 66, ui.flight_fig_route, { s: 12.5 }) + rvT(160, 156, 'Radar service area', { c: 'k-sblue', b: 1, a: 'middle' }));
 }
 /* ---- content/school/_fig/rt_air.js ---- */
 {
@@ -7432,6 +8491,23 @@ FIG.sg_gear = f => {
   return { vb: [360, 224], body: b, alt: 'Two cards. ' + rows.map(r => `${r[0]}: ${r[1]}.`).join(' ') + ' Someone has to know where you are.' };
 };
 }
+/* ---- content/school/_fig/sketch_afcold.js ---- */
+{
+/* SKETCH.afcold: the oral's figure ("Be ready to sketch") for lesson air-masses-and-fronts: a cold front from the
+   side. Dense cold air plows under the warm air on a steep slope, a storm cloud stands along the front with rain under
+   it, and the sky clears behind the front. */
+SKETCH.afcold = ui => rvSvg(176, 'A cold front from the side. Dense cold air on the left plows under the warm air on a steep slope. A tall storm cloud with rain stands along the front, and behind the front the sky clears.',
+  '<path class="k-sblo" d="M0 52C80 58 150 96 180 150H0Z"/>'
+  + '<path class="k-none s-ink" stroke-width="2" d="M0 52C80 58 150 96 180 150M0 150H320"/>'
+  + '<path class="k-cloud s-line" stroke-width="1.4" d="M176 30L276 26L262 40L196 42Z"/>'
+  + '<path class="k-cloud s-line" stroke-width="1.4" d="M200 120C192 96 202 66 210 42H240C248 66 258 96 250 120Z"/>'
+  + '<path class="k-none s-sblue" stroke-width="1.6" stroke-dasharray="4 4" d="M212 124V148M226 124V148M240 124V148"/>'
+  + '<path class="k-none s-sblue" stroke-width="2.2" d="M40 110H96"/><path class="k-sblue" d="M96 104L106 110L96 116Z"/>'
+  + rvT(16, 134, 'Cold air', { c: 'k-sblue', b: 1 })
+  + rvT(312, 76, 'Warm air', { c: 'k-amber', b: 1, a: 'end' })
+  + rvT(16, 168, 'Clears behind it', { s: 12.5 })
+  + rvT(312, 168, 'Storms along the front', { s: 12.5, a: 'end' }));
+}
 /* ---- content/school/_fig/sketch_alvasi.js ---- */
 {
 /* SKETCH.alvasi: the oral's figure ("Be ready to sketch") for lesson airport-lighting. A two-bar VASI as the pilot sees
@@ -7463,6 +8539,35 @@ SKETCH.apinv = ui => rvSvg(176, 'Temperature against height. Near the ground the
   + rvT(300, 124, 'Smooth, stable air', { a: 'end' })
   + rvT(300, 142, 'Haze or fog below', { a: 'end' })
   + rvT(300, 168, 'Warmer to the right', { c: 'k-muted', s: 12.5, a: 'end' }));
+}
+/* ---- content/school/_fig/sketch_caright.js ---- */
+{
+/* SKETCH.caright: the oral's figure ("Be ready to sketch") for lesson collision-avoidance-and-right-of-way. Top view of
+   two airplanes converging at the same altitude: the one on the right has the right-of-way, and the other gives way and
+   passes well clear behind it. */
+SKETCH.caright = ui => rvSvg(170, 'Top view of two airplanes converging at the same altitude. The airplane on the right has the right-of-way. The airplane on the left gives way and passes well clear behind it, never over, under or ahead of it.',
+    '<rect class="k-land" x="0" y="0" width="320" height="170" rx="10"/>'
+    + rvLine('M96 130V60') + rvLine('M250 60H96')
+    + sprite('c172s-top', 96, 146, 32, 0) + sprite('c172s-top', 266, 60, 32, -90)
+    + '<path class="k-none s-green" stroke-width="2.2" stroke-dasharray="6 4" d="M96 130C98 106 130 100 170 102C214 104 262 98 284 34"/>'
+    + rvT(266, 40, 'Right-of-way', { c: 'k-green', b: 1, a: 'middle' })
+    + rvT(122, 154, 'You give way', { b: 1 })
+    + rvT(190, 128, 'Pass behind, well clear', { s: 12.5, a: 'middle' }));
+}
+/* ---- content/school/_fig/sketch_caright2.js ---- */
+{
+/* SKETCH.caright2: the oral's figure ("Be ready to sketch") for lesson collision-avoidance-and-right-of-way. Top view of
+   two airplanes converging at the same altitude: the one on the right has the right-of-way, and the other gives way and
+   passes well clear behind it. Replaces caright: the airplane on the right sits further left so the green path passes
+   well behind its tail, and its Right-of-way label is ink, not the green of your path. */
+SKETCH.caright2 = ui => rvSvg(170, 'Top view of two airplanes converging at the same altitude. The airplane on the right has the right-of-way. The airplane on the left gives way and passes well clear behind it, never over, under or ahead of it.',
+    '<rect class="k-land" x="0" y="0" width="320" height="170" rx="10"/>'
+    + rvLine('M96 130V60') + rvLine('M206 60H96')
+    + sprite('c172s-top', 96, 146, 32, 0) + sprite('c172s-top', 222, 60, 32, -90)
+    + '<path class="k-none s-green" stroke-width="2.2" stroke-dasharray="6 4" d="M96 130C98 106 130 102 166 104C214 106 268 106 284 30"/>'
+    + rvT(222, 30, 'Right-of-way', { b: 1, a: 'middle' })
+    + rvT(122, 154, 'You give way', { b: 1 })
+    + rvT(190, 132, 'Pass behind, well clear', { s: 12.5, a: 'middle' }));
 }
 /* ---- content/school/_fig/sketch_clnight.js ---- */
 {
@@ -7788,6 +8893,29 @@ SKETCH.hxrules = ui => rvSvg(150, 'An altitude ladder of the oxygen rules, in ca
     + rvT(70, 26, 'Every occupant is provided it', { s: 12.5, c: 'k-amber', b: 1 })
     + rvT(160, 142, 'Cabin pressure altitude, feet MSL', { c: 'k-muted', s: 12.5, a: 'middle' }));
 }
+/* ---- content/school/_fig/sketch_icfront.js ---- */
+{
+/* SKETCH.icfront: the oral's figure ("Be ready to sketch") for lesson icing-frost-and-ice-protection: a front in cross
+   section. Rain falls from warm air above the frontal surface into the cold air below, turns supercooled and freezes on
+   contact as freezing rain, and reaches the ground as ice pellets. */
+SKETCH.icfront = ui => rvSvg(176, 'A front in cross section. Warm air above freezing rides up over a wedge of cold air below freezing. Rain from the warm air falls into the cold air, becomes supercooled freezing rain, and reaches the ground as ice pellets.',
+  '<path class="k-none s-ink" stroke-width="2" d="M10 150H310"/>'
+  + '<path class="k-none s-ink" stroke-width="2.6" stroke-linecap="round" d="M10 148L310 40"/>'
+  + rvCloud(110, 30, .7)
+  + [100, 118, 136].map(x => {
+    const yl = 148 - (x - 10) * 108 / 300;
+    let s = '';
+    for (let y = 46; y < yl - 6; y += 14) s += `<path class="k-none s-ink" stroke-width="1.8" stroke-linecap="round" d="M${x} ${y}l-2 8"/>`;
+    for (let y = yl + 6; y < 128; y += 14) s += `<path class="k-none s-acc" stroke-width="1.8" stroke-linecap="round" d="M${x} ${y}l-2 8"/>`;
+    return s + `<circle class="k-card s-acc" cx="${x - 2}" cy="140" r="2.6" stroke-width="1.4"/>`;
+  }).join('')
+  + rvT(310, 24, 'Warm air above 0 °C', { b: 1, a: 'end' })
+  + rvT(90, 74, 'Rain', { a: 'end' })
+  + rvT(160, 112, 'Cold air below 0 °C', { b: 1 })
+  + rvT(160, 130, 'Freezing rain', { c: 'k-acc', b: 1 })
+  + rvT(160, 146, 'Ice pellets', { s: 12.5 })
+  + rvT(160, 170, 'Ice pellets mean freezing rain above', { c: 'k-muted', s: 12.5, a: 'middle' }));
+}
 /* ---- content/school/_fig/sketch_ieequip.js ---- */
 {
 /* SKETCH.ieequip: the oral's figure ("Be ready to sketch") for lesson required-and-inoperative-equipment: the
@@ -7810,6 +8938,40 @@ SKETCH.immaint = ui => rvSvg(150, 'An annual inspection as one bar of 12 calenda
     + rvT(20, 42, 'Jun 9, 2026', { m: 1, s: 12.5 }) + rvT(300, 42, 'Jun 30, 2027', { m: 1, s: 12.5, b: 1, a: 'end' })
     + rvT(284, 92, 'Not Jun 9, 2027', { s: 12, a: 'end', c: 'k-amber' })
     + rvT(160, 136, 'Good to the end of the month', { b: 1, a: 'middle' }));
+}
+/* ---- content/school/_fig/sketch_lppark.js ---- */
+{
+/* SKETCH.lppark: the oral's figure ("Be ready to sketch") for lesson after-landing-parking-and-securing: the parked
+   airplane seen from above, its nose into the wind, tied down at the wings and tail, with control locks in, and the
+   passengers' path away from the propeller. */
+SKETCH.lppark = ui => rvSvg(160, 'The parked airplane seen from above. Its nose points into the wind, it is tied down at both wings and the tail, and the control locks are in. Passengers walk away from the propeller on the path the pilot shows them.',
+    '<rect class="k-none s-line" x="8" y="22" width="150" height="130" rx="8" stroke-width="1.6" stroke-dasharray="5 4"/>'
+    + sprite('c172s-top', 83, 92, 60, 0)
+    + '<path class="k-none s-cyan" stroke-width="2.4" stroke-linecap="round" d="M83 6L83 30"/><path class="k-cyan" d="M83 36L78 27L88 27Z"/>'
+    + rvT(94, 18, 'Wind', { s: 12.5, b: 1, c: 'k-cyan' })
+    + '<circle class="k-acc" cx="50" cy="92" r="4"/><circle class="k-acc" cx="116" cy="92" r="4"/><circle class="k-acc" cx="83" cy="128" r="4"/>'
+    + rvT(83, 146, 'Tied at 3 points', { s: 12.5, a: 'middle' })
+    + rvT(246, 40, 'Locks in', { s: 12.5, b: 1, a: 'middle' })
+    + rvT(246, 58, 'Chocks set', { s: 12.5, a: 'middle' })
+    + '<path class="k-none s-green" stroke-width="2" d="M180 104H300"/><path class="k-green" d="M306 104L297 99L297 109Z"/>'
+    + rvT(246, 126, 'Passengers walk', { s: 12.5, b: 1, a: 'middle', c: 'k-green' })
+    + rvT(246, 142, 'away from the prop', { s: 12.5, a: 'middle', c: 'k-green' }));
+}
+/* ---- content/school/_fig/sketch_lsnordo.js ---- */
+{
+/* SKETCH.lsnordo: the oral's figure ("Be ready to sketch") for lesson light-signals-lost-comms-and-emergencies. Top view
+   of a Class D circle around a towered airport: with the radio out, you wait outside it until you know the traffic flow,
+   then enter the pattern and watch the tower for light signals. */
+SKETCH.lsnordo = ui => rvSvg(170, 'Top view of a dashed Class D circle around a towered airport. Your airplane waits outside the circle until you know the direction and flow of traffic. Then you enter the pattern and watch the tower for light signals.',
+    '<rect class="k-land" x="0" y="0" width="320" height="170" rx="10"/>'
+    + '<circle class="k-none s-sblue" cx="206" cy="84" r="62" stroke-width="2" stroke-dasharray="6 4"/>'
+    + '<rect class="k-slate" x="178" y="78" width="56" height="12" rx="2"/>'
+    + '<path class="k-none s-ink" stroke-width="1.6" stroke-dasharray="5 4" opacity=".6" d="M70 40C110 30 140 40 160 60L178 70"/>'
+    + '<circle class="k-green" cx="218" cy="104" r="4.5"/>'
+    + sprite('c172s-top', 50, 44, 28, 100)
+    + rvT(206, 16, 'Class D', { c: 'k-sblue', b: 1, a: 'middle' })
+    + rvT(206, 124, 'Watch for lights', { c: 'k-green', b: 1, a: 'middle' })
+    + rvT(14, 160, 'Wait outside until you know the flow', { s: 12.5 }));
 }
 /* ---- content/school/_fig/sketch_ltpfactor.js ---- */
 {
@@ -7932,6 +9094,46 @@ SKETCH.mshold = ui => rvSvg(176, 'Top view of a taxiway meeting a runway. Across
     + rvT(160, 96, 'Solid: you stop here', { c: 'k-green', b: 1 })
     + '<text x="160" y="36" text-anchor="middle" style="fill:#F8FAFC;font-size:13px">Runway</text>'
     + sprite('c172s-top', 120, 140, 34, 0));
+}
+/* ---- content/school/_fig/sketch_mvbase.js ---- */
+{
+/* SKETCH.mvbase: the oral's figure ("Be ready to sketch") for lesson moisture-stability-and-clouds: temperature and
+   dew point against height. The temperature drops about 5.4 °F per 1,000 feet and the dew point about 1 °F, so the
+   spread closes 4.4 °F per 1,000 feet and the lines meet at the cloud base. */
+SKETCH.mvbase = ui => rvSvg(176, 'Temperature and dew point against height. The temperature drops about 5.4 degrees Fahrenheit per 1,000 feet and the dew point about 1 degree, so they close 4.4 degrees per 1,000 feet. Where the two lines meet is the cloud base.',
+  '<path class="k-none s-ink" stroke-width="2" d="M20 150H300M20 150V12"/>'
+  + '<path class="k-none s-acc" stroke-width="1.4" stroke-dasharray="5 4" d="M20 52H300"/>'
+  + '<path class="k-none s-ink" stroke-width="2.6" stroke-linecap="round" d="M250 150L150 52"/>'
+  + '<path class="k-none s-ink" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="7 5" d="M170 150L150 52"/>'
+  + rvCloud(150, 36, .5)
+  + rvT(28, 26, 'Height', { c: 'k-muted', b: 1 })
+  + rvT(28, 46, 'Cloud base', { c: 'k-acc', b: 1 })
+  + rvT(300, 90, 'Temperature', { b: 1, a: 'end' })
+  + rvT(300, 106, '5.4 °F per 1,000 ft', { s: 12.5, a: 'end' })
+  + rvT(146, 112, 'Dew point', { b: 1, a: 'end' })
+  + rvT(146, 128, '1 °F per 1,000 ft', { s: 12.5, a: 'end' })
+  + rvT(300, 168, 'Warmer to the right', { c: 'k-muted', s: 12.5, a: 'end' }));
+}
+/* ---- content/school/_fig/sketch_mvbase2.js ---- */
+{
+/* SKETCH.mvbase2: SKETCH.mvbase with the temperature label in three short rows, set back from the temperature line so
+   the line no longer crosses "5.4 °F" (the review of moisture-stability-and-clouds, R3). Temperature and dew point
+   against height: the temperature drops about 5.4 °F per 1,000 feet and the dew point about 1 °F, so the spread
+   closes 4.4 °F per 1,000 feet and the lines meet at the cloud base. */
+SKETCH.mvbase2 = ui => rvSvg(176, 'Temperature and dew point against height. The temperature drops about 5.4 degrees Fahrenheit per 1,000 feet and the dew point about 1 degree, so they close 4.4 degrees per 1,000 feet. Where the two lines meet is the cloud base.',
+  '<path class="k-none s-ink" stroke-width="2" d="M20 150H300M20 150V12"/>'
+  + '<path class="k-none s-acc" stroke-width="1.4" stroke-dasharray="5 4" d="M20 52H300"/>'
+  + '<path class="k-none s-ink" stroke-width="2.6" stroke-linecap="round" d="M250 150L150 52"/>'
+  + '<path class="k-none s-ink" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="7 5" d="M170 150L150 52"/>'
+  + rvCloud(150, 36, .5)
+  + rvT(28, 26, 'Height', { c: 'k-muted', b: 1 })
+  + rvT(28, 46, 'Cloud base', { c: 'k-acc', b: 1 })
+  + rvT(300, 78, 'Temperature', { b: 1, a: 'end' })
+  + rvT(300, 94, '5.4 °F', { s: 12.5, a: 'end' })
+  + rvT(300, 109, 'per 1,000 ft', { s: 12.5, a: 'end' })
+  + rvT(146, 112, 'Dew point', { b: 1, a: 'end' })
+  + rvT(146, 128, '1 °F per 1,000 ft', { s: 12.5, a: 'end' })
+  + rvT(300, 168, 'Warmer to the right', { c: 'k-muted', s: 12.5, a: 'end' }));
 }
 /* ---- content/school/_fig/sketch_nglights.js ---- */
 {
@@ -8184,6 +9386,41 @@ SKETCH.tlforces = ui => {
     + rvT(204, 128, 'more total lift', { c: 'k-muted' }));
 };
 }
+/* ---- content/school/_fig/sketch_tppattern.js ---- */
+{
+/* SKETCH.tppattern: the oral's figure ("Be ready to sketch") for lesson nontowered-airports-and-traffic-patterns. Top
+   view of runway 9 with its left pattern north of it: the 45 entry at midfield, then downwind, base and final, and the
+   departure and crosswind legs. */
+SKETCH.tppattern = ui => rvSvg(170, 'Top view of runway 9 with a left traffic pattern north of it. A 45 degree entry meets the downwind leg at midfield. The legs are labelled departure, crosswind, downwind, base and final. The pattern is flown at 1,000 feet above the ground, with every turn to the left.',
+    '<rect class="k-land" x="0" y="0" width="320" height="170" rx="10"/>'
+    + '<rect class="k-slate" x="110" y="116" width="110" height="16" rx="2"/>'
+    + '<path class="k-none s-green" stroke-width="2" stroke-dasharray="6 4" d="M220 124H262V44H70V124H106"/>'
+    + head(160, 44, 180, 'k-green', 9) + head(70, 90, 90, 'k-green', 9) + head(108, 124, 0, 'k-green', 9) + head(262, 80, 270, 'k-green', 9)
+    + '<path class="k-none s-sblue" stroke-width="2.2" d="M222 8L190 40"/>' + head(186, 44, 135, 'k-sblue', 9)
+    + rvT(116, 129, '9', { c: 'k-on', b: 1 }) + rvT(214, 129, '27', { c: 'k-on', b: 1, a: 'end' })
+    + rvT(130, 38, 'Downwind', { c: 'k-green', b: 1, a: 'middle' }) + rvT(232, 24, '45 entry', { c: 'k-sblue', b: 1 })
+    + rvT(62, 88, 'Base', { c: 'k-green', b: 1, a: 'end' }) + rvT(88, 146, 'Final', { c: 'k-green', b: 1, a: 'middle' })
+    + rvT(256, 92, 'Crosswind', { c: 'k-green', b: 1, a: 'end' }) + rvT(240, 146, 'Departure', { c: 'k-green', b: 1, a: 'middle' })
+    + rvT(165, 162, '1,000 ft AGL, turns to the left', { s: 12.5, a: 'middle' }));
+}
+/* ---- content/school/_fig/sketch_tsmicro.js ---- */
+{
+/* SKETCH.tsmicro: the oral's figure ("Be ready to sketch") for lesson thunderstorms-microbursts-and-wind-shear: a
+   microburst on final from the side. The downdraft falls from the storm and spreads out along the ground. The airplane
+   meets a headwind first and rises above the path, then the downdraft and a tailwind push it down short of the runway. */
+SKETCH.tsmicro = ui => rvSvg(176, 'A microburst on final from the side. A downdraft falls from the storm and spreads out along the ground. The airplane first meets a headwind and rises above the glide path, then the downdraft and a tailwind push it down short of the runway.',
+  '<path class="k-cloud s-line" stroke-width="1.4" d="M96 40C88 22 112 10 134 16C150 0 196 2 206 18C228 14 244 28 236 40Z"/>'
+  + '<path class="k-none s-ink" stroke-width="2" d="M0 150H320"/><path class="k-none s-ink" stroke-width="5" d="M262 150H316"/>'
+  + '<path class="k-none s-muted" stroke-width="1.4" stroke-dasharray="5 4" d="M8 70L268 150"/>'
+  + '<path class="k-none s-red" stroke-width="4" d="M166 44V112"/><path class="k-red" d="M156 110L166 126L176 110Z"/>'
+  + '<path class="k-none s-red" stroke-width="2.2" d="M156 130C140 144 110 144 80 144M176 130C192 144 222 144 252 144"/>'
+  + '<path class="k-none s-ink" stroke-width="2.4" d="M8 70C50 72 96 72 124 76C150 82 186 120 214 150"/>'
+  + rvT(16, 104, 'Headwind', { c: 'k-green', b: 1 })
+  + rvT(184, 70, 'Downdraft', { c: 'k-red', b: 1 })
+  + rvT(312, 134, 'Tailwind', { c: 'k-red', b: 1, a: 'end' })
+  + rvT(16, 170, 'Path pushed below', { s: 12.5 })
+  + rvT(312, 170, 'Short of the runway', { s: 12.5, a: 'end' }));
+}
 /* ---- content/school/_fig/sketch_txhot.js ---- */
 {
 /* SKETCH.txhot: the oral's figure ("Be ready to sketch") for lesson taxiing-hot-spots-and-runway-incursions. An airport
@@ -8234,6 +9471,56 @@ SKETCH.wbtypes = ui => rvSvg(150, 'A timeline from now to departure. Six or more
     + rvT(238, 73, 'Standard or', { s: 12.5, b: 1, a: 'middle', c: 'k-acc' }) + rvT(238, 89, 'abbreviated', { s: 12.5, b: 1, a: 'middle', c: 'k-acc' })
     + rvT(20, 120, 'Now', { s: 12.5 }) + rvT(300, 120, 'Departure', { s: 12.5, a: 'end' })
     + rvT(160, 142, 'Abbreviated: an update, or one or two items', { s: 12, a: 'middle', c: 'k-muted' }));
+}
+/* ---- content/school/_fig/sketch_wnwave.js ---- */
+{
+/* SKETCH.wnwave: the oral's figure ("Be ready to sketch") for lesson wind-and-turbulence: a mountain wave. The wind
+   rises smoothly up the ridge, pours down the lee side, then rises and sinks in waves downwind. A lenticular cloud
+   marks a crest, and the rotor turns below it near ridge level. */
+SKETCH.wnwave = ui => rvSvg(176, 'A mountain wave. Wind blows from the left up a ridge and down its lee side, then rises and sinks in waves downwind. A lens-shaped lenticular cloud sits on a wave crest. A rotor turns below it near ridge level, an area to avoid.',
+  '<path class="k-land s-line" stroke-width="1.2" d="M0 176V150C36 150 62 86 90 78C118 86 144 150 180 152H320V176Z"/>'
+  + '<path class="k-none s-sblue" stroke-width="2" d="M0 128C44 128 64 62 90 58C118 54 124 118 150 118C178 118 188 58 214 58C240 58 250 118 276 118C300 118 310 70 320 64"/>'
+  + '<path class="k-cloud s-line" stroke-width="1.2" d="M182 40Q214 24 246 40Q214 52 182 40Z"/>'
+  + '<circle class="k-none s-amber" cx="214" cy="112" r="13" stroke-width="2.2" stroke-dasharray="7 4"/>'
+  + '<path class="k-none s-sblue" stroke-width="2.4" stroke-linecap="round" d="M6 104H40M32 98L40 104L32 110"/>'
+  + rvT(6, 92, 'Wind', { c: 'k-sblue', b: 1 })
+  + rvT(214, 18, 'Lenticular', { b: 1, a: 'middle' })
+  + rvT(214, 146, 'Rotor: avoid', { c: 'k-amber', b: 1, a: 'middle' })
+  + rvT(118, 170, 'Lee downdraft', { c: 'k-amber', s: 12.5, a: 'middle' }));
+}
+/* ---- content/school/_fig/sketch_wtland.js ---- */
+{
+/* SKETCH.wtland: the oral's sketch for lesson wake-turbulence. Side view of a runway: a larger airplane's dashed
+   approach path down to its touchdown point, and your green path above it, touching down beyond that point. */
+SKETCH.wtland = ui => rvSvg(170, 'Side view of a runway. A larger airplane\'s dashed approach path comes down to its touchdown point. Your green path stays above that path and touches down beyond its touchdown point.',
+  '<rect class="k-land" x="0" y="0" width="320" height="170" rx="10"/>'
+  + '<path class="k-none s-ink" stroke-width="3" d="M16 140H304"/>'
+  + rvLine('M16 40L130 140')
+  + '<circle class="k-amber" cx="130" cy="140" r="4.5"/>'
+  + rvT(130, 160, 'Its touchdown', { c: 'k-amber', s: 12.5, a: 'middle' })
+  + '<path class="k-none s-green" stroke-width="2.2" stroke-dasharray="6 4" d="M60 30L226 136"/>'
+  + '<circle class="k-green" cx="230" cy="140" r="4.5"/>'
+  + rvT(236, 160, 'You land beyond', { c: 'k-green', b: 1, a: 'middle' })
+  + sprite('c172s-side', 40, 26, 36, 16)
+  + rvT(300, 30, 'Stay above its path', { c: 'k-green', b: 1, a: 'end' }));
+}
+/* ---- content/school/_fig/sketch_xpveil.js ---- */
+{
+/* SKETCH.xpveil: the oral's figure ("Be ready to sketch") for lesson transponders-ads-b-and-radar-services. Side view of
+   Class B, the airspace above its ceiling to 10,000 ft MSL and the 30 NM Mode C veil: where you need Mode C and ADS-B Out. */
+SKETCH.xpveil = ui => rvSvg(176, 'Side view of Class B airspace around its primary airport. A dashed line marks 10,000 feet MSL. The Mode C veil reaches 30 nautical miles from the primary airport, up to 10,000 feet MSL. Inside the veil and above the Class B ceiling up to 10,000 feet, you need Mode C and ADS-B Out.',
+    '<rect class="k-land" x="0" y="0" width="320" height="176" rx="10"/>'
+    + '<rect class="k-amber" x="16" y="34" width="216" height="118" opacity=".14"/>'
+    + '<path class="k-none s-ink" stroke-width="1.4" stroke-dasharray="5 4" d="M0 34H320"/>'
+    + '<path class="k-none s-amber" stroke-width="2" stroke-dasharray="5 4" d="M232 34V152"/>'
+    + '<path class="k-sblue" opacity=".28" d="M16 152V70H172V104H110V128H64V152Z"/>'
+    + '<path class="k-none s-sblue" stroke-width="2" d="M16 152V70H172V104H110V128H64V152Z"/>'
+    + rvGround(152)
+    + rvT(314, 26, '10,000 ft MSL', { b: 1, a: 'end' })
+    + rvT(52, 96, 'Class B', { c: 'k-sblue', b: 1 })
+    + rvDimH(16, 232, 166, 's-amber')
+    + rvT(124, 146, 'Mode C veil, 30 NM', { c: 'k-amber', b: 1, a: 'middle', s: 12.5 })
+    + rvT(94, 56, 'Above it, to 10,000', { s: 12.5, a: 'middle' }));
 }
 /* ---- content/school/_fig/ss_air.js ---- */
 {
@@ -8847,6 +10134,264 @@ FIG.tl_air = f => {
   return { vb: [360, 40], body: T(180, 26, '', 'am z14'), alt: '' };
 };
 }
+/* ---- content/school/_fig/tp_air.js ---- */
+{
+/* FIG.tp_air: Nontowered airports and traffic patterns (lesson nontowered-airports-and-traffic-patterns). Top views of one
+   airport with runway 9-27 and the wind from the east. Its segmented circle has L-shaped indicators that show left
+   traffic for runway 9 and right traffic for runway 27, so both patterns lie north of the runway. Modes: 'ask' (you
+   arrive and nobody answers on the CTAF: which runway, and which way round?), 'solved' (runway 9 into the wind, left
+   traffic, joined on the 45), 'calls' (a self-announce call with the airport name first and last, and the places to
+   call), 'wind' (the wind sock, wind tee and tetrahedron), 'circle' (the segmented circle: the short arm of each L shows
+   the turns), 'entry' (the 45 from the downwind side, and the crossing 500 ft above from the upwind side), 'legs'
+   (downwind, base, final, crosswind and the way out). */
+FIG.tp_air = f => {
+  f = f || {};
+  const mode = f.mode || 'ask';
+  let b = '';
+  const dash = ' stroke-width="2.2" stroke-dasharray="6 4"';
+  const rw = (x, y, w) => R(x, y - 8, w, 16, 'k-slate', 2) + T(x + 6, y + 5, '9', 'z14 w8 k-on') + T(x + w - 6, y + 5, '27', 'ae z14 w8 k-on');
+  /* A wind sock on its mast at x, the large end at the mast facing east, into the wind. */
+  const sock = (x, y, len, ht) => L(x, y - 2, x, y + ht * 2.6, 's-ink', 1.6)
+    + P(`M${x} ${y} L${x} ${y + ht} L${x - len} ${y + ht * .68} L${x - len} ${y + ht * .32} Z`, 'k-amber');
+  /* The segmented circle with its sock, and the two L indicators: both short arms point north. */
+  const circle = (cx, cy, r, len, arm, w) => Ci(cx, cy, r, 'k-none s-amber', ` stroke-width="${w}" stroke-dasharray="${r / 3} ${r / 5}"`)
+    + sock(cx + r * .45, cy - r * .3, r * 1.1, r * .4)
+    + P(`M${cx - r - 8} ${cy} H${cx - r - 8 - len} V${cy - arm}`, 'k-none s-ink', ` stroke-width="${w - 1}" stroke-linecap="square"`)
+    + P(`M${cx + r + 8} ${cy} H${cx + r + 8 + len} V${cy - arm}`, 'k-none s-ink', ` stroke-width="${w - 1}" stroke-linecap="square"`);
+  if (mode === 'ask' || mode === 'solved') {
+    b += R(0, 0, 360, 276, 'k-land');
+    b += rw(100, 150, 160);
+    b += circle(180, 212, 20, 18, 12, 4);
+    b += T(180, 250, 'Segmented circle', 'am z14 k-muted');
+    if (mode === 'ask') {
+      b += R(8, 8, 196, 44, 'k-card s-line', 10, ' stroke-width="1.2"') + T(20, 26, 'CTAF', 'z14 w8 k-sblue') + T(20, 44, 'No reply to your call', 'z14');
+      b += sprite('c172s-top', 290, 66, 30, 225);
+      b += T(330, 122, '?', 'am z30 w8 k-amber');
+      b += T(180, 268, 'Which runway, and which way round?', 'am z14 w7');
+      return { vb: [360, 276], body: b, alt: 'Top view of a nontowered airport with runway 9 and 27. Nobody answers your call on the CTAF. Below the runway is a segmented circle with a wind sock and two L-shaped traffic pattern indicators. An airplane arrives from the northeast. Which runway, and which way round the pattern?' };
+    }
+    b += P('M260 150 H300 V70 H60 V150 H96', 'k-none s-green', dash);
+    b += head(300, 108, 270, 'k-green', 10) + head(180, 70, 180, 'k-green', 10) + head(60, 114, 90, 'k-green', 10) + head(98, 150, 0, 'k-green', 10);
+    b += arrow(240, 10, 182, 68, 'sblue', 2.4, 10) + sprite('c172s-top', 222, 28, 24, 225);
+    b += T(124, 62, 'Downwind', 'am z14 w8 k-green halo') + T(68, 112, 'Base', 'z14 w8 k-green halo') + T(78, 172, 'Final', 'am z14 w8 k-green halo');
+    b += T(248, 40, '45 entry', 'z14 w8 k-sblue halo');
+    b += arrow(352, 206, 312, 206, 'cyan', 3, 10) + T(332, 196, 'Wind', 'am z14 w8 k-cyan');
+    b += T(180, 268, 'Runway 9 into the wind, left traffic', 'am z14 w8 k-green');
+    return { vb: [360, 276], body: b, alt: 'The same airport, solved. The wind sock\'s large end points east, so the wind is from the east and you land on runway 9. The L-shaped indicator for runway 9 shows left turns, so the pattern lies north of the runway. You join on a 45 degree entry to the downwind leg at midfield, then fly base and final to runway 9.' };
+  }
+  if (mode === 'calls') {
+    b += R(8, 8, 344, 64, 'k-card s-green', 10, ' stroke-width="1.6"');
+    b += T(20, 27, 'You, on the CTAF', 'z14 w8 k-green');
+    b += T(20, 46, 'Strawn traffic, Cessna 246L, entering', 'z14');
+    b += T(20, 63, 'downwind runway 17, full stop, Strawn.', 'z14');
+    const rows = [['10 miles out', 'where, how high'], ['Entering downwind', 'runway number'], ['Base', ''], ['Final', ''], ['Leaving the runway', 'clear of it']];
+    rows.forEach(([k, v], i) => {
+      const y = 84 + i * 34;
+      b += R(8, y, 344, 28, 'k-card s-line', 8, ' stroke-width="1.2"');
+      b += Ci(28, y + 14, 10, 'k-acc') + T(28, y + 19, String(i + 1), 'am z14 w8 k-on');
+      b += T(48, y + 19, k, 'z15 w8');
+      if (v) b += T(340, y + 19, v, 'ae z14 k-muted');
+    });
+    return { vb: [360, 262], body: b, alt: 'A self-announce call on the CTAF: Strawn traffic, Cessna 246L, entering downwind runway 17, full stop, Strawn. The airport name comes first and last. Below are the five places to call: 10 miles out with where you are and how high, entering downwind with the runway number, base, final, and leaving the runway.' };
+  }
+  if (mode === 'wind') {
+    b += arrow(344, 20, 284, 20, 'cyan', 3, 10) + T(276, 25, 'Wind from the east', 'ae z14 w8 k-cyan');
+    const row = (y, icon, name, l2, l3, c3) => R(8, y, 344, 68, 'k-card s-line', 10, ' stroke-width="1.2"') + icon
+      + T(124, y + 24, name, 'z15 w8') + T(124, y + 44, l2, 'z14') + T(124, y + 61, l3, 'z14 ' + (c3 || 'k-muted'));
+    b += row(36, L(100, 46, 100, 96, 's-ink', 2) + P('M100 48 L100 64 L40 59 L40 53 Z', 'k-amber'),
+      'Wind sock', 'Large end into the wind', 'Swings in gusts');
+    b += row(112, L(44, 146, 94, 146, 's-amber', 4) + L(96, 130, 96, 162, 's-amber', 5),
+      'Wind tee', 'Crossbar into the wind', 'May be set by hand');
+    b += row(188, P('M100 222 L44 204 L44 240 Z', 'k-amber'),
+      'Tetrahedron', 'Points the way you land', 'Never read the wind from it', 'k-red');
+    return { vb: [360, 264], body: b, alt: 'Three wind indicators, with the wind from the east. A wind sock: its large end points into the wind, and it swings in gusts. A wind tee: its crossbar points into the wind, but it may be set by hand. A tetrahedron: its small end points the way you land, and you never read the wind from it.' };
+  }
+  if (mode === 'circle') {
+    b += R(0, 0, 360, 252, 'k-land');
+    b += Ci(180, 118, 40, 'k-none s-amber', ' stroke-width="5" stroke-dasharray="12 8"');
+    b += sock(198, 108, 40, 14);
+    b += P('M132 118 H100 V96', 'k-none s-ink', ' stroke-width="5" stroke-linecap="square"');
+    b += P('M228 118 H260 V96', 'k-none s-ink', ' stroke-width="5" stroke-linecap="square"');
+    b += P('M46 28 V118 H94', 'k-none s-green', dash) + head(46, 76, 90, 'k-green', 10) + head(96, 118, 0, 'k-green', 10);
+    b += T(54, 70, 'Base', 'z14 w8 k-green halo') + T(70, 110, 'Final', 'am z14 w8 k-green halo');
+    b += T(100, 88, 'Runway 9', 'am z14 w8 halo') + T(260, 88, 'Runway 27', 'am z14 w8 halo');
+    b += T(100, 150, 'Left turns', 'am z14 w7 k-green') + T(262, 150, 'Right turns', 'am z14 w7 k-amber');
+    b += R(40, 190, 280, 16, 'k-slate', 2) + T(46, 203, '9', 'z14 w8 k-on') + T(314, 203, '27', 'ae z14 w8 k-on');
+    b += T(180, 240, 'The short arm shows which way you turn', 'am z14 w7');
+    return { vb: [360, 252], body: b, alt: 'A segmented circle beside runway 9 and 27, with a wind sock in the middle. An L-shaped traffic pattern indicator sits on each side. Each long arm runs along the runway and each short arm points north. Enlarged, the L for runway 9 becomes its base and final legs with left turns. For runway 27 the same north arm means right turns.' };
+  }
+  if (mode === 'entry') {
+    b += R(0, 0, 360, 300, 'k-land');
+    b += rw(110, 190, 140);
+    b += P('M250 190 H300 V100 H70 V190 H106', 'k-none s-green', dash);
+    b += head(140, 100, 180, 'k-green', 10) + head(70, 150, 90, 'k-green', 10) + head(108, 190, 0, 'k-green', 10);
+    b += P('M176 296 V46 A30 30 0 0 1 236 46', 'k-none s-amber', ' stroke-width="2.2" stroke-dasharray="3 4"') + head(176, 250, 270, 'k-amber', 10);
+    b += arrow(236, 46, 182, 100, 'sblue', 2.6, 10) + sprite('c172s-top', 212, 70, 24, 225);
+    b += T(110, 92, 'Downwind', 'am z14 w8 k-green halo') + T(220, 94, '45 entry', 'z14 w8 k-sblue halo');
+    b += T(166, 30, 'Descend, turn back', 'ae z14 k-amber halo');
+    b += T(186, 236, 'Upwind side:', 'z14 w8 k-amber halo') + T(186, 254, 'cross 500 ft above', 'z14 k-amber halo');
+    b += T(10, 250, 'Join level at', 'z14 w7 k-green') + T(10, 268, 'pattern altitude', 'z14 w7 k-green');
+    return { vb: [360, 300], body: b, alt: 'Two ways to join a left pattern for runway 9. From the downwind side, fly a 45 degree entry that meets the downwind leg at midfield. From the upwind side, cross midfield at least 500 feet above pattern altitude, fly clear, descend, then turn back onto the same 45. Join level at pattern altitude.' };
+  }
+  /* mode 'legs' */
+  b += R(0, 0, 360, 284, 'k-land');
+  b += rw(110, 184, 140);
+  b += P('M250 184 H290 V70 H60 V184 H106', 'k-none s-green', dash);
+  b += head(290, 128, 270, 'k-green', 10) + head(170, 70, 180, 'k-green', 10) + head(60, 128, 90, 'k-green', 10) + head(108, 184, 0, 'k-green', 10);
+  b += Ci(110, 70, 5, 'k-amber') + T(118, 92, 'Descend from here', 'z14 w7 k-amber halo');
+  b += T(175, 62, 'Downwind, 1/2 to 1 mile out', 'am z14 w8 k-green halo');
+  b += T(68, 132, 'Base', 'z14 w8 k-green halo') + T(282, 132, 'Crosswind', 'ae z14 w8 k-green halo') + T(83, 204, 'Final', 'am z14 w8 k-green halo');
+  b += arrow(292, 184, 336, 140, 'sblue', 2.4, 10) + T(350, 214, 'Or leave on a 45', 'ae z14 w8 k-sblue halo');
+  b += T(10, 240, 'Be on final at least 1/4 mile out', 'z14');
+  b += T(10, 258, 'Turn crosswind past the runway end,', 'z14') + T(10, 276, 'within 300 ft of pattern altitude', 'z14');
+  return { vb: [360, 284], body: b, alt: 'A left pattern for runway 9. Fly downwind 1/2 to 1 mile out at pattern altitude, and start down abeam the approach end. Turn base, then final, finishing the turn at least 1/4 mile out. After takeoff, turn crosswind past the runway end within 300 feet of pattern altitude, or leave straight out or on a 45 degree turn.' };
+};
+}
+/* ---- content/school/_fig/ts_air.js ---- */
+{
+/* FIG.ts_air: thunderstorms, microbursts and wind shear (lesson thunderstorms-microbursts-and-wind-shear). Colours:
+   green for wind that raises your airspeed, red for wind that cuts it, amber for rising warm air and the storm's
+   hazards, light blue for cool sinking air and rain, the rest ink. Side views, not to scale.
+   Modes: 'ask' (on final under a storm cell your airspeed jumps and you rise above the glide path: what next?),
+   'solved' (the microburst: a headwind, then a downdraft and a tailwind that force you down short of the runway),
+   'stages' (towering cumulus on updrafts, mature with both, dissipating on downdrafts), 'types' (single cell,
+   multicell cluster, squall line), 'hazards' (turbulence out to 20 miles, the gust front up to 15 miles ahead, hail
+   under the anvil, lightning), 'microburst' (the downdraft under a mile wide, up to 6,000 fpm, spreading out about
+   2 1/2 miles), 'avoid' (a plan view: stay 20 miles from a severe storm, and radar images run up to 20 minutes old;
+   an optional `foot` replaces that last line).
+   The trap passes the lesson's trap object, which has rows: with no mode it draws 'trap' (two cards, what you see
+   under a storm against what is there). */
+FIG.ts_air = f => {
+  f = f || {};
+  const mode = f.mode || (f.rows ? 'trap' : 'ask');
+  let b = '';
+  /* The scene shared by 'ask' and 'solved': a storm cell over the final approach, rain under it, the runway right. */
+  const gy = x => 92 + (x - 16) * 0.394;
+  const scene = () => {
+    let s = R(0, 204, 360, 32, 'k-land') + L(0, 204, 360, 204, 's-ink', 1.6);
+    s += L(290, 204, 356, 204, 's-ink', 5);
+    s += P('M120 70 C110 48 132 26 160 32 C178 8 232 8 248 32 C276 28 300 48 290 70 Z', 'k-cloud s-line', ' stroke-width="1.2"');
+    for (const x of [176, 194, 212, 230, 248]) s += L(x, 76, x - 6, 200, 's-sblue', 1.6, ' stroke-dasharray="4 4"');
+    s += L(16, gy(16), 296, 204, 's-muted', 1.6, ' stroke-dasharray="6 5"');
+    s += T(16, 82, 'Glide path', 'z14 w7 k-muted');
+    return s;
+  };
+
+  if (mode === 'ask') {
+    b += scene();
+    b += sprite('c172s-side', 112, 110, 52);
+    b += arrow(64, 150, 64, 120, 'green', 2.4, 9);
+    b += T(16, 172, 'Airspeed jumps', 'z14 w7 k-green');
+    b += T(268, 150, '?', 'am z30 w8 k-amber');
+    b += T(180, 228, 'A storm cell over a two mile final', 'am z14 w7');
+    return { vb: [360, 236], body: b, alt: 'An airplane on final approach flies toward a storm cell with rain falling under it. The airspeed suddenly jumps and the airplane rises above the dashed glide path. A question mark asks what comes next.' };
+  }
+
+  if (mode === 'solved') {
+    b += scene();
+    b += P('M16 92 C70 96 120 98 152 104 C192 112 226 156 256 204', 'k-none s-ink', ' fill="none" stroke-width="2.4"');
+    b += arrow(206, 74, 206, 160, 'red', 4, 12);
+    b += arrow(186, 190, 120, 190, 'green', 2.6, 10) + arrow(226, 190, 286, 190, 'red', 2.6, 10);
+    const num = (x, y, n) => Ci(x, y, 10, 'k-card s-ink', ' stroke-width="1.4"') + T(x, y + 5, n, 'am z14 w8');
+    b += num(96, 80, '1') + num(186, 120, '2') + num(246, 160, '3') + num(256, 222, '4');
+    b += T(16, 186, 'Headwind', 'z14 w7 k-green');
+    b += T(216, 110, 'Downdraft', 'z14 w7 k-red');
+    b += T(352, 180, 'Tailwind', 'ae z14 w7 k-red');
+    b += T(16, 228, 'Forced down short of the runway', 'z14 w7');
+    return { vb: [360, 236], body: b, alt: 'The same approach through a microburst. First a headwind raises the airspeed and lifts the airplane above the path. Then a strong downdraft and a growing tailwind cut the airspeed, and the airplane sinks below the path and is forced down short of the runway.' };
+  }
+
+  if (mode === 'stages') {
+    b += L(0, 188, 360, 188, 's-ink', 1.6);
+    b += L(120, 28, 120, 182, 's-line', 1, ' stroke-dasharray="3 4"') + L(240, 28, 240, 182, 's-line', 1, ' stroke-dasharray="3 4"');
+    b += T(180, 18, 'One cell lives about 30 minutes', 'am z14 w7');
+    /* towering cumulus */
+    b += P('M28 150 C22 120 36 90 46 74 C42 56 68 46 76 62 C90 72 98 120 92 150 Z', 'k-cloud s-line', ' stroke-width="1.2"');
+    b += arrow(50, 180, 50, 86, 'amber', 2.4, 9) + arrow(72, 180, 72, 96, 'amber', 2.4, 9);
+    /* mature */
+    b += P('M152 150 C144 120 156 80 164 56 L130 52 L140 40 L232 38 L222 52 L196 56 C204 80 216 120 208 150 Z', 'k-cloud s-line', ' stroke-width="1.2"');
+    b += arrow(166, 180, 166, 70, 'amber', 2.4, 9) + arrow(194, 70, 194, 182, 'sblue', 2.4, 9);
+    for (const x of [180, 204]) b += L(x, 156, x - 4, 186, 's-sblue', 1.6, ' stroke-dasharray="4 4"');
+    /* dissipating */
+    b += P('M256 40 L350 38 L342 52 L320 54 C324 76 326 104 318 120 C306 128 290 128 280 120 C274 104 276 76 280 54 L262 52 Z', 'k-cloud s-line', ' stroke-width="1.2" opacity=".75"');
+    b += arrow(288, 70, 288, 182, 'sblue', 2.4, 9) + arrow(312, 70, 312, 182, 'sblue', 2.4, 9);
+    b += T(60, 206, 'Towering', 'am z14 w8') + T(60, 224, 'cumulus', 'am z14 w8') + T(60, 242, 'Updrafts', 'am z14 w7 k-amber');
+    b += T(180, 206, 'Mature', 'am z14 w8') + T(180, 224, 'Rain or hail', 'am z14') + T(180, 242, 'Up and down', 'am z14 w7');
+    b += T(300, 206, 'Dissipating', 'am z14 w8') + T(300, 224, 'Old anvil', 'am z14') + T(300, 242, 'Downdrafts', 'am z14 w7 k-sblue');
+    return { vb: [360, 250], body: b, alt: 'The three stages of one thunderstorm cell, which lives about 30 minutes. In the towering cumulus stage, updrafts build the cloud. In the mature stage, rain or hail reaches the ground, a downdraft runs beside the updraft and an anvil spreads on top. In the dissipating stage, downdrafts take over and only an old anvil is left.' };
+  }
+
+  if (mode === 'types') {
+    const card = x => R(x, 4, 112, 212, 'k-card s-line', 10, ' stroke-width="1.2"');
+    b += card(4) + card(124) + card(244);
+    b += cloudAt(60, 82, 1.1);
+    b += cloudAt(160, 70, .7) + cloudAt(198, 84, .85) + cloudAt(158, 110, .8) + cloudAt(204, 124, .6);
+    b += L(256, 150, 344, 50, 's-blue', 2.4);
+    b += cloudAt(274, 120, .55) + cloudAt(298, 94, .6) + cloudAt(322, 68, .55);
+    b += T(60, 166, 'Single cell', 'am z15 w8') + T(60, 186, 'Rare, easy', 'am z14') + T(60, 204, 'to go around', 'am z14');
+    b += T(180, 166, 'Multicell', 'am z15 w8') + T(180, 186, 'Lasts hours', 'am z14') + T(180, 204, 'A minefield', 'am z14');
+    b += T(300, 166, 'Squall line', 'am z15 w8') + T(300, 186, 'Too long to', 'am z14') + T(300, 204, 'go around', 'am z14');
+    return { vb: [360, 220], body: b, alt: 'Three kinds of thunderstorm. A single cell is rare and easy to fly around. A multicell cluster keeps making new cells for hours and is like a minefield. A squall line is a narrow band of storms, often along a cold front, too long to go around easily.' };
+  }
+
+  if (mode === 'hazards') {
+    b += R(0, 200, 360, 14, 'k-land') + L(0, 200, 360, 200, 's-ink', 1.6);
+    b += P('M62 150 C54 120 70 80 88 50 L40 46 L50 32 L330 30 L318 46 L156 50 C172 80 186 120 178 150 Z', 'k-cloud s-line', ' stroke-width="1.2"');
+    for (const x of [86, 106, 126, 146, 166]) b += L(x, 156, x - 6, 198, 's-sblue', 1.6, ' stroke-dasharray="4 4"');
+    b += P('M164 200 C196 194 232 184 268 200 Z', 'k-sblo');
+    b += R(232, 166, 54, 16, 'k-cloud s-line', 8, ' stroke-width="1.2"');
+    b += arrow(176, 192, 258, 192, 'sblue', 2.4, 9);
+    for (const [x, y] of [[296, 64], [314, 82], [304, 108], [320, 126], [310, 146], [326, 98]]) b += Ci(x, y, 3, 'k-sblue');
+    b += P('M206 62 L194 92 L204 92 L192 124', 'k-none s-amber', ' fill="none" stroke-width="2.6" stroke-linejoin="round"');
+    b += T(16, 20, 'Severe turbulence up to 20 mi out', 'z14 w7');
+    b += T(212, 106, 'Lightning', 'z14 w7 k-amber');
+    b += T(352, 172, 'Hail', 'ae z14 w7 k-sblue');
+    b += T(180, 232, 'Gust front up to 15 mi ahead', 'am z14 w7');
+    return { vb: [360, 240], body: b, alt: 'A mature thunderstorm from the side. Severe turbulence can reach 20 miles from a severe storm. Lightning flashes near the cloud, and hail falls from under the anvil, even in clear air. Cool air rushes out along the ground as a gust front, under a roll cloud, up to 15 miles ahead of the rain.' };
+  }
+
+  if (mode === 'microburst') {
+    b += R(0, 200, 360, 14, 'k-land') + L(0, 200, 360, 200, 's-ink', 1.6);
+    b += P('M40 52 C30 30 70 14 100 22 C130 0 230 0 260 22 C292 14 332 30 320 52 Z', 'k-cloud s-line', ' stroke-width="1.2"');
+    for (const x of [156, 170, 190, 204]) b += L(x, 58, x, 140, 's-sblue', 1.4, ' stroke-dasharray="4 4"');
+    b += arrow(180, 58, 180, 150, 'red', 5, 14);
+    b += P('M166 152 C152 180 120 188 70 188', 'k-none s-red', ' fill="none" stroke-width="3"') + head(58, 188, 180, 'k-red', 12);
+    b += P('M194 152 C208 180 240 188 290 188', 'k-none s-red', ' fill="none" stroke-width="3"') + head(302, 188, 0, 'k-red', 12);
+    b += dim(150, 96, 210, 96, 'ink', 1.6);
+    b += T(142, 101, 'Under 1 mile', 'ae z14 w7');
+    b += T(220, 130, 'Up to 6,000 fpm', 'z14 w7 k-red');
+    b += T(16, 172, 'Up to 45 kt', 'z14 w7 k-red');
+    b += dim(58, 226, 302, 226, 'ink', 1.6);
+    b += T(180, 246, 'Outflow about 2 1/2 miles across', 'am z14 w7');
+    return { vb: [360, 254], body: b, alt: 'A microburst from the side. A downdraft less than a mile wide falls from the cloud at up to 6,000 feet per minute. Near the ground it spreads out in all directions, with winds up to 45 knots, across about 2 1/2 miles.' };
+  }
+
+  if (mode === 'avoid') {
+    b += Ci(180, 110, 80, 'k-none s-amber', ' fill="none" stroke-width="1.8" stroke-dasharray="6 5"');
+    b += Ci(180, 110, 28, 'k-redlo s-red', ' stroke-width="1.6"') + Ci(180, 110, 12, 'k-red');
+    b += L(208, 110, 260, 110, 's-amber', 1.6);
+    b += T(226, 104, '20 mi', 'z14 w7 k-amber');
+    b += P('M16 150 C40 200 120 204 180 204 C240 204 320 200 344 150', 'k-none s-green', ' fill="none" stroke-width="2.4"');
+    b += sprite('c172s-top', 72, 192, 26, 70);
+    b += T(180, 20, 'Severe storm, stay 20 miles clear', 'am z14 w7');
+    b += T(180, 234, f.foot || 'Radar images run up to 20 minutes old', 'am z14 w7');
+    return { vb: [360, 242], body: b, alt: 'A plan view of a severe storm on radar with a dashed ring 20 miles out. The route bends around the outside of the ring. ' + (f.foot ? 'Datalink radar can be 15 to 20 minutes older than shown, so it is' : 'Datalink radar images can be 15 to 20 minutes old, so they are') + ' for planning a route well clear, not for threading through.' };
+  }
+
+  /* 'trap': what you see under a storm against what is there. */
+  b += R(8, 8, 168, 208, 'k-card s-line', 10, ' stroke-width="1.2"') + R(184, 8, 168, 208, 'k-card s-line', 10, ' stroke-width="1.2"');
+  b += T(92, 34, 'What you see', 'am z15 w8');
+  b += P('M24 76 C20 60 40 48 60 54 C72 40 112 40 122 54 C144 50 162 62 156 76 Z', 'k-cloud s-line', ' stroke-width="1"');
+  b += L(20, 120, 164, 120, 's-ink', 1.6) + L(30, 98, 150, 98, 's-muted', 1.6, ' stroke-dasharray="4 5"');
+  b += T(92, 150, 'Light under the base', 'am z14') + T(92, 172, 'A clear view through', 'am z14') + T(92, 194, 'Looks calm', 'am z14');
+  b += T(268, 34, 'What is there', 'am z15 w8 k-red');
+  b += P('M200 76 C196 60 216 48 236 54 C248 40 288 40 298 54 C320 50 338 62 332 76 Z', 'k-cloud s-line', ' stroke-width="1"');
+  b += L(196, 120, 340, 120, 's-ink', 1.6);
+  b += arrow(268, 80, 268, 112, 'red', 3, 9) + arrow(262, 116, 222, 116, 'red', 2, 7) + arrow(274, 116, 314, 116, 'red', 2, 7);
+  b += T(268, 150, 'Turbulence', 'am z14') + T(268, 172, 'Wind shear', 'am z14') + T(268, 194, 'A hidden microburst', 'am z14');
+  return { vb: [360, 224], body: b, alt: 'Two cards. Under a storm you may see light under the base and a clear view to the other side, so it looks calm. What is there is turbulence, wind shear and perhaps a microburst slamming down and spreading out.' };
+};
+}
 /* ---- content/school/_fig/tx_air.js ---- */
 {
 /* FIG.tx_air: taxiing, hot spots and runway incursions (lesson taxiing-hot-spots-and-runway-incursions). The pavement,
@@ -9308,6 +10853,400 @@ FIG.wb_brief = f => {
   });
   b += T(180, 212, 'Weather alone is not the whole briefing', 'am z14 w8');
   return { vb: [360, 224], body: b, alt: 'Two cards. ' + rows.map(r => `${r[0]}: ${r[1]}.`).join(' ') + ' Weather alone is not the whole briefing.' };
+};
+}
+/* ---- content/school/_fig/wn_air.js ---- */
+{
+/* FIG.wn_air: wind, mountain wave and turbulence (lesson wind-and-turbulence). Colours: light blue the wind and the
+   air flow, amber downdrafts, rising heat and turbulence, green the safe answer and the smooth updraft, the rest ink.
+   Modes: 'ask' (a strong wind blows across a ridge and you fly toward it from the downwind side: what do you expect?),
+   'solved' (a smooth updraft on the upwind slope, a downdraft and turbulence on the lee slope), 'forces' (isobars
+   with high and low pressure: the wind aloft runs parallel to them, the surface wind crosses them toward low),
+   'local' (a sea breeze by day: air rises over warm land, sinks over cool water, and blows ashore), 'wave' (a ridge
+   with the wave downwind, a cap cloud, a lenticular cloud at a crest and a rotor below it), 'shear' (a microburst on
+   takeoff: headwind, downdraft, then tailwind), 'turb' (the four turbulence intensities). The trap passes the
+   lesson's trap object, which has rows: with no mode it draws 'trap' (hold altitude against hold attitude). */
+FIG.wn_air = f => {
+  f = f || {};
+  const mode = f.mode || (f.rows ? 'trap' : 'ask');
+  let b = '';
+  /* The airplane faces left: the side sprite points right, so it is mirrored about its own centre. */
+  const planeLeft = (cx, cy, len) => `<g transform="matrix(-1 0 0 1 ${2 * cx} 0)">` + sprite('c172s-side', cx, cy, len) + '</g>';
+  const ridge = 'M0 236 V206 C70 206 120 110 170 96 C220 110 270 200 360 206 V236 Z';
+  const wind = () => arrow(8, 128, 66, 128, 'sblue', 2.4, 10) + arrow(8, 156, 66, 156, 'sblue', 2.4, 10) + T(8, 112, 'Strong wind', 'z14 w7 k-sblue');
+
+  if (mode === 'ask') {
+    b += P(ridge, 'k-land s-line', ' stroke-width="1.2"');
+    b += wind();
+    b += planeLeft(300, 50, 72);
+    b += arrow(256, 52, 204, 52, 'muted', 1.6, 8, '5 4');
+    b += T(352, 86, 'You, downwind side', 'ae z14 w7 halo');
+    b += R(214, 136, 64, 40, 'k-amberlo s-amber', 10, ' stroke-width="1.6"');
+    b += T(246, 163, '?', 'am z15 w8 k-amber');
+    return { vb: [360, 236], body: b, alt: 'A strong wind blows from the left across a ridge. An airplane flies toward the ridge from the right, the downwind side. A box on the downwind slope asks what air to expect there.' };
+  }
+
+  if (mode === 'solved') {
+    b += P(ridge, 'k-land s-line', ' stroke-width="1.2"');
+    b += wind();
+    b += P('M0 182 C80 182 120 84 170 76 C214 72 226 156 266 156 C306 156 316 112 360 112', 'k-none s-sblue', ' stroke-width="2"');
+    b += arrow(64, 186, 112, 132, 'green', 2.4, 10);
+    b += T(10, 78, 'Smooth updraft', 'z14 w8 k-green halo');
+    b += arrow(196, 86, 244, 150, 'amber', 2.6, 10);
+    b += P('M262 182 q6 -9 12 0 t12 0 t12 0 t12 0', 'k-none s-amber', ' stroke-width="2"');
+    b += T(352, 30, 'Downdraft and', 'ae z14 w8 k-amber') + T(352, 48, 'turbulence', 'ae z14 w8 k-amber');
+    b += T(352, 68, '1,500 to 2,000 fpm', 'ae z14 w7');
+    b += T(180, 228, 'Add about 1,000 ft, cross at 45°', 'am z14 w7 halo');
+    return { vb: [360, 236], body: b, alt: 'The wind rises smoothly up the upwind slope of the ridge, then pours down the downwind slope. The downwind side has a downdraft of 1,500 to 2,000 feet per minute and turbulence. Add about 1,000 feet and cross the ridge at about 45 degrees.' };
+  }
+
+  if (mode === 'forces') {
+    for (let i = 0; i < 4; i++) {
+      const y = 52 + i * 40;
+      b += L(10, y, 350, y, 's-muted', 1.4);
+    }
+    b += T(180, 30, 'Low pressure', 'am z14 w8 k-sblue');
+    b += T(180, 226, 'High pressure', 'am z14 w8 k-amber');
+    b += arrow(180, 200, 180, 60, 'amber', 2.2, 10, '5 4');
+    b += T(188, 108, 'Pressure', 'z14 w7 k-amber halo') + T(188, 124, 'gradient', 'z14 w7 k-amber halo');
+    b += arrow(20, 112, 150, 112, 'sblue', 2.6, 10);
+    b += T(20, 102, 'Aloft: parallel', 'z14 w7 k-sblue halo');
+    b += arrow(214, 186, 340, 122, 'green', 2.6, 10);
+    b += T(352, 72, 'Surface:', 'ae z14 w7 k-green halo') + T(352, 88, 'crosses to low', 'ae z14 w7 k-green halo');
+    return { vb: [360, 236], body: b, alt: 'Four parallel isobars, with low pressure at the top and high pressure at the bottom. The pressure gradient pushes from high toward low. Above the friction layer the wind blows parallel to the isobars. At the surface, friction turns the wind so it crosses the isobars toward low pressure.' };
+  }
+
+  if (mode === 'local') {
+    b += R(0, 200, 200, 36, 'k-land') + R(200, 200, 160, 36, 'k-water');
+    b += L(0, 200, 360, 200, 's-ink', 1.4);
+    b += arrow(70, 186, 70, 78, 'amber', 2.6, 10);
+    b += T(82, 98, 'Rising air', 'z14 w7 k-amber halo');
+    b += arrow(90, 58, 316, 58, 'muted', 1.8, 9, '5 4');
+    b += arrow(330, 74, 330, 170, 'sblue', 2, 9, '4 4');
+    b += T(318, 120, 'Sinking', 'ae z14 w7 k-sblue halo');
+    b += arrow(318, 186, 92, 186, 'sblue', 2.6, 10);
+    b += T(206, 176, 'Sea breeze', 'am z14 w8 k-sblue halo');
+    b += T(180, 30, 'By day the land heats faster', 'am z14 w7');
+    b += T(100, 224, 'Warm land', 'am z14 w8') + T(280, 224, 'Cool water', 'am z14 w8');
+    return { vb: [360, 236], body: b, alt: 'A sea breeze by day. Air rises over the warm land and sinks over the cool water. Near the surface the wind blows from the water onto the land, and the air returns out to sea aloft.' };
+  }
+
+  if (mode === 'wave') {
+    b += P('M0 236 V210 C40 210 70 130 100 120 C130 130 160 210 200 212 H360 V236 Z', 'k-land s-line', ' stroke-width="1.2"');
+    b += P('M0 182 C50 182 70 104 100 100 C130 96 135 168 160 168 C190 168 200 96 230 96 C260 96 270 168 300 168 C330 168 340 96 360 96', 'k-none s-sblue', ' stroke-width="2"');
+    b += arrow(6, 160, 52, 160, 'sblue', 2.4, 10) + T(6, 146, 'Wind', 'z14 w7 k-sblue');
+    b += cloudAt(100, 108, .8);
+    b += T(100, 78, 'Cap cloud', 'am z14 w7 halo');
+    b += P('M194 74 Q230 56 266 74 Q230 88 194 74 Z', 'k-cloud s-line', ' stroke-width="1.2"');
+    b += T(230, 46, 'Lenticular', 'am z14 w7 halo');
+    b += Ci(230, 150, 15, 'k-none s-amber', ' stroke-width="2.2" stroke-dasharray="7 4"');
+    b += arrow(240, 139, 246, 146, 'amber', 2.2, 8);
+    b += T(230, 196, 'Rotor', 'am z15 w8 k-amber halo');
+    b += arrow(116, 124, 146, 166, 'amber', 2.2, 9);
+    b += T(352, 230, 'Not to scale', 'ae z14 k-muted');
+    return { vb: [360, 236], body: b, alt: 'Wind blows from the left over a ridge. A cap cloud sits on the crest. Downwind the air rises and sinks in a wave. A lens-shaped lenticular cloud sits on a wave crest, and a rotor turns below it near ridge level. A downdraft runs down the downwind slope. Not to scale.' };
+  }
+
+  if (mode === 'shear') {
+    b += R(0, 204, 360, 32, 'k-land') + L(0, 204, 360, 204, 's-ink', 1.4);
+    b += cloudAt(180, 34, 1.4);
+    b += arrow(150, 54, 150, 176, 'amber', 2.6, 10) + arrow(212, 54, 212, 176, 'amber', 2.6, 10);
+    b += arrow(144, 194, 66, 194, 'amber', 2.4, 10) + arrow(218, 194, 296, 194, 'amber', 2.4, 10);
+    b += P('M10 200 C60 190 100 120 140 112 C180 108 200 150 240 156 C280 160 300 150 334 143', 'k-none s-ink', ' stroke-width="2" stroke-dasharray="6 4"');
+    b += sprite('c172s-side', 334, 140, 44, -6);
+    [[91, 143, '1'], [190, 130, '2'], [291, 153, '3']].forEach(([x, y, n]) => {
+      b += Ci(x, y, 10, 'k-card s-ink', ' stroke-width="1.6"') + T(x, y + 5, n, 'am z14 w8');
+    });
+    b += T(60, 226, '1 Headwind', 'am z14 w7') + T(180, 226, '2 Downdraft', 'am z14 w7') + T(300, 226, '3 Tailwind', 'am z14 w7');
+    return { vb: [360, 236], body: b, alt: 'A microburst pours down from a cloud and spreads out both ways at the ground. An airplane taking off to the right meets a headwind first, then the downdraft in the middle, then a tailwind as it flies out the other side.' };
+  }
+
+  if (mode === 'turb') {
+    [['Light', 'Slight, erratic changes', 2, 'muted'], ['Moderate', 'Stays in positive control', 5, 'sblue'],
+     ['Severe', 'Briefly out of control', 9, 'amber'], ['Extreme', 'Tossed about violently', 14, 'red']].forEach(([n, t, a, c], i) => {
+      const y = 36 + i * 50;
+      b += T(10, y + 5, n, 'z15 w8');
+      b += P(`M92 ${y} q4.5 ${-a} 9 0 t9 0 t9 0 t9 0 t9 0 t9 0`, 'k-none s-' + c, ' stroke-width="2.2"');
+      b += T(156, y + 5, t, 'z14');
+    });
+    return { vb: [360, 210], body: b, alt: 'The four turbulence intensities. Light: slight, erratic changes. Moderate: the airplane stays in positive control. Severe: the airplane may be briefly out of control. Extreme: the airplane is tossed about violently.' };
+  }
+
+  /* 'trap': hold altitude against hold attitude in turbulence. */
+  b += R(8, 8, 168, 204, 'k-card s-line', 10, ' stroke-width="1.2"');
+  b += R(184, 8, 168, 204, 'k-card s-line', 10, ' stroke-width="1.2"');
+  b += T(92, 34, 'Hold altitude', 'am z15 w8 k-amber');
+  b += P('M24 100 l16 -24 l16 40 l16 -36 l16 30 l16 -28 l16 34 l16 -20 l16 10', 'k-none s-amber', ' stroke-width="2.2" stroke-linejoin="round"');
+  b += T(92, 164, 'Chasing each gust', 'am z14') + T(92, 184, 'adds stress', 'am z14');
+  b += T(268, 34, 'Hold attitude', 'am z15 w8 k-green');
+  b += Ci(268, 96, 34, 'k-sblo s-line', ' stroke-width="1.4"');
+  b += L(234, 96, 302, 96, 's-ink', 2) + L(248, 96, 288, 96, 's-green', 3.4);
+  b += T(268, 154, 'Wings level,', 'am z14') + T(268, 172, 'constant pitch,', 'am z14') + T(268, 190, 'let altitude vary', 'am z14');
+  return { vb: [360, 220], body: b, alt: 'Two cards. Hold altitude: a jagged line of control inputs, because chasing each gust adds stress. Hold attitude: wings level and a constant pitch, letting the altitude vary.' };
+};
+}
+/* ---- content/school/_fig/wt_air.js ---- */
+{
+/* FIG.wt_air: Wake turbulence (lesson wake-turbulence). Modes: 'ask' (side view: a larger airplane has landed ahead
+   of you on the same runway, its wake below its approach path; where do you touch down?), 'solved' (the same: stay at
+   or above its path and land beyond its touchdown point), 'form' (top view: two vortices trail from the wingtips, and
+   the chips Heavy, Clean, Slow for the strongest wake), 'drift' (side view: the wake sinks and levels off 500 to 900
+   feet below the path; from behind near the ground, the vortices spread at 2 to 3 knots), 'land' (two strips: behind a
+   landing airplane, land beyond its touchdown; behind a departing one, land before its rotation point), 'depart'
+   (rotate before its rotation point and climb above its path; wait 2 minutes after a low approach or touch-and-go),
+   'enroute' (top view: a larger airplane above on the same track, its wake drifting downwind, and you moving upwind).
+   The trap passes the lesson's trap object, which has rows: with no mode it draws 'trap' (two cards, one per row). */
+FIG.wt_air = f => {
+  f = f || {};
+  const mode = f.mode || (f.rows ? 'trap' : 'ask');
+  let b = '';
+  const card = (x, y, w, h, cls) => R(x, y, w, h, cls || 'k-card s-line', 10, ' stroke-width="1.2"');
+  const curls = (pts, cls) => pts.map(([x, y]) => `<ellipse cx="${f1(x)}" cy="${f1(y)}" rx="7" ry="5" class="${cls || 'k-none s-amber'}" stroke-width="1.8"/>`).join('');
+  const band = d => P(d, 'k-amber', ' opacity=".22"');
+  const dash = ' stroke-dasharray="5 4"';
+
+  if (mode === 'ask' || mode === 'solved') {
+    b += R(0, 0, 360, 214, 'k-bluelo', 10) + R(0, 168, 360, 46, 'k-land');
+    b += L(24, 168, 350, 168, 's-ink', 4);
+    b += L(0, 52, 150, 168, 's-muted', 1.6, dash);
+    b += curls([[44, 98], [74, 121], [104, 144]]);
+    b += T(20, 152, 'Its wake', 'z14 w8 k-amber halo');
+    b += Ci(150, 168, 5, 'k-amber');
+    b += T(150, 190, 'Its touchdown', 'am z14 w7 k-amber');
+    b += sprite('c172s-side', 305, 154, 80, 0);
+    b += T(350, 128, 'Larger airplane', 'ae z14 w8 halo');
+    b += sprite('c172s-side', 44, 36, 40, 14);
+    b += T(44, 18, 'You', 'am z14 w8 halo');
+    if (mode === 'ask') {
+      b += T(222, 100, '?', 'am z40 w8 k-amber halo');
+      b += T(180, 238, 'Where do you touch down?', 'am z15 w8');
+      return { vb: [360, 250], body: b, alt: 'Side view of a runway. A larger airplane has landed and rolls out ahead. Its dashed approach path comes down to its touchdown point, with its wake curling just below the path. You are higher up on final behind it. Where do you touch down?' };
+    }
+    b += arrow(62, 46, 236, 165, 'green', 2.4, 11, '7 4');
+    b += Ci(240, 168, 4.5, 'k-green');
+    b += T(240, 206, 'You land beyond it', 'am z14 w7 k-green');
+    b += T(350, 28, 'Its wake sinks below its path', 'ae z14 w8 k-amber halo');
+    b += T(180, 238, 'Stay above it, land beyond it', 'am z15 w8 k-green');
+    return { vb: [360, 250], body: b, alt: 'The same picture, solved. Your green path stays above the larger airplane\'s approach path all the way down and touches down beyond its touchdown point, clear of the wake that sinks below its path.' };
+  }
+
+  if (mode === 'form') {
+    b += R(0, 0, 360, 160, 'k-bluelo', 10);
+    const xs = [240, 214, 188, 162, 136, 110, 84, 58, 32];
+    b += curls(xs.map(x => [x, 30]), 'k-none s-amber') + curls(xs.map(x => [x, 134]), 'k-none s-amber');
+    b += sprite('c172s-top', 282, 82, 76, 90);
+    b += T(282, 154, 'Larger airplane', 'am z14 w8 halo');
+    b += T(130, 78, 'Two vortices trail', 'am z14 w8 k-amber halo');
+    b += T(130, 96, 'from the wingtips', 'am z14 w7 halo');
+    b += T(16, 191, 'Strongest when', 'z14 w8');
+    [['Heavy', 170], ['Clean', 246], ['Slow', 322]].forEach(([w, x]) => {
+      b += R(x - 33, 172, 66, 28, 'k-card s-amber', 8, ' stroke-width="1.6"') + T(x, 191, w, 'am z15 w8 k-amber');
+    });
+    b += T(180, 226, 'Flaps and gear down help it decay faster', 'am z14 w7 k-muted');
+    return { vb: [360, 236], body: b, alt: 'Top view of a larger airplane flying to the right. Air spills around each wingtip, and two vortices trail behind it, one from each tip. The wake is strongest when the airplane is heavy, clean and slow. Flaps and gear down help it decay faster.' };
+  }
+
+  if (mode === 'drift') {
+    b += R(0, 0, 360, 134, 'k-bluelo', 10);
+    b += T(16, 22, 'Behind it, the wake sinks', 'z14 w8 halo');
+    b += L(20, 46, 268, 46, 's-muted', 1.4, dash);
+    b += sprite('c172s-side', 304, 44, 64, 0);
+    b += P('M266 52 C210 56 170 100 24 104', 'k-none s-amber', ' stroke-width="2" stroke-dasharray="4 4"');
+    b += curls([[236, 56], [200, 70], [160, 90], [110, 101], [60, 104]]);
+    b += T(180, 124, 'Levels off 500 to 900 ft below its path', 'am z14 w7 k-amber');
+    b += card(8, 142, 344, 64);
+    b += T(20, 162, 'Near the ground, seen from behind', 'z14 w8');
+    b += L(20, 196, 340, 196, 's-ink', 3);
+    b += Ci(150, 182, 9, 'k-none s-amber', ' stroke-width="2.2"') + Ci(210, 182, 9, 'k-none s-amber', ' stroke-width="2.2"');
+    b += arrow(138, 182, 96, 182, 'amber', 2, 8) + arrow(222, 182, 264, 182, 'amber', 2, 8);
+    b += T(340, 186, '2 to 3 kt', 'ae z14 w8 k-amber');
+    b += T(180, 228, 'Light quartering tailwind: most caution', 'am z14 w8');
+    return { vb: [360, 240], body: b, alt: 'Top: side view of a larger airplane in flight. Its wake trails behind it, sinks, and levels off about 500 to 900 feet below its path. Bottom: seen from behind, near the ground, the two vortices spread apart sideways at about 2 to 3 knots. A light quartering tailwind calls for the most caution.' };
+  }
+
+  if (mode === 'land') {
+    b += card(8, 8, 344, 102);
+    b += T(20, 28, 'It lands ahead of you', 'z14 w8');
+    b += L(20, 86, 340, 86, 's-ink', 3);
+    b += band('M20 40 L150 86 L20 86 Z');
+    b += L(20, 40, 150, 86, 's-muted', 1.6, dash);
+    b += Ci(150, 86, 4.5, 'k-amber');
+    b += T(150, 104, 'Its touchdown', 'am z14 w7 k-amber');
+    b += arrow(96, 36, 250, 84, 'green', 2.2, 10, '7 4');
+    b += Ci(254, 86, 4.5, 'k-green');
+    b += T(340, 104, 'You land beyond', 'ae z14 w7 k-green');
+    b += card(8, 118, 344, 102);
+    b += T(20, 138, 'It takes off ahead of you', 'z14 w8');
+    b += L(20, 196, 340, 196, 's-ink', 3);
+    b += band('M240 196 L340 150 L340 196 Z');
+    b += L(240, 196, 340, 150, 's-muted', 1.6, dash);
+    b += Ci(240, 196, 4.5, 'k-amber');
+    b += T(240, 214, 'Its rotation', 'am z14 w7 k-amber');
+    b += arrow(30, 150, 118, 194, 'green', 2.2, 10, '7 4');
+    b += Ci(122, 196, 4.5, 'k-green');
+    b += T(122, 214, 'You land before', 'am z14 w7 k-green');
+    return { vb: [360, 226], body: b, alt: 'Two side views of a runway. Top: a larger airplane landed ahead of you, and its wake lies under its approach path up to its touchdown point. Your green path stays above it and lands beyond that point. Bottom: a larger airplane takes off ahead of you, and its wake starts where it rotates. You land well before its rotation point.' };
+  }
+
+  if (mode === 'depart') {
+    b += card(8, 8, 344, 158);
+    b += T(20, 28, 'Departing behind a larger airplane', 'z14 w8');
+    b += L(20, 140, 340, 140, 's-ink', 3);
+    b += band('M230 140 L340 80 L340 140 Z');
+    b += L(230, 140, 340, 80, 's-muted', 1.6, dash);
+    b += Ci(230, 140, 4.5, 'k-amber');
+    b += T(230, 158, 'Its rotation', 'am z14 w7 k-amber');
+    b += arrow(140, 140, 300, 48, 'green', 2.4, 11, '7 4');
+    b += Ci(140, 140, 4.5, 'k-green');
+    b += T(140, 158, 'You rotate', 'am z14 w7 k-green');
+    b += T(40, 70, 'Climb above its path', 'z14 w8 k-green');
+    b += card(8, 174, 344, 52);
+    b += T(180, 195, 'After its low approach or touch-and-go,', 'am z14 w7');
+    b += T(180, 215, 'wait at least 2 minutes', 'am z14 w8 k-amber');
+    return { vb: [360, 232], body: b, alt: 'Side view of a runway. A larger airplane rotates, and its wake lies under its climb path from that point on. You rotate before its rotation point and climb above its path. Below: after its low approach or touch-and-go, wait at least 2 minutes.' };
+  }
+
+  if (mode === 'enroute') {
+    b += R(0, 0, 360, 182, 'k-land', 10);
+    const xs = [230, 200, 170, 140, 110, 80, 50];
+    b += curls(xs.map(x => [x, 34 + (250 - x) * .25])) + curls(xs.map(x => [x, 118 + (250 - x) * .25]));
+    b += sprite('c172s-top', 282, 76, 60, 90);
+    b += T(352, 18, 'Above you, same track', 'ae z14 w8 halo');
+    b += sprite('c172s-top', 100, 76, 30, 90);
+    b += T(100, 110, 'You', 'am z14 w8 halo');
+    b += arrow(100, 58, 100, 22, 'green', 2.4, 10);
+    b += T(112, 30, 'Move upwind', 'z14 w8 k-green halo');
+    b += arrow(334, 120, 334, 158, 'cyan', 2.4, 10);
+    b += T(326, 146, 'Wind', 'ae z14 w8 k-cyan halo');
+    b += T(240, 176, 'Its wake drifts downwind', 'am z14 w8 k-amber halo');
+    b += T(180, 206, 'Warned or not, avoiding it is your job', 'am z14 w8');
+    return { vb: [360, 218], body: b, alt: 'Top view. A larger airplane flies above you on the same track. Its two vortices trail behind it and drift downwind. You move sideways, upwind, out of its wake. Below: warned or not, avoiding the wake is your job.' };
+  }
+
+  /* trap: one card per row, [left, right] */
+  const rows = (f.rows || []).slice(0, 2);
+  const cols = ['amber', 'green'];
+  rows.forEach(([h, t], i) => {
+    const x = 8 + i * 178;
+    b += card(x, 8, 166, 176);
+    wrapT(h, 146, 15, true).forEach((ln, j) => { b += T(x + 83, 32 + j * 19, ln, `am z15 w8 k-${cols[i]}`); });
+    wrapT(t, 146, 14, false).forEach((ln, j) => { b += T(x + 83, 92 + j * 19, ln, 'am z14'); });
+  });
+  b += T(180, 208, 'No caution is no promise of no wake', 'am z14 w8');
+  return { vb: [360, 220], body: b, alt: 'Two cards. ' + rows.map(r => `${r[0]}: ${r[1]}.`).join(' ') + ' No caution is no promise of no wake.' };
+};
+}
+/* ---- content/school/_fig/xp_air.js ---- */
+{
+/* FIG.xp_air: Transponders, ADS-B and radar services (lesson transponders-ads-b-and-radar-services). Modes: 'ask' (a VFR
+   airplane on flight following with code 4621 nears a nontowered field; what do you do before you leave the frequency?),
+   'solved' (the same: tell approach first, then squawk 1200), 'radar' (how ATC sees you: a primary echo, a transponder
+   reply with its code and Mode C altitude, ADS-B Out sending its satellite position about once a second), 'codes' (1200,
+   7700, 7500, 7777 and ident, and the safe way from 2700 to 7200), 'airspace' (side view: Class B, above its ceiling to
+   10,000 ft MSL, the 30 NM Mode C veil and Class E at and above 10,000 ft MSL), 'clock' (top view: a traffic call on the
+   12-hour clock from your track, while a wind crab turns your nose), 'limits' (a traffic display shows only targets that
+   transmit; an airplane with no transponder is missing, so keep looking outside). Option lit (true): every code on a
+   dark chip ('codes', 'solved') is drawn in white, for contrast on a phone, and 7700 reads "Emergency, or squawk mayday". */
+FIG.xp_air = f => {
+  f = f || {};
+  const mode = f.mode || 'ask';
+  let b = '';
+  if (mode === 'ask' || mode === 'solved') {
+    const solved = mode === 'solved';
+    b += R(0, 176, 360, 80, 'k-land');
+    b += R(244, 182, 100, 10, 'k-slate', 2);
+    b += T(294, 212, 'Nontowered field', 'am z14 w7 halo');
+    b += sprite('c172s-side', 104, 156, 56, 4);
+    b += R(10, 10, 160, 56, 'k-slate', 8);
+    b += T(22, 31, 'Transponder', 'z14 k-on');
+    b += T(22, 54, solved ? '1200  ALT' : '4621  ALT', `z15 w8 ${solved && !f.lit ? 'k-green' : 'k-on'}`);
+    b += R(184, 10, 168, 56, 'k-card s-line', 10, ' stroke-width="1.2"');
+    b += T(196, 31, 'Flight following', 'z14 w8 k-sblue');
+    b += T(196, 52, 'with approach', 'z14');
+    if (!solved) {
+      b += T(250, 128, '?', 'am z30 w8 k-amber');
+      b += T(180, 246, 'You want to leave. What comes first?', 'am z14 w7');
+      return { vb: [360, 256], body: b, alt: 'A VFR airplane on flight following with approach control, its transponder set to code 4621 with altitude reporting. It nears a nontowered field and wants to leave the frequency. What comes first?' };
+    }
+    b += R(8, 76, 344, 64, 'k-card s-green', 10, ' stroke-width="1.6"');
+    b += T(20, 100, '1  Tell approach you are done', 'z14 w8');
+    b += T(20, 124, '2  Then set the code to 1200', 'z14 w8');
+    b += T(180, 246, 'Tell the controller, then squawk 1200', 'am z14 w8 k-green');
+    return { vb: [360, 256], body: b, alt: 'The same airplane, solved. First, tell approach you no longer need the service. Then set the transponder to code 1200, the VFR code, with altitude reporting still on.' };
+  }
+  if (mode === 'radar') {
+    const rows = [['Primary radar', 'A radio echo off the airplane', 'No altitude without Mode C', 'muted'],
+      ['Transponder', 'Replies with its 4-digit code', 'Mode C adds pressure altitude', 'sblue'],
+      ['ADS-B Out', 'Sends its satellite position', 'About once a second', 'green']];
+    rows.forEach(([h, a, c, col], i) => {
+      const y = 8 + i * 74;
+      b += R(8, y, 344, 66, 'k-card s-line', 10, ' stroke-width="1.2"');
+      b += Ci(32, y + 33, 12, `k-${col}`);
+      b += T(54, y + 21, h, `z15 w8 k-${col}`) + T(54, y + 40, a, 'z14') + T(54, y + 58, c, 'z14 k-muted');
+    });
+    b += T(180, 248, 'Altitude goes out in 100 ft steps', 'am z14 w7');
+    return { vb: [360, 258], body: b, alt: 'Three rows of how ATC sees you. Primary radar: a radio echo off the airplane, with no altitude unless you have Mode C. Transponder: it replies with its four-digit code, and Mode C adds pressure altitude. ADS-B Out: it sends the position from satellites about once a second. Altitude is reported in 100-foot steps.' };
+  }
+  if (mode === 'codes') {
+    const rows = [['1200', 'VFR, unless ATC gives a code', 'green'], ['7700', f.lit ? 'Emergency, or squawk mayday' : 'Emergency, squawk mayday', 'red'], ['7500', 'Hijack', 'red'],
+      ['7777', 'Never, military only', 'muted'], ['IDENT', 'Only when ATC asks', 'sblue']];
+    rows.forEach(([c, t, col], i) => {
+      const y = 8 + i * 40;
+      b += R(8, y, 344, 34, 'k-card s-line', 8, ' stroke-width="1.2"');
+      b += R(14, y + 5, 74, 24, 'k-slate', 5) + T(51, y + 22, c, `am z15 w8 k-${col === 'muted' || f.lit ? 'on' : col}`);
+      b += T(100, y + 22, t, 'z14');
+    });
+    b += T(180, 228, '2700 to 7200: go through 2200,', 'am z14 w7');
+    b += T(180, 246, 'never through 7700', 'am z14 w8 k-red');
+    return { vb: [360, 256], body: b, alt: 'Five transponder codes. 1200 for VFR unless ATC gives you a code. 7700 for an emergency, squawk mayday. 7500 for a hijack. 7777 never, it is for military interceptors. Press IDENT only when ATC asks. To change from 2700 to 7200, go through 2200, never through 7700.' };
+  }
+  if (mode === 'airspace') {
+    b += R(0, 22, 360, 38, 'k-amber', 0, ' opacity=".2"');
+    b += T(180, 38, 'Class E at and above 10,000 ft MSL', 'am z14 w8');
+    b += T(180, 54, 'except 2,500 ft AGL and below', 'am z14 k-muted');
+    b += R(20, 60, 220, 160, 'k-amber', 0, ' opacity=".12"');
+    b += L(0, 60, 360, 60, 's-ink', 1.4, ' stroke-dasharray="5 4"') + T(354, 76, '10,000 ft MSL', 'ae z14 w7');
+    b += L(240, 60, 240, 220, 's-amber', 2, ' stroke-dasharray="5 4"');
+    b += P('M20 220V104H190V150H120V185H70V220Z', 'k-sblue', ' opacity=".28"') + P('M20 220V104H190V150H120V185H70V220Z', 'k-none s-sblue', ' stroke-width="2"');
+    b += T(58, 132, 'Class B', 'z15 w8 k-sblue');
+    b += T(105, 88, 'Above it, to 10,000', 'am z14 w7');
+    b += T(160, 208, 'Mode C veil, 30 NM', 'am z14 w8 k-amber');
+    b += sprite('c172s-side', 300, 150, 44, 0);
+    b += T(300, 178, 'Outside', 'am z14 k-muted');
+    b += L(0, 220, 360, 220, 's-ink', 2) + R(12, 214, 16, 6, 'k-slate', 1);
+    b += T(180, 244, 'Shaded: Mode C and ADS-B Out', 'am z14 w8');
+    return { vb: [360, 254], body: b, alt: 'Side view of where you need a Mode C transponder and ADS-B Out. Class B airspace, the airspace above its ceiling up to 10,000 feet MSL, the Mode C veil within 30 nautical miles of the Class B primary airport up to 10,000 feet MSL, and Class E at and above 10,000 feet MSL except 2,500 feet above the ground and below are shaded. An airplane outside the veil and below 10,000 feet sits in the unshaded part.' };
+  }
+  if (mode === 'clock') {
+    const cx = 150, cy = 150, r = 64;
+    b += Ci(cx, cy, r, 'k-none s-muted', ' stroke-width="1.4"');
+    [['12', 0, -1], ['3', 1, 0], ['6', 0, 1], ['9', -1, 0]].forEach(([t, dx, dy]) => { b += T(cx + dx * (r + 12), cy + dy * (r + 12) + 5, t, 'am z14 w8 k-muted'); });
+    b += L(cx, 236, cx, 56, 's-ink', 1.6, ' stroke-dasharray="5 4" opacity=".7"');
+    b += T(cx + 6, 232, 'Your track', 'z14 w7');
+    b += L(cx, cy, 129, 72, 's-sblue', 2.4);
+    b += T(124, 80, 'Heading', 'ae z14 w8 k-sblue');
+    b += sprite('c172s-top', cx, cy, 40, -15);
+    b += sprite('c172s-top', cx, 40, 24, -90);
+    b += T(132, 45, 'Traffic', 'ae z14 w8 k-amber');
+    b += arrow(14, 150, 62, 150, 'muted', 2.2) + T(14, 140, 'Wind', 'z14 k-muted');
+    b += R(200, 10, 152, 58, 'k-card s-line', 10, ' stroke-width="1.2"');
+    b += T(212, 29, 'Approach', 'z14 w8 k-sblue') + T(212, 46, "Traffic 12 o'clock,", 'z14') + T(212, 62, '3 miles, westbound', 'z14');
+    b += T(180, 254, 'Calls use your track, not your nose', 'am z14 w7');
+    return { vb: [360, 262], body: b, alt: "Top view of your airplane on the 12-hour clock. A wind from the left makes you crab, so your nose points left of your track. ATC calls traffic 12 o'clock, 3 miles, westbound, from your track on the radar. You see that traffic to the right of your nose. Calls use your track, not your heading." };
+  }
+  /* mode 'limits' */
+  b += R(12, 12, 184, 150, 'k-slate', 10);
+  b += P('M104 92 L112 114 L104 109 L96 114 Z', 'k-on');
+  b += P('M64 44 L72 52 L64 60 L56 52 Z', 'k-amber') + T(78, 57, '+05', 'z14 k-on');
+  b += P('M150 70 L158 78 L150 86 L142 78 Z', 'k-amber') + T(164, 83, '-10', 'z14 k-on');
+  b += T(104, 150, 'Traffic display', 'am z14 k-on');
+  b += sprite('c172s-side', 282, 62, 64, 0);
+  b += T(282, 102, 'No transponder', 'am z14 w8 k-red');
+  b += T(282, 120, 'not on the display', 'am z14');
+  b += T(14, 192, 'TIS-B shows only transponder targets', 'z14');
+  b += T(14, 212, 'A display helps you spot traffic', 'z14');
+  b += T(180, 240, 'It never replaces see and avoid', 'am z14 w8 k-green');
+  return { vb: [360, 250], body: b, alt: 'A traffic display shows your airplane and two targets that transmit. Beside it flies an airplane with no transponder, which is not on the display. TIS-B shows only transponder targets. A display helps you spot traffic, but it never replaces see and avoid.' };
 };
 }
 window.FDFig = Object.freeze({
