@@ -33,7 +33,10 @@
       --max-content: 880px;
     }
     html { scroll-behavior: smooth; }
-    html, body { overflow-x: hidden; }
+    /* clip, not hidden (2026-12-18): hidden made the body a scroll box of its
+       own, so the sticky bar below had nothing to stick to and scrolled away
+       with the page. clip stops sideways scroll the same way without that. */
+    html, body { overflow-x: clip; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', system-ui, sans-serif;
       background: var(--bg);
