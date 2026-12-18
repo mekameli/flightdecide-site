@@ -785,7 +785,7 @@ FIG.ab_veil = () => {
 /* FIG.al_air: airport lighting (lesson airport-lighting). Every light keeps its real colour in both themes (inline
    fills) and sits on a dark night panel, so its words carry their own light fills too.
    Modes: 'ask' (a night final with a two-bar VASI showing red over white, and a question), 'solved' (the same, answered:
-   on the glide path), 'beacon' (the beacon colours by airport type, and a red-lit obstruction), 'slope' (the VASI, the
+   on the glide path), 'beacon' (the beacon colours by airport type, and a red-lit obstruction; heli: true gives the airport and heliport flash rates on two lines), 'slope' (the VASI, the
    PAPI, the tri-color and the pulsating indicator, each high, on path and low), 'runway' (top view: green threshold, red
    end, white edges with the yellow caution zone, the centerline lights, REIL, then the taxiway's blue edges, green
    centerline, red stop bar and flashing yellow guard lights), 'pcl' (pilot controlled lighting: 7, 5 or 3 clicks within
@@ -839,7 +839,8 @@ FIG.al_air = f => {
       cols.forEach((c, j) => { b += lt(22 + j * 14, y - 5, c, 4.6); });
       b += tx(66, y, t, 'z14 w7');
     });
-    b += tx(16, 214, '24 to 30 flashes a minute', 'z14 w7', DIM);
+    if (f.heli) b += tx(16, 204, 'Airports: 24 to 30 a minute', 'z14 w7', DIM) + tx(16, 226, 'Heliports: 30 to 45 a minute', 'z14 w7', DIM);
+    else b += tx(16, 214, '24 to 30 flashes a minute', 'z14 w7', DIM);
     b += L(240, 212, 360, 212, 'k-none', 1.4, ` style="stroke:${DIM}"`);
     b += L(282, 210, 297, 70, 'k-none', 2, ` style="stroke:${DIM}"`) + L(318, 210, 303, 70, 'k-none', 2, ` style="stroke:${DIM}"`);
     [100, 140, 180].forEach(y => {
@@ -849,7 +850,7 @@ FIG.al_air = f => {
     b += lt(300, 64, RD, 5) + lt(291, 138, RD, 3.6) + lt(309, 138, RD, 3.6);
     b += tx(300, 40, 'Red at night', 'am z14 w7', RD);
     b += tx(300, 230, 'Obstruction', 'am z14 w8');
-    return { vb: [360, 240], body: b, alt: 'Left: airport beacon colors. White and green marks a land airport, white and yellow a water airport, green, yellow and white a heliport. A military airport shows two quick white flashes between the green. Beacons for airports flash 24 to 30 times a minute. Right: a tall tower, an obstruction, lit with red lights at night.' };
+    return { vb: [360, 240], body: b, alt: 'Left: airport beacon colors. White and green marks a land airport, white and yellow a water airport, green, yellow and white a heliport. A military airport shows two quick white flashes between the green. Beacons for airports flash 24 to 30 times a minute' + (f.heli ? ', and beacons for heliports 30 to 45 times a minute' : '') + '. Right: a tall tower, an obstruction, lit with red lights at night.' };
   }
 
   if (mode === 'slope') {
@@ -4530,7 +4531,7 @@ FIG.mc_cmp = f => {
    fire: the smell, the breakers, master and alternator off, the extinguisher before the vents, land), 'flaps' (no
    flaps needs up to half again the runway, and a split flap rolls toward the wing with less flap), 'pitch' (a broken
    elevator cable or linkage: the trim tab still moves the elevator, and a gear leg that will not come down), 'door'
-   (what to do and not do when a door opens). The trap passes the lesson's trap object, which has rows: with no mode
+   (what to do and not do when a door opens; f.slips words the slip row as what a slip does, not as an instruction). The trap passes the lesson's trap object, which has rows: with no mode
    it draws 'trap' (two cards, one per row). */
 FIG.mf_sys = f => {
   f = f || {};
@@ -4613,9 +4614,12 @@ FIG.mf_sys = f => {
 
   if (mode === 'door') {
     list([['Fly the airplane', 'The door seldom affects its flight'], ['Leave the door alone', 'Keep your seat belt and harness on'],
-      ['Do not rush back', 'Climb to pattern altitude, then land'], ['Slip away from the door', 'A slip toward it can open it wider'],
+      ['Do not rush back', 'Climb to pattern altitude, then land'],
+      f.slips ? ['Slips move the door', 'Toward opens it wider, away may close it'] : ['Slip away from the door', 'A slip toward it can open it wider'],
       ['Run the landing checklist', 'Close the door once on the ground']], i => (i < 2 ? 'k-green' : 'k-acc'));
-    return { vb: [360, 208], body: b, alt: 'When a door opens in flight. Fly the airplane, because the open door seldom affects how it flies. Leave the door alone, and keep your seat belt and harness on. Do not rush back: climb to pattern altitude and land normally. A slip away from the door may push it closed, while a slip toward it can open it wider. Run the landing checklist, and close the door once you are on the ground.' };
+    const slip = f.slips ? 'A slip toward the door can open it wider, while a slip away may push it closed.'
+      : 'A slip away from the door may push it closed, while a slip toward it can open it wider.';
+    return { vb: [360, 208], body: b, alt: 'When a door opens in flight. Fly the airplane, because the open door seldom affects how it flies. Leave the door alone, and keep your seat belt and harness on. Do not rush back: climb to pattern altitude and land normally. ' + slip + ' Run the landing checklist, and close the door once you are on the ground.' };
   }
 
   // trap: two cards from the lesson's rows
@@ -4793,6 +4797,125 @@ FIG.ms_air = f => {
   b += T(270, 210, 'Clear of runway', 'am z15 w8 k-green halo');
   b += T(180, 236, 'Whole airplane past the solid lines', 'am z14 w7 halo');
   return { vb: [360, 244], body: b, alt: 'Two airplanes leaving a runway onto taxiways. Each taxiway has a holding position marking, seen from the runway as two dashed lines, then two solid lines. The left airplane still sits across the marking, so it is not clear yet. The right airplane is fully past the solid lines, so it is clear of the runway.' };
+};
+}
+/* ---- content/school/_fig/ng_air.js ---- */
+{
+/* FIG.ng_air: night operations (lesson night-operations). Modes:
+   'ask' (another airplane at night seen only as a red light on your right and a green light on your left, and a
+   question mark), 'solved' (that airplane flies toward you, so it could be on a collision course),
+   'eye' (the night blind spot in the centre of your view, and looking 5 to 10 degrees off centre),
+   'nights' (the three times the rules call night: sunset, the end of evening civil twilight, one hour after sunset),
+   'taxi' (the taxi light on when moving, off when stopped, every exterior light when crossing a runway),
+   'lights' (the position lights from above: red left wingtip, green right wingtip, white tail),
+   'approach' (the normal glide path beside the bright-lights and the black-hole errors).
+   The trap passes the lesson's trap object, which has rows: with no mode it draws 'trap' (two cards, one per row). */
+FIG.ng_air = f => {
+  f = f || {};
+  const mode = f.mode || (f.rows ? 'trap' : 'ask');
+  let b = '';
+  const card = (x, y, w, h, cls) => R(x, y, w, h, cls || 'k-card s-line', 10, ' stroke-width="1.2"');
+  const lamp = (x, y, col, r) => Ci(x, y, r || 7, col === 'white' ? 'k-card s-ink' : `k-${col} s-${col}`, ' stroke-width="1.6"')
+    + Ci(x, y, (r || 7) + 6, `k-none s-${col === 'white' ? 'ink' : col}`, ' stroke-width="1" opacity=".45"');
+
+  if (mode === 'ask' || mode === 'solved') {
+    const solved = mode === 'solved';
+    b += card(6, 8, 348, 132);
+    b += T(180, 30, 'Ahead of you, at night', 'am z14 k-muted');
+    if (!solved) {
+      b += lamp(130, 84, 'green') + lamp(230, 84, 'red');
+      b += T(130, 120, 'green, left', 'am z14 w7 k-green') + T(230, 120, 'red, right', 'am z14 w7 k-red');
+      b += T(180, 92, '?', 'am z40 w8 k-amber');
+      b += T(180, 166, 'Which way is that airplane going?', 'am z14 w7');
+      return { vb: [360, 178], body: b, alt: 'At night, ahead of you, another airplane shows only two lights: a green light on your left and a red light on your right. A question mark asks which way that airplane is going.' };
+    }
+    b += sprite('c172s-top', 180, 82, 86, 180);
+    b += lamp(118, 72, 'green', 6) + lamp(242, 72, 'red', 6);
+    b += T(84, 76, 'green', 'ae z14 w7 k-green') + T(276, 76, 'red', 'z14 w7 k-red');
+    b += arrow(180, 112, 180, 134, 'amber', 2.2, 8);
+    b += T(180, 166, 'It is flying toward you', 'am z15 w8 k-amber');
+    b += T(180, 188, 'Red on the right could mean a collision course', 'am z14 k-muted');
+    return { vb: [360, 200], body: b, alt: 'The same airplane seen from above, flying toward you. Its red left wingtip light is on your right and its green right wingtip light is on your left. Red on the right and green on the left means it could be on a collision course.' };
+  }
+
+  if (mode === 'eye') {
+    b += card(6, 8, 348, 196);
+    const ex = 46, ey = 106;
+    b += Ci(ex, ey, 18, 'k-card s-ink', ' stroke-width="1.6"') + Ci(ex + 8, ey, 6, 'k-ink');
+    b += P(`M${ex + 18} ${ey} L320 ${ey - 34} L320 ${ey + 34} Z`, 'k-amberlo s-amber', ' stroke-width="1.2" opacity=".85"');
+    b += lamp(300, ey, 'white', 5);
+    b += T(214, ey + 5, 'night blind spot', 'am z14 w8 k-amber');
+    b += L(ex + 18, ey, 300, ey - 70, 's-green', 2, ' stroke-dasharray="6 4"');
+    b += T(300, ey - 78, 'look here', 'am z14 w8 k-green');
+    b += T(180, 34, 'Stare at a dim light and it fades', 'am z14 w7');
+    b += T(180, 176, 'Look 5 to 10 degrees off center', 'am z15 w8 k-green');
+    return { vb: [360, 212], body: b, alt: 'An eye looking straight at a dim light. The centre of its view, shaded amber, is the night blind spot, where the light fades. A green dashed line looks slightly above the light instead: look 5 to 10 degrees off center to see it.' };
+  }
+
+  if (mode === 'nights') {
+    const rows = [['Sunset', 'Position lights on', '91.209', 'amber'], ['End of civil twilight', 'Night time you can log', '1.1', 'acc'],
+      ['1 hour after sunset', 'Passenger currency counts', '61.57', 'green']];
+    rows.forEach(([when, what, rule, col], i) => {
+      const y = 8 + i * 62;
+      b += R(6, y, 348, 54, `k-none s-${col}`, 10, ' stroke-width="1.6"');
+      b += T(18, y + 23, when, `z14 w8 k-${col}`) + T(18, y + 43, rule, 'z14 mono k-muted');
+      b += T(344, y + 33, what, 'ae z14 w7');
+    });
+    b += T(180, 214, 'Three different starts, three different rules', 'am z14 k-muted');
+    return { vb: [360, 226], body: b, alt: 'Three times the rules call night. From sunset, position lights must be on, under 91.209. From the end of evening civil twilight, it is night under 1.1. From 1 hour after sunset, the night landings for passenger currency count, under 61.57.' };
+  }
+
+  if (mode === 'taxi') {
+    const c = [['Moving', 'Taxi light on', 'green'], ['Stopped', 'Taxi light off', 'amber'], ['On a runway', 'All lights on', 'acc']];
+    c.forEach(([h, t, col], i) => {
+      const x = 6 + i * 118;
+      b += R(x, 8, 110, 120, `k-none s-${col}`, 10, ' stroke-width="1.6"');
+      b += T(x + 55, 32, h, `am z14 w8 k-${col}`);
+      b += lamp(x + 55, 66, i === 1 ? 'white' : col, 8);
+      if (i === 1) b += L(x + 41, 52, x + 69, 80, 's-amber', 2.4);
+      b += T(x + 55, 112, t, 'am z14 w7');
+    });
+    b += T(180, 156, 'Taxi slowly, and follow the lines', 'am z15 w8');
+    b += T(180, 178, 'Hold the brakes in the run-up', 'am z14 k-muted');
+    return { vb: [360, 190], body: b, alt: 'Three cards for night taxi. Moving: the taxi light is on. Stopped or yielding: the taxi light is off. On or across a runway: all exterior lights are on. Taxi slowly, follow the lines, and hold the brakes in the run-up.' };
+  }
+
+  if (mode === 'lights') {
+    b += card(6, 8, 348, 196);
+    b += sprite('c172s-top', 180, 104, 112, 0);
+    b += lamp(97, 94, 'red', 6) + lamp(263, 94, 'green', 6) + lamp(180, 156, 'white', 5);
+    b += T(97, 72, 'red', 'am z14 w8 k-red') + T(97, 124, 'left', 'am z14 k-muted');
+    b += T(263, 72, 'green', 'am z14 w8 k-green') + T(263, 124, 'right', 'am z14 k-muted');
+    b += T(206, 182, 'white tail', 'z14 w7');
+    b += T(180, 32, 'Like the lights on a boat', 'am z14 k-muted');
+    return { vb: [360, 212], body: b, alt: 'An airplane seen from above, nose up. A red position light sits on the left wingtip, a green light on the right wingtip and a white light on the tail.' };
+  }
+
+  if (mode === 'approach') {
+    const rx = 296, ry = 150;
+    b += R(rx - 4, ry, 60, 8, 'k-ground s-line', 2, ' stroke-width="1"');
+    b += L(6, ry + 8, 354, ry + 8, 's-line', 1.2);
+    b += L(24, 56, rx, ry, 's-green', 2.6);
+    b += L(24, 30, rx, ry, 's-amber', 2, ' stroke-dasharray="7 5"');
+    b += P(`M24 100 Q180 136 ${rx - 30} ${ry + 4}`, 'k-none s-amber', ' stroke-width="2" stroke-dasharray="3 4"');
+    b += T(24, 22, 'Bright lights: you fly high', 'z14 w7 k-amber');
+    b += T(112, 74, 'normal glide path', 'z14 w8 k-green');
+    b += T(24, 124, 'Black hole: you can land short', 'z14 w7 k-amber');
+    b += T(180, 184, 'Trust the glide path lights and the altimeter', 'am z14 w7');
+    return { vb: [360, 196], body: b, alt: 'Three approaches to a runway at night, seen from the side. The green line is the normal glide path. A dashed amber line above it is the high approach that bright runway lights cause. A curved amber line below it is the black-hole approach that lands short. Trust the glide path lights and the altimeter.' };
+  }
+
+  /* trap: one card per row, [left, right] */
+  const rows = (f.rows || []).slice(0, 2);
+  const cols = ['amber', 'green'];
+  rows.forEach(([h, t], i) => {
+    const x = 8 + i * 178;
+    b += card(x, 8, 166, 168);
+    wrapT(h, 146, 15, true).forEach((ln, j) => { b += T(x + 83, 32 + j * 19, ln, `am z15 w8 k-${cols[i]}`); });
+    wrapT(t, 146, 14, false).forEach((ln, j) => { b += T(x + 83, 92 + j * 19, ln, 'am z14'); });
+  });
+  b += T(180, 202, 'Legal to carry people is not the same as ready', 'am z14 w8');
+  return { vb: [360, 214], body: b, alt: 'Two cards. ' + rows.map(r => `${r[0]}: ${r[1]}.`).join(' ') + ' Legal to carry people is not the same as ready.' };
 };
 }
 /* ---- content/school/_fig/nt_air.js ---- */
@@ -6521,6 +6644,21 @@ ROUTE.msground = (ms, ui) => rvSvg(164, 'Top view of a taxi route. It runs from 
     + rvLine('M80 132H265V80') + rvMarks([[190, 133], [265, 88]], ms) + sprite('c172s-top', 112, 132, 26, 90)
     + rvT(30, 106, 'Ramp', { b: 1 }) + rvT(14, 70, ui.flight_fig_route, { s: 12.5 }) + '<text x="160" y="34" text-anchor="middle" style="fill:#F8FAFC;font-size:13px">Runway</text>');
 }
+/* ---- content/school/_fig/route_ngground.js ---- */
+{
+/* ROUTE.ngground: the checkride flight's figure ("What the examiner watches") for lesson night-operations. Night
+   Operations (PA.XI.A) has knowledge and risk management elements only, and its skills are left blank, so the
+   examiner asks it on the ground. Nothing here is flown. */
+ROUTE.ngground = (ms, ui) => rvSvg(150, "The Night Operations Task on the checkride. Night vision, equipment, position lights, taxi and illusions, with the risks of night flying, are on the knowledge test and the oral. The Task has no skill elements, so the flight column shows none, and none of it is flown.",
+    '<rect class="k-card s-acc" x="4" y="4" width="80" height="142" rx="10" stroke-width="1.6"/><rect class="k-card s-acc" x="90" y="4" width="80" height="142" rx="10" stroke-width="1.6"/>'
+    + '<rect class="k-card s-line" x="176" y="4" width="140" height="142" rx="10" stroke-width="1.6" stroke-dasharray="5 4"/>'
+    + rvT(44, 26, 'Test', { b: 1, a: 'middle' }) + rvT(130, 26, 'Oral', { b: 1, a: 'middle' }) + rvT(246, 26, 'Flight', { b: 1, a: 'middle' })
+    + [44, 130].map(x => `<rect class="k-acc" x="${x - 32}" y="40" width="64" height="22" rx="6"/>` + rvT(x, 55.5, 'XI.A', { c: 'k-on', m: 1, s: 12.5, a: 'middle' })
+      + rvT(x, 82, 'Eyes, lights,', { s: 12.5, a: 'middle' }) + rvT(x, 98, 'taxi, illusions,', { s: 12.5, a: 'middle' }) + rvT(x, 114, 'night risks', { s: 12.5, a: 'middle' })).join('')
+    + rvT(246, 54, 'No skill elements', { s: 12.5, a: 'middle', b: 1 })
+    + rvT(246, 76, 'asked on the ground', { s: 12.5, a: 'middle' })
+    + rvT(246, 122, 'Not flown on', { c: 'k-muted', s: 12.5, a: 'middle' }) + rvT(246, 138, 'the checkride', { c: 'k-muted', s: 12.5, a: 'middle' }));
+}
 /* ---- content/school/_fig/route_ntflight.js ---- */
 {
 /* ROUTE.ntflight: the checkride flight's figure ("What the examiner watches") for lesson normal-takeoff-and-climb.
@@ -6682,6 +6820,23 @@ ROUTE.sfsys = (ms, ui) => rvSvg(150, 'The Operation of Systems Task on the check
     + `<text class="k-ink" x="186" y="54" style="font-size:12.5px"><tspan class="k-acc mono">S1</tspan> Operate systems</text>`
     + rvT(210, 96, 'Flight controls,', { s: 12.5 }) + rvT(210, 112, 'flaps and trim', { s: 12.5 })
     + rvMarks([[196, 100]], ms));
+}
+/* ---- content/school/_fig/route_sgground.js ---- */
+{
+/* ROUTE.sgground: the checkride flight's figure ("What the examiner watches") for lesson
+   elts-survival-gear-parachutes-and-autoland. ELTs and other locating devices (IX.B.K5), ELT operation and testing
+   (IX.D.K1), the fire extinguisher (K2), the gear for climate, mountains and water (K3 to K3c), the ballistic parachute
+   and autoland (K4, K5) and the risks R1 to R3 are asked on the test and the oral. On the checkride the examiner sees
+   the Task's three skill elements every time: identify the gear (S1), brief the passengers (S2) and simulate a ballistic
+   parachute deployment (S3), if the airplane has one. */
+ROUTE.sgground = (ms, ui) => rvSvg(280, "The checkride's view of this lesson. ELTs and other locating devices, ELT operation and testing, the fire extinguisher, the gear for climate, mountains and water, the ballistic parachute, the autoland, and the three risk elements, IX.B.K5 and IX.D.K1 to R3, are on the knowledge test and the oral. On the checkride the examiner sees skill elements S1 to S3 every time, S3 if the airplane has a parachute.",
+    '<rect class="k-card s-acc" x="4" y="4" width="80" height="272" rx="10" stroke-width="1.6"/><rect class="k-card s-acc" x="90" y="4" width="80" height="272" rx="10" stroke-width="1.6"/>'
+    + '<rect class="k-card s-acc" x="176" y="4" width="140" height="272" rx="10" stroke-width="1.6"/>'
+    + rvT(44, 24, 'Test', { b: 1, a: 'middle' }) + rvT(130, 24, 'Oral', { b: 1, a: 'middle' }) + rvT(246, 24, 'Flight', { b: 1, a: 'middle' })
+    + [44, 130].map(x => ['IX.B.K5', 'IX.D.K1', 'IX.D.K2', 'IX.D.K3', 'IX.D.K3a', 'IX.D.K3b', 'IX.D.K3c', 'IX.D.K4', 'IX.D.K5', 'IX.D.R1', 'IX.D.R2', 'IX.D.R3'].map((c, i) => `<rect class="k-acc" x="${x - 34}" y="${34 + 20 * i}" width="68" height="16" rx="5"/>` + rvT(x, 46 + 20 * i, c, { c: 'k-on', m: 1, s: 10.5, a: 'middle' })).join('')).join('')
+    + [['S1', 'Identify gear'], ['S2', 'Brief passengers'], ['S3', 'Simulate chute']].map(([c, t], i) => `<text class="k-ink" x="184" y="${48 + 22 * i}" style="font-size:12px"><tspan class="k-acc mono">${c}</tspan> ${t}</text>`).join('')
+    + rvT(246, 128, 'Every time,', { c: 'k-muted', s: 11.5, a: 'middle' })
+    + rvT(246, 144, 'S3 if equipped', { c: 'k-muted', s: 11.5, a: 'middle' }));
 }
 /* ---- content/school/_fig/route_ssflight.js ---- */
 {
@@ -7151,6 +7306,130 @@ FIG.sf_air = f => {
   }
 
   return { vb: [360, 40], body: T(180, 26, '', 'am z14'), alt: '' };
+};
+}
+/* ---- content/school/_fig/sg_gear.js ---- */
+{
+/* FIG.sg_gear: emergency equipment and survival gear (lesson elts-survival-gear-parachutes-and-autoland).
+   Modes: 'ask' (an airplane down in a clearing in remote hills, and a question), 'solved' (the same, answered: the
+   406 MHz alert goes by satellite to a rescue center in minutes, and a filed flight plan starts a search 30 minutes
+   after the ETA), 'elt' (the analog 121.5 and 243.0 MHz ELT beside the digital 406 MHz one), 'fire' (a cabin fire in
+   four steps), 'gear' (the gear for climate extremes, mountains and water, and 48 to 72 hours), 'chute' (a ballistic
+   parachute: when it qualifies, and the hazards once down), 'auto' (what an emergency autoland does, and what it
+   cannot do). The trap passes the lesson's trap object, which has rows: with no mode it draws 'trap' (two cards). */
+FIG.sg_gear = f => {
+  f = f || {};
+  const mode = f.mode || (f.rows ? 'trap' : 'ask');
+  let b = '';
+  const card = (x, y, w, h, cls) => R(x, y, w, h, cls || 'k-card s-line', 10, ' stroke-width="1.2"');
+  const hills = g => P(`M0 ${g} L40 ${g - 46} L78 ${g - 18} L120 ${g - 64} L168 ${g - 22} L206 ${g - 40} L232 ${g} Z`, 'k-land s-line', ' stroke-width="1.2"');
+  const sat = (x, y) => R(x - 22, y - 5, 14, 10, 'k-acc', 2) + R(x + 8, y - 5, 14, 10, 'k-acc', 2) + L(x - 8, y, x + 8, y, 's-acc', 2) + Ci(x, y, 6, 'k-card s-acc', ' stroke-width="2"');
+
+  if (mode === 'ask' || mode === 'solved') {
+    const ok = mode === 'solved', g = 196;
+    b += hills(g);
+    b += L(0, g, 360, g, 's-line', 2);
+    b += sprite('c172s-side', 260, g - 9, 64, 0);
+    if (!ok) {
+      b += T(250, 40, 'Down in remote hills', 'am z14 w8 k-amber');
+      b += T(250, 80, 'How do searchers', 'am z14') + T(250, 98, 'find you fast?', 'am z14');
+      return { vb: [360, 214], body: b, alt: 'A small airplane sits in a clearing below remote hills after a forced landing, with no one in sight. How do searchers find it fast?' };
+    }
+    b += sat(300, 28);
+    b += arrow(268, g - 22, 296, 42, 'green', 2.2, 9, '5 4');
+    b += T(290, 110, '406 MHz', 'z14 w8 k-green');
+    b += card(8, 8, 180, 50);
+    b += T(98, 28, 'Rescue center calls', 'am z14 w8') + T(98, 46, 'within minutes', 'am z14 k-green');
+    b += arrow(276, 28, 194, 32, 'acc', 2, 9);
+    b += card(8, 66, 180, 50);
+    b += T(98, 86, 'Flight plan filed', 'am z14 w8') + T(98, 104, 'Search 30 min past ETA', 'am z14 k-acc');
+    return { vb: [360, 214], body: b, alt: 'The same scene, answered. The 406 MHz ELT sends its alert to a satellite, and a rescue center can call the owner within minutes. A filed flight plan also starts a search 30 minutes after the ETA.' };
+  }
+
+  if (mode === 'elt') {
+    const cols = [['121.5 / 243 MHz', 'Analog', 'amber', ['No satellites now', 'Swept tone only', 'Search waits hours']],
+      ['406 MHz', 'Digital', 'green', ['Satellites hear it', 'Owner data coded in', 'Search in minutes']]];
+    cols.forEach(([h, s, c, rows], i) => {
+      const x = 8 + i * 178;
+      b += card(x, 8, 166, 152, `k-none s-${c}`);
+      b += T(x + 83, 30, h, `am z15 w8 k-${c}`) + T(x + 83, 48, s, 'am z14 k-muted');
+      rows.forEach((r, j) => { b += T(x + 83, 82 + j * 28, r, 'am z14'); });
+    });
+    b += T(180, 184, 'Both run at least 48 hours', 'am z14 w8');
+    return { vb: [360, 196], body: b, alt: 'Two cards. The analog 121.5 and 243.0 MHz ELT: no satellites listen for it now, it sends a swept tone only, and the search can wait hours. The digital 406 MHz ELT: satellites hear it, the owner data is coded in, and the search can start in minutes. Both run at least 48 hours.' };
+  }
+
+  if (mode === 'fire') {
+    const rows = [['Shut down the faulty system', 'Find it and turn it off'], ['Use the extinguisher', 'If you carry one'],
+      ['Then open the vents', 'To clear smoke and fumes'], ['Smoke gets worse?', 'Close the vents at once']];
+    rows.forEach(([k, v], i) => {
+      const y = 6 + i * 40;
+      b += card(8, y, 344, 35);
+      b += R(8, y, 8, 35, i === 3 ? 'k-amber' : 'k-acc', 3);
+      b += T(26, y + 15, `${i + 1}. ${k}`, 'z14 w8') + T(26, y + 31, v, 'z14 k-muted');
+    });
+    b += T(180, 184, 'Then land as soon as you safely can', 'am z14 w8 k-amber');
+    return { vb: [360, 196], body: b, alt: 'A cabin fire in four steps. One, find and shut down the faulty system. Two, use the fire extinguisher if you carry one. Three, then open the cabin air vents to clear smoke and fumes. Four, if the smoke gets worse, close the vents at once. Then land as soon as you safely can.' };
+  }
+
+  if (mode === 'gear') {
+    const cols = [['Hot or cold', 'amber', ['Water', 'Clothing', 'Shelter']], ['Mountains', 'acc', ['Flight plan', 'Escape route', 'Glide height']],
+      ['Over water', 'sblue', ['Flotation', 'Flares', 'Drills']]];
+    cols.forEach(([h, c, rows], i) => {
+      const x = 8 + i * 118;
+      b += card(x, 8, 108, 130, `k-none s-${c}`);
+      b += T(x + 54, 30, h, `am z14 w8 k-${c}`);
+      rows.forEach((r, j) => { b += T(x + 54, 64 + j * 26, r, 'am z14'); });
+    });
+    b += R(8, 148, 344, 30, 'k-card s-green', 8, ' stroke-width="1.4"');
+    b += T(180, 168, 'Plan to last 48 to 72 hours', 'am z14 w8 k-green');
+    return { vb: [360, 186], body: b, alt: 'Three cards of gear. Hot or cold climate: water, clothing and shelter. Mountains: a flight plan, an escape route and the height to glide to a safe landing. Over water: flotation, flares and practiced drills. Below them: plan to last 48 to 72 hours.' };
+  }
+
+  if (mode === 'chute') {
+    const cx = 92, g = 190;
+    b += L(0, g, 360, g, 's-line', 2);
+    b += P(`M${cx - 46} 50 Q${cx} 0 ${cx + 46} 50 Z`, 'k-greenlo s-green', ' stroke-width="1.6"');
+    b += L(cx - 46, 50, cx - 6, 112, 's-muted', 1) + L(cx + 46, 50, cx + 6, 112, 's-muted', 1) + L(cx, 50, cx, 112, 's-muted', 1);
+    b += sprite('c172s-side', cx, 122, 70, 0);
+    b += arrow(cx, 140, cx, 172, 'green', 2, 8);
+    b += T(cx, g + 18, 'A slow descent', 'am z14 k-green');
+    b += T(196, 24, 'When it qualifies', 'z14 w8 k-amber');
+    ['Lost control', 'Collision or failure', 'Pilot incapacitated'].forEach((t, i) => { b += T(196, 48 + i * 20, t, 'z14'); });
+    b += T(196, 132, 'Once down', 'z14 w8 k-acc');
+    b += T(196, 152, 'Wind drags the chute', 'z14') + T(196, 172, 'Know how to get out', 'z14');
+    return { vb: [360, 214], body: b, alt: 'An airplane descends slowly under a ballistic parachute. It qualifies when control is lost, after a collision or failure, or if the pilot is incapacitated. Once down, the wind can drag the parachute, so everyone needs to know how to get out.' };
+  }
+
+  if (mode === 'auto') {
+    const rows = ['Senses erratic flying', 'Checks the pilot responds', 'Starts emergency descent', 'Lands at a chosen airport'];
+    rows.forEach((t, i) => {
+      const y = 8 + i * 30;
+      b += Ci(20, y + 11, 9, i === 3 ? 'k-green' : 'k-acc');
+      b += T(20, y + 16, String(i + 1), 'am z14 w8 k-on');
+      b += T(38, y + 16, t, 'z14');
+      if (i < 3) b += L(20, y + 21, 20, y + 31, 's-acc', 2);
+    });
+    b += card(244, 8, 108, 112);
+    b += T(298, 30, 'Squawks', 'am z14 w8') + T(298, 48, '7700', 'am z14 mono k-amber');
+    b += T(298, 80, 'Calls on', 'am z14 w8') + T(298, 98, '121.5 MHz', 'am z14 mono k-amber');
+    b += card(8, 134, 344, 50, 'k-none s-amber');
+    b += T(180, 154, 'It cannot see traffic or hear ATC', 'am z14 w8 k-amber');
+    b += T(180, 174, 'It does not avoid TFRs or turn on lights', 'am z14');
+    return { vb: [360, 192], body: b, alt: 'An emergency autoland in four steps: it senses erratic flying, checks that the pilot responds, starts an emergency descent, and lands at a chosen airport. It squawks 7700 and calls on 121.5 MHz. It cannot see traffic or hear ATC, and it does not avoid TFRs or turn on lights.' };
+  }
+
+  /* trap: one card per row, [left, right] */
+  const rows = (f.rows || []).slice(0, 2);
+  const cols = ['amber', 'green'];
+  rows.forEach(([h, t], i) => {
+    const x = 8 + i * 178;
+    b += card(x, 8, 166, 180, `k-none s-${cols[i]}`);
+    wrapT(h, 146, 15, true).forEach((ln, j) => { b += T(x + 83, 32 + j * 19, ln, `am z15 w8 k-${cols[i]}`); });
+    wrapT(t, 146, 14, false).forEach((ln, j) => { b += T(x + 83, 86 + j * 19, ln, 'am z14'); });
+  });
+  b += T(180, 212, 'Someone has to know where you are', 'am z14 w8');
+  return { vb: [360, 224], body: b, alt: 'Two cards. ' + rows.map(r => `${r[0]}: ${r[1]}.`).join(' ') + ' Someone has to know where you are.' };
 };
 }
 /* ---- content/school/_fig/sketch_alvasi.js ---- */
@@ -7654,6 +7933,19 @@ SKETCH.mshold = ui => rvSvg(176, 'Top view of a taxiway meeting a runway. Across
     + '<text x="160" y="36" text-anchor="middle" style="fill:#F8FAFC;font-size:13px">Runway</text>'
     + sprite('c172s-top', 120, 140, 34, 0));
 }
+/* ---- content/school/_fig/sketch_nglights.js ---- */
+{
+/* SKETCH.nglights: the oral's figure ("Be ready to sketch") for lesson night-operations: what another airplane's
+   position lights tell you (AFH 11-6). Red on the left and green on the right, it flies the same way as you. Green on
+   the left and red on the right, it could be on a collision course. */
+SKETCH.nglights = ui => rvSvg(150, 'Two pictures of another airplane at night, as you see it ahead. Red on the left and green on the right: it flies the same way as you. Green on the left and red on the right: it could be on a collision course.',
+    [[86, 'red', 'green', 'Same way as you', 'k-green'], [234, 'green', 'red', 'Collision course?', 'k-amber']].map(([x, l, r, lab, c]) =>
+      `<rect class="k-card s-line" x="${x - 66}" y="10" width="132" height="96" rx="10" stroke-width="1.4"/>`
+      + `<circle class="k-${l} s-${l}" cx="${x - 30}" cy="58" r="8"/><circle class="k-${r} s-${r}" cx="${x + 30}" cy="58" r="8"/>`
+      + rvT(x - 30, 88, l, { s: 12.5, a: 'middle', c: 'k-muted' }) + rvT(x + 30, 88, r, { s: 12.5, a: 'middle', c: 'k-muted' })
+      + rvT(x, 126, lab, { s: 12.5, a: 'middle', b: 1, c })).join('')
+    + rvT(160, 144, 'What you see ahead of you', { c: 'k-muted', s: 12.5, a: 'middle' }));
+}
 /* ---- content/school/_fig/sketch_ntplan.js ---- */
 {
 /* SKETCH.ntplan: the oral's figure ("Be ready to sketch") for lesson normal-takeoff-and-climb: the runway with the
@@ -7821,6 +8113,22 @@ SKETCH.sftrim = ui => rvSvg(170, 'A side view of the tail set for nose-up trim. 
     + rvT(238, 60, 'Stabilizer', { a: 'middle' }) + rvT(124, 50, 'Elevator up', { b: 1, a: 'middle' })
     + rvT(40, 104, 'Tab down', { c: 'k-amber', b: 1, a: 'middle' }) + rvT(300, 144, 'Air under the tail', { c: 'k-muted', s: 12.5, a: 'end' })
     + rvT(160, 164, 'Nose-up trim: tab down, elevator up', { c: 'k-muted', s: 12.5, a: 'middle' }));
+}
+/* ---- content/school/_fig/sketch_sggear.js ---- */
+{
+/* SKETCH.sggear: the oral's figure ("Be ready to sketch") for lesson elts-survival-gear-parachutes-and-autoland: a
+   timeline from a forced landing to rescue. A 406 MHz alert brings a response in minutes; an injured survivor's odds
+   fall as much as 80 percent in the first 24 hours; with no flight plan, 36 hours normally pass before an alert; the
+   gear has to last 48 to 72 hours. */
+SKETCH.sggear = ui => rvSvg(150, 'A timeline from a forced landing to rescue. A 406 MHz ELT alert brings a response in minutes. An injured survivor\'s life expectancy can fall as much as 80 percent in the first 24 hours. With no flight plan, 36 hours normally pass before anyone raises the alert. The survival gear has to last 48 to 72 hours.',
+    rvT(10, 18, 'Forced landing to rescue', { s: 12.5, b: 1, c: 'k-amber' })
+    + rvDimH(208, 304, 44, 's-green')
+    + rvT(250, 36, 'Gear for 48 to 72 h', { s: 12, a: 'middle', c: 'k-green' })
+    + '<path class="k-none s-ink" stroke-width="2" d="M16 78H304"/>'
+    + [[16, '0'], [112, '24 h'], [160, '36 h'], [208, '48 h'], [304, '72 h']].map(([x, t]) => `<path class="k-none s-ink" stroke-width="2" d="M${x} 72V84"/>` + rvT(x, 66, t, { s: 12, a: 'middle', m: 1 })).join('')
+    + rvT(16, 100, '406 ELT: help in minutes', { s: 12, c: 'k-green' })
+    + rvT(112, 118, 'Injured odds fall 80%', { s: 12, a: 'middle' })
+    + rvT(176, 136, 'No flight plan: alert at 36 h', { s: 12, a: 'middle', c: 'k-amber' }));
 }
 /* ---- content/school/_fig/sketch_ssspin.js ---- */
 {
