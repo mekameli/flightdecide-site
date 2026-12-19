@@ -100,23 +100,73 @@
 <body>
 
   <nav class="site-nav" aria-label="Main">
-    <div class="nav-inner">
-      <a href="/" class="nav-logo">
-        <img class="nav-logo-icon" src="/assets/brand/logo-mark.svg" width="28" height="28" alt="" />
+    <div class="sn-bar">
+      <a href="/" class="sn-logo">
+        <img class="sn-logo-icon" src="/assets/brand/logo-mark.svg" width="28" height="28" alt="" />
         FlightDecide
       </a>
-      <!-- site-nav:start -->
-      <a href="/tools/" class="nav-site">Tools</a>
-      <a href="/explainers/" class="nav-site">Explainers</a>
-      <a href="/magazine/" class="nav-site">Magazine</a>
-      <a href="/aircraft/" class="nav-site">Aircraft</a>
-      <!-- site-nav:end -->
-      <a href="/learn/" class="nav-back">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15 18L9 12L15 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        All Guides
-      </a>
+      <ul class="sn-links" role="list">
+        <li><a class="sn-link" href="/ground-school/">Ground School</a></li>
+        <li><a class="sn-link" href="/learn/" aria-current="true">Lessons</a></li>
+        <li><a class="sn-link" href="/tools/">Tools</a></li>
+        <li><a class="sn-link" href="/news/">News</a></li>
+        <li><a class="sn-link" href="/magazine/">Magazine</a></li>
+        <li><a class="sn-link" href="/aircraft/">Aircraft</a></li>
+        <li>
+          <details class="sn-drop">
+            <summary class="sn-link">App<svg class="sn-caret" width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 9L12 15L18 9" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
+            <div class="sn-panel">
+              <ul class="sn-panel-links" role="list">
+                <li><a href="/"><span class="sn-name">What the app does</span><span class="sn-blurb">Lessons, tools, weather and a go/no-go briefing</span></a></li>
+                <li><a href="/guide.html"><span class="sn-name">App guide</span><span class="sn-blurb">How to use every tab, step by step</span></a></li>
+                <li><a href="/demo.html"><span class="sn-name">Try the demo</span><span class="sn-blurb">Walk through a briefing in your browser</span></a></li>
+                <li><a href="/#pricing"><span class="sn-name">Pricing</span><span class="sn-blurb">What's free and what the plans add</span></a></li>
+                <li><a href="/compare/"><span class="sn-name">Compare apps</span><span class="sn-blurb">How FlightDecide compares with other apps</span></a></li>
+                <li><a href="/support.html"><span class="sn-name">Support</span><span class="sn-blurb">Help with the app, and how to reach us</span></a></li>
+              </ul>
+              <a class="sn-store" href="https://apps.apple.com/app/flightdecide/id6761793626?ct=website-nav"><img src="/assets/brand/app-store-badge.svg" alt="Download on the App Store" width="120" height="40" loading="lazy" decoding="async" /></a>
+            </div>
+          </details>
+        </li>
+      </ul>
+      <a class="sn-cta" href="https://apps.apple.com/app/flightdecide/id6761793626?ct=website-nav">Get the app</a>
+      <details class="sn-menu">
+        <summary class="sn-menu-btn"><svg class="sn-menu-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path class="sn-menu-bars" d="M4 7H20M4 12H20M4 17H20" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="sn-menu-x" d="M6 6L18 18M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="sn-menu-word">Menu</span><span class="sn-menu-word sn-menu-close">Close</span></summary>
+        <div class="sn-sheet">
+          <ul class="sn-sheet-main" role="list">
+            <li><a href="/ground-school/"><span class="sn-name">Ground School</span><span class="sn-blurb">The private pilot course, module by module</span></a></li>
+            <li><a href="/learn/" aria-current="true"><span class="sn-name">Lessons</span><span class="sn-blurb">Illustrated lessons, with new ones every week</span></a></li>
+            <li><a href="/tools/"><span class="sn-name">Tools</span><span class="sn-blurb">Free flight computer tools in your browser</span></a></li>
+            <li><a href="/news/"><span class="sn-name">News</span><span class="sn-blurb">Aviation news for pilots</span></a></li>
+            <li><a href="/magazine/"><span class="sn-name">Magazine</span><span class="sn-blurb">The FlightDecide flight training magazine</span></a></li>
+            <li><a href="/aircraft/"><span class="sn-name">Aircraft</span><span class="sn-blurb">Performance numbers by aircraft type</span></a></li>
+          </ul>
+          <p class="sn-sheet-head">The app</p>
+          <ul class="sn-sheet-app" role="list">
+            <li><a href="/">What the app does</a></li>
+            <li><a href="/guide.html">App guide</a></li>
+            <li><a href="/demo.html">Try the demo</a></li>
+            <li><a href="/#pricing">Pricing</a></li>
+            <li><a href="/compare/">Compare apps</a></li>
+            <li><a href="/support.html">Support</a></li>
+          </ul>
+          <a class="sn-store" href="https://apps.apple.com/app/flightdecide/id6761793626?ct=website-nav"><img src="/assets/brand/app-store-badge.svg" alt="Download on the App Store" width="120" height="40" loading="lazy" decoding="async" /></a>
+        </div>
+      </details>
     </div>
   </nav>
+  <nav class="sn-quick" aria-label="Sections">
+    <ul role="list">
+      <li><a href="/ground-school/">Ground School</a></li>
+      <li><a href="/learn/" aria-current="true">Lessons</a></li>
+      <li><a href="/tools/">Tools</a></li>
+      <li><a href="/news/">News</a></li>
+      <li><a href="/magazine/">Magazine</a></li>
+      <li><a href="/aircraft/">Aircraft</a></li>
+      <li><a href="/guide.html">App guide</a></li>
+    </ul>
+  </nav>
+  <script defer src="/assets/site-nav.js"></script>
 
   <div class="page-hero">
     <span class="page-label">Pilot Guides</span>
@@ -267,13 +317,14 @@
   <footer class="site-footer">
     <ul class="footer-links">
       <li><a href="/">Home</a></li>
-      <li><a href="/learn/">Learn</a></li>
+      <li><a href="/ground-school/">Ground School</a></li>
+      <li><a href="/learn/">Lessons</a></li>
       <li><a href="/explainers/">Explainers</a></li>
       <li><a href="/news/">News</a></li>
       <li><a href="/tools/">Free Web Tools</a></li>
       <li><a href="/magazine/">Magazine</a></li>
       <li><a href="/aircraft/">Aircraft</a></li>
-      <li><a href="/guide.html">App Guide</a></li>
+      <li><a href="/guide.html">App guide</a></li>
       <li><a href="/support.html">Support</a></li>
       <li><a href="/press.html">Press</a></li>
       <li><a href="/privacy.html">Privacy</a></li>

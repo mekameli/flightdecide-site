@@ -64,7 +64,7 @@ nav.tool-bar {
   left: 0;
   top: calc(100% + 8px);
   width: min(640px, calc(100vw - 32px));
-  max-height: calc(100vh - 140px - var(--fd-app-bar-h, 0px));
+  max-height: calc(100vh - 140px - var(--sn-quick-h, 0px) - var(--fd-app-bar-h, 0px));
   overflow-y: auto;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -136,7 +136,7 @@ a.mode-opt:hover { color: var(--text); background: rgba(255,255,255,0.06); }
   .tool-bar-inner { padding: 8px 16px; }
   /* The bar's backdrop blur makes it the containing block of a fixed child, so
      this spans the bar's width and hangs just under it. */
-  .tool-menu-panel { position: fixed; left: 16px; right: 16px; top: calc(100% + 6px); width: auto; gap: 2px 14px; padding: 12px 16px; max-height: calc(100vh - 140px - var(--fd-app-bar-h, 0px)); }
+  .tool-menu-panel { position: fixed; left: 16px; right: 16px; top: calc(100% + 6px); width: auto; gap: 2px 14px; padding: 12px 16px; max-height: calc(100vh - 140px - var(--sn-quick-h, 0px) - var(--fd-app-bar-h, 0px)); }
   .tool-menu-panel a { font-size: 14px; min-height: 38px; line-height: 1.25; }
   .mode-opt { min-width: 0; padding: 0 12px; }
 }
