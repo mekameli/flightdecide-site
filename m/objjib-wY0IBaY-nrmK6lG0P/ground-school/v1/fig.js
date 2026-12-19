@@ -7759,6 +7759,21 @@ ROUTE.msground = (ms, ui) => rvSvg(164, 'Top view of a taxi route. It runs from 
     + rvLine('M80 132H265V80') + rvMarks([[190, 133], [265, 88]], ms) + sprite('c172s-top', 112, 132, 26, 90)
     + rvT(30, 106, 'Ramp', { b: 1 }) + rvT(14, 70, ui.flight_fig_route, { s: 12.5 }) + '<text x="160" y="34" text-anchor="middle" style="fill:#F8FAFC;font-size:13px">Runway</text>');
 }
+/* ---- content/school/_fig/route_mtground.js ---- */
+{
+/* ROUTE.mtground: the checkride flight's figure ("What the examiner watches") for lesson metar-speci-and-pireps.
+   Weather Information (PA.I.C): K2a, airport observations and pilot reports, is on the knowledge test and the oral. On
+   the checkride you read them on the ground, and weigh them for the go/no-go decision (S3). */
+ROUTE.mtground = (ms, ui) => rvSvg(150, 'The Weather Information Task on the checkride. Element K2a, METARs, SPECIs and pilot reports, is on the knowledge test and the oral. In the flight column, you read the reports before the flight, and S3 is the go or no-go decision. Both happen on the ground.',
+  '<rect class="k-card s-acc" x="4" y="4" width="80" height="142" rx="10" stroke-width="1.6"/><rect class="k-card s-acc" x="90" y="4" width="80" height="142" rx="10" stroke-width="1.6"/>'
+  + '<rect class="k-card s-line" x="176" y="4" width="140" height="142" rx="10" stroke-width="1.6" stroke-dasharray="5 4"/>'
+  + rvT(44, 26, 'Test', { b: 1, a: 'middle' }) + rvT(130, 26, 'Oral', { b: 1, a: 'middle' }) + rvT(246, 26, 'Flight', { b: 1, a: 'middle' })
+  + [44, 130].map(x => `<rect class="k-acc" x="${x - 34}" y="40" width="68" height="22" rx="6"/>` + rvT(x, 55.5, 'I.C.K2a', { c: 'k-on', m: 1, s: 12.5, a: 'middle' })
+    + rvT(x, 96, 'METAR', { s: 12.5, a: 'middle' }) + rvT(x, 112, 'and PIREP', { s: 12.5, a: 'middle' })).join('')
+  + rvT(186, 62, 'Read the reports', { s: 12.5 })
+  + `<text class="k-ink" x="186" y="96" style="font-size:12.5px"><tspan class="k-acc mono">S3</tspan> Go or no-go</text>`
+  + rvT(246, 140, 'All on the ground', { c: 'k-muted', s: 12.5, a: 'middle' }));
+}
 /* ---- content/school/_fig/route_mvground.js ---- */
 {
 /* ROUTE.mvground: the checkride flight's figure ("What the examiner watches") for lesson moisture-stability-and-clouds.
@@ -7924,6 +7939,23 @@ ROUTE.rtlahso = (ms, ui) => rvSvg(164, "Chart-style map. Your route runs east to
     + rvLine('M14 80H210') + rvMarks([[46, 80], [150, 80], [236, 80]], ms) + sprite('c172s-top', 100, 80, 30, 90)
     + rvT(14, 66, ui.flight_fig_route, { s: 12.5 }) + rvT(258, 152, 'Towered airport', { c: 'k-sblue', b: 1, a: 'middle' }));
 }
+/* ---- content/school/_fig/route_saground.js ---- */
+{
+/* ROUTE.saground: the checkride flight's figure ("What the examiner watches") for lesson
+   surface-analysis-gfa-and-convective-outlook. Weather Information (PA.I.C): K2b, the surface analysis and ceiling and
+   visibility charts, K2d, the GFA, and K2f, the convective outlook, are on the knowledge test and the oral. On the
+   checkride you read them on the ground, and weigh them for the go/no-go decision (S3). */
+ROUTE.saground = (ms, ui) => rvSvg(170, 'The Weather Information Task on the checkride. Elements K2b, the surface analysis and ceiling and visibility charts, K2d, the GFA, and K2f, the convective outlook, are on the knowledge test and the oral. In the flight column, you read the charts before the flight, and S3 is the go or no-go decision. Both happen on the ground.',
+  '<rect class="k-card s-acc" x="4" y="4" width="80" height="162" rx="10" stroke-width="1.6"/><rect class="k-card s-acc" x="90" y="4" width="80" height="162" rx="10" stroke-width="1.6"/>'
+  + '<rect class="k-card s-line" x="176" y="4" width="140" height="162" rx="10" stroke-width="1.6" stroke-dasharray="5 4"/>'
+  + rvT(44, 26, 'Test', { b: 1, a: 'middle' }) + rvT(130, 26, 'Oral', { b: 1, a: 'middle' }) + rvT(246, 26, 'Flight', { b: 1, a: 'middle' })
+  + [44, 130].map(x => ['I.C.K2b', 'I.C.K2d', 'I.C.K2f'].map((c, i) => `<rect class="k-acc" x="${x - 34}" y="${38 + i * 28}" width="68" height="22" rx="6"/>`
+    + rvT(x, 53.5 + i * 28, c, { c: 'k-on', m: 1, s: 12.5, a: 'middle' })).join('')
+    + rvT(x, 140, 'Charts, GFA', { s: 12.5, a: 'middle' }) + rvT(x, 156, 'and outlook', { s: 12.5, a: 'middle' })).join('')
+  + rvT(186, 72, 'Read the charts', { s: 12.5 })
+  + `<text class="k-ink" x="186" y="106" style="font-size:12.5px"><tspan class="k-acc mono">S3</tspan> Go or no-go</text>`
+  + rvT(246, 158, 'All on the ground', { c: 'k-muted', s: 12.5, a: 'middle' }));
+}
 /* ---- content/school/_fig/route_scpilot.js ---- */
 {
 /* ROUTE.scpilot: the checkride flight's figure ("What the examiner watches") for lesson reading-the-sectional-chart.
@@ -7988,6 +8020,22 @@ ROUTE.ssflight = (ms, ui) => rvSvg(196, "The checkride's view of this lesson. St
     + rvT(184, 116, 'Power-on stall', { b: 1, s: 12 })
     + [['C.S3', 'Coordinated'], ['C.S7', 'Cues, then recover']].map(([c, t], i) => `<text class="k-ink" x="184" y="${136 + 18 * i}" style="font-size:11.5px"><tspan class="k-acc mono">${c}</tspan> ${t}</text>`).join('')
     + rvT(246, 184, 'No spin is flown', { c: 'k-muted', s: 11, a: 'middle' }));
+}
+/* ---- content/school/_fig/route_tfground.js ---- */
+{
+/* ROUTE.tfground: the checkride flight's figure ("What the examiner watches") for lesson taf-and-winds-aloft.
+   Weather Information (PA.I.C): K2c, the TAF, and K2e, the winds and temperatures aloft forecast, are on the knowledge
+   test and the oral. On the checkride you read them on the ground, and weigh them for the go/no-go decision (S3). */
+ROUTE.tfground = (ms, ui) => rvSvg(150, 'The Weather Information Task on the checkride. Elements K2c, the TAF, and K2e, the winds and temperatures aloft forecast, are on the knowledge test and the oral. In the flight column, you read the forecasts before the flight, and S3 is the go or no-go decision. Both happen on the ground.',
+  '<rect class="k-card s-acc" x="4" y="4" width="80" height="142" rx="10" stroke-width="1.6"/><rect class="k-card s-acc" x="90" y="4" width="80" height="142" rx="10" stroke-width="1.6"/>'
+  + '<rect class="k-card s-line" x="176" y="4" width="140" height="142" rx="10" stroke-width="1.6" stroke-dasharray="5 4"/>'
+  + rvT(44, 26, 'Test', { b: 1, a: 'middle' }) + rvT(130, 26, 'Oral', { b: 1, a: 'middle' }) + rvT(246, 26, 'Flight', { b: 1, a: 'middle' })
+  + [44, 130].map(x => `<rect class="k-acc" x="${x - 34}" y="38" width="68" height="22" rx="6"/>` + rvT(x, 53.5, 'I.C.K2c', { c: 'k-on', m: 1, s: 12.5, a: 'middle' })
+    + `<rect class="k-acc" x="${x - 34}" y="66" width="68" height="22" rx="6"/>` + rvT(x, 81.5, 'I.C.K2e', { c: 'k-on', m: 1, s: 12.5, a: 'middle' })
+    + rvT(x, 112, 'TAF and', { s: 12.5, a: 'middle' }) + rvT(x, 128, 'winds aloft', { s: 12.5, a: 'middle' })).join('')
+  + rvT(186, 62, 'Read the forecasts', { s: 12.5 })
+  + `<text class="k-ink" x="186" y="96" style="font-size:12.5px"><tspan class="k-acc mono">S3</tspan> Go or no-go</text>`
+  + rvT(246, 140, 'All on the ground', { c: 'k-muted', s: 12.5, a: 'middle' }));
 }
 /* ---- content/school/_fig/route_tlflight.js ---- */
 {
@@ -8233,6 +8281,149 @@ FIG.rt_air = f => {
   b += T(16, 28, 'Go around', 'z15 w8 k-green') + T(16, 48, 'Keep clear of the crossing traffic', 'z14');
   b += T(16, 68, 'Tell the tower right away', 'z14 w7 k-sblue');
   return { vb: [360, 224], body: b, alt: 'Side view of a go-around after accepting a LAHSO clearance. The airplane climbs away over the runway before the hold short line at taxiway Bravo. Keep clear of the crossing traffic, and tell the tower right away.' };
+};
+}
+/* ---- content/school/_fig/sa_air.js ---- */
+{
+/* FIG.sa_air: weather charts (lesson surface-analysis-gfa-and-convective-outlook). Fronts in the chart's own red and
+   blue, isobars in muted ink, the rest ink. Modes:
+   'chart' (a low with a cold front and a warm front, a high to the east, isobars 4 millibars apart), 'station' (the PHAK
+   station model: overcast, 34 and 32 °F, a northwest wind at 20 knots, light snow, pressure up 2.8 millibars; spec p is
+   the plotted pressure, default '147'. decode: true lists what each part means. ask: true puts a question mark on the
+   pressure. solve: '<text>' shows the plotted pressure and what it decodes to), 'cat' (flight categories as the weather
+   depiction chart draws them: IFR hatched, MVFR outlined, VFR blank), 'gfa' (the GFA's forecast tabs and its time slider
+   from 14 hours back to 15 hours ahead), 'outlook' (the convective outlook's six categories, from general thunderstorms
+   to high risk). */
+FIG.sa_air = f => {
+  f = f || {};
+  const mode = f.mode || 'chart';
+  let b = '';
+  const ell = (cx, cy, rx, ry, cls, extra) => `<ellipse cx="${f1(cx)}" cy="${f1(cy)}" rx="${f1(rx)}" ry="${f1(ry)}" class="${cls}"${extra || ''}/>`;
+  /* A front along a straight segment: triangles (cold) or semicircles (warm) on the side the front moves toward. */
+  const front = (x1, y1, x2, y2, kind, side, n) => {
+    const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy), ux = dx / len, uy = dy / len;
+    let nx = uy, ny = -ux;
+    if (nx * side[0] + ny * side[1] < 0) { nx = -nx; ny = -ny; }
+    const col = kind === 'cold' ? 'blue' : 'red';
+    let s = L(x1, y1, x2, y2, 's-' + col, 3, ' stroke-linecap="round"');
+    for (let i = 1; i <= n; i++) {
+      const t = i / (n + 1), px = x1 + dx * t, py = y1 + dy * t;
+      const ax = px - ux * 8, ay = py - uy * 8, bx = px + ux * 8, by = py + uy * 8;
+      if (kind === 'cold') s += P(`M${f1(ax)} ${f1(ay)} L${f1(px + nx * 13)} ${f1(py + ny * 13)} L${f1(bx)} ${f1(by)} Z`, 'k-blue');
+      else s += P(`M${f1(ax)} ${f1(ay)} A8 8 0 0 ${nx * uy - ny * ux > 0 ? 1 : 0} ${f1(bx)} ${f1(by)} Z`, 'k-red');
+    }
+    return s;
+  };
+
+  if (mode === 'chart') {
+    b += R(2, 2, 356, 200, 'k-card s-line', 10, ' stroke-width="1.2"');
+    for (const [rx, ry] of [[26, 20], [52, 40], [78, 62]]) b += ell(98, 108, rx, ry, 'k-none s-muted', ' fill="none" stroke-width="1.4"');
+    for (const [rx, ry] of [[26, 20], [50, 40]]) b += ell(292, 100, rx, ry, 'k-none s-muted', ' fill="none" stroke-width="1.4"');
+    b += P('M196 4 C188 60 204 140 192 200', 'k-none s-muted', ' fill="none" stroke-width="1.4"');
+    b += P('M222 4 C214 60 230 140 218 200', 'k-none s-muted', ' fill="none" stroke-width="1.4"');
+    b += front(98, 108, 58, 198, 'cold', [1, 0.4], 3);
+    b += front(98, 108, 176, 140, 'warm', [0.4, -1], 2);
+    b += T(98, 116, 'L', 'am z22 w8 halo');
+    b += T(292, 108, 'H', 'am z22 w8 halo');
+    b += T(98, 51, '1008', 'am z14 mono k-muted halo') + T(98, 73, '1004', 'am z14 mono k-muted halo');
+    b += T(292, 85, '1024', 'am z14 mono k-muted halo') + T(292, 65, '1020', 'am z14 mono k-muted halo');
+    b += T(194, 22, '1012', 'am z14 mono k-muted halo') + T(222, 194, '1016', 'am z14 mono k-muted halo');
+    b += T(70, 196, 'Cold front', 'z14 w8 k-blue halo') + T(150, 168, 'Warm front', 'am z14 w8 k-red halo');
+    b += T(180, 226, 'Isobars every 4 millibars', 'am z14 w7');
+    return { vb: [360, 236], body: b, alt: 'A surface analysis chart. A low, marked L, has closed isobars labeled 1004 and 1008 millibars around it. A cold front runs south from the low with blue triangles, and a warm front runs east with red semicircles. To the east a high, marked H, has isobars of 1020 and 1024. Two open isobars, 1012 and 1016, lie between them. The isobars are 4 millibars apart.' };
+  }
+
+  if (mode === 'station') {
+    const cx = 110, cy = 112, p = f.p || '147', dec = !!f.decode, hl = f.ask || f.solve;
+    const u = [-Math.SQRT1_2, -Math.SQRT1_2], n = [Math.SQRT1_2, -Math.SQRT1_2];
+    const sx = cx + u[0] * 15, sy = cy + u[1] * 15, ex = cx + u[0] * 76, ey = cy + u[1] * 76;
+    b += L(sx, sy, ex, ey, 's-green', 2.4, ' stroke-linecap="round"');
+    for (const k of [0, 12]) {
+      const bx = ex - u[0] * k, by = ey - u[1] * k;
+      b += L(bx, by, bx + n[0] * 22 + u[0] * 6, by + n[1] * 22 + u[1] * 6, 's-green', 2.4, ' stroke-linecap="round"');
+    }
+    b += Ci(cx, cy, 15, 'k-ink s-ink', ' stroke-width="1.6"');
+    b += T(88, 106, '34', 'ae z16 w8 k-amber');
+    b += T(88, 130, '**', 'ae z16 w8 k-sblue');
+    b += T(88, 154, '32', 'ae z16 w8 k-cyan');
+    if (hl) b += R(126, 88, 50, 26, 'k-amberlo s-amber', 6, ' stroke-width="1.6"');
+    b += T(132, 107, p, 'z16 w8 mono k-blue');
+    b += T(132, 154, '28', 'z16 w8 mono k-violet') + L(158, 153, 168, 139, 's-violet', 2.2);
+    if (dec) {
+      const rows = [['Overcast', 'k-ink'], ['Temperature 34 °F', 'k-amber'], ['Dew point 32 °F', 'k-cyan'], ['NW at 20 knots', 'k-green'],
+        ['Light snow', 'k-sblue'], ['1014.7 millibars', 'k-blue'], ['Up 2.8 mb in 3 hours', 'k-violet']];
+      rows.forEach(([t, c], i) => { b += T(196, 34 + i * 28, t, `z14 ${c}`); });
+      return { vb: [360, 232], body: b, alt: 'A station model decoded. The filled circle means overcast. The temperature is 34 °F and the dew point 32 °F. The wind stem points northwest with two full barbs, a wind from the northwest at 20 knots. Two asterisks mean light snow. The pressure 147 is 1014.7 millibars, and 28 with a rising line means the pressure rose 2.8 millibars in 3 hours.' };
+    }
+    if (f.solve) {
+      b += R(196, 60, 156, 112, 'k-card s-line', 10, ' stroke-width="1.2"');
+      b += T(274, 90, `Plotted ${p}`, 'am z15 w8 mono');
+      b += arrow(274, 100, 274, 124, 'ink', 2, 8);
+      b += T(274, 150, f.solve, 'am z16 w8 k-blue');
+      return { vb: [360, 232], body: b, alt: `A station model with the sea level pressure ${p} boxed. A card shows that the plotted ${p} is ${f.solve}.` };
+    }
+    if (f.ask) b += T(196, 107, '?', 'z30 w8 k-amber');
+    return { vb: [360, 232], body: b, alt: `A station model. The filled circle is overcast, with 34 and 32 on the left, a wind stem with two barbs to the northwest, and two asterisks for snow. The sea level pressure reads ${p}${f.ask ? ', boxed with a question mark' : ''}, and 28 below it.` };
+  }
+
+  if (mode === 'cat') {
+    b += R(2, 2, 356, 196, 'k-card s-line', 10, ' stroke-width="1.2"');
+    const ox = 160, oy = 100, rx = 118, ry = 74, ix = 150, iy = 104, irx = 60, iry = 36;
+    b += ell(ox, oy, rx, ry, 'k-none s-ink', ' fill="none" stroke-width="2"');
+    let h = '';
+    for (let k = -100; k <= 100; k += 9) {
+      /* a 45° hatch line y = x + k (in coordinates centred on the IFR ellipse), clipped to it */
+      const A = 1 / (irx * irx) + 1 / (iry * iry), B = 2 * k / (iry * iry), C = k * k / (iry * iry) - 1, D = B * B - 4 * A * C;
+      if (D <= 0) continue;
+      const x1 = (-B - Math.sqrt(D)) / (2 * A), x2 = (-B + Math.sqrt(D)) / (2 * A);
+      h += L(ix + x1, iy + x1 + k, ix + x2, iy + x2 + k, 's-red', 1.4);
+    }
+    b += h + ell(ix, iy, irx, iry, 'k-none s-red', ' fill="none" stroke-width="2.2"');
+    b += T(ix, iy + 6, 'IFR', 'am z16 w8 k-red halo');
+    b += T(ox, oy - ry + 22, 'MVFR', 'am z16 w8 halo');
+    b += T(338, 40, 'VFR', 'ae z16 w8 k-green');
+    b += T(338, 182, 'VFR', 'ae z16 w8 k-green');
+    b += T(180, 224, 'Hatched IFR, outlined MVFR, blank VFR', 'am z14 w7');
+    return { vb: [360, 236], body: b, alt: 'A weather depiction chart. An IFR area is hatched and outlined by a smooth line. Around it a larger MVFR area is outlined but not hatched. Outside both, the VFR area has no outline.' };
+  }
+
+  if (mode === 'gfa') {
+    const tabs = [['CIG/VIS', 1], ['Clouds'], ['PCPN/WX'], ['TS'], ['Winds'], ['Turbulence'], ['Ice'], ['TAF']];
+    let x = 8, y = 8;
+    tabs.forEach(([t, on], i) => {
+      if (i === 4) { x = 8; y = 42; }
+      const w = twid(t, 14, true) + 20;
+      b += R(x, y, w, 26, on ? 'k-acc' : 'k-card s-line', 6, on ? '' : ' stroke-width="1.2"');
+      b += T(x + w / 2, y + 18, t, `am z14 w8${on ? ' k-on' : ''}`);
+      x += w + 8;
+    });
+    b += R(8, 78, 344, 92, 'k-card s-line', 8, ' stroke-width="1.2"');
+    b += ell(150, 124, 92, 34, 'k-none s-ink', ' fill="none" stroke-width="1.8"') + ell(140, 126, 40, 18, 'k-redlo s-red', ' stroke-width="1.8"');
+    b += T(140, 131, 'IFR', 'am z14 w8 k-red') + T(204, 128, 'MVFR', 'am z14 w8 halo');
+    b += T(296, 130, 'VFR', 'am z14 w8 k-green');
+    const sx = 24, sw = 312, now = sx + sw * 14 / 29;
+    b += L(sx, 194, sx + sw, 194, 's-line', 3, ' stroke-linecap="round"');
+    b += L(sx, 194, now, 194, 's-muted', 3, ' stroke-linecap="round"');
+    b += Ci(now, 194, 7, 'k-acc');
+    b += T(sx, 222, '14 h back', 'z14 w7 k-muted') + T(now, 222, 'Now', 'am z14 w8') + T(sx + sw, 222, '15 h ahead', 'ae z14 w7 k-muted');
+    return { vb: [360, 232], body: b, alt: 'The GFA. Tabs across the top read CIG/VIS, Clouds, PCPN/WX, TS, Winds, Turbulence, Ice and TAF, with CIG/VIS selected. The map below shows an IFR area inside an MVFR area, with VFR outside. A time slider runs from 14 hours back, through now, to 15 hours ahead.' };
+  }
+
+  if (mode === 'outlook') {
+    const cats = [['TSTM', 'General', 'green'], ['MRGL', 'Marginal', 'cyan'], ['SLGT', 'Slight', 'amber'], ['ENH', 'Enhanced', 'red'],
+      ['MDT', 'Moderate', 'violet'], ['HIGH', 'High', 'pink']];
+    const radii = [[94, 96], [76, 78], [59, 61], [43, 45], [28, 30], [13, 14]];
+    cats.forEach(([, , c], i) => { b += ell(102, 110, radii[i][0], radii[i][1], `k-${c}lo s-${c}`, ' stroke-width="2"'); });
+    cats.slice().reverse().forEach(([code, name, c], i) => {
+      const y = 14 + i * 30;
+      b += R(212, y, 16, 16, `k-${c}lo s-${c}`, 3, ' stroke-width="2"');
+      b += T(236, y + 13, code, 'z14 w8 mono') + T(282, y + 13, name, 'z14');
+    });
+    b += T(180, 226, 'TSTM: general. The rest: severe risk.', 'am z14 w7');
+    return { vb: [360, 236], body: b, alt: 'A convective outlook. Nested risk areas run from general thunderstorms, TSTM, on the outside, through marginal, slight, enhanced and moderate, to high risk at the center. A legend lists HIGH, MDT, ENH, SLGT, MRGL and TSTM from the top. TSTM marks general thunderstorms, and the other five rate the risk of severe weather.' };
+  }
+
+  return { vb: [360, 40], body: T(180, 24, '', 'am z14'), alt: '' };
 };
 }
 /* ---- content/school/_fig/sc_chart.js ---- */
@@ -9269,6 +9460,20 @@ SKETCH.mshold = ui => rvSvg(176, 'Top view of a taxiway meeting a runway. Across
     + '<text x="160" y="36" text-anchor="middle" style="fill:#F8FAFC;font-size:13px">Runway</text>'
     + sprite('c172s-top', 120, 140, 34, 0));
 }
+/* ---- content/school/_fig/sketch_mtceil.js ---- */
+{
+/* SKETCH.mtceil: the oral's figure ("Be ready to sketch") for lesson metar-speci-and-pireps: the three cloud layers of
+   FEW008 SCT015 BKN028 drawn over the ground, with the broken layer at 2,800 feet marked as the ceiling. */
+SKETCH.mtceil = ui => rvSvg(150, 'Three cloud layers over the ground. Few at 800 feet and scattered at 1,500 feet are dashed and are not a ceiling. The broken layer at 2,800 feet is solid and marked as the ceiling.',
+    '<path class="k-none s-ink" stroke-width="2" d="M20 132H300"/>'
+    + '<path class="k-none s-line" stroke-width="2" stroke-dasharray="5 5" d="M40 106H120"/>'
+    + '<path class="k-none s-line" stroke-width="2" stroke-dasharray="5 5" d="M40 78H200"/>'
+    + '<rect class="k-amberlo" x="40" y="30" width="230" height="16" rx="8"/>'
+    + rvT(130, 110, 'FEW008', { s: 12, m: 1, c: 'k-muted' }) + rvT(210, 82, 'SCT015', { s: 12, m: 1, c: 'k-muted' })
+    + rvT(155, 43, 'BKN028', { s: 12.5, b: 1, m: 1, a: 'middle', c: 'k-amber' })
+    + rvT(155, 22, 'Ceiling 2,800 ft AGL', { s: 12.5, b: 1, a: 'middle', c: 'k-amber' })
+    + rvT(20, 147, 'Ground', { s: 12, c: 'k-muted' }));
+}
 /* ---- content/school/_fig/sketch_mvbase.js ---- */
 {
 /* SKETCH.mvbase: the oral's figure ("Be ready to sketch") for lesson moisture-stability-and-clouds: temperature and
@@ -9447,6 +9652,19 @@ SKETCH.rtlahso = ui => rvSvg(170, 'Top view of a landing runway with a crossing 
     + rvT(212, 152, 'Hold short', { c: 'k-amber', b: 1, a: 'end' })
     + rvT(22, 99, '6R', { c: 'k-on', b: 1 }));
 }
+/* ---- content/school/_fig/sketch_sastation.js ---- */
+{
+/* SKETCH.sastation: the oral's figure ("Be ready to sketch") for lesson surface-analysis-gfa-and-convective-outlook: the
+   PHAK station model, overcast, 34 and 32 °F, a northwest wind at 20 knots, pressure 147 (1014.7 millibars), up 2.8. */
+SKETCH.sastation = ui => rvSvg(150, 'A station model. The filled circle means overcast. 34 is the temperature and 32 the dew point, in degrees Fahrenheit. The wind stem points northwest with two full barbs, 20 knots. 147 is the sea level pressure, 1014.7 millibars, and 28 below it is a rise of 2.8 millibars in 3 hours.',
+  '<path class="k-none s-green" stroke-width="2.2" stroke-linecap="round" d="M150.1 64.1L116.2 30.2M116.2 30.2L131.5 10.8M124.7 38.7L140 19.3"/>'
+  + '<circle class="k-ink s-ink" cx="160" cy="74" r="14" stroke-width="1.6"/>'
+  + rvT(138, 68, '34', { s: 15, b: 1, a: 'end', c: 'k-amber' }) + rvT(138, 98, '32', { s: 15, b: 1, a: 'end', c: 'k-cyan' })
+  + rvT(182, 68, '147', { s: 15, b: 1, m: 1, c: 'k-blue' }) + rvT(182, 98, '28', { s: 15, b: 1, m: 1, c: 'k-violet' })
+  + rvT(70, 68, 'Temp °F', { s: 12, a: 'end', c: 'k-muted' }) + rvT(70, 98, 'Dew point', { s: 12, a: 'end', c: 'k-muted' })
+  + rvT(222, 68, '1014.7 mb', { s: 12, c: 'k-muted' }) + rvT(222, 98, 'Up 2.8 mb', { s: 12, c: 'k-muted' })
+  + rvT(160, 136, 'NW at 20 knots, overcast', { s: 12.5, b: 1, a: 'middle', c: 'k-green' }));
+}
 /* ---- content/school/_fig/sketch_scobst.js ---- */
 {
 /* SKETCH.scobst: the oral's figure ("Be ready to sketch") for lesson reading-the-sectional-chart: an obstruction's chart
@@ -9529,6 +9747,22 @@ SKETCH.ssspin = ui => {
     + [['Entry', 'stall and yaw together', 86], ['Incipient', 'two to four turns', 110], ['Developed', 'steady, nearly vertical', 134], ['Recovery', 'rotation stops', 158]]
       .map(([h, s, y]) => rvT(84, y, h, { b: 1, s: 12.5 }) + rvT(162, y, s, { c: 'k-muted', s: 12 })).join(''));
 };
+}
+/* ---- content/school/_fig/sketch_tffb.js ---- */
+{
+/* SKETCH.tffb: the oral's figure ("Be ready to sketch") for lesson taf-and-winds-aloft: one winds aloft group, 2321-04,
+   split into its direction, speed and temperature. */
+SKETCH.tffb = ui => rvSvg(150, 'The winds aloft group 2321-04 split in three. 23 is the direction, 230 degrees true. 21 is the speed, 21 knots. Minus 04 is the temperature, minus 4 degrees Celsius.',
+    '<rect class="k-cyanlo s-cyan" x="40" y="20" width="64" height="40" rx="8" stroke-width="1.6"/>'
+    + '<rect class="k-bluelo s-blue" x="128" y="20" width="64" height="40" rx="8" stroke-width="1.6"/>'
+    + '<rect class="k-amberlo s-amber" x="216" y="20" width="72" height="40" rx="8" stroke-width="1.6"/>'
+    + rvT(72, 47, '23', { s: 20, b: 1, m: 1, a: 'middle' }) + rvT(160, 47, '21', { s: 20, b: 1, m: 1, a: 'middle' })
+    + rvT(252, 47, '-04', { s: 20, b: 1, m: 1, a: 'middle' })
+    + '<path class="k-none s-line" stroke-width="1.6" d="M72 64V84M160 64V84M252 64V84"/>'
+    + rvT(72, 104, '230° true', { s: 12.5, b: 1, a: 'middle', c: 'k-cyan' }) + rvT(160, 104, '21 knots', { s: 12.5, b: 1, a: 'middle', c: 'k-blue' })
+    + rvT(252, 104, '-4 °C', { s: 12.5, b: 1, a: 'middle', c: 'k-amber' })
+    + rvT(72, 124, 'Direction', { s: 12, a: 'middle', c: 'k-muted' }) + rvT(160, 124, 'Speed', { s: 12, a: 'middle', c: 'k-muted' })
+    + rvT(252, 124, 'Temperature', { s: 12, a: 'middle', c: 'k-muted' }));
 }
 /* ---- content/school/_fig/sketch_tlforces.js ---- */
 {
@@ -10120,6 +10354,58 @@ FIG.sv_air = f => {
   b += arrow(166, 124, 330, 124, 'amber', 2.4, 10, '6 4');
   b += T(180, 226, 'The clearance ends at the edge', 'am z14 w7');
   return { vb: [360, 236], body: b, alt: 'Side view at the edge of a surface area. Inside, shaded blue, ATC separates you from IFR and other special VFR flights. The airplane flies out past the dashed wall, where the clearance ends and ATC gives no separation.' };
+};
+}
+/* ---- content/school/_fig/tf_fb.js ---- */
+{
+/* FIG.tf_fb: a winds and temperatures aloft forecast for one station as a table (lesson taf-and-winds-aloft). Spec:
+   {station, rows: [[altitude, code, wind, temp]], decode: bool (the wind and temperature columns), highlight: [row
+   indexes] (green), dim: [row indexes] (greyed)}. An empty code is drawn as "blank". */
+FIG.tf_fb = f => {
+  const hl = new Set(f.highlight || []), dm = new Set(f.dim || []), dec = !!f.decode;
+  let y = 8, b = '';
+  if (f.station) { b += T(180, y + 16, f.station, 'am z15 w8'); y += 28; }
+  b += T(14, y + 14, 'Altitude', 'z14 w7 k-muted') + T(104, y + 14, 'Code', 'z14 w7 k-muted');
+  if (dec) b += T(176, y + 14, 'Wind', 'z14 w7 k-muted') + T(346, y + 14, 'Temp', 'ae z14 w7 k-muted');
+  y += 24;
+  f.rows.forEach(([a, code, wind, temp], i) => {
+    const on = hl.has(i), h = 34;
+    b += `<g${dm.has(i) ? ' opacity=".35"' : ''}>` + R(4, y, 352, h, on ? 'k-greenlo s-green' : 'k-card s-line', 8, ` stroke-width="${on ? 2.2 : 1.1}"`);
+    b += T(14, y + 22, a, 'z14 w7');
+    b += code ? T(104, y + 22, code, 'mono z15 w7' + (on ? ' k-green' : '')) : T(104, y + 22, 'blank', 'z14 k-muted');
+    if (dec) b += T(176, y + 22, wind || '', 'z14' + (on ? ' w8' : '')) + T(346, y + 22, temp || '', 'ae z14' + (on ? ' w8' : ''));
+    b += '</g>';
+    y += h + 6;
+  });
+  const alt = `Winds and temperatures aloft${f.station ? ' for ' + f.station : ''}. ` + f.rows.map(([a, code, wind, temp]) =>
+    `${a}: ${code || 'blank'}` + (dec ? ` (${[wind, temp].filter(Boolean).join(', ')})` : '')).join('. ') + '.'
+    + (hl.size ? ' Picked out: ' + [...hl].map(i => f.rows[i][0]).join(', ') + '.' : '');
+  return { vb: [360, y + 2], body: b, alt };
+};
+}
+/* ---- content/school/_fig/tf_taf.js ---- */
+{
+/* FIG.tf_taf: a TAF drawn one forecast line to a card, each line's groups as chips (lesson taf-and-winds-aloft). Spec:
+   {lines: [[text, label]], labels: bool (the label above each card), highlight: [line indexes] (green),
+   dim: [line indexes] (greyed), mark: {line index: [group indexes]} (green chips inside a line)}. */
+FIG.tf_taf = f => {
+  const hl = new Set(f.highlight || []), dm = new Set(f.dim || []), mk = f.mark || {};
+  let y = 8, b = '';
+  f.lines.forEach(([text, lab], i) => {
+    const toks = String(text).split(' ').filter(Boolean), marks = new Set(mk[i] || mk[String(i)] || []);
+    const items = toks.map((t, j) => ({ t, lab: '', col: '', hl: marks.has(j), dim: false }));
+    const top = y, head = f.labels && lab ? 24 : 0;
+    const r = chipFlow(items, top + head + 6);
+    const h = r.h - top + 2, on = hl.has(i);
+    b += `<g${dm.has(i) ? ' opacity=".35"' : ''}>` + R(4, top, 352, h, on ? 'k-greenlo s-green' : 'k-card s-line', 10, ` stroke-width="${on ? 2.2 : 1.2}"`);
+    if (head) b += T(16, top + 19, lab, `z14 w7 ${on ? 'k-green' : 'k-muted'}`);
+    b += r.body + '</g>';
+    y = top + h + 8;
+  });
+  let alt = `A forecast in ${NUMW[f.lines.length] ? NUMW[f.lines.length].toLowerCase() : f.lines.length} lines: ` + f.lines.map(([t, lab]) => f.labels && lab ? `${lab}: ${t}` : t).join('. ') + '.';
+  if (hl.size) alt += ' Picked out: ' + [...hl].map(i => f.lines[i][0]).join(', ') + '.';
+  if (dm.size) alt += ' Greyed out: ' + [...dm].map(i => f.lines[i][0]).join(', ') + '.';
+  return { vb: [360, y], body: b, alt };
 };
 }
 /* ---- content/school/_fig/tl_air.js ---- */
