@@ -30,33 +30,113 @@
   <link rel="stylesheet" href="/assets/learn-app-bar.css" />
 <style>
 /* The ground school's hub and module pages (src/school/page/course.css), inlined by src/school/build.py after the
-   site's pages.css. Scoped under .gs-course and the gs- classes, so the site's styles and these never meet. */
-.gs-course{--gs-line:rgba(255,255,255,.08);--gs-card:rgba(255,255,255,.04);--gs-muted:#94A3B8;--gs-green:#4ADE80;--gs-blue:#93C5FD}
+   site's pages.css. Scoped under .gs-hero, .gs-wrap and the gs- classes, so the site's styles and these never meet.
+   The layout: the hero carries the start button; the hub's modules are collapsible blocks; a lesson row
+   is one tap target with its minutes and its tag beside the title on a wide screen and under it on a phone. */
+.gs-wrap,.gs-hero{--gs-line:rgba(255,255,255,.08);--gs-card:rgba(255,255,255,.035);--gs-hover:rgba(255,255,255,.07);--gs-muted:#94A3B8;--gs-green:#4ADE80;--gs-blue:#93C5FD}
+/* the hero: its text on the content column's edge, then the actions and the facts */
+.gs-hero .hero-inner{max-width:calc(var(--max-content) - 80px)}
+.gs-hero .page-sub{max-width:600px}
+.gs-hero .gs-mm{margin:8px 0 0;font-size:14px;color:var(--gs-muted)}
+.gs-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:16px 0 0}
+.gs-actions .btn-primary{padding:11px 20px}
+.gs-facts{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--gs-muted)}
+.gs-facts li{display:flex;align-items:center;gap:7px}
+.gs-facts li::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--gs-green);flex:none}
+.gs-wrap .crumbs{margin-bottom:18px}
 .gs-course p{margin:0 0 14px;line-height:1.7}
-.gs-course .gs-h{font-size:22px;font-weight:750;letter-spacing:-.3px;margin:34px 0 14px}
-.gs-course .gs-h:first-child{margin-top:0}
-.gs-mod{margin:0 0 26px}
-.gs-mod h2{font-size:19px;font-weight:700;margin:0 0 10px;line-height:1.35}
-.gs-mod h2 a{color:inherit;text-decoration:none}
-.gs-mod h2 a:hover{text-decoration:underline}
-.gs-mn{display:block;font-size:12px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:var(--gs-green);margin:0 0 2px}
-.gs-ls{list-style:none;margin:0;padding:0;border:1px solid var(--gs-line);border-radius:14px;overflow:hidden}
-.gs-ls li{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;padding:12px 14px;border-top:1px solid var(--gs-line);background:var(--gs-card)}
+.gs-course .gs-h{font-size:22px;font-weight:750;letter-spacing:-.3px;margin:40px 0 12px;scroll-margin-top:120px}
+.gs-course .gs-bar{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.gs-course .gs-bar .gs-h{margin-top:0}
+.gs-all{font:inherit;font-size:14px;font-weight:650;color:var(--link,#6EA8FA);background:none;border:0;padding:8px 2px;cursor:pointer}
+.gs-all:hover{color:var(--link-hover,#9BC1FF)}
+.gs-course p.gs-key{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13px;line-height:1.5;color:var(--gs-muted);margin:0 0 16px}
+.gs-key > span{display:inline-flex;align-items:center;gap:7px}
+/* a module on the hub: a collapsible block */
+.gs-modwrap{position:relative}
+.gs-mods{display:grid;gap:10px}
+/* the modules index: only where it fits beside the column (course.js opens every module there) */
+.gs-toc{display:none}
+@media (min-width:1260px){
+  .gs-toc{display:block;position:absolute;top:0;bottom:0;right:calc(100% + 28px);width:200px}
+  .gs-toc > div{position:sticky;top:88px;max-height:calc(100vh - 180px);overflow:auto}
+  .gs-toc p{margin:0 0 8px;font-size:11px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:var(--gs-muted)}
+  .gs-toc ol{list-style:none;margin:0;padding:0;border-left:1px solid var(--gs-line)}
+  .gs-toc a{display:flex;gap:6px;padding:5px 0 5px 12px;margin-left:-1px;border-left:2px solid transparent;font-size:13px;line-height:1.35;color:var(--gs-muted);text-decoration:none}
+  .gs-toc a span{flex:0 0 1.5em;font-variant-numeric:tabular-nums}
+  .gs-toc a:hover{color:var(--text,#F0F0F5)}
+  .gs-toc a[aria-current]{color:var(--text,#F0F0F5);border-left-color:var(--gs-green)}
+}
+.gs-mod{border:1px solid var(--gs-line);border-radius:14px;background:var(--gs-card);scroll-margin-top:120px}
+.gs-mod > summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:16px;align-items:center;padding:16px 18px;border-radius:14px}
+.gs-mod > summary > *{grid-column:1}
+.gs-mod > summary > .gs-chev{grid-column:2;grid-row:1 / span 4}
+.gs-mod > summary::-webkit-details-marker{display:none}
+.gs-mod > summary:hover{background:var(--gs-hover)}
+.gs-mod > summary:focus-visible{outline:2px solid var(--link,#6EA8FA);outline-offset:-2px}
+.gs-mod[open] > summary{border-radius:14px 14px 0 0;border-bottom:1px solid var(--gs-line)}
+.gs-mn{display:block;font-size:11px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:var(--gs-green);margin:0 0 3px}
+.gs-mod .gs-mt{font-size:18px;font-weight:700;line-height:1.3;margin:0}
+.gs-mb{display:block;font-size:14px;line-height:1.5;color:var(--gs-muted);margin:4px 0 0}
+.gs-mm{display:block;font-size:13px;color:var(--gs-muted);margin:6px 0 0;font-variant-numeric:tabular-nums}
+.gs-chev{flex:none;color:var(--gs-muted);transition:transform .2s}
+.gs-mod[open] .gs-chev{transform:rotate(180deg)}
+.gs-mod .gs-mlink{margin:0;padding:0;border-top:1px solid var(--gs-line);font-size:14px}
+.gs-mod .gs-mlink a{display:block;box-sizing:border-box;min-height:44px;padding:12px 18px;color:var(--link,#6EA8FA);text-decoration:none}
+.gs-mod .gs-mlink a:hover{text-decoration:underline}
+/* a lesson row: the <a> holds the number and the title; its ::after makes the whole row the tap target */
+.gs-ls{list-style:none;margin:0;padding:0}
+.gs-ls.gs-card{border:1px solid var(--gs-line);border-radius:14px;overflow:hidden;background:var(--gs-card)}
+.gs-ls li{position:relative;display:flex;align-items:center;gap:12px;padding:13px 18px;border-top:1px solid var(--gs-line)}
 .gs-ls li:first-child{border-top:0}
-.gs-ls a{flex:1 1 220px;min-width:0;color:inherit;text-decoration:none}
-.gs-ls a:hover .gs-t{text-decoration:underline}
+.gs-ls li > a{flex:1 1 auto;min-width:0;display:flex;gap:12px;color:inherit;text-decoration:none}
+.gs-ls li > a::after{content:"";position:absolute;inset:0}
+.gs-ls li:not(.gs-in-app) > a:visited{color:#C4B5FD}
+.gs-ls li > a:focus-visible{outline:none}
+.gs-ls li > a:focus-visible::after{outline:2px solid var(--link,#6EA8FA);outline-offset:-2px}
+.gs-ls li:has(> a):hover{background:var(--gs-hover)}
+.gs-ls li:has(> a):hover .gs-t{text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(255,255,255,.35)}
+.gs-num{flex:0 0 44px;font-variant-numeric:tabular-nums;color:var(--gs-muted)}
+.gs-t{font-weight:600;line-height:1.45;min-width:0}
+.gs-ls .gs-min{flex:0 0 4.2em;text-align:right;font-size:14px;color:var(--gs-muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.gs-ls .gs-tag{flex:0 0 auto;min-width:6.6em;text-align:center}
 .gs-ls .gs-soon{color:var(--gs-muted)}
-.gs-ls .gs-soon > .gs-num{flex:0 0 auto}
-.gs-ls .gs-soon > .gs-t{flex:1 1 180px;min-width:0}
-.gs-num{font-variant-numeric:tabular-nums;color:var(--gs-muted);margin-right:4px}
-.gs-t{font-weight:600}
-.gs-min{font-size:14px;color:var(--gs-muted);white-space:nowrap}
-.gs-tag{font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;white-space:nowrap;border:1px solid var(--gs-line)}
-.gs-tag.free{color:var(--gs-green);border-color:rgba(74,222,128,.45)}
-.gs-tag.app{color:var(--gs-blue);border-color:rgba(147,197,253,.45)}
-.gs-tag.soon{color:var(--gs-muted)}
-.gs-next{margin:28px 0 0;font-size:15px}
+.gs-ls .gs-soon > .gs-t{flex:1 1 auto;font-weight:500}
+.gs-ls .gs-soon > .gs-num{align-self:flex-start}
+/* the tags (gs-tag in a row, gs-k in the key line) */
+.gs-tag,.gs-k{display:inline-flex;align-items:center;justify-content:center;gap:4px;font-size:12px;font-weight:700;line-height:1.5;border-radius:999px;padding:2px 9px;white-space:nowrap;border:1px solid var(--gs-line)}
+.gs-tag.free,.gs-k.free{color:var(--gs-green);border-color:rgba(74,222,128,.45);background:rgba(74,222,128,.08)}
+.gs-tag.app,.gs-k.app{color:var(--gs-blue);border-color:rgba(147,197,253,.45);background:rgba(147,197,253,.06)}
+.gs-tag.soon,.gs-k.soon{color:var(--gs-muted);border-style:dashed}
+.gs-ext{flex:none}
+/* the module page */
+.gs-course p.gs-sum{font-size:14px;color:var(--gs-muted);margin:18px 0 0}
+.gs-pn{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:26px 0 0}
+.gs-pn a{display:block;border:1px solid var(--gs-line);border-radius:12px;padding:12px 16px;color:var(--text,#F0F0F5);text-decoration:none;font-weight:600;line-height:1.4;background:var(--gs-card)}
+.gs-pn a:hover{background:var(--gs-hover)}
+.gs-pn a span{display:block;font-size:12px;font-weight:600;color:var(--gs-muted);margin:0 0 2px}
+.gs-pn .gs-pn-next{grid-column:2;text-align:right}
+.gs-next{margin:22px 0 0;font-size:15px}
+.gs-course .gs-next a{color:var(--link,#6EA8FA);text-decoration:none}
+.gs-course .gs-next a:hover{text-decoration:underline}
+/* keyboard focus and in-page jumps land below the site bar */
+.gs-mod > summary,.gs-ls li > a,.gs-mlink a,.gs-pn a,.gs-next a{scroll-margin-top:80px}
 .gs-cta{margin:40px 0 0}
+/* phones: the minutes and the tag go under the title, the hero's buttons share the width */
+@media (max-width:600px){
+  .gs-ls li{flex-wrap:wrap;row-gap:6px;padding:12px 16px}
+  .gs-ls li > a{flex:1 0 100%}
+  .gs-ls .gs-soon > .gs-t{flex:1 1 calc(100% - 56px)}
+  .gs-ls .gs-min{flex:none;text-align:left;margin-left:56px}
+  .gs-ls .gs-tag{min-width:0}
+  .gs-mod > summary{padding:14px 16px;column-gap:12px}
+  .gs-mod .gs-mt{font-size:17px}
+  .gs-mod .gs-mlink a{padding:12px 16px}
+  .gs-actions .btn-primary{flex:1 1 auto;justify-content:center}
+  .gs-actions .btn-secondary-sm{display:none}
+  .gs-pn{grid-template-columns:1fr}
+  .gs-pn .gs-pn-next{grid-column:auto;text-align:left}
+}
 </style>
 <script type="application/ld+json">
 {
@@ -575,204 +655,332 @@
   </nav>
   <script defer src="/assets/site-nav.js"></script>
 
-  <div class="page-hero tool-hero">
+  <div class="page-hero tool-hero gs-hero">
+  <div class="hero-inner">
     <span class="page-label">Ground School</span>
     <h1>Private pilot ground school</h1>
     <p class="page-sub">Short lessons in 16 modules, from your first lesson to the checkride.</p>
+    <div class="gs-actions">
+      <a class="btn-primary" href="/ground-school/start-here/start-how-this-course-works/">Start free with lesson 1.1</a>
+      <a class="btn-secondary-sm" href="#course">See the modules</a>
+    </div>
+    <ul class="gs-facts"><li>A few minutes each</li><li>Taught with figures</li><li>Questions the way the FAA asks</li><li>Mapped to the ACS</li></ul>
+  </div>
   </div>
 
-  <div class="page-wrap">
+  <div class="page-wrap gs-wrap">
 
     <p class="crumbs"><a href="/">Home</a> › Ground School</p>
 
     <div class="gs-course">
+      <div class="gs-bar">
+        <h2 class="gs-h" id="course">The course</h2>
+        <button type="button" class="gs-all" data-gs-all hidden>Expand all</button>
+      </div>
+      <p class="gs-key"><span><span class="gs-k free">Free</span> read it here</span> <span><span class="gs-k app">In the app<svg class="gs-ext" viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M4.5 2.5h5v5M9.5 2.5 3 9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span> opens the App Store (iPhone and iPad)</span> <span><span class="gs-k soon">On its way</span> being written</span></p>
+      <div class="gs-modwrap">
+        <nav class="gs-toc" aria-label="Modules on this page"><div><p>Modules</p><ol><li><a href="#start-here"><span>1</span>Start here</a></li><li><a href="#becoming-a-pilot"><span>2</span>Becoming a pilot</a></li><li><a href="#how-an-airplane-flies"><span>3</span>How an airplane flies</a></li><li><a href="#systems-and-instruments"><span>4</span>Systems and flight instruments</a></li><li><a href="#airworthiness-and-the-poh"><span>5</span>Airworthiness and the POH</a></li><li><a href="#airports-and-ground-operations"><span>6</span>Airports and ground operations</a></li><li><a href="#radio-atc-and-traffic-patterns"><span>7</span>Radio, ATC and traffic patterns</a></li><li><a href="#airspace"><span>8</span>Airspace</a></li><li><a href="#weather-theory"><span>9</span>Weather theory</a></li><li><a href="#weather-reports-and-decisions"><span>10</span>Weather reports and the go/no-go call</a></li><li><a href="#performance-and-weight-and-balance"><span>11</span>Performance, weight and balance</a></li><li><a href="#navigation-and-cross-country"><span>12</span>Navigation and cross-country planning</a></li><li><a href="#human-factors-and-adm"><span>13</span>Human factors and decisions</a></li><li><a href="#takeoffs-landings-and-maneuvers"><span>14</span>Takeoffs, landings and maneuvers</a></li><li><a href="#emergencies-and-night"><span>15</span>Emergencies and night flying</a></li><li><a href="#checkride-prep"><span>16</span>Checkride prep</a></li></ol></div></nav>
+        <div class="gs-mods">
+        <details class="gs-mod" id="start-here">
+          <summary>
+            <span class="gs-mn">Module 1</span>
+            <h3 class="gs-mt">Start here</h3>
+            <span class="gs-mb">How the course works, the FAA&#x27;s free books, and how to read the ACS.</span>
+            <span class="gs-mm">3 lessons · 19 min · 3 free</span>
+            <svg class="gs-chev" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </summary>
+          <ol class="gs-ls">
+            <li><a href="/ground-school/start-here/start-how-this-course-works/"><span class="gs-num">1.1</span> <span class="gs-t">How this course works</span></a> <span class="gs-min">5 min</span> <span class="gs-tag free">Free</span></li>
+            <li><a href="/ground-school/start-here/start-the-faas-free-books-and-how-to-find/"><span class="gs-num">1.2</span> <span class="gs-t">The FAA&#x27;s free books, and how to find anything in them</span></a> <span class="gs-min">8 min</span> <span class="gs-tag free">Free</span></li>
+            <li><a href="/ground-school/start-here/start-reading-the-acs/"><span class="gs-num">1.3</span> <span class="gs-t">Reading the ACS</span></a> <span class="gs-min">6 min</span> <span class="gs-tag free">Free</span></li>
+          </ol>
+          <p class="gs-mlink"><a href="/ground-school/start-here/">Open the Module 1 page</a></p>
+        </details>
+        <details class="gs-mod" id="becoming-a-pilot">
+          <summary>
+            <span class="gs-mn">Module 2</span>
+            <h3 class="gs-mt">Becoming a pilot</h3>
+            <span class="gs-mb">Certificates, medicals, the rules you fly under, and how pilots manage risk.</span>
+            <span class="gs-mm">7 lessons · 55 min · 1 free · 6 in the app</span>
+            <svg class="gs-chev" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </summary>
+          <ol class="gs-ls">
+            <li><a href="/ground-school/becoming-a-pilot/pilot-certificates-and-the-path/"><span class="gs-num">2.1</span> <span class="gs-t">Pilot certificates and the path to private pilot</span></a> <span class="gs-min">6 min</span> <span class="gs-tag free">Free</span></li>
+            <li class="gs-in-app"><a href="https://apps.apple.com/app/flightdecide/id6761793626?ct=website-learn" title="Opens the App Store"><span class="gs-num">2.2</span> <span class="gs-t">Private pilot privileges and limitations</span></a> <span class="gs-min">7 min</span> <span class="gs-tag app">In the app<svg class="gs-ext" viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M4.5 2.5h5v5M9.5 2.5 3 9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></li>
+            <li class="gs-in-app"><a href="https://apps.apple.com/app/flightdecide/id6761793626?ct=website-learn" title="Opens the App Store"><span class="gs-num">2.3</span> <span class="gs-t">Medical certificates and BasicMed</span></a> <span class="gs-min">8 min</span> <span class="gs-tag app">In the app<svg class="gs-ext" viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M4.5 2.5h5v5M9.5 2.5 3 9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></li>
+            <li class="gs-in-app"><a href="https://apps.apple.com/app/flightdecide/id6761793626?ct=website-learn" title="Opens the App Store"><span class="gs-num">2.4</span> <span class="gs-t">Currency, logbooks and the documents you carry</span></a> <span class="gs-min">10 min</span> <span class="gs-tag app">In the app<svg class="gs-ext" viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M4.5 2.5h5v5M9.5 2.5 3 9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></li>
+            <li class="gs-in-app"><a href="https://apps.apple.com/app/flightdecide/id6761793626?ct=website-learn" title="Opens the App Store"><span class="gs-num">2.5</span> <span class="gs-t">The rulebook: regulations, AIM, advisory circulars and NTSB reporting</span></a> <span class="gs-min">6 min</span> <span class="gs-tag app">In the app<svg class="gs-ext" viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M4.5 2.5h5v5M9.5 2.5 3 9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></li>
+            <li class="gs-in-app"><a href="https://apps.apple.com/app/flightdecide/id6761793626?ct=website-learn" title="Opens the App Store"><span class="gs-num">2.6</span> <span class="gs-t">Minimum safe altitudes and other flight rules</span></a> <span class="gs-min">8 min</span> <span class="gs-tag app">In the app<svg class="gs-ext" viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M4.5 2.5h5v5M9.5 2.5 3 9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></li>
+            <li class="gs-in-app"><a href="https://apps.apple.com/app/flightdecide/id6761793626?ct=website-learn" title="Opens the App Store"><span class="gs-num">2.7</span> <span class="gs-t">How pilots manage risk: IMSAFE, PAVE and personal minimums</span></a> <span class="gs-min">10 min</span> <span class="gs-tag app">In the app<svg class="gs-ext" viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M4.5 2.5h5v5M9.5 2.5 3 9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></li>
+          </ol>
+          <p class="gs-mlink"><a href="/ground-school/becoming-a-pilot/">Open the Module 2 page</a></p>
+        </details>
+        <details class="gs-mod" id="how-an-airplane-flies">
+          <summary>
+            <span class="gs-mn">Module 3</span>
+            <h3 class="gs-mt">How an airplane flies</h3>
+            <span class="gs-mb">Lift, drag, stability, load factor and the stall, and why they shape every procedure.</span>
+            <span class="gs-mm">6 lessons · 50 min · 1 free · 5 in the app</span>
+            <svg class="gs-chev" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </summary>
+          <ol class="gs-ls">
+            <li><a href="/ground-school/how-an-airplane-flies/four-forces-lift-and-angle-of-attack/"><span class="gs-num">3.1</span> <span class="gs-t">The four forces, lift and angle of attack</span></a> <span class="gs-min">6 min</span> <span class="gs-tag free">Free</span></li>
+            <li class="gs-in-app"><a href="https://apps.apple.com/app/flightdecide/id6761793626?ct=website-learn" title="Opens the App Store"><span class="gs-num">3.2</span> <span class="gs-t">Drag, glide and ground effect</span></a> <span class="gs-min">6 min</span> <span class="gs-tag app">In the app<svg class="gs-ext" viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M4.5 2.5h5v5M9.5 2.5 3 9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></li>
+            <li class="gs-in-app"><a href="https://apps.apple.com/app/flightdecide/id6761793626?ct=website-learn" title="Opens the App Store"><span class="gs-num">3.3</span> <span class="gs-t">Stability, flight controls and trim</span></a> <span class="gs-min">7 min</span> <span class="gs-tag app">In the app<svg class="gs-ext" viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M4.5 2.5h5v5M9.5 2.5 3 9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></li>
+            <li class="gs-in-app"><a href="https://apps.apple.com/app/flightdecide/id6761793626?ct=website-learn" title="Opens the App Store"><span class="gs-num">3.4</span> <span class="gs-t">Turns, load factor and maneuvering speed</span></a> <span class="gs-min">12 min</span> <span class="gs-tag app">In the app<svg class="gs-ext" viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M4.5 2.5h5v5M9.5 2.5 3 9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></li>
+            <li class="gs-in-app"><a href="https://apps.apple.com/app/flightdecide/id6761793626?ct=website-learn" title="Opens the App Store"><span class="gs-num">3.5</span> <span class="gs-t">Left-turning tendencies</span></a> <span class="gs-min">7 min</span> <span class="gs-tag app">In the app<svg class="gs-ext" viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M4.5 2.5h5v5M9.5 2.5 3 9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></li>
+            <li class="gs-in-app"><a href="https://apps.apple.com/app/flightdecide/id6761793626?ct=website-learn" title="Opens the App Store"><span class="gs-num">3.6</span> <span class="gs-t">Stalls and spins explained</span></a> <span class="gs-min">12 min</span> <span class="gs-tag app">In the app<svg class="gs-ext" viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M4.5 2.5h5v5M9.5 2.5 3 9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></li>
+          </ol>
+          <p class="gs-mlink"><a href="/ground-school/how-an-airplane-flies/">Open the Module 3 page</a></p>
+        </details>
+        <details class="gs-mod" id="systems-and-instruments">
+          <summary>
+            <span class="gs-mn">Module 4</span>
+            <h3 class="gs-mt">Systems and flight instruments</h3>
+            <span class="gs-mb">The engine, fuel and electrical systems, and how to read each instrument and its failures.</span>
+            <span class="gs-mm">9 lessons · 79 min · 1 free · 8 in the app</span>
+            <svg class="gs-chev" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </summary>
+          <ol class="gs-ls">
+            <li><a href="/ground-school/systems-and-instruments/engine-ignition-and-propeller/"><span class="gs-num">4.1</span> <span class="gs-t">The engine, ignition and propeller</span></a> <span class="gs-min">6 min</span> <span class="gs-tag free">Free</span></li>
+            <li class="gs-in-app"><a href="https://apps.apple.com/app/flightdecide/id6761793626?ct=website-learn" title="Opens the App Store"><span class="gs-num">4.2</span> <span class="gs-t">Carburetor, mixture and carburetor ice</span></a> <span class="gs-min">8 min</span> <span class="gs-tag app">In the app<svg class="gs-ext" viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M4.5 2.5h5v5M9.5 2.5 3 9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></li>
+            <li class="gs-in-app"><a href="https://apps.apple.com/app/flightdecide/id6761793626?ct=website-learn" title="Opens the App Store"><span class="gs-num">4.3</span> <span class="gs-t">Fuel and oil systems</span></a> <span class="gs-min">6 min</span> <span class="gs-tag app">In the app<svg class="gs-ext" viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M4.5 2.5h5v5M9.5 2.5 3 9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></li>
+            <li class="gs-in-app"><a href="https://apps.apple.com/app/flightdecide/id6761793626?ct=website-learn" title="Opens the App Store"><span class="gs-num">4.4</span> <span class="gs-t">Electrical, hydraulic, landing gear and brakes</span></a> <span class="gs-min">10 min</span> <span class="gs-tag app">In the app<svg class="gs-ext" viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M4.5 2.5h5v5M9.5 2.5 3 9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></li>
+            <li class="gs-in-app"><a href="https://apps.apple.com/app/flightdecide/id6761793626?ct=website-learn" title="Opens the App Store"><span class="gs-num">4.5</span> <span class="gs-t">The airspeed indicator and V-speeds</span></a> <span class="gs-min">8 min</span> <span class="gs-tag app">In the app<svg class="gs-ext" viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M4.5 2.5h5v5M9.5 2.5 3 9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></li>
+            <li class="gs-in-app"><a href="https://apps.apple.com/app/flightdecide/id6761793626?ct=website-learn" title="Opens the App Store"><span class="gs-num">4.6</span> <span class="gs-t">Altimeter, VSI and pitot-static failures</span></a> <span class="gs-min">12 min</span> <span class="gs-tag app">In the app<svg class="gs-ext" viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M4.5 2.5h5v5M9.5 2.5 3 9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></li>
+            <li class="gs-in-app"><a href="https://apps.apple.com/app/flightdecide/id6761793626?ct=website-learn" title="Opens the App Store"><span class="gs-num">4.7</span> <span class="gs-t">Gyroscopic instruments and the vacuum system</span></a> <span class="gs-min">11 min</span> <span class="gs-tag app">In the app<svg class="gs-ext" viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M4.5 2.5h5v5M9.5 2.5 3 9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></li>
+            <li class="gs-in-app"><a href="https://apps.apple.com/app/flightdecide/id6761793626?ct=website-learn" title="Opens the App Store"><span class="gs-num">4.8</span> <span class="gs-t">The magnetic compass</span></a> <span class="gs-min">6 min</span> <span class="gs-tag app">In the app<svg class="gs-ext" viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M4.5 2.5h5v5M9.5 2.5 3 9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></li>
+            <li class="gs-in-app"><a href="https://apps.apple.com/app/flightdecide/id6761793626?ct=website-learn" title="Opens the App Store"><span class="gs-num">4.9</span> <span class="gs-t">Glass cockpits, avionics and automation</span></a> <span class="gs-min">12 min</span> <span class="gs-tag app">In the app<svg class="gs-ext" viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M4.5 2.5h5v5M9.5 2.5 3 9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></li>
+          </ol>
+          <p class="gs-mlink"><a href="/ground-school/systems-and-instruments/">Open the Module 4 page</a></p>
+        </details>
+        <details class="gs-mod" id="airworthiness-and-the-poh">
+          <summary>
+            <span class="gs-mn">Module 5</span>
+            <h3 class="gs-mt">Airworthiness and the POH</h3>
+            <span class="gs-mb">The documents, inspections and equipment that make an airplane legal to fly, and the preflight.</span>
+            <span class="gs-mm">4 lessons · 44 min · 1 free · 3 in the app</span>
+            <svg class="gs-chev" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </summary>
+          <ol class="gs-ls">
+            <li><a href="/ground-school/airworthiness-and-the-poh/poh-and-aircraft-documents/"><span class="gs-num">5.1</span> <span class="gs-t">The POH and the aircraft documents</span></a> <span class="gs-min">9 min</span> <span class="gs-tag free">Free</span></li>
+            <li class="gs-in-app"><a href="https://apps.apple.com/app/flightdecide/id6761793626?ct=website-learn" title="Opens the App Store"><span class="gs-num">5.2</span> <span class="gs-t">Inspections, ADs and maintenance records</span></a> <span class="gs-min">11 min</span> <span class="gs-tag app">In the app<svg class="gs-ext" viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M4.5 2.5h5v5M9.5 2.5 3 9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></li>
+            <li class="gs-in-app"><a href="https://apps.apple.com/app/flightdecide/id6761793626?ct=website-learn" title="Opens the App Store"><span class="gs-num">5.3</span> <span class="gs-t">Required and inoperative equipment</span></a> <span class="gs-min">12 min</span> <span class="gs-tag app">In the app<svg class="gs-ext" viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M4.5 2.5h5v5M9.5 2.5 3 9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></li>
+            <li class="gs-in-app"><a href="https://apps.apple.com/app/flightdecide/id6761793626?ct=website-learn" title="Opens the App Store"><span class="gs-num">5.4</span> <span class="gs-t">The preflight inspection</span></a> <span class="gs-min">12 min</span> <span class="gs-tag app">In the app<svg class="gs-ext" viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M4.5 2.5h5v5M9.5 2.5 3 9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></li>
+          </ol>
+          <p class="gs-mlink"><a href="/ground-school/airworthiness-and-the-poh/">Open the Module 5 page</a></p>
+        </details>
+        <details class="gs-mod" id="airports-and-ground-operations">
+          <summary>
+            <span class="gs-mn">Module 6</span>
+            <h3 class="gs-mt">Airports and ground operations</h3>
+            <span class="gs-mb">Signs, markings, lighting and taxi procedures, from engine start to parking.</span>
+            <span class="gs-mm">6 lessons · 57 min · 1 free · 5 in the app</span>
+            <svg class="gs-chev" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </summary>
+          <ol class="gs-ls">
+            <li><a href="/ground-school/airports-and-ground-operations/flight-deck-management-and-passenger-briefing/"><span class="gs-num">6.1</span> <span class="gs-t">Flight deck management and the passenger briefing</span></a> <span class="gs-min">9 min</span> <span class="gs-tag free">Free</span></li>
+            <li class="gs-in-app"><a href="https://apps.apple.com/app/flightdecide/id6761793626?ct=website-learn" title="Opens the App Store"><span class="gs-num">6.2</span> <span class="gs-t">Engine start and the before-takeoff check</span></a> <span class="gs-min">12 min</span> <span class="gs-tag app">In the app<svg class="gs-ext" viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M4.5 2.5h5v5M9.5 2.5 3 9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></li>
+            <li class="gs-in-app"><a href="https://apps.apple.com/app/flightdecide/id6761793626?ct=website-learn" title="Opens the App Store"><span class="gs-num">6.3</span> <span class="gs-t">Airport markings and signs</span></a> <span class="gs-min">7 min</span> <span class="gs-tag app">In the app<svg class="gs-ext" viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M4.5 2.5h5v5M9.5 2.5 3 9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></li>
+            <li class="gs-in-app"><a href="https://apps.apple.com/app/flightdecide/id6761793626?ct=website-learn" title="Opens the App Store"><span class="gs-num">6.4</span> <span class="gs-t">Airport lighting</span></a> <span class="gs-min">7 min</span> <span class="gs-tag app">In the app<svg class="gs-ext" viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M4.5 2.5h5v5M9.5 2.5 3 9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></li>
+            <li class="gs-in-app"><a href="https://apps.apple.com/app/flightdecide/id6761793626?ct=website-learn" title="Opens the App Store"><span class="gs-num">6.5</span> <span class="gs-t">Taxiing, hot spots and runway incursions</span></a> <span class="gs-min">12 min</span> <span class="gs-tag app">In the app<svg class="gs-ext" viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M4.5 2.5h5v5M9.5 2.5 3 9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></li>
+            <li class="gs-in-app"><a href="https://apps.apple.com/app/flightdecide/id6761793626?ct=website-learn" title="Opens the App Store"><span class="gs-num">6.6</span> <span class="gs-t">After landing, parking and securing</span></a> <span class="gs-min">10 min</span> <span class="gs-tag app">In the app<svg class="gs-ext" viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M4.5 2.5h5v5M9.5 2.5 3 9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></li>
+          </ol>
+          <p class="gs-mlink"><a href="/ground-school/airports-and-ground-operations/">Open the Module 6 page</a></p>
+        </details>
+        <details class="gs-mod" id="radio-atc-and-traffic-patterns">
+          <summary>
+            <span class="gs-mn">Module 7</span>
+            <h3 class="gs-mt">Radio, ATC and traffic patterns</h3>
+            <span class="gs-mb">What to say on the radio, how traffic patterns work, and how to see and avoid traffic.</span>
+            <span class="gs-mm">6 lessons · 67 min · 1 free · 5 in the app</span>
+            <svg class="gs-chev" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </summary>
+          <ol class="gs-ls">
+            <li><a href="/ground-school/radio-atc-and-traffic-patterns/radio-towered-airports-and-lahso/"><span class="gs-num">7.1</span> <span class="gs-t">Radio calls, towered airports and LAHSO</span></a> <span class="gs-min">12 min</span> <span class="gs-tag free">Free</span></li>
+            <li class="gs-in-app"><a href="https://apps.apple.com/app/flightdecide/id6761793626?ct=website-learn" title="Opens the App Store"><span class="gs-num">7.2</span> <span class="gs-t">Nontowered airports and traffic patterns</span></a> <span class="gs-min">10 min</span> <span class="gs-tag app">In the app<svg class="gs-ext" viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M4.5 2.5h5v5M9.5 2.5 3 9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></li>
+            <li class="gs-in-app"><a href="https://apps.apple.com/app/flightdecide/id6761793626?ct=website-learn" title="Opens the App Store"><span class="gs-num">7.3</span> <span class="gs-t">Collision avoidance and right-of-way</span></a> <span class="gs-min">9 min</span> <span class="gs-tag app">In the app<svg class="gs-ext" viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M4.5 2.5h5v5M9.5 2.5 3 9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></li>
+            <li class="gs-in-app"><a href="https://apps.apple.com/app/flightdecide/id6761793626?ct=website-learn" title="Opens the App Store"><span class="gs-num">7.4</span> <span class="gs-t">Transponders, ADS-B and radar services</span></a> <span class="gs-min">12 min</span> <span class="gs-tag app">In the app<svg class="gs-ext" viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M4.5 2.5h5v5M9.5 2.5 3 9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></li>
+            <li class="gs-in-app"><a href="https://apps.apple.com/app/flightdecide/id6761793626?ct=website-learn" title="Opens the App Store"><span class="gs-num">7.5</span> <span class="gs-t">Light signals, lost communications and declaring an emergency</span></a> <span class="gs-min">12 min</span> <span class="gs-tag app">In the app<svg class="gs-ext" viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M4.5 2.5h5v5M9.5 2.5 3 9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></li>
+            <li class="gs-in-app"><a href="https://apps.apple.com/app/flightdecide/id6761793626?ct=website-learn" title="Opens the App Store"><span class="gs-num">7.6</span> <span class="gs-t">Wake turbulence</span></a> <span class="gs-min">12 min</span> <span class="gs-tag app">In the app<svg class="gs-ext" viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M4.5 2.5h5v5M9.5 2.5 3 9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></li>
+          </ol>
+          <p class="gs-mlink"><a href="/ground-school/radio-atc-and-traffic-patterns/">Open the Module 7 page</a></p>
+        </details>
+        <details class="gs-mod" id="airspace">
+          <summary>
+            <span class="gs-mn">Module 8</span>
+            <h3 class="gs-mt">Airspace</h3>
+            <span class="gs-mb">Each class of airspace, what it takes to enter, and the VFR weather minimums.</span>
+            <span class="gs-mm">7 lessons · 57 min · 7 free</span>
+            <svg class="gs-chev" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </summary>
+          <ol class="gs-ls">
+            <li><a href="/ground-school/airspace/airspace-classes/"><span class="gs-num">8.1</span> <span class="gs-t">Airspace classes</span></a> <span class="gs-min">12 min</span> <span class="gs-tag free">Free</span></li>
+            <li><a href="/ground-school/airspace/airspace-overview-class-a-and-b/"><span class="gs-num">8.2</span> <span class="gs-t">Class A and Class B up close</span></a> <span class="gs-min">8 min</span> <span class="gs-tag free">Free</span></li>
+            <li><a href="/ground-school/airspace/class-c-and-d-airspace/"><span class="gs-num">8.3</span> <span class="gs-t">Class C and Class D airspace</span></a> <span class="gs-min">8 min</span> <span class="gs-tag free">Free</span></li>
+            <li><a href="/ground-school/airspace/class-e-and-g-airspace/"><span class="gs-num">8.4</span> <span class="gs-t">Class E and Class G airspace</span></a> <span class="gs-min">7 min</span> <span class="gs-tag free">Free</span></li>
+            <li><a href="/ground-school/airspace/vfr-weather-minimums/"><span class="gs-num">8.5</span> <span class="gs-t">VFR weather minimums</span></a> <span class="gs-min">7 min</span> <span class="gs-tag free">Free</span></li>
+            <li><a href="/ground-school/airspace/special-vfr/"><span class="gs-num">8.6</span> <span class="gs-t">Special VFR</span></a> <span class="gs-min">7 min</span> <span class="gs-tag free">Free</span></li>
+            <li><a href="/ground-school/airspace/special-use-and-other-airspace/"><span class="gs-num">8.7</span> <span class="gs-t">Special use airspace, TFRs and intercepts</span></a> <span class="gs-min">8 min</span> <span class="gs-tag free">Free</span></li>
+          </ol>
+          <p class="gs-mlink"><a href="/ground-school/airspace/">Open the Module 8 page</a></p>
+        </details>
+        <details class="gs-mod" id="weather-theory">
+          <summary>
+            <span class="gs-mn">Module 9</span>
+            <h3 class="gs-mt">Weather theory</h3>
+            <span class="gs-mb">What makes wind, clouds, fronts, thunderstorms and ice, so you can spot the hazards.</span>
+            <span class="gs-mm">7 lessons · 55 min · 1 free · 6 in the app</span>
+            <svg class="gs-chev" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </summary>
+          <ol class="gs-ls">
+            <li><a href="/ground-school/weather-theory/atmosphere-pressure-and-temperature/"><span class="gs-num">9.1</span> <span class="gs-t">The atmosphere, pressure and temperature</span></a> <span class="gs-min">7 min</span> <span class="gs-tag free">Free</span></li>
+            <li class="gs-in-app"><a href="https://apps.apple.com/app/flightdecide/id6761793626?ct=website-learn" title="Opens the App Store"><span class="gs-num">9.2</span> <span class="gs-t">Wind, mountain wave and turbulence</span></a> <span class="gs-min">7 min</span> <span class="gs-tag app">In the app<svg class="gs-ext" viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M4.5 2.5h5v5M9.5 2.5 3 9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></li>
+            <li class="gs-in-app"><a href="https://apps.apple.com/app/flightdecide/id6761793626?ct=website-learn" title="Opens the App Store"><span class="gs-num">9.3</span> <span class="gs-t">Moisture, stability and clouds</span></a> <span class="gs-min">8 min</span> <span class="gs-tag app">In the app<svg class="gs-ext" viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M4.5 2.5h5v5M9.5 2.5 3 9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></li>
+            <li class="gs-in-app"><a href="https://apps.apple.com/app/flightdecide/id6761793626?ct=website-learn" title="Opens the App Store"><span class="gs-num">9.4</span> <span class="gs-t">Air masses and fronts</span></a> <span class="gs-min">6 min</span> <span class="gs-tag app">In the app<svg class="gs-ext" viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M4.5 2.5h5v5M9.5 2.5 3 9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></li>
+            <li class="gs-in-app"><a href="https://apps.apple.com/app/flightdecide/id6761793626?ct=website-learn" title="Opens the App Store"><span class="gs-num">9.5</span> <span class="gs-t">Thunderstorms, microbursts and wind shear</span></a> <span class="gs-min">12 min</span> <span class="gs-tag app">In the app<svg class="gs-ext" viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M4.5 2.5h5v5M9.5 2.5 3 9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></li>
+            <li class="gs-in-app"><a href="https://apps.apple.com/app/flightdecide/id6761793626?ct=website-learn" title="Opens the App Store"><span class="gs-num">9.6</span> <span class="gs-t">Icing, frost and ice protection</span></a> <span class="gs-min">8 min</span> <span class="gs-tag app">In the app<svg class="gs-ext" viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M4.5 2.5h5v5M9.5 2.5 3 9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></li>
+            <li class="gs-in-app"><a href="https://apps.apple.com/app/flightdecide/id6761793626?ct=website-learn" title="Opens the App Store"><span class="gs-num">9.7</span> <span class="gs-t">Fog, haze, smoke and visibility</span></a> <span class="gs-min">7 min</span> <span class="gs-tag app">In the app<svg class="gs-ext" viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M4.5 2.5h5v5M9.5 2.5 3 9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></li>
+          </ol>
+          <p class="gs-mlink"><a href="/ground-school/weather-theory/">Open the Module 9 page</a></p>
+        </details>
+        <details class="gs-mod" id="weather-reports-and-decisions">
+          <summary>
+            <span class="gs-mn">Module 10</span>
+            <h3 class="gs-mt">Weather reports and the go/no-go call</h3>
+            <span class="gs-mb">Reading METARs, TAFs, charts and advisories, and turning them into a go/no-go call.</span>
+            <span class="gs-mm">6 lessons · 1 free · 5 on the way</span>
+            <svg class="gs-chev" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </summary>
+          <ol class="gs-ls">
+            <li><a href="/ground-school/weather-reports-and-decisions/weather-sources-and-briefings/"><span class="gs-num">10.1</span> <span class="gs-t">Weather sources and preflight briefings</span></a> <span class="gs-min">6 min</span> <span class="gs-tag free">Free</span></li>
+            <li class="gs-soon"><span class="gs-num">10.2</span> <span class="gs-t">METARs, SPECIs and PIREPs</span> <span class="gs-min">7 min</span> <span class="gs-tag soon">On its way</span></li>
+            <li class="gs-soon"><span class="gs-num">10.3</span> <span class="gs-t">TAFs and winds and temperatures aloft</span> <span class="gs-min">8 min</span> <span class="gs-tag soon">On its way</span></li>
+            <li class="gs-soon"><span class="gs-num">10.4</span> <span class="gs-t">Surface analysis, GFA, CVA and convective outlook</span> <span class="gs-min">9 min</span> <span class="gs-tag soon">On its way</span></li>
+            <li class="gs-soon"><span class="gs-num">10.5</span> <span class="gs-t">AIRMETs, SIGMETs and Center Weather Advisories</span> <span class="gs-min">7 min</span> <span class="gs-tag soon">On its way</span></li>
+            <li class="gs-soon"><span class="gs-num">10.6</span> <span class="gs-t">Cockpit weather, personal minimums and the go/no-go decision</span> <span class="gs-min">12 min</span> <span class="gs-tag soon">On its way</span></li>
+          </ol>
+          <p class="gs-mlink"><a href="/ground-school/weather-reports-and-decisions/">Open the Module 10 page</a></p>
+        </details>
+        <details class="gs-mod" id="performance-and-weight-and-balance">
+          <summary>
+            <span class="gs-mn">Module 11</span>
+            <h3 class="gs-mt">Performance, weight and balance</h3>
+            <span class="gs-mb">Density altitude, performance charts, fuel planning, and weight and balance.</span>
+            <span class="gs-mm">5 lessons · 1 free · 4 on the way</span>
+            <svg class="gs-chev" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </summary>
+          <ol class="gs-ls">
+            <li><a href="/ground-school/performance-and-weight-and-balance/density-altitude/"><span class="gs-num">11.1</span> <span class="gs-t">Density altitude</span></a> <span class="gs-min">12 min</span> <span class="gs-tag free">Free</span></li>
+            <li class="gs-soon"><span class="gs-num">11.2</span> <span class="gs-t">Takeoff and landing performance charts</span> <span class="gs-min">12 min</span> <span class="gs-tag soon">On its way</span></li>
+            <li class="gs-soon"><span class="gs-num">11.3</span> <span class="gs-t">Climb, cruise and fuel planning</span> <span class="gs-min">12 min</span> <span class="gs-tag soon">On its way</span></li>
+            <li class="gs-soon"><span class="gs-num">11.4</span> <span class="gs-t">Weight and balance computations</span> <span class="gs-min">7 min</span> <span class="gs-tag soon">On its way</span></li>
+            <li class="gs-soon"><span class="gs-num">11.5</span> <span class="gs-t">Center of gravity effects and loading</span> <span class="gs-min">8 min</span> <span class="gs-tag soon">On its way</span></li>
+          </ol>
+          <p class="gs-mlink"><a href="/ground-school/performance-and-weight-and-balance/">Open the Module 11 page</a></p>
+        </details>
+        <details class="gs-mod" id="navigation-and-cross-country">
+          <summary>
+            <span class="gs-mn">Module 12</span>
+            <h3 class="gs-mt">Navigation and cross-country planning</h3>
+            <span class="gs-mb">Charts, wind correction, VOR and GPS, and planning a cross-country from start to finish.</span>
+            <span class="gs-mm">10 lessons · 1 free · 9 on the way</span>
+            <svg class="gs-chev" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </summary>
+          <ol class="gs-ls">
+            <li><a href="/ground-school/navigation-and-cross-country/reading-the-sectional-chart/"><span class="gs-num">12.1</span> <span class="gs-t">Reading the sectional chart</span></a> <span class="gs-min">8 min</span> <span class="gs-tag free">Free</span></li>
+            <li class="gs-soon"><span class="gs-num">12.2</span> <span class="gs-t">Reading the Chart Supplement</span> <span class="gs-min">9 min</span> <span class="gs-tag soon">On its way</span></li>
+            <li class="gs-soon"><span class="gs-num">12.3</span> <span class="gs-t">Courses, headings and wind correction</span> <span class="gs-min">8 min</span> <span class="gs-tag soon">On its way</span></li>
+            <li class="gs-soon"><span class="gs-num">12.4</span> <span class="gs-t">Time, speed, distance and fuel</span> <span class="gs-min">9 min</span> <span class="gs-tag soon">On its way</span></li>
+            <li class="gs-soon"><span class="gs-num">12.5</span> <span class="gs-t">Pilotage and dead reckoning</span> <span class="gs-min">12 min</span> <span class="gs-tag soon">On its way</span></li>
+            <li class="gs-soon"><span class="gs-num">12.6</span> <span class="gs-t">VOR navigation</span> <span class="gs-min">8 min</span> <span class="gs-tag soon">On its way</span></li>
+            <li class="gs-soon"><span class="gs-num">12.7</span> <span class="gs-t">GPS, EFBs and navigation databases</span> <span class="gs-min">12 min</span> <span class="gs-tag soon">On its way</span></li>
+            <li class="gs-soon"><span class="gs-num">12.8</span> <span class="gs-t">Planning the cross-country</span> <span class="gs-min">12 min</span> <span class="gs-tag soon">On its way</span></li>
+            <li class="gs-soon"><span class="gs-num">12.9</span> <span class="gs-t">VFR flight plans</span> <span class="gs-min">7 min</span> <span class="gs-tag soon">On its way</span></li>
+            <li class="gs-soon"><span class="gs-num">12.10</span> <span class="gs-t">Diversions and lost procedures</span> <span class="gs-min">12 min</span> <span class="gs-tag soon">On its way</span></li>
+          </ol>
+          <p class="gs-mlink"><a href="/ground-school/navigation-and-cross-country/">Open the Module 12 page</a></p>
+        </details>
+        <details class="gs-mod" id="human-factors-and-adm">
+          <summary>
+            <span class="gs-mn">Module 13</span>
+            <h3 class="gs-mt">Human factors and decisions</h3>
+            <span class="gs-mb">Hypoxia, illusions, fitness to fly, and how pilots make good decisions.</span>
+            <span class="gs-mm">5 lessons · 1 free · 4 on the way</span>
+            <svg class="gs-chev" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </summary>
+          <ol class="gs-ls">
+            <li><a href="/ground-school/human-factors-and-adm/hypoxia-hyperventilation-and-oxygen/"><span class="gs-num">13.1</span> <span class="gs-t">Hypoxia, hyperventilation and oxygen</span></a> <span class="gs-min">12 min</span> <span class="gs-tag free">Free</span></li>
+            <li class="gs-soon"><span class="gs-num">13.2</span> <span class="gs-t">Spatial disorientation and visual illusions</span> <span class="gs-min">8 min</span> <span class="gs-tag soon">On its way</span></li>
+            <li class="gs-soon"><span class="gs-num">13.3</span> <span class="gs-t">Fitness for flight: alcohol, drugs, fatigue and more</span> <span class="gs-min">12 min</span> <span class="gs-tag soon">On its way</span></li>
+            <li class="gs-soon"><span class="gs-num">13.4</span> <span class="gs-t">Aeronautical decision-making and hazardous attitudes</span> <span class="gs-min">8 min</span> <span class="gs-tag soon">On its way</span></li>
+            <li class="gs-soon"><span class="gs-num">13.5</span> <span class="gs-t">Workload, situational awareness and bias</span> <span class="gs-min">7 min</span> <span class="gs-tag soon">On its way</span></li>
+          </ol>
+          <p class="gs-mlink"><a href="/ground-school/human-factors-and-adm/">Open the Module 13 page</a></p>
+        </details>
+        <details class="gs-mod" id="takeoffs-landings-and-maneuvers">
+          <summary>
+            <span class="gs-mn">Module 14</span>
+            <h3 class="gs-mt">Takeoffs, landings and maneuvers</h3>
+            <span class="gs-mb">What the examiner asks about each checkride maneuver, from the takeoff to stall recovery.</span>
+            <span class="gs-mm">11 lessons · 1 free · 10 on the way</span>
+            <svg class="gs-chev" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </summary>
+          <ol class="gs-ls">
+            <li><a href="/ground-school/takeoffs-landings-and-maneuvers/normal-takeoff-and-climb/"><span class="gs-num">14.1</span> <span class="gs-t">Normal takeoff and climb</span></a> <span class="gs-min">12 min</span> <span class="gs-tag free">Free</span></li>
+            <li class="gs-soon"><span class="gs-num">14.2</span> <span class="gs-t">The stabilized approach and normal landing</span> <span class="gs-min">9 min</span> <span class="gs-tag soon">On its way</span></li>
+            <li class="gs-soon"><span class="gs-num">14.3</span> <span class="gs-t">Crosswind and tailwind: the component and the technique</span> <span class="gs-min">12 min</span> <span class="gs-tag soon">On its way</span></li>
+            <li class="gs-soon"><span class="gs-num">14.4</span> <span class="gs-t">Short-field and soft-field operations</span> <span class="gs-min">12 min</span> <span class="gs-tag soon">On its way</span></li>
+            <li class="gs-soon"><span class="gs-num">14.5</span> <span class="gs-t">The forward slip to a landing</span> <span class="gs-min">12 min</span> <span class="gs-tag soon">On its way</span></li>
+            <li class="gs-soon"><span class="gs-num">14.6</span> <span class="gs-t">Go-arounds and rejected landings</span> <span class="gs-min">12 min</span> <span class="gs-tag soon">On its way</span></li>
+            <li class="gs-soon"><span class="gs-num">14.7</span> <span class="gs-t">Steep turns and ground reference maneuvers</span> <span class="gs-min">12 min</span> <span class="gs-tag soon">On its way</span></li>
+            <li class="gs-soon"><span class="gs-num">14.8</span> <span class="gs-t">Slow flight and stall warnings</span> <span class="gs-min">12 min</span> <span class="gs-tag soon">On its way</span></li>
+            <li class="gs-soon"><span class="gs-num">14.9</span> <span class="gs-t">Stall and spin recovery</span> <span class="gs-min">12 min</span> <span class="gs-tag soon">On its way</span></li>
+            <li class="gs-soon"><span class="gs-num">14.10</span> <span class="gs-t">Basic attitude instrument flying</span> <span class="gs-min">12 min</span> <span class="gs-tag soon">On its way</span></li>
+            <li class="gs-soon"><span class="gs-num">14.11</span> <span class="gs-t">Unusual attitudes and inadvertent IMC</span> <span class="gs-min">12 min</span> <span class="gs-tag soon">On its way</span></li>
+          </ol>
+          <p class="gs-mlink"><a href="/ground-school/takeoffs-landings-and-maneuvers/">Open the Module 14 page</a></p>
+        </details>
+        <details class="gs-mod" id="emergencies-and-night">
+          <summary>
+            <span class="gs-mn">Module 15</span>
+            <h3 class="gs-mt">Emergencies and night flying</h3>
+            <span class="gs-mb">Engine failures, fires and other emergencies, and how night flying is different.</span>
+            <span class="gs-mm">5 lessons · 60 min · 1 free · 4 in the app</span>
+            <svg class="gs-chev" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </summary>
+          <ol class="gs-ls">
+            <li><a href="/ground-school/emergencies-and-night/engine-failure-and-emergency-landing/"><span class="gs-num">15.1</span> <span class="gs-t">Engine failure and the emergency landing</span></a> <span class="gs-min">12 min</span> <span class="gs-tag free">Free</span></li>
+            <li class="gs-in-app"><a href="https://apps.apple.com/app/flightdecide/id6761793626?ct=website-learn" title="Opens the App Store"><span class="gs-num">15.2</span> <span class="gs-t">The emergency descent</span></a> <span class="gs-min">12 min</span> <span class="gs-tag app">In the app<svg class="gs-ext" viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M4.5 2.5h5v5M9.5 2.5 3 9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></li>
+            <li class="gs-in-app"><a href="https://apps.apple.com/app/flightdecide/id6761793626?ct=website-learn" title="Opens the App Store"><span class="gs-num">15.3</span> <span class="gs-t">System malfunctions, fire and open doors</span></a> <span class="gs-min">12 min</span> <span class="gs-tag app">In the app<svg class="gs-ext" viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M4.5 2.5h5v5M9.5 2.5 3 9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></li>
+            <li class="gs-in-app"><a href="https://apps.apple.com/app/flightdecide/id6761793626?ct=website-learn" title="Opens the App Store"><span class="gs-num">15.4</span> <span class="gs-t">ELTs, survival gear, parachutes and autoland</span></a> <span class="gs-min">12 min</span> <span class="gs-tag app">In the app<svg class="gs-ext" viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M4.5 2.5h5v5M9.5 2.5 3 9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></li>
+            <li class="gs-in-app"><a href="https://apps.apple.com/app/flightdecide/id6761793626?ct=website-learn" title="Opens the App Store"><span class="gs-num">15.5</span> <span class="gs-t">Night operations</span></a> <span class="gs-min">12 min</span> <span class="gs-tag app">In the app<svg class="gs-ext" viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M4.5 2.5h5v5M9.5 2.5 3 9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></li>
+          </ol>
+          <p class="gs-mlink"><a href="/ground-school/emergencies-and-night/">Open the Module 15 page</a></p>
+        </details>
+        <details class="gs-mod" id="checkride-prep">
+          <summary>
+            <span class="gs-mn">Module 16</span>
+            <h3 class="gs-mt">Checkride prep</h3>
+            <span class="gs-mb">What the oral exam is like, what to bring, and mock orals to practice with.</span>
+            <span class="gs-mm">5 lessons · 1 free · 4 on the way</span>
+            <svg class="gs-chev" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </summary>
+          <ol class="gs-ls">
+            <li><a href="/ground-school/checkride-prep/checkride-what-the-oral-is-really-like/"><span class="gs-num">16.1</span> <span class="gs-t">What the oral is really like</span></a> <span class="gs-min">8 min</span> <span class="gs-tag free">Free</span></li>
+            <li class="gs-soon"><span class="gs-num">16.2</span> <span class="gs-t">What to bring, and the paperwork</span> <span class="gs-min">7 min</span> <span class="gs-tag soon">On its way</span></li>
+            <li class="gs-soon"><span class="gs-num">16.3</span> <span class="gs-t">Mock oral: the cross-country trip</span> <span class="gs-min">15 min</span> <span class="gs-tag soon">On its way</span></li>
+            <li class="gs-soon"><span class="gs-num">16.4</span> <span class="gs-t">Mock oral: systems and emergencies</span> <span class="gs-min">15 min</span> <span class="gs-tag soon">On its way</span></li>
+            <li class="gs-soon"><span class="gs-num">16.5</span> <span class="gs-t">Your test report, and what to do next</span> <span class="gs-min">6 min</span> <span class="gs-tag soon">On its way</span></li>
+          </ol>
+          <p class="gs-mlink"><a href="/ground-school/checkride-prep/">Open the Module 16 page</a></p>
+        </details>
+        </div>
+      </div>
       <h2 class="gs-h">How the course works</h2>
       <p>Each lesson takes a few minutes. It starts with a guess, teaches with figures, and ends with questions written the way the FAA asks them.</p>
       <p>Each lesson names the ACS elements it covers, so you know what the knowledge test and the checkride ask about it.</p>
       <p>Lessons marked Free are open here on the web. Every lesson is in the FlightDecide app's Learn tab.</p>
-      <h2 class="gs-h">The course</h2>
-      <section class="gs-mod" id="start-here">
-        <h2><a href="/ground-school/start-here/"><span class="gs-mn">Module 1</span> Start here</a></h2>
-        <ol class="gs-ls">
-          <li><a href="/ground-school/start-here/start-how-this-course-works/"><span class="gs-num">1.1</span> <span class="gs-t">How this course works</span></a> <span class="gs-min">5 min</span> <span class="gs-tag free">Free</span></li>
-          <li><a href="/ground-school/start-here/start-the-faas-free-books-and-how-to-find/"><span class="gs-num">1.2</span> <span class="gs-t">The FAA&#x27;s free books, and how to find anything in them</span></a> <span class="gs-min">8 min</span> <span class="gs-tag free">Free</span></li>
-          <li><a href="/ground-school/start-here/start-reading-the-acs/"><span class="gs-num">1.3</span> <span class="gs-t">Reading the ACS</span></a> <span class="gs-min">6 min</span> <span class="gs-tag free">Free</span></li>
-        </ol>
-      </section>
-      <section class="gs-mod" id="becoming-a-pilot">
-        <h2><a href="/ground-school/becoming-a-pilot/"><span class="gs-mn">Module 2</span> Becoming a pilot</a></h2>
-        <ol class="gs-ls">
-          <li><a href="/ground-school/becoming-a-pilot/pilot-certificates-and-the-path/"><span class="gs-num">2.1</span> <span class="gs-t">Pilot certificates and the path to private pilot</span></a> <span class="gs-min">6 min</span> <span class="gs-tag free">Free</span></li>
-          <li><a href="/ground-school/becoming-a-pilot/private-pilot-privileges-and-limitations/"><span class="gs-num">2.2</span> <span class="gs-t">Private pilot privileges and limitations</span></a> <span class="gs-min">7 min</span> <span class="gs-tag app">In the app</span></li>
-          <li><a href="/ground-school/becoming-a-pilot/medical-certificates-and-basicmed/"><span class="gs-num">2.3</span> <span class="gs-t">Medical certificates and BasicMed</span></a> <span class="gs-min">8 min</span> <span class="gs-tag app">In the app</span></li>
-          <li><a href="/ground-school/becoming-a-pilot/currency-logbooks-and-required-documents/"><span class="gs-num">2.4</span> <span class="gs-t">Currency, logbooks and the documents you carry</span></a> <span class="gs-min">10 min</span> <span class="gs-tag app">In the app</span></li>
-          <li><a href="/ground-school/becoming-a-pilot/regulations-handbooks-and-safety-reporting/"><span class="gs-num">2.5</span> <span class="gs-t">The rulebook: regulations, AIM, advisory circulars and NTSB reporting</span></a> <span class="gs-min">6 min</span> <span class="gs-tag app">In the app</span></li>
-          <li><a href="/ground-school/becoming-a-pilot/minimum-altitudes-and-other-flight-rules/"><span class="gs-num">2.6</span> <span class="gs-t">Minimum safe altitudes and other flight rules</span></a> <span class="gs-min">8 min</span> <span class="gs-tag app">In the app</span></li>
-          <li><a href="/ground-school/becoming-a-pilot/how-pilots-manage-risk/"><span class="gs-num">2.7</span> <span class="gs-t">How pilots manage risk: IMSAFE, PAVE and personal minimums</span></a> <span class="gs-min">10 min</span> <span class="gs-tag app">In the app</span></li>
-        </ol>
-      </section>
-      <section class="gs-mod" id="how-an-airplane-flies">
-        <h2><a href="/ground-school/how-an-airplane-flies/"><span class="gs-mn">Module 3</span> How an airplane flies</a></h2>
-        <ol class="gs-ls">
-          <li><a href="/ground-school/how-an-airplane-flies/four-forces-lift-and-angle-of-attack/"><span class="gs-num">3.1</span> <span class="gs-t">The four forces, lift and angle of attack</span></a> <span class="gs-min">6 min</span> <span class="gs-tag free">Free</span></li>
-          <li><a href="/ground-school/how-an-airplane-flies/drag-and-ground-effect/"><span class="gs-num">3.2</span> <span class="gs-t">Drag, glide and ground effect</span></a> <span class="gs-min">6 min</span> <span class="gs-tag app">In the app</span></li>
-          <li><a href="/ground-school/how-an-airplane-flies/stability-flight-controls-and-trim/"><span class="gs-num">3.3</span> <span class="gs-t">Stability, flight controls and trim</span></a> <span class="gs-min">7 min</span> <span class="gs-tag app">In the app</span></li>
-          <li><a href="/ground-school/how-an-airplane-flies/turns-load-factor-and-maneuvering-speed/"><span class="gs-num">3.4</span> <span class="gs-t">Turns, load factor and maneuvering speed</span></a> <span class="gs-min">12 min</span> <span class="gs-tag app">In the app</span></li>
-          <li><a href="/ground-school/how-an-airplane-flies/left-turning-tendencies/"><span class="gs-num">3.5</span> <span class="gs-t">Left-turning tendencies</span></a> <span class="gs-min">7 min</span> <span class="gs-tag app">In the app</span></li>
-          <li><a href="/ground-school/how-an-airplane-flies/stalls-and-spins-explained/"><span class="gs-num">3.6</span> <span class="gs-t">Stalls and spins explained</span></a> <span class="gs-min">12 min</span> <span class="gs-tag app">In the app</span></li>
-        </ol>
-      </section>
-      <section class="gs-mod" id="systems-and-instruments">
-        <h2><a href="/ground-school/systems-and-instruments/"><span class="gs-mn">Module 4</span> Systems and flight instruments</a></h2>
-        <ol class="gs-ls">
-          <li><a href="/ground-school/systems-and-instruments/engine-ignition-and-propeller/"><span class="gs-num">4.1</span> <span class="gs-t">The engine, ignition and propeller</span></a> <span class="gs-min">6 min</span> <span class="gs-tag free">Free</span></li>
-          <li><a href="/ground-school/systems-and-instruments/carburetor-mixture-and-carb-ice/"><span class="gs-num">4.2</span> <span class="gs-t">Carburetor, mixture and carburetor ice</span></a> <span class="gs-min">8 min</span> <span class="gs-tag app">In the app</span></li>
-          <li><a href="/ground-school/systems-and-instruments/fuel-and-oil-systems/"><span class="gs-num">4.3</span> <span class="gs-t">Fuel and oil systems</span></a> <span class="gs-min">6 min</span> <span class="gs-tag app">In the app</span></li>
-          <li><a href="/ground-school/systems-and-instruments/electrical-hydraulic-gear-and-brakes/"><span class="gs-num">4.4</span> <span class="gs-t">Electrical, hydraulic, landing gear and brakes</span></a> <span class="gs-min">10 min</span> <span class="gs-tag app">In the app</span></li>
-          <li><a href="/ground-school/systems-and-instruments/airspeed-indicator-and-v-speeds/"><span class="gs-num">4.5</span> <span class="gs-t">The airspeed indicator and V-speeds</span></a> <span class="gs-min">8 min</span> <span class="gs-tag app">In the app</span></li>
-          <li><a href="/ground-school/systems-and-instruments/altimeter-vsi-and-pitot-static-failures/"><span class="gs-num">4.6</span> <span class="gs-t">Altimeter, VSI and pitot-static failures</span></a> <span class="gs-min">12 min</span> <span class="gs-tag app">In the app</span></li>
-          <li><a href="/ground-school/systems-and-instruments/gyroscopic-instruments-and-vacuum/"><span class="gs-num">4.7</span> <span class="gs-t">Gyroscopic instruments and the vacuum system</span></a> <span class="gs-min">11 min</span> <span class="gs-tag app">In the app</span></li>
-          <li><a href="/ground-school/systems-and-instruments/magnetic-compass/"><span class="gs-num">4.8</span> <span class="gs-t">The magnetic compass</span></a> <span class="gs-min">6 min</span> <span class="gs-tag app">In the app</span></li>
-          <li><a href="/ground-school/systems-and-instruments/glass-cockpit-avionics-and-automation/"><span class="gs-num">4.9</span> <span class="gs-t">Glass cockpits, avionics and automation</span></a> <span class="gs-min">12 min</span> <span class="gs-tag app">In the app</span></li>
-        </ol>
-      </section>
-      <section class="gs-mod" id="airworthiness-and-the-poh">
-        <h2><a href="/ground-school/airworthiness-and-the-poh/"><span class="gs-mn">Module 5</span> Airworthiness and the POH</a></h2>
-        <ol class="gs-ls">
-          <li><a href="/ground-school/airworthiness-and-the-poh/poh-and-aircraft-documents/"><span class="gs-num">5.1</span> <span class="gs-t">The POH and the aircraft documents</span></a> <span class="gs-min">9 min</span> <span class="gs-tag free">Free</span></li>
-          <li><a href="/ground-school/airworthiness-and-the-poh/inspections-ads-and-maintenance-records/"><span class="gs-num">5.2</span> <span class="gs-t">Inspections, ADs and maintenance records</span></a> <span class="gs-min">11 min</span> <span class="gs-tag app">In the app</span></li>
-          <li><a href="/ground-school/airworthiness-and-the-poh/required-and-inoperative-equipment/"><span class="gs-num">5.3</span> <span class="gs-t">Required and inoperative equipment</span></a> <span class="gs-min">12 min</span> <span class="gs-tag app">In the app</span></li>
-          <li><a href="/ground-school/airworthiness-and-the-poh/preflight-inspection/"><span class="gs-num">5.4</span> <span class="gs-t">The preflight inspection</span></a> <span class="gs-min">12 min</span> <span class="gs-tag app">In the app</span></li>
-        </ol>
-      </section>
-      <section class="gs-mod" id="airports-and-ground-operations">
-        <h2><a href="/ground-school/airports-and-ground-operations/"><span class="gs-mn">Module 6</span> Airports and ground operations</a></h2>
-        <ol class="gs-ls">
-          <li><a href="/ground-school/airports-and-ground-operations/flight-deck-management-and-passenger-briefing/"><span class="gs-num">6.1</span> <span class="gs-t">Flight deck management and the passenger briefing</span></a> <span class="gs-min">9 min</span> <span class="gs-tag free">Free</span></li>
-          <li><a href="/ground-school/airports-and-ground-operations/engine-start-and-before-takeoff-check/"><span class="gs-num">6.2</span> <span class="gs-t">Engine start and the before-takeoff check</span></a> <span class="gs-min">12 min</span> <span class="gs-tag app">In the app</span></li>
-          <li><a href="/ground-school/airports-and-ground-operations/airport-markings-and-signs/"><span class="gs-num">6.3</span> <span class="gs-t">Airport markings and signs</span></a> <span class="gs-min">7 min</span> <span class="gs-tag app">In the app</span></li>
-          <li><a href="/ground-school/airports-and-ground-operations/airport-lighting/"><span class="gs-num">6.4</span> <span class="gs-t">Airport lighting</span></a> <span class="gs-min">7 min</span> <span class="gs-tag app">In the app</span></li>
-          <li><a href="/ground-school/airports-and-ground-operations/taxiing-hot-spots-and-runway-incursions/"><span class="gs-num">6.5</span> <span class="gs-t">Taxiing, hot spots and runway incursions</span></a> <span class="gs-min">12 min</span> <span class="gs-tag app">In the app</span></li>
-          <li><a href="/ground-school/airports-and-ground-operations/after-landing-parking-and-securing/"><span class="gs-num">6.6</span> <span class="gs-t">After landing, parking and securing</span></a> <span class="gs-min">10 min</span> <span class="gs-tag app">In the app</span></li>
-        </ol>
-      </section>
-      <section class="gs-mod" id="radio-atc-and-traffic-patterns">
-        <h2><a href="/ground-school/radio-atc-and-traffic-patterns/"><span class="gs-mn">Module 7</span> Radio, ATC and traffic patterns</a></h2>
-        <ol class="gs-ls">
-          <li><a href="/ground-school/radio-atc-and-traffic-patterns/radio-towered-airports-and-lahso/"><span class="gs-num">7.1</span> <span class="gs-t">Radio calls, towered airports and LAHSO</span></a> <span class="gs-min">12 min</span> <span class="gs-tag free">Free</span></li>
-          <li><a href="/ground-school/radio-atc-and-traffic-patterns/nontowered-airports-and-traffic-patterns/"><span class="gs-num">7.2</span> <span class="gs-t">Nontowered airports and traffic patterns</span></a> <span class="gs-min">10 min</span> <span class="gs-tag app">In the app</span></li>
-          <li><a href="/ground-school/radio-atc-and-traffic-patterns/collision-avoidance-and-right-of-way/"><span class="gs-num">7.3</span> <span class="gs-t">Collision avoidance and right-of-way</span></a> <span class="gs-min">9 min</span> <span class="gs-tag app">In the app</span></li>
-          <li><a href="/ground-school/radio-atc-and-traffic-patterns/transponders-ads-b-and-radar-services/"><span class="gs-num">7.4</span> <span class="gs-t">Transponders, ADS-B and radar services</span></a> <span class="gs-min">12 min</span> <span class="gs-tag app">In the app</span></li>
-          <li><a href="/ground-school/radio-atc-and-traffic-patterns/light-signals-lost-comms-and-emergencies/"><span class="gs-num">7.5</span> <span class="gs-t">Light signals, lost communications and declaring an emergency</span></a> <span class="gs-min">12 min</span> <span class="gs-tag app">In the app</span></li>
-          <li><a href="/ground-school/radio-atc-and-traffic-patterns/wake-turbulence/"><span class="gs-num">7.6</span> <span class="gs-t">Wake turbulence</span></a> <span class="gs-min">12 min</span> <span class="gs-tag app">In the app</span></li>
-        </ol>
-      </section>
-      <section class="gs-mod" id="airspace">
-        <h2><a href="/ground-school/airspace/"><span class="gs-mn">Module 8</span> Airspace</a></h2>
-        <ol class="gs-ls">
-          <li><a href="/ground-school/airspace/airspace-classes/"><span class="gs-num">8.1</span> <span class="gs-t">Airspace classes</span></a> <span class="gs-min">12 min</span> <span class="gs-tag free">Free</span></li>
-          <li><a href="/ground-school/airspace/airspace-overview-class-a-and-b/"><span class="gs-num">8.2</span> <span class="gs-t">Class A and Class B up close</span></a> <span class="gs-min">8 min</span> <span class="gs-tag free">Free</span></li>
-          <li><a href="/ground-school/airspace/class-c-and-d-airspace/"><span class="gs-num">8.3</span> <span class="gs-t">Class C and Class D airspace</span></a> <span class="gs-min">8 min</span> <span class="gs-tag free">Free</span></li>
-          <li><a href="/ground-school/airspace/class-e-and-g-airspace/"><span class="gs-num">8.4</span> <span class="gs-t">Class E and Class G airspace</span></a> <span class="gs-min">7 min</span> <span class="gs-tag free">Free</span></li>
-          <li><a href="/ground-school/airspace/vfr-weather-minimums/"><span class="gs-num">8.5</span> <span class="gs-t">VFR weather minimums</span></a> <span class="gs-min">7 min</span> <span class="gs-tag free">Free</span></li>
-          <li><a href="/ground-school/airspace/special-vfr/"><span class="gs-num">8.6</span> <span class="gs-t">Special VFR</span></a> <span class="gs-min">7 min</span> <span class="gs-tag free">Free</span></li>
-          <li><a href="/ground-school/airspace/special-use-and-other-airspace/"><span class="gs-num">8.7</span> <span class="gs-t">Special use airspace, TFRs and intercepts</span></a> <span class="gs-min">8 min</span> <span class="gs-tag free">Free</span></li>
-        </ol>
-      </section>
-      <section class="gs-mod" id="weather-theory">
-        <h2><a href="/ground-school/weather-theory/"><span class="gs-mn">Module 9</span> Weather theory</a></h2>
-        <ol class="gs-ls">
-          <li><a href="/ground-school/weather-theory/atmosphere-pressure-and-temperature/"><span class="gs-num">9.1</span> <span class="gs-t">The atmosphere, pressure and temperature</span></a> <span class="gs-min">7 min</span> <span class="gs-tag free">Free</span></li>
-          <li><a href="/ground-school/weather-theory/wind-and-turbulence/"><span class="gs-num">9.2</span> <span class="gs-t">Wind, mountain wave and turbulence</span></a> <span class="gs-min">7 min</span> <span class="gs-tag app">In the app</span></li>
-          <li><a href="/ground-school/weather-theory/moisture-stability-and-clouds/"><span class="gs-num">9.3</span> <span class="gs-t">Moisture, stability and clouds</span></a> <span class="gs-min">8 min</span> <span class="gs-tag app">In the app</span></li>
-          <li><a href="/ground-school/weather-theory/air-masses-and-fronts/"><span class="gs-num">9.4</span> <span class="gs-t">Air masses and fronts</span></a> <span class="gs-min">6 min</span> <span class="gs-tag app">In the app</span></li>
-          <li><a href="/ground-school/weather-theory/thunderstorms-microbursts-and-wind-shear/"><span class="gs-num">9.5</span> <span class="gs-t">Thunderstorms, microbursts and wind shear</span></a> <span class="gs-min">12 min</span> <span class="gs-tag app">In the app</span></li>
-          <li><a href="/ground-school/weather-theory/icing-frost-and-ice-protection/"><span class="gs-num">9.6</span> <span class="gs-t">Icing, frost and ice protection</span></a> <span class="gs-min">8 min</span> <span class="gs-tag app">In the app</span></li>
-          <li><a href="/ground-school/weather-theory/fog-visibility-and-obstructions/"><span class="gs-num">9.7</span> <span class="gs-t">Fog, haze, smoke and visibility</span></a> <span class="gs-min">7 min</span> <span class="gs-tag app">In the app</span></li>
-        </ol>
-      </section>
-      <section class="gs-mod" id="weather-reports-and-decisions">
-        <h2><a href="/ground-school/weather-reports-and-decisions/"><span class="gs-mn">Module 10</span> Weather reports and the go/no-go call</a></h2>
-        <ol class="gs-ls">
-          <li><a href="/ground-school/weather-reports-and-decisions/weather-sources-and-briefings/"><span class="gs-num">10.1</span> <span class="gs-t">Weather sources and preflight briefings</span></a> <span class="gs-min">6 min</span> <span class="gs-tag free">Free</span></li>
-          <li class="gs-soon"><span class="gs-num">10.2</span> <span class="gs-t">METARs, SPECIs and PIREPs</span> <span class="gs-min">7 min</span> <span class="gs-tag soon">On its way</span></li>
-          <li class="gs-soon"><span class="gs-num">10.3</span> <span class="gs-t">TAFs and winds and temperatures aloft</span> <span class="gs-min">8 min</span> <span class="gs-tag soon">On its way</span></li>
-          <li class="gs-soon"><span class="gs-num">10.4</span> <span class="gs-t">Surface analysis, GFA, CVA and convective outlook</span> <span class="gs-min">9 min</span> <span class="gs-tag soon">On its way</span></li>
-          <li class="gs-soon"><span class="gs-num">10.5</span> <span class="gs-t">AIRMETs, SIGMETs and Center Weather Advisories</span> <span class="gs-min">7 min</span> <span class="gs-tag soon">On its way</span></li>
-          <li class="gs-soon"><span class="gs-num">10.6</span> <span class="gs-t">Cockpit weather, personal minimums and the go/no-go decision</span> <span class="gs-min">12 min</span> <span class="gs-tag soon">On its way</span></li>
-        </ol>
-      </section>
-      <section class="gs-mod" id="performance-and-weight-and-balance">
-        <h2><a href="/ground-school/performance-and-weight-and-balance/"><span class="gs-mn">Module 11</span> Performance, weight and balance</a></h2>
-        <ol class="gs-ls">
-          <li><a href="/ground-school/performance-and-weight-and-balance/density-altitude/"><span class="gs-num">11.1</span> <span class="gs-t">Density altitude</span></a> <span class="gs-min">12 min</span> <span class="gs-tag free">Free</span></li>
-          <li class="gs-soon"><span class="gs-num">11.2</span> <span class="gs-t">Takeoff and landing performance charts</span> <span class="gs-min">12 min</span> <span class="gs-tag soon">On its way</span></li>
-          <li class="gs-soon"><span class="gs-num">11.3</span> <span class="gs-t">Climb, cruise and fuel planning</span> <span class="gs-min">12 min</span> <span class="gs-tag soon">On its way</span></li>
-          <li class="gs-soon"><span class="gs-num">11.4</span> <span class="gs-t">Weight and balance computations</span> <span class="gs-min">7 min</span> <span class="gs-tag soon">On its way</span></li>
-          <li class="gs-soon"><span class="gs-num">11.5</span> <span class="gs-t">Center of gravity effects and loading</span> <span class="gs-min">8 min</span> <span class="gs-tag soon">On its way</span></li>
-        </ol>
-      </section>
-      <section class="gs-mod" id="navigation-and-cross-country">
-        <h2><a href="/ground-school/navigation-and-cross-country/"><span class="gs-mn">Module 12</span> Navigation and cross-country planning</a></h2>
-        <ol class="gs-ls">
-          <li><a href="/ground-school/navigation-and-cross-country/reading-the-sectional-chart/"><span class="gs-num">12.1</span> <span class="gs-t">Reading the sectional chart</span></a> <span class="gs-min">8 min</span> <span class="gs-tag free">Free</span></li>
-          <li class="gs-soon"><span class="gs-num">12.2</span> <span class="gs-t">Reading the Chart Supplement</span> <span class="gs-min">9 min</span> <span class="gs-tag soon">On its way</span></li>
-          <li class="gs-soon"><span class="gs-num">12.3</span> <span class="gs-t">Courses, headings and wind correction</span> <span class="gs-min">8 min</span> <span class="gs-tag soon">On its way</span></li>
-          <li class="gs-soon"><span class="gs-num">12.4</span> <span class="gs-t">Time, speed, distance and fuel</span> <span class="gs-min">9 min</span> <span class="gs-tag soon">On its way</span></li>
-          <li class="gs-soon"><span class="gs-num">12.5</span> <span class="gs-t">Pilotage and dead reckoning</span> <span class="gs-min">12 min</span> <span class="gs-tag soon">On its way</span></li>
-          <li class="gs-soon"><span class="gs-num">12.6</span> <span class="gs-t">VOR navigation</span> <span class="gs-min">8 min</span> <span class="gs-tag soon">On its way</span></li>
-          <li class="gs-soon"><span class="gs-num">12.7</span> <span class="gs-t">GPS, EFBs and navigation databases</span> <span class="gs-min">12 min</span> <span class="gs-tag soon">On its way</span></li>
-          <li class="gs-soon"><span class="gs-num">12.8</span> <span class="gs-t">Planning the cross-country</span> <span class="gs-min">12 min</span> <span class="gs-tag soon">On its way</span></li>
-          <li class="gs-soon"><span class="gs-num">12.9</span> <span class="gs-t">VFR flight plans</span> <span class="gs-min">7 min</span> <span class="gs-tag soon">On its way</span></li>
-          <li class="gs-soon"><span class="gs-num">12.10</span> <span class="gs-t">Diversions and lost procedures</span> <span class="gs-min">12 min</span> <span class="gs-tag soon">On its way</span></li>
-        </ol>
-      </section>
-      <section class="gs-mod" id="human-factors-and-adm">
-        <h2><a href="/ground-school/human-factors-and-adm/"><span class="gs-mn">Module 13</span> Human factors and decisions</a></h2>
-        <ol class="gs-ls">
-          <li><a href="/ground-school/human-factors-and-adm/hypoxia-hyperventilation-and-oxygen/"><span class="gs-num">13.1</span> <span class="gs-t">Hypoxia, hyperventilation and oxygen</span></a> <span class="gs-min">12 min</span> <span class="gs-tag free">Free</span></li>
-          <li class="gs-soon"><span class="gs-num">13.2</span> <span class="gs-t">Spatial disorientation and visual illusions</span> <span class="gs-min">8 min</span> <span class="gs-tag soon">On its way</span></li>
-          <li class="gs-soon"><span class="gs-num">13.3</span> <span class="gs-t">Fitness for flight: alcohol, drugs, fatigue and more</span> <span class="gs-min">12 min</span> <span class="gs-tag soon">On its way</span></li>
-          <li class="gs-soon"><span class="gs-num">13.4</span> <span class="gs-t">Aeronautical decision-making and hazardous attitudes</span> <span class="gs-min">8 min</span> <span class="gs-tag soon">On its way</span></li>
-          <li class="gs-soon"><span class="gs-num">13.5</span> <span class="gs-t">Workload, situational awareness and bias</span> <span class="gs-min">7 min</span> <span class="gs-tag soon">On its way</span></li>
-        </ol>
-      </section>
-      <section class="gs-mod" id="takeoffs-landings-and-maneuvers">
-        <h2><a href="/ground-school/takeoffs-landings-and-maneuvers/"><span class="gs-mn">Module 14</span> Takeoffs, landings and maneuvers</a></h2>
-        <ol class="gs-ls">
-          <li><a href="/ground-school/takeoffs-landings-and-maneuvers/normal-takeoff-and-climb/"><span class="gs-num">14.1</span> <span class="gs-t">Normal takeoff and climb</span></a> <span class="gs-min">12 min</span> <span class="gs-tag free">Free</span></li>
-          <li class="gs-soon"><span class="gs-num">14.2</span> <span class="gs-t">The stabilized approach and normal landing</span> <span class="gs-min">9 min</span> <span class="gs-tag soon">On its way</span></li>
-          <li class="gs-soon"><span class="gs-num">14.3</span> <span class="gs-t">Crosswind and tailwind: the component and the technique</span> <span class="gs-min">12 min</span> <span class="gs-tag soon">On its way</span></li>
-          <li class="gs-soon"><span class="gs-num">14.4</span> <span class="gs-t">Short-field and soft-field operations</span> <span class="gs-min">12 min</span> <span class="gs-tag soon">On its way</span></li>
-          <li class="gs-soon"><span class="gs-num">14.5</span> <span class="gs-t">The forward slip to a landing</span> <span class="gs-min">12 min</span> <span class="gs-tag soon">On its way</span></li>
-          <li class="gs-soon"><span class="gs-num">14.6</span> <span class="gs-t">Go-arounds and rejected landings</span> <span class="gs-min">12 min</span> <span class="gs-tag soon">On its way</span></li>
-          <li class="gs-soon"><span class="gs-num">14.7</span> <span class="gs-t">Steep turns and ground reference maneuvers</span> <span class="gs-min">12 min</span> <span class="gs-tag soon">On its way</span></li>
-          <li class="gs-soon"><span class="gs-num">14.8</span> <span class="gs-t">Slow flight and stall warnings</span> <span class="gs-min">12 min</span> <span class="gs-tag soon">On its way</span></li>
-          <li class="gs-soon"><span class="gs-num">14.9</span> <span class="gs-t">Stall and spin recovery</span> <span class="gs-min">12 min</span> <span class="gs-tag soon">On its way</span></li>
-          <li class="gs-soon"><span class="gs-num">14.10</span> <span class="gs-t">Basic attitude instrument flying</span> <span class="gs-min">12 min</span> <span class="gs-tag soon">On its way</span></li>
-          <li class="gs-soon"><span class="gs-num">14.11</span> <span class="gs-t">Unusual attitudes and inadvertent IMC</span> <span class="gs-min">12 min</span> <span class="gs-tag soon">On its way</span></li>
-        </ol>
-      </section>
-      <section class="gs-mod" id="emergencies-and-night">
-        <h2><a href="/ground-school/emergencies-and-night/"><span class="gs-mn">Module 15</span> Emergencies and night flying</a></h2>
-        <ol class="gs-ls">
-          <li><a href="/ground-school/emergencies-and-night/engine-failure-and-emergency-landing/"><span class="gs-num">15.1</span> <span class="gs-t">Engine failure and the emergency landing</span></a> <span class="gs-min">12 min</span> <span class="gs-tag free">Free</span></li>
-          <li><a href="/ground-school/emergencies-and-night/emergency-descent/"><span class="gs-num">15.2</span> <span class="gs-t">The emergency descent</span></a> <span class="gs-min">12 min</span> <span class="gs-tag app">In the app</span></li>
-          <li><a href="/ground-school/emergencies-and-night/system-malfunctions-fire-and-doors/"><span class="gs-num">15.3</span> <span class="gs-t">System malfunctions, fire and open doors</span></a> <span class="gs-min">12 min</span> <span class="gs-tag app">In the app</span></li>
-          <li><a href="/ground-school/emergencies-and-night/elts-survival-gear-parachutes-and-autoland/"><span class="gs-num">15.4</span> <span class="gs-t">ELTs, survival gear, parachutes and autoland</span></a> <span class="gs-min">12 min</span> <span class="gs-tag app">In the app</span></li>
-          <li><a href="/ground-school/emergencies-and-night/night-operations/"><span class="gs-num">15.5</span> <span class="gs-t">Night operations</span></a> <span class="gs-min">12 min</span> <span class="gs-tag app">In the app</span></li>
-        </ol>
-      </section>
-      <section class="gs-mod" id="checkride-prep">
-        <h2><a href="/ground-school/checkride-prep/"><span class="gs-mn">Module 16</span> Checkride prep</a></h2>
-        <ol class="gs-ls">
-          <li><a href="/ground-school/checkride-prep/checkride-what-the-oral-is-really-like/"><span class="gs-num">16.1</span> <span class="gs-t">What the oral is really like</span></a> <span class="gs-min">8 min</span> <span class="gs-tag free">Free</span></li>
-          <li class="gs-soon"><span class="gs-num">16.2</span> <span class="gs-t">What to bring, and the paperwork</span> <span class="gs-min">7 min</span> <span class="gs-tag soon">On its way</span></li>
-          <li class="gs-soon"><span class="gs-num">16.3</span> <span class="gs-t">Mock oral: the cross-country trip</span> <span class="gs-min">15 min</span> <span class="gs-tag soon">On its way</span></li>
-          <li class="gs-soon"><span class="gs-num">16.4</span> <span class="gs-t">Mock oral: systems and emergencies</span> <span class="gs-min">15 min</span> <span class="gs-tag soon">On its way</span></li>
-          <li class="gs-soon"><span class="gs-num">16.5</span> <span class="gs-t">Your test report, and what to do next</span> <span class="gs-min">6 min</span> <span class="gs-tag soon">On its way</span></li>
-        </ol>
-      </section>
     </div>
 
     <div class="cta-band gs-cta">
@@ -839,6 +1047,89 @@
     <!-- social-links:end -->
     <p class="footer-copy">2026 FlightDecide. All rights reserved.</p>
   </footer>
+<script>
+/* The ground school hub's course map (src/school/page/course.js), inlined by src/school/build.py. The modules are
+   <details> blocks, so the page works with no script and every module starts closed (on a phone the headers are the
+   map). This adds: a wide screen (1260 px and up, where the modules index fits beside them) opens every module; the
+   index marks the module in view; "Expand all"; a link to a module (/ground-school/#airspace) opens it; and opening a
+   module by hand puts it in the address (replaceState), so Back from a lesson finds it open again. */
+(function () {
+  var slice = Array.prototype.slice;
+  var mods = slice.call(document.querySelectorAll('details.gs-mod'));
+  var btn = document.querySelector('[data-gs-all]');
+  var links = slice.call(document.querySelectorAll('.gs-toc a'));
+  if (!mods.length) return;
+  var wide = window.matchMedia ? window.matchMedia('(min-width: 1260px)') : null;
+  if (wide && wide.matches) mods.forEach(function (d) { d.open = true; });
 
+  function mark(id) {
+    links.forEach(function (a) {
+      if (a.getAttribute('href') === '#' + id) a.setAttribute('aria-current', 'true');
+      else a.removeAttribute('aria-current');
+    });
+  }
+
+  function allOpen() { return mods.every(function (d) { return d.open; }); }
+  function sync() {
+    if (!btn) return;
+    var all = allOpen();
+    btn.textContent = all ? 'Collapse all' : 'Expand all';
+    btn.setAttribute('aria-expanded', all ? 'true' : 'false');
+  }
+  if (btn) {
+    btn.hidden = false;
+    btn.addEventListener('click', function () {
+      var open = !allOpen();
+      mods.forEach(function (d) { d.open = open; });
+      sync();
+    });
+    mods.forEach(function (d) { d.addEventListener('toggle', sync); });
+    sync();
+  }
+
+  // A module opened or closed by hand: its id goes into the address, or comes out of it. The click fires before the
+  // <details> flips, so d.open is still the old state here.
+  mods.forEach(function (d) {
+    var s = d.querySelector('summary');
+    if (!s || !window.history || !history.replaceState) return;
+    s.addEventListener('click', function () {
+      try {
+        if (!d.open) history.replaceState(history.state, '', '#' + d.id);
+        else if (location.hash === '#' + d.id) history.replaceState(history.state, '', location.pathname + location.search);
+      } catch (e) { /* a sandboxed frame: leave the address alone */ }
+    });
+  });
+
+  function back() {
+    try {
+      var n = performance.getEntriesByType('navigation')[0];
+      return !!n && n.type === 'back_forward';
+    } catch (e) { return false; }
+  }
+  function fromHash(ev) {
+    var id = '';
+    try { id = decodeURIComponent(String(location.hash || '').slice(1)); } catch (e) { id = ''; }
+    var d = id ? document.getElementById(id) : null;
+    if (!d || d.tagName !== 'DETAILS') return;
+    var was = d.open;
+    d.open = true;
+    mark(id);
+    // A click on a link to an open module: the browser's own jump is right. A closed one moved as it opened, and on
+    // load the browser jumped before the modules opened, so jump again; but Back from a lesson keeps the browser's
+    // own scroll, which puts the visitor where they were.
+    if (ev ? !was : !back()) d.scrollIntoView();
+  }
+  fromHash();
+  window.addEventListener('hashchange', fromHash);
+
+  if (!links.length || !('IntersectionObserver' in window)) return;
+  var seen = {};
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) { seen[e.target.id] = e.isIntersecting; });
+    for (var i = 0; i < mods.length; i++) { if (seen[mods[i].id]) { mark(mods[i].id); return; } }
+  }, { rootMargin: '-140px 0px -55% 0px' });
+  mods.forEach(function (d) { io.observe(d); });
+})();
+</script>
 </body>
 </html>

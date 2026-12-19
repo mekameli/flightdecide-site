@@ -30,33 +30,113 @@
   <link rel="stylesheet" href="/assets/learn-app-bar.css" />
 <style>
 /* The ground school's hub and module pages (src/school/page/course.css), inlined by src/school/build.py after the
-   site's pages.css. Scoped under .gs-course and the gs- classes, so the site's styles and these never meet. */
-.gs-course{--gs-line:rgba(255,255,255,.08);--gs-card:rgba(255,255,255,.04);--gs-muted:#94A3B8;--gs-green:#4ADE80;--gs-blue:#93C5FD}
+   site's pages.css. Scoped under .gs-hero, .gs-wrap and the gs- classes, so the site's styles and these never meet.
+   The layout: the hero carries the start button; the hub's modules are collapsible blocks; a lesson row
+   is one tap target with its minutes and its tag beside the title on a wide screen and under it on a phone. */
+.gs-wrap,.gs-hero{--gs-line:rgba(255,255,255,.08);--gs-card:rgba(255,255,255,.035);--gs-hover:rgba(255,255,255,.07);--gs-muted:#94A3B8;--gs-green:#4ADE80;--gs-blue:#93C5FD}
+/* the hero: its text on the content column's edge, then the actions and the facts */
+.gs-hero .hero-inner{max-width:calc(var(--max-content) - 80px)}
+.gs-hero .page-sub{max-width:600px}
+.gs-hero .gs-mm{margin:8px 0 0;font-size:14px;color:var(--gs-muted)}
+.gs-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:16px 0 0}
+.gs-actions .btn-primary{padding:11px 20px}
+.gs-facts{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--gs-muted)}
+.gs-facts li{display:flex;align-items:center;gap:7px}
+.gs-facts li::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--gs-green);flex:none}
+.gs-wrap .crumbs{margin-bottom:18px}
 .gs-course p{margin:0 0 14px;line-height:1.7}
-.gs-course .gs-h{font-size:22px;font-weight:750;letter-spacing:-.3px;margin:34px 0 14px}
-.gs-course .gs-h:first-child{margin-top:0}
-.gs-mod{margin:0 0 26px}
-.gs-mod h2{font-size:19px;font-weight:700;margin:0 0 10px;line-height:1.35}
-.gs-mod h2 a{color:inherit;text-decoration:none}
-.gs-mod h2 a:hover{text-decoration:underline}
-.gs-mn{display:block;font-size:12px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:var(--gs-green);margin:0 0 2px}
-.gs-ls{list-style:none;margin:0;padding:0;border:1px solid var(--gs-line);border-radius:14px;overflow:hidden}
-.gs-ls li{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;padding:12px 14px;border-top:1px solid var(--gs-line);background:var(--gs-card)}
+.gs-course .gs-h{font-size:22px;font-weight:750;letter-spacing:-.3px;margin:40px 0 12px;scroll-margin-top:120px}
+.gs-course .gs-bar{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.gs-course .gs-bar .gs-h{margin-top:0}
+.gs-all{font:inherit;font-size:14px;font-weight:650;color:var(--link,#6EA8FA);background:none;border:0;padding:8px 2px;cursor:pointer}
+.gs-all:hover{color:var(--link-hover,#9BC1FF)}
+.gs-course p.gs-key{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13px;line-height:1.5;color:var(--gs-muted);margin:0 0 16px}
+.gs-key > span{display:inline-flex;align-items:center;gap:7px}
+/* a module on the hub: a collapsible block */
+.gs-modwrap{position:relative}
+.gs-mods{display:grid;gap:10px}
+/* the modules index: only where it fits beside the column (course.js opens every module there) */
+.gs-toc{display:none}
+@media (min-width:1260px){
+  .gs-toc{display:block;position:absolute;top:0;bottom:0;right:calc(100% + 28px);width:200px}
+  .gs-toc > div{position:sticky;top:88px;max-height:calc(100vh - 180px);overflow:auto}
+  .gs-toc p{margin:0 0 8px;font-size:11px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:var(--gs-muted)}
+  .gs-toc ol{list-style:none;margin:0;padding:0;border-left:1px solid var(--gs-line)}
+  .gs-toc a{display:flex;gap:6px;padding:5px 0 5px 12px;margin-left:-1px;border-left:2px solid transparent;font-size:13px;line-height:1.35;color:var(--gs-muted);text-decoration:none}
+  .gs-toc a span{flex:0 0 1.5em;font-variant-numeric:tabular-nums}
+  .gs-toc a:hover{color:var(--text,#F0F0F5)}
+  .gs-toc a[aria-current]{color:var(--text,#F0F0F5);border-left-color:var(--gs-green)}
+}
+.gs-mod{border:1px solid var(--gs-line);border-radius:14px;background:var(--gs-card);scroll-margin-top:120px}
+.gs-mod > summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:16px;align-items:center;padding:16px 18px;border-radius:14px}
+.gs-mod > summary > *{grid-column:1}
+.gs-mod > summary > .gs-chev{grid-column:2;grid-row:1 / span 4}
+.gs-mod > summary::-webkit-details-marker{display:none}
+.gs-mod > summary:hover{background:var(--gs-hover)}
+.gs-mod > summary:focus-visible{outline:2px solid var(--link,#6EA8FA);outline-offset:-2px}
+.gs-mod[open] > summary{border-radius:14px 14px 0 0;border-bottom:1px solid var(--gs-line)}
+.gs-mn{display:block;font-size:11px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:var(--gs-green);margin:0 0 3px}
+.gs-mod .gs-mt{font-size:18px;font-weight:700;line-height:1.3;margin:0}
+.gs-mb{display:block;font-size:14px;line-height:1.5;color:var(--gs-muted);margin:4px 0 0}
+.gs-mm{display:block;font-size:13px;color:var(--gs-muted);margin:6px 0 0;font-variant-numeric:tabular-nums}
+.gs-chev{flex:none;color:var(--gs-muted);transition:transform .2s}
+.gs-mod[open] .gs-chev{transform:rotate(180deg)}
+.gs-mod .gs-mlink{margin:0;padding:0;border-top:1px solid var(--gs-line);font-size:14px}
+.gs-mod .gs-mlink a{display:block;box-sizing:border-box;min-height:44px;padding:12px 18px;color:var(--link,#6EA8FA);text-decoration:none}
+.gs-mod .gs-mlink a:hover{text-decoration:underline}
+/* a lesson row: the <a> holds the number and the title; its ::after makes the whole row the tap target */
+.gs-ls{list-style:none;margin:0;padding:0}
+.gs-ls.gs-card{border:1px solid var(--gs-line);border-radius:14px;overflow:hidden;background:var(--gs-card)}
+.gs-ls li{position:relative;display:flex;align-items:center;gap:12px;padding:13px 18px;border-top:1px solid var(--gs-line)}
 .gs-ls li:first-child{border-top:0}
-.gs-ls a{flex:1 1 220px;min-width:0;color:inherit;text-decoration:none}
-.gs-ls a:hover .gs-t{text-decoration:underline}
+.gs-ls li > a{flex:1 1 auto;min-width:0;display:flex;gap:12px;color:inherit;text-decoration:none}
+.gs-ls li > a::after{content:"";position:absolute;inset:0}
+.gs-ls li:not(.gs-in-app) > a:visited{color:#C4B5FD}
+.gs-ls li > a:focus-visible{outline:none}
+.gs-ls li > a:focus-visible::after{outline:2px solid var(--link,#6EA8FA);outline-offset:-2px}
+.gs-ls li:has(> a):hover{background:var(--gs-hover)}
+.gs-ls li:has(> a):hover .gs-t{text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(255,255,255,.35)}
+.gs-num{flex:0 0 44px;font-variant-numeric:tabular-nums;color:var(--gs-muted)}
+.gs-t{font-weight:600;line-height:1.45;min-width:0}
+.gs-ls .gs-min{flex:0 0 4.2em;text-align:right;font-size:14px;color:var(--gs-muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.gs-ls .gs-tag{flex:0 0 auto;min-width:6.6em;text-align:center}
 .gs-ls .gs-soon{color:var(--gs-muted)}
-.gs-ls .gs-soon > .gs-num{flex:0 0 auto}
-.gs-ls .gs-soon > .gs-t{flex:1 1 180px;min-width:0}
-.gs-num{font-variant-numeric:tabular-nums;color:var(--gs-muted);margin-right:4px}
-.gs-t{font-weight:600}
-.gs-min{font-size:14px;color:var(--gs-muted);white-space:nowrap}
-.gs-tag{font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;white-space:nowrap;border:1px solid var(--gs-line)}
-.gs-tag.free{color:var(--gs-green);border-color:rgba(74,222,128,.45)}
-.gs-tag.app{color:var(--gs-blue);border-color:rgba(147,197,253,.45)}
-.gs-tag.soon{color:var(--gs-muted)}
-.gs-next{margin:28px 0 0;font-size:15px}
+.gs-ls .gs-soon > .gs-t{flex:1 1 auto;font-weight:500}
+.gs-ls .gs-soon > .gs-num{align-self:flex-start}
+/* the tags (gs-tag in a row, gs-k in the key line) */
+.gs-tag,.gs-k{display:inline-flex;align-items:center;justify-content:center;gap:4px;font-size:12px;font-weight:700;line-height:1.5;border-radius:999px;padding:2px 9px;white-space:nowrap;border:1px solid var(--gs-line)}
+.gs-tag.free,.gs-k.free{color:var(--gs-green);border-color:rgba(74,222,128,.45);background:rgba(74,222,128,.08)}
+.gs-tag.app,.gs-k.app{color:var(--gs-blue);border-color:rgba(147,197,253,.45);background:rgba(147,197,253,.06)}
+.gs-tag.soon,.gs-k.soon{color:var(--gs-muted);border-style:dashed}
+.gs-ext{flex:none}
+/* the module page */
+.gs-course p.gs-sum{font-size:14px;color:var(--gs-muted);margin:18px 0 0}
+.gs-pn{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:26px 0 0}
+.gs-pn a{display:block;border:1px solid var(--gs-line);border-radius:12px;padding:12px 16px;color:var(--text,#F0F0F5);text-decoration:none;font-weight:600;line-height:1.4;background:var(--gs-card)}
+.gs-pn a:hover{background:var(--gs-hover)}
+.gs-pn a span{display:block;font-size:12px;font-weight:600;color:var(--gs-muted);margin:0 0 2px}
+.gs-pn .gs-pn-next{grid-column:2;text-align:right}
+.gs-next{margin:22px 0 0;font-size:15px}
+.gs-course .gs-next a{color:var(--link,#6EA8FA);text-decoration:none}
+.gs-course .gs-next a:hover{text-decoration:underline}
+/* keyboard focus and in-page jumps land below the site bar */
+.gs-mod > summary,.gs-ls li > a,.gs-mlink a,.gs-pn a,.gs-next a{scroll-margin-top:80px}
 .gs-cta{margin:40px 0 0}
+/* phones: the minutes and the tag go under the title, the hero's buttons share the width */
+@media (max-width:600px){
+  .gs-ls li{flex-wrap:wrap;row-gap:6px;padding:12px 16px}
+  .gs-ls li > a{flex:1 0 100%}
+  .gs-ls .gs-soon > .gs-t{flex:1 1 calc(100% - 56px)}
+  .gs-ls .gs-min{flex:none;text-align:left;margin-left:56px}
+  .gs-ls .gs-tag{min-width:0}
+  .gs-mod > summary{padding:14px 16px;column-gap:12px}
+  .gs-mod .gs-mt{font-size:17px}
+  .gs-mod .gs-mlink a{padding:12px 16px}
+  .gs-actions .btn-primary{flex:1 1 auto;justify-content:center}
+  .gs-actions .btn-secondary-sm{display:none}
+  .gs-pn{grid-template-columns:1fr}
+  .gs-pn .gs-pn-next{grid-column:auto;text-align:left}
+}
 </style>
 <script type="application/ld+json">
 {
@@ -239,26 +319,37 @@
   </nav>
   <script defer src="/assets/site-nav.js"></script>
 
-  <div class="page-hero tool-hero">
+  <div class="page-hero tool-hero gs-hero">
+  <div class="hero-inner">
     <span class="page-label">Ground School · Module 6</span>
     <h1>Airports and ground operations</h1>
-    <p class="page-sub">6 lessons</p>
+    <p class="page-sub">Signs, markings, lighting and taxi procedures, from engine start to parking.</p>
+    <p class="gs-mm">6 lessons · 57 min · 1 free · 5 in the app</p>
+    <div class="gs-actions">
+      <a class="btn-primary" href="/ground-school/airports-and-ground-operations/flight-deck-management-and-passenger-briefing/">Start free with lesson 6.1</a>
+    </div>
+  </div>
   </div>
 
-  <div class="page-wrap">
+  <div class="page-wrap gs-wrap">
 
     <p class="crumbs"><a href="/">Home</a> › <a href="/ground-school/">Ground School</a> › Module 6</p>
 
     <div class="gs-course">
-      <p class="gs-sum">Airports and ground operations is module 6 of the course: 6 short lessons, 57 minutes in all. It starts with “Flight deck management and the passenger briefing” and ends with “After landing, parking and securing”.</p>
-      <ol class="gs-ls">
+      <p class="gs-key"><span><span class="gs-k free">Free</span> read it here</span> <span><span class="gs-k app">In the app<svg class="gs-ext" viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M4.5 2.5h5v5M9.5 2.5 3 9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span> opens the App Store (iPhone and iPad)</span></p>
+      <ol class="gs-ls gs-card">
         <li><a href="/ground-school/airports-and-ground-operations/flight-deck-management-and-passenger-briefing/"><span class="gs-num">6.1</span> <span class="gs-t">Flight deck management and the passenger briefing</span></a> <span class="gs-min">9 min</span> <span class="gs-tag free">Free</span></li>
-        <li><a href="/ground-school/airports-and-ground-operations/engine-start-and-before-takeoff-check/"><span class="gs-num">6.2</span> <span class="gs-t">Engine start and the before-takeoff check</span></a> <span class="gs-min">12 min</span> <span class="gs-tag app">In the app</span></li>
-        <li><a href="/ground-school/airports-and-ground-operations/airport-markings-and-signs/"><span class="gs-num">6.3</span> <span class="gs-t">Airport markings and signs</span></a> <span class="gs-min">7 min</span> <span class="gs-tag app">In the app</span></li>
-        <li><a href="/ground-school/airports-and-ground-operations/airport-lighting/"><span class="gs-num">6.4</span> <span class="gs-t">Airport lighting</span></a> <span class="gs-min">7 min</span> <span class="gs-tag app">In the app</span></li>
-        <li><a href="/ground-school/airports-and-ground-operations/taxiing-hot-spots-and-runway-incursions/"><span class="gs-num">6.5</span> <span class="gs-t">Taxiing, hot spots and runway incursions</span></a> <span class="gs-min">12 min</span> <span class="gs-tag app">In the app</span></li>
-        <li><a href="/ground-school/airports-and-ground-operations/after-landing-parking-and-securing/"><span class="gs-num">6.6</span> <span class="gs-t">After landing, parking and securing</span></a> <span class="gs-min">10 min</span> <span class="gs-tag app">In the app</span></li>
+        <li class="gs-in-app"><a href="https://apps.apple.com/app/flightdecide/id6761793626?ct=website-learn" title="Opens the App Store"><span class="gs-num">6.2</span> <span class="gs-t">Engine start and the before-takeoff check</span></a> <span class="gs-min">12 min</span> <span class="gs-tag app">In the app<svg class="gs-ext" viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M4.5 2.5h5v5M9.5 2.5 3 9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></li>
+        <li class="gs-in-app"><a href="https://apps.apple.com/app/flightdecide/id6761793626?ct=website-learn" title="Opens the App Store"><span class="gs-num">6.3</span> <span class="gs-t">Airport markings and signs</span></a> <span class="gs-min">7 min</span> <span class="gs-tag app">In the app<svg class="gs-ext" viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M4.5 2.5h5v5M9.5 2.5 3 9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></li>
+        <li class="gs-in-app"><a href="https://apps.apple.com/app/flightdecide/id6761793626?ct=website-learn" title="Opens the App Store"><span class="gs-num">6.4</span> <span class="gs-t">Airport lighting</span></a> <span class="gs-min">7 min</span> <span class="gs-tag app">In the app<svg class="gs-ext" viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M4.5 2.5h5v5M9.5 2.5 3 9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></li>
+        <li class="gs-in-app"><a href="https://apps.apple.com/app/flightdecide/id6761793626?ct=website-learn" title="Opens the App Store"><span class="gs-num">6.5</span> <span class="gs-t">Taxiing, hot spots and runway incursions</span></a> <span class="gs-min">12 min</span> <span class="gs-tag app">In the app<svg class="gs-ext" viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M4.5 2.5h5v5M9.5 2.5 3 9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></li>
+        <li class="gs-in-app"><a href="https://apps.apple.com/app/flightdecide/id6761793626?ct=website-learn" title="Opens the App Store"><span class="gs-num">6.6</span> <span class="gs-t">After landing, parking and securing</span></a> <span class="gs-min">10 min</span> <span class="gs-tag app">In the app<svg class="gs-ext" viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M4.5 2.5h5v5M9.5 2.5 3 9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></li>
       </ol>
+      <p class="gs-sum">Airports and ground operations is module 6 of the course: 6 short lessons. It starts with “Flight deck management and the passenger briefing” and ends with “After landing, parking and securing”.</p>
+      <nav class="gs-pn" aria-label="Modules">
+        <a class="gs-pn-prev" href="/ground-school/airworthiness-and-the-poh/"><span>Previous module</span>Module 5: Airworthiness and the POH</a>
+        <a class="gs-pn-next" href="/ground-school/radio-atc-and-traffic-patterns/"><span>Next module</span>Module 7: Radio, ATC and traffic patterns</a>
+      </nav>
       <p class="gs-next"><a href="/ground-school/">The whole course</a></p>
     </div>
 
