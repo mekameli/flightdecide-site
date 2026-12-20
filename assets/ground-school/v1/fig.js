@@ -4363,6 +4363,127 @@ FIG.fp_plan = f => {
   return { vb: [360, 226], body: b, alt: 'Two cards. ' + rows.map(r => `${r[0]}: ${r[1]}`).join(' ') + ' Flight Service opens and closes it.' };
 };
 }
+/* ---- content/school/_fig/fs_air.js ---- */
+{
+/* FIG.fs_air: the forward slip to a landing (lesson forward-slip-to-a-landing), from AFH chapter 9, pages 9-12 to 9-15.
+   Modes: 'ask' (side view: high on final, power at idle and flaps up, above the normal path to the aiming point, and a
+   question), 'solved' (the same airplane on a steeper path in a forward slip, at the same airspeed), 'uses' (when a
+   forward slip helps: high on an approach, obstacles before a confined area, an engine failure, flaps that do not work),
+   'energy' (side view: the normal glide and the steeper slip from one point, power at idle, the elevator holding the
+   airspeed, bank setting the descent, full rudder the practical limit), 'wind' (from above, a crosswind from the left:
+   the forward slip into the wind, then the sideslip before touchdown with the nose on the centerline), 'pattern' (the
+   traffic pattern from above: power to idle abeam the point, slips on downwind, base and final, coordinated turns, the
+   slip out at the round out), 'risks' (four rows: fuel, flaps, the airspeed indicator, the go-around). The trap passes
+   the lesson's trap object, which has rows: with no mode it draws 'trap' (two cards, one per row). */
+FIG.fs_air = f => {
+  f = f || {};
+  const mode = f.mode || (f.rows ? 'trap' : 'ask');
+  let b = '';
+  const card = (x, y, w, h, cls) => R(x, y, w, h, cls || 'k-card s-line', 10, ' stroke-width="1.2"');
+  const ground = (y) => R(8, y, 344, 14, 'k-ground', 3);
+
+  if (mode === 'ask' || mode === 'solved') {
+    const ok = mode === 'solved';
+    b += ground(176);
+    b += R(250, 172, 96, 6, 'k-muted', 2);
+    b += Ci(280, 175, 4, 'k-acc');
+    b += T(280, 206, 'Aiming point', 'am z14 w8');
+    b += L(20, 112, 280, 175, 's-muted', 1.4, ' stroke-dasharray="7 6"');
+    b += T(24, 102, 'Normal path', 'z14 k-muted');
+    b += sprite('c172s-side', 96, 54, 64, 0);
+    if (!ok) {
+      b += T(96, 22, 'High on final', 'am z14 w8 k-amber');
+      b += T(250, 40, 'Power idle', 'am z14') + T(250, 58, 'Flaps up', 'am z14');
+      b += T(180, 230, 'How do you get down without speeding up?', 'am z14 w8');
+      return { vb: [360, 240], body: b, alt: 'Side view of an airplane high on final approach, with the power at idle and the flaps up. It sits well above the normal path down to the aiming point on the runway. How do you get down without gaining airspeed?' };
+    }
+    b += L(118, 66, 280, 175, 's-green', 2.4);
+    b += T(96, 22, 'Forward slip', 'am z14 w8 k-green');
+    b += T(250, 40, 'Same airspeed', 'am z14 w8 k-green') + T(250, 58, 'Steeper descent', 'am z14');
+    b += T(180, 230, 'More drag, so it comes down faster', 'am z14 w8');
+    return { vb: [360, 240], body: b, alt: 'The same airplane in a forward slip. It comes down a much steeper path to the aiming point at the same airspeed, because the slip adds a lot of drag.' };
+  }
+
+  if (mode === 'uses') {
+    const rows = [['High on the approach', 'Lose altitude, not airspeed'], ['Obstacles before a confined area', 'Clear them, then come down steeply'],
+      ['Engine failure', 'Starts a descent faster than flaps'], ['Flaps inoperative or not installed', 'Slows the airplane down quickly']];
+    rows.forEach(([k, v], i) => {
+      const y = 6 + i * 42;
+      b += card(8, y, 344, 36);
+      b += R(8, y, 8, 36, 'k-acc', 3);
+      b += T(26, y + 15, k, 'z14 w8') + T(26, y + 31, v, 'z14 k-muted');
+    });
+    return { vb: [360, 180], body: b, alt: 'Four times a forward slip helps. High on the approach: lose altitude, not airspeed. Obstacles before a confined area: clear them, then come down steeply. Engine failure: it starts a descent faster than flaps. Flaps inoperative or not installed: it slows the airplane down quickly.' };
+  }
+
+  if (mode === 'energy') {
+    b += ground(176);
+    b += Ci(300, 175, 4, 'k-acc');
+    b += L(40, 70, 300, 175, 's-muted', 1.4, ' stroke-dasharray="7 6"');
+    b += L(40, 70, 210, 175, 's-green', 2.4);
+    b += sprite('c172s-side', 40, 62, 50, 0);
+    b += T(238, 118, 'Normal glide', 'z14 k-muted');
+    b += T(120, 160, 'Slip', 'ae z14 w8 k-green');
+    b += T(180, 18, 'Power idle, elevator holds the airspeed', 'am z14 w8');
+    b += T(180, 38, 'Steeper bank, steeper descent', 'am z14 k-green');
+    b += T(180, 214, 'Full rudder is the practical slip limit', 'am z14 w8');
+    return { vb: [360, 226], body: b, alt: 'Side view of two descents from the same point. The normal glide reaches the runway far ahead. The slip comes down much more steeply. The power is at idle and the elevator holds the airspeed. The steeper the bank, the steeper the descent, up to the practical limit of full rudder.' };
+  }
+
+  if (mode === 'wind') {
+    b += R(150, 8, 60, 64, 'k-ground', 3);
+    b += L(180, 14, 180, 220, 's-line', 1.4, ' stroke-dasharray="8 6"');
+    b += arrow(20, 120, 76, 120, 'acc', 2.6);
+    b += T(20, 106, 'Wind', 'z14 w8 k-acc');
+    b += sprite('c172s-top', 180, 176, 44, 24);
+    b += sprite('c172s-top', 180, 96, 44, 0);
+    b += T(218, 168, 'Forward slip', 'z14 w8 k-amber') + T(218, 186, 'Left wing down,', 'z14') + T(218, 204, 'nose yawed right', 'z14');
+    b += T(218, 92, 'Sideslip', 'z14 w8 k-green') + T(218, 110, 'Nose on the', 'z14') + T(218, 128, 'centerline', 'z14');
+    b += T(180, 244, 'Slip into the wind, then sideslip to land', 'am z14 w8');
+    return { vb: [360, 254], body: b, alt: 'From above, a crosswind from the left on final. Farther out, the forward slip: the left wing, the upwind wing, is down and the nose is yawed right, while the track stays on the centerline. Before touchdown, the sideslip: the nose is lined up with the runway centerline and the upwind wing stays down.' };
+  }
+
+  if (mode === 'pattern') {
+    b += R(276, 40, 26, 150, 'k-ground', 3);
+    b += L(289, 48, 289, 182, 's-line', 1.2, ' stroke-dasharray="6 5"');
+    b += P('M60 30 V214 Q60 230 76 230 H273 Q289 230 289 214 V180', 'k-none s-acc', ' stroke-width="2"');
+    b += arrow(60, 60, 60, 92, 'acc', 2);
+    b += Ci(60, 170, 5, 'k-amber');
+    b += L(66, 170, 270, 170, 's-muted', 1, ' stroke-dasharray="3 4"');
+    b += T(72, 150, 'Abeam the point:', 'z14 w8 k-amber') + T(72, 166, 'power to idle', 'z14');
+    b += T(72, 52, 'Downwind', 'z14 w8') + T(72, 70, 'slip to come down faster', 'z14 k-muted');
+    b += T(170, 222, 'Base: slip if high', 'am z14');
+    b += T(268, 120, 'Final', 'ae z14 w8') + T(268, 138, 'slip to the', 'ae z14') + T(268, 156, 'aim point', 'ae z14');
+    b += T(352, 26, 'Round out: slip out', 'ae z14 w8 k-green');
+    b += T(180, 252, 'Coordinated turns to base and final', 'am z14 k-muted');
+    return { vb: [360, 262], body: b, alt: 'A traffic pattern from above. On downwind, abeam the landing point, the power goes to idle. A slip adds descent on downwind if needed. The turns to base and final are coordinated, and a slip continues on base if high. On final the slip brings you down to the aiming point. At the round out the slip comes out for a normal landing.' };
+  }
+
+  if (mode === 'risks') {
+    const rows = [['Fuel', 'Some airplanes limit slip time or fuel quantity'], ['Flaps', 'Check the AFM/POH for slips with flaps'],
+      ['Airspeed', 'The indicator may read wrong in a slip'], ['Not stable', 'Go around early, full power, nose in check']];
+    rows.forEach(([k, v], i) => {
+      const y = 6 + i * 42;
+      b += card(8, y, 344, 36);
+      b += R(8, y, 8, 36, i === 3 ? 'k-green' : 'k-amber', 3);
+      b += T(26, y + 15, k, 'z14 w8') + T(26, y + 31, v, 'z14 k-muted');
+    });
+    return { vb: [360, 180], body: b, alt: 'Four risks of the forward slip. Fuel: some airplanes limit slip time or fuel quantity. Flaps: check the AFM/POH for slips with flaps. Airspeed: the indicator may read wrong in a slip. Not stable: go around early, with full power and the nose in check.' };
+  }
+
+  /* trap: one card per row, [left, right] */
+  const rows = (f.rows || []).slice(0, 2);
+  const cols = ['amber', 'green'];
+  rows.forEach(([h, t], i) => {
+    const x = 8 + i * 178;
+    b += card(x, 8, 166, 180, `k-none s-${cols[i]}`);
+    wrapT(h, 146, 15, true).forEach((ln, j) => { b += T(x + 83, 32 + j * 19, ln, `am z15 w8 k-${cols[i]}`); });
+    wrapT(t, 146, 14, false).forEach((ln, j) => { b += T(x + 83, 110 + j * 19, ln, 'am z14'); });
+  });
+  b += T(180, 212, 'Ease the rudder off as the wings level', 'am z14 w8');
+  return { vb: [360, 224], body: b, alt: 'Two cards. ' + rows.map(r => `${r[0]}: ${r[1]}.`).join(' ') + ' Ease the rudder off as the wings level.' };
+};
+}
 /* ---- content/school/_fig/fv_air.js ---- */
 {
 /* FIG.fv_air: fog, haze, smoke and visibility (lesson fog-visibility-and-obstructions). Colours: light blue moist or
@@ -4632,6 +4753,131 @@ FIG.fx_fit = f => {
   });
   b += T(180, 202, 'Legal is the floor, not the goal', 'am z14 w8');
   return { vb: [360, 214], body: b, alt: 'Two cards. ' + rows.map(r => `${r[0]}: ${r[1]}.`).join(' ') + ' Legal is the floor, not the goal.' };
+};
+}
+/* ---- content/school/_fig/ga_air.js ---- */
+{
+/* FIG.ga_air: go-arounds and rejected landings (lesson go-arounds-and-rejected-landings), from AFH chapter 9 pages
+   9-6 and 9-10 to 9-12, the ACS IV.N task and AIM 4-3-11.
+   Modes: 'ask' (full power on short final: the nose rises and the airplane yaws left, and a question), 'solved' (the
+   same, answered: forward pressure holds the nose, right rudder stops the yaw), 'reasons' (the AFH's reasons to
+   discontinue an approach, and the go-around climbing away), 'delay' (landing expectancy and pride delay the decision,
+   and the most critical go-around starts very close to the ground), 'power' (the three cardinal principles in order:
+   power, attitude, configuration), 'config' (stop the descent, flaps up in small steps, gear up after a positive rate
+   of climb, with the ground effect band near the runway), 'side' (a top view: maneuver to the side of the runway to
+   clear and avoid conflicting traffic). The trap passes the lesson's trap object, which has rows: with no mode it draws
+   'trap' (two cards, one per row). */
+FIG.ga_air = f => {
+  f = f || {};
+  const mode = f.mode || (f.rows ? 'trap' : 'ask');
+  let b = '';
+  const card = (x, y, w, h, cls) => R(x, y, w, h, cls || 'k-card s-line', 10, ' stroke-width="1.2"');
+  const runway = (x1, x2, y) => R(x1, y - 6, x2 - x1, 8, 'k-ground', 2) + L(x1 + 8, y - 2, x2 - 8, y - 2, 's-line', 1.4, ' stroke-dasharray="8 6"');
+
+  if (mode === 'ask' || mode === 'solved') {
+    const g = 176, ok = mode === 'solved';
+    b += L(6, g, 354, g, 's-line', 2);
+    b += runway(150, 352, g);
+    b += sprite('c172s-side', 120, 140, 76, ok ? -3 : -12);
+    if (!ok) {
+      b += P('M150 104 Q170 88 166 70', 'k-none s-amber', ' stroke-width="2.4" stroke-linecap="round"') + head(166, 70, -100, 'k-amber', 10);
+      b += T(350, 36, 'Full power on short final', 'ae z14 w8');
+      b += T(350, 56, 'The nose rises', 'ae z14 k-amber') + T(350, 74, 'The airplane yaws left', 'ae z14 k-amber');
+      b += T(180, 204, 'Let it rise, hold it, or flaps up?', 'am z15 w8');
+      return { vb: [360, 214], body: b, alt: 'An airplane just above the runway on short final. The pilot adds full power to go around, and the nose starts to rise while the airplane yaws left. Do you let the nose rise, hold it, or raise the flaps?' };
+    }
+    b += arrow(150, 84, 150, 118, 'green', 2.4);
+    b += T(350, 36, 'Forward pressure holds the nose', 'ae z14 w8 k-green');
+    b += T(350, 56, 'Right rudder stops the yaw', 'ae z14 w8 k-green');
+    b += T(350, 76, 'Then rough trim', 'ae z14');
+    b += T(180, 204, 'Nose up too early risks a low stall', 'am z14 w8 k-amber');
+    return { vb: [360, 214], body: b, alt: 'The same airplane, answered. Forward pressure on the yoke holds the nose level or in a safe climb attitude, and right rudder stops the left yaw. Then rough trim. Letting the nose rise too early near the ground risks a stall.' };
+  }
+
+  if (mode === 'reasons') {
+    const g = 182;
+    const items = ['ATC request', 'Runway hazard', 'Overtaking traffic', 'Wind shear', 'Wake turbulence', 'Mechanical failure', 'Unstable approach'];
+    items.forEach((t, i) => {
+      const x = i < 4 ? 14 : 192, y = 22 + (i % 4) * 22;
+      b += Ci(x + 4, y - 5, 4, i === 6 ? 'k-amber' : 'k-acc') + T(x + 14, y, t, 'z14' + (i === 6 ? ' w8 k-amber' : ''));
+    });
+    b += L(6, g, 354, g, 's-line', 2);
+    b += runway(200, 352, g);
+    b += L(10, 116, 190, 166, 's-line', 1.6, ' stroke-dasharray="6 5"');
+    b += P('M190 166 Q260 172 344 118', 'k-none s-green', ' stroke-width="2.4"') + head(344, 118, -33, 'k-green', 10);
+    b += sprite('c172s-side', 110, 140, 56, 15);
+    b += T(344, 142, 'Go around', 'ae z14 w8 k-green');
+    b += T(180, 206, 'Any approach may end in a go-around', 'am z14 w8');
+    return { vb: [360, 214], body: b, alt: 'Reasons to discontinue a landing approach: an ATC request, a hazard on the runway, overtaking another airplane, wind shear, wake turbulence, a mechanical failure, or an unstable approach. The airplane on final leaves the approach path and climbs away. Any approach may end in a go-around.' };
+  }
+
+  if (mode === 'delay') {
+    const g = 178;
+    [['Landing expectancy', 'It will work out'], ['Pride', 'Going around is failure']].forEach(([h, t], i) => {
+      const x = 8 + i * 178;
+      b += card(x, 6, 166, 46, 'k-none s-amber');
+      b += T(x + 83, 25, h, 'am z14 w8 k-amber') + T(x + 83, 43, t, 'am z14');
+    });
+    b += L(6, g, 354, g, 's-line', 2);
+    b += runway(236, 352, g);
+    b += L(20, 80, 310, g - 4, 's-line', 1.6, ' stroke-dasharray="6 5"');
+    b += sprite('c172s-side', 150, 116, 52, 18);
+    b += Ci(64, 94, 5, 'k-green') + T(84, 84, 'Decide early: more room to act', 'z14 w8 k-green');
+    b += Ci(292, 168, 5, 'k-amber');
+    b += T(350, 204, 'Very close to the ground: most critical', 'ae z14 w8 k-amber');
+    return { vb: [360, 214], body: b, alt: 'Two beliefs delay a go-around. Landing expectancy: it will work out. Pride: going around is a failure. Down the final approach, a decision made early leaves more room to act, while a go-around started very close to the ground is the most critical.' };
+  }
+
+  if (mode === 'power') {
+    const rows = [['1', 'Power', 'Full, smooth, without hesitation'], ['2', 'Attitude', 'Hold the nose, add right rudder'], ['3', 'Configuration', 'Flaps up in steps, then gear']];
+    rows.forEach(([n, h, t], i) => {
+      const y = 6 + i * 50;
+      b += card(8, y, 344, 44);
+      b += Ci(30, y + 22, 13, 'k-acc') + T(30, y + 27, n, 'am z15 w8 k-on');
+      b += T(54, y + 19, h, 'z15 w8') + T(54, y + 37, t, 'z14 k-muted');
+    });
+    b += T(180, 180, 'In this order, every time', 'am z14 w8');
+    return { vb: [360, 190], body: b, alt: 'The three cardinal principles of a go-around, in order. One, power: full or maximum allowable takeoff power, smoothly and without hesitation. Two, attitude: hold the nose with forward pressure and add right rudder. Three, configuration: flaps up in small steps, then the gear.' };
+  }
+
+  if (mode === 'config') {
+    const g = 180;
+    b += L(6, g, 354, g, 's-line', 2);
+    b += runway(10, 352, g);
+    b += L(6, 148, 354, 148, 's-amber', 1.4, ' stroke-dasharray="5 5"');
+    b += P('M10 172 Q150 168 340 36', 'k-none s-green', ' stroke-width="2.4"');
+    b += sprite('c172s-side', 295, 66, 54, -25);
+    [[68, 165, 'Stop the descent'], [162, 136, 'Flaps up in small steps'], [248, 94, 'Gear up after a positive climb']].forEach(([x, y, t], i) => {
+      b += Ci(x, y, 9.5, 'k-acc') + T(x, y + 4.5, String(i + 1), 'am z14 w8 k-on');
+      b += Ci(22, 18 + i * 22, 9.5, 'k-acc') + T(22, 22.5 + i * 22, String(i + 1), 'am z14 w8 k-on') + T(38, 23 + i * 22, t, 'z14');
+    });
+    b += T(180, 204, 'Below the dashed line: ground effect', 'am z14 w8 k-amber');
+    return { vb: [360, 214], body: b, alt: 'A go-around from just above the runway, seen from the side. One, stop the descent. Two, raise the flaps in small steps as the airplane accelerates. Three, raise the gear after a positive rate of climb. A dashed line near the runway marks the ground effect area, where the performance is borrowed.' };
+  }
+
+  if (mode === 'side') {
+    b += R(20, 98, 320, 30, 'k-ground', 3) + L(30, 113, 330, 113, 's-line', 1.4, ' stroke-dasharray="10 8"');
+    b += sprite('c172s-top', 220, 113, 28, 90);
+    b += P('M10 113 Q100 113 140 60 L300 60', 'k-none s-green', ' stroke-width="2.4"') + head(330, 60, 0, 'k-green', 10);
+    b += L(300, 60, 322, 60, 's-green', 2.4);
+    b += sprite('c172s-top', 262, 60, 30, 90);
+    b += T(14, 30, 'Move to the side of the runway', 'z14 w8 k-green');
+    b += T(220, 152, 'Conflicting traffic', 'am z14 k-amber');
+    b += T(180, 196, 'Fly the airplane first, then talk', 'am z14 w8');
+    return { vb: [360, 206], body: b, alt: 'A go-around seen from above. Another airplane is on the runway. The go-around moves to the side of the runway to clear and avoid the conflicting traffic. Fly the airplane first, then talk to the tower.' };
+  }
+
+  /* trap: one card per row, [left, right] */
+  const rows = (f.rows || []).slice(0, 2);
+  const cols = ['amber', 'green'];
+  rows.forEach(([h, t], i) => {
+    const x = 8 + i * 178;
+    b += card(x, 8, 166, 180, `k-none s-${cols[i]}`);
+    wrapT(h, 146, 15, true).forEach((ln, j) => { b += T(x + 83, 32 + j * 19, ln, `am z15 w8 k-${cols[i]}`); });
+    wrapT(t, 146, 14, false).forEach((ln, j) => { b += T(x + 83, 100 + j * 19, ln, 'am z14'); });
+  });
+  b += T(180, 212, 'Let the speed build before you climb', 'am z14 w8');
+  return { vb: [360, 224], body: b, alt: 'Two cards. ' + rows.map(r => `${r[0]}: ${r[1]}.`).join(' ') + ' Let the speed build before you climb.' };
 };
 }
 /* ---- content/school/_fig/gc_glass.js ---- */
@@ -4933,6 +5179,156 @@ FIG.gn_gps = f => {
   });
   b += T(180, 222, 'Use data link radar to stay well clear', 'am z14 w8');
   return { vb: [360, 232], body: b, alt: 'Two cards. ' + rows.map(r => `${r[0]}: ${r[1]}.`).join(' ') + ' Use data link radar to stay well clear.' };
+};
+}
+/* ---- content/school/_fig/gr_air.js ---- */
+{
+/* FIG.gr_air: steep turns and ground reference maneuvers (lesson steep-turns-and-ground-reference-maneuvers). Ground
+   tracks are drawn from above with north up, the wind blowing across the page as an amber-free ink arrow, the house
+   172 from above, and the bank angles as chips: amber the steepest, green the shallowest, ink the rest. Modes: 'ask'
+   (a turn around a point in wind: where is the bank steepest?), 'solved' (the same circle with the bank at each part:
+   steepest heading downwind, about 45 degrees, shallowest heading upwind, about 33 degrees, for an 890-foot radius),
+   'steep' (a right steep turn from 270 at 60 degrees of bank, the rollout started at 240, half the bank early, with a
+   distant reference), 'sight' (the airplane from behind in a 45 degree bank: the nose and the wing both read against
+   the horizon, eyes outside), 'drift' (a straight road in a crosswind: no correction drifts off it, the nose angled
+   about 12 degrees into a 20-knot wind at 100 knots holds it), 'sturn' (S-turns across a road, steep heading downwind
+   and shallow heading upwind), 'rect' (the rectangular course as a left pattern: downwind, base, upwind and crosswind
+   legs, the bank and the size of each turn). The trap passes the lesson's trap object, which has rows: with no mode it
+   draws 'trap' (two cards, the right fix in green and the wrong one in amber). */
+FIG.gr_air = f => {
+  f = f || {};
+  const mode = f.mode || (f.rows ? 'trap' : 'ask');
+  let b = '';
+  const rad = d => d * Math.PI / 180;
+  const chip = (x, y, t, col, anchor) => {
+    const w = t.length * 7.6 + 14, x0 = anchor === 'end' ? x - w : anchor === 'start' ? x : x - w / 2;
+    const cls = col === 'amber' ? 'k-amberlo s-amber' : col === 'green' ? 'k-card s-green' : 'k-card s-line';
+    return R(x0, y - 15, w, 22, cls, 8, ' stroke-width="1.4"') + T(x0 + w / 2, y + 1, t, `am z14 w8 ${col === 'ink' ? '' : 'k-' + col}`);
+  };
+  const wind = (x, y, len, deg) => {
+    const a = rad(deg), x2 = x + len * Math.cos(a), y2 = y + len * Math.sin(a);
+    return arrow(x, y, x2, y2, 'ink', 2.6, 11) + T(x, y - 10, 'Wind', 'z14 w8');
+  };
+  /* A point on a circle about (cx, cy) flown counterclockwise on the page (a left turn) at compass heading h. */
+  const onLeft = (cx, cy, r, h) => [cx - r * Math.cos(rad(h)), cy + r * Math.sin(rad(h))];
+  /* The same for a clockwise circle (a right turn). */
+  const onRight = (cx, cy, r, h) => [cx - r * Math.cos(rad(h)), cy - r * Math.sin(rad(h))];
+  const point = (x, y) => Ci(x, y, 7, 'k-amber s-ink', ' stroke-width="1.6"') + T(x, y + 26, 'Point', 'am z14 w7 halo');
+  const circleTrack = (cx, cy, r) => Ci(cx, cy, r, 'k-none s-muted', ' fill="none" stroke-width="2" stroke-dasharray="6 5"')
+    + head(cx + r, cy - 4, -90, 'k-muted', 10) + head(cx - r, cy + 4, 90, 'k-muted', 10);
+
+  if (mode === 'ask' || mode === 'solved') {
+    const cx = 180, cy = 132, r = 82;
+    b += wind(18, 30, 70, 0);
+    b += circleTrack(cx, cy, r) + point(cx, cy);
+    b += sprite('c172s-top', cx, cy + r, 30, 90) + sprite('c172s-top', cx, cy - r, 30, 270);
+    if (mode === 'ask') {
+      b += T(cx, cy + r + 34, 'Heading downwind', 'am z14 w7');
+      b += T(cx, cy - r - 22, 'Heading upwind', 'am z14 w7');
+      b += R(270, 112, 84, 46, 'k-amberlo s-amber', 10, ' stroke-width="1.6"') + T(312, 132, 'Steepest', 'am z14 w8') + T(312, 150, 'bank?', 'am z14 w8 k-amber');
+      b += T(18, 248, 'Same distance from the point all around', 'z14 k-muted');
+      return { vb: [360, 262], body: b, alt: 'A turn around a point seen from above, with the wind blowing from the left of the page. The airplane flies a circle around the point, heading downwind at the bottom of the circle and upwind at the top. A box asks where the bank is steepest.' };
+    }
+    b += chip(cx, cy + r + 36, 'Steepest, about 45°', 'amber');
+    b += chip(cx, cy - r - 24, 'Shallowest, about 33°', 'green');
+    b += T(cx + r + 8, cy - 4, 'Easing', 'z14 w7') + T(cx + r + 8, cy + 14, 'off', 'z14 w7');
+    b += T(cx - r - 8, cy - 4, 'Steepening', 'ae z14 w7') + T(cx - r - 8, cy + 14, 'again', 'ae z14 w7');
+    return { vb: [360, 262], body: b, alt: 'The same turn around a point with its bank angles. Heading downwind, where groundspeed is highest, the bank is steepest, about 45 degrees. It eases off around to heading upwind, where groundspeed is lowest and the bank is shallowest, about 33 degrees, then steepens again. The radius over the ground stays 890 feet.' };
+  }
+
+  if (mode === 'steep') {
+    const cx = 196, cy = 118, r = 84;
+    b += Ci(cx, cy, r, 'k-none s-muted', ' fill="none" stroke-width="2" stroke-dasharray="6 5"');
+    [0, 90, 180].forEach(h => { const [x, y] = onRight(cx, cy, r, h); b += head(x + 5 * Math.sin(rad(h)), y - 5 * Math.cos(rad(h)), h - 90, 'k-muted', 10); });
+    const [ex, ey] = onRight(cx, cy, r, 270), [rx, ry] = onRight(cx, cy, r, 240);
+    b += P(`M${f1(rx)} ${f1(ry)} A${r} ${r} 0 0 1 ${f1(ex)} ${f1(ey)}`, 'k-none s-amber', ' fill="none" stroke-width="4"');
+    b += L(rx, ry, cx + (rx - cx) * 1.22, cy + (ry - cy) * 1.22, 's-amber', 2.4);
+    b += sprite('c172s-top', ex, ey, 30, 270);
+    b += T(ex, ey + 32, 'Entry and rollout, 270°', 'am z14 w8');
+    b += T(rx + 12, ry + 32, 'Start rollout, 240°', 'z14 w8 k-amber');
+    b += chip(cx, cy - 6, '60° of bank', 'ink') + T(cx, cy + 20, 'Lead by 30°', 'am z14 w7 k-amber');
+    b += P('M30 140 L40 104 L50 140 Z', 'k-none s-ink', ' fill="none" stroke-width="1.8"') + L(26, 140, 54, 140, 's-ink', 1.8);
+    b += T(40, 160, 'Distant', 'am z14 w7') + T(40, 177, 'reference', 'am z14 w7');
+    b += T(10, 24, 'A right steep turn, seen from above', 'z14 w8');
+    return { vb: [360, 262], body: b, alt: 'A right steep turn seen from above. The airplane enters on a heading of 270 degrees and flies a full circle at 60 degrees of bank. The rollout starts at 240 degrees, 30 degrees early, half the bank angle, so the wings are level on 270. A distant reference off to the side marks when to start it.' };
+  }
+
+  if (mode === 'sight') {
+    const cx = 150, cy = 132, span = 190, k = 45;
+    b += L(8, cy, 352, cy, 's-muted', 1.8, ' stroke-dasharray="7 5"') + T(352, cy - 8, 'Horizon', 'ae z14 k-muted');
+    b += `<g transform="rotate(${-k} ${cx} ${cy})">`
+      + L(cx - span / 2, cy, cx + span / 2, cy, 's-ink', 4, ' stroke-linecap="round"')
+      + L(cx - 26, cy - 30, cx + 26, cy - 30, 's-ink', 2.4, ' stroke-linecap="round"')
+      + L(cx, cy - 10, cx, cy - 46, 's-ink', 2.6, ' stroke-linecap="round"')
+      + Ci(cx, cy, 12, 'k-card s-ink', ' stroke-width="2"') + '</g>';
+    const [wx, wy] = [cx + span / 2 * Math.cos(rad(k)), cy - span / 2 * Math.sin(rad(k))];
+    b += Ci(cx, cy, 5, 'k-green') + Ci(wx, wy, 5, 'k-green');
+    b += T(cx + 22, cy + 34, 'Nose on the horizon', 'z14 w8 k-green');
+    b += T(wx + 10, wy + 4, 'Wing to', 'z14 w8 k-green') + T(wx + 10, wy + 22, 'the horizon', 'z14 w8 k-green');
+    b += R(10, 196, 340, 52, 'k-card s-line', 10, ' stroke-width="1.2"');
+    b += T(180, 218, 'Eyes outside, quick glances inside', 'am z14 w8') + T(180, 238, 'Altitude within 100 feet', 'am z14 k-muted');
+    return { vb: [360, 262], body: b, alt: 'An airplane seen from behind in a 45 degree bank, with the horizon behind it. The pilot reads both the nose and the raised wing against the horizon, keeps the eyes outside with quick glances inside, and holds altitude within 100 feet.' };
+  }
+
+  if (mode === 'drift') {
+    const y0 = 226, y1 = 54;
+    b += wind(16, 30, 66, 0) + T(96, 35, '20 knots', 'z14 k-muted');
+    [90, 270].forEach(x => { b += L(x, y0 + 8, x, y1 - 6, 's-line', 7) + L(x, y0 + 8, x, y1 - 6, 's-muted', 1.2, ' stroke-dasharray="8 7"'); });
+    b += arrow(90, y0 - 22, 152, y1 + 20, 'amber', 2.6, 11, '6 5');
+    b += sprite('c172s-top', 90, y0 - 4, 30, 0);
+    b += T(90, 250, 'Nose straight', 'am z14 w8') + T(150, 92, 'Drifts off', 'z14 w8 k-amber');
+    b += arrow(270, y0 - 22, 270, y1 + 18, 'green', 2.6, 11);
+    b += sprite('c172s-top', 270, y0 - 4, 30, -12);
+    b += T(270, 250, 'Nose 12° into the wind', 'am z14 w8') + T(282, 92, 'Holds', 'z14 w8 k-green') + T(282, 110, 'the road', 'z14 w8 k-green');
+    b += T(180, 160, '100 knots', 'am z14 k-muted');
+    return { vb: [360, 262], body: b, alt: 'Two airplanes seen from above, each flying along a straight road at 100 knots, with a 20-knot wind blowing from the left. The one with its nose straight along the road drifts off to the right. The one with its nose angled about 12 degrees into the wind holds its track along the road.' };
+  }
+
+  if (mode === 'sturn') {
+    const yr = 130, r = 62, x1 = 42, x2 = x1 + 2 * r, x3 = x2 + 2 * r;
+    b += L(6, yr, 354, yr, 's-line', 8) + L(6, yr, 354, yr, 's-muted', 1.2, ' stroke-dasharray="8 7"') + T(354, yr - 10, 'Road', 'ae z14 k-muted');
+    b += arrow(20, 18, 20, 62, 'ink', 2.6, 11) + T(30, 32, 'Wind', 'z14 w8');
+    b += P(`M${x1} ${yr} A${r} ${r} 0 0 0 ${x2} ${yr}`, 'k-none s-ink', ' fill="none" stroke-width="2.4"');
+    b += P(`M${x2} ${yr} A${r} ${r} 0 0 1 ${x3} ${yr}`, 'k-none s-ink', ' fill="none" stroke-width="2.4"');
+    b += head(x1 + r, yr + r, 0, 'k-ink', 11) + head(x2 + r, yr - r, 0, 'k-ink', 11);
+    b += L(x1, yr - 30, x1, yr, 's-ink', 2.4);
+    b += sprite('c172s-top', x1, yr - 34, 26, 180);
+    b += chip(x1 + 4, yr + 34, 'Steep', 'amber', 'start');
+    b += chip(x2 - 6, yr + 34, 'Shallow', 'green', 'end');
+    b += chip(x2 + 6, yr - 26, 'Shallow', 'green', 'start');
+    b += chip(x3 - 4, yr - 26, 'Steep', 'amber', 'end');
+    b += T(x1 + r, yr + r + 30, 'Heading downwind, then upwind', 'am z14 w7');
+    b += T(x2 + r, yr - r - 14, 'Upwind, then downwind', 'am z14 w7');
+    b += T(180, 252, 'Two equal half circles, wings level over the road', 'am z14 k-muted');
+    return { vb: [360, 262], body: b, alt: 'S-turns across a straight road seen from above, with the wind blowing down the page. The airplane crosses the road heading downwind and flies a half circle below the road, steep at first and shallow by the time it crosses back heading upwind. It then flies an equal half circle above the road, shallow at first and steep by the end, heading downwind again. The wings are level each time it crosses the road.' };
+  }
+
+  if (mode === 'rect') {
+    const L0 = 104, R0 = 256, T0 = 62, B0 = 196;
+    b += wind(16, 30, 66, 0);
+    b += R(146, 100, 68, 58, 'k-green s-green', 6, ' fill-opacity=".14" stroke-width="1.6"') + T(180, 134, 'Field', 'am z14 w8 k-green');
+    b += R(L0, T0, R0 - L0, B0 - T0, 'k-none s-ink', 12, ' fill="none" stroke-width="2.4"');
+    b += head(180, B0, 0, 'k-ink', 11) + head(R0, 130, -90, 'k-ink', 11) + head(180, T0, 180, 'k-ink', 11) + head(L0, 130, 90, 'k-ink', 11);
+    b += sprite('c172s-top', 140, B0, 26, 90);
+    b += T(180, B0 + 24, 'Downwind', 'am z14 w8') + T(180, T0 - 10, 'Upwind', 'am z14 w8');
+    b += T(R0 + 8, 134, 'Base', 'z14 w8') + T(L0 - 8, 134, 'Crosswind', 'ae z14 w8');
+    b += T(R0 + 8, B0 + 4, 'Steep,', 'z14 w8 k-amber') + T(R0 + 8, B0 + 22, 'over 90°', 'z14 k-amber');
+    b += T(R0 + 8, T0 + 4, 'Medium,', 'z14 w8') + T(R0 + 8, T0 + 22, 'under 90°', 'z14');
+    b += T(L0 - 8, T0 + 4, 'Shallow,', 'ae z14 w8 k-green') + T(L0 - 8, T0 + 22, 'under 90°', 'ae z14 k-green');
+    b += T(L0 - 8, B0 + 4, 'Medium,', 'ae z14 w8') + T(L0 - 8, B0 + 22, 'over 90°', 'ae z14');
+    b += T(180, 252, 'Flown ½ to ¾ mile out from the field edges', 'am z14 k-muted');
+    return { vb: [360, 262], body: b, alt: 'The rectangular course seen from above, as a left pattern around a field, with the wind blowing from the left. The airplane enters on the downwind leg. The turn onto base is steep and more than 90 degrees. The turn to the upwind leg is medium and less than 90 degrees. The turn to the crosswind leg is shallow and less than 90 degrees. The turn back to downwind is medium and more than 90 degrees. The path stays half to three quarters of a mile from the field edges.' };
+  }
+
+  /* 'trap': the lesson's two rows, the right fix first (green) and the wrong one (amber). */
+  const rows = (f.rows || []).slice(0, 2);
+  rows.forEach((row, i) => {
+    const y = 14 + i * 124, col = i ? 'amber' : 'green';
+    b += R(10, y, 340, 112, i ? 'k-amberlo s-amber' : 'k-card s-green', 12, ' stroke-width="1.6"');
+    b += T(26, y + 28, String(row[0] || ''), `z15 w8 k-${col}`);
+    wrapT(String(row[1] || ''), 300, 14, false).slice(0, 4).forEach((ln, j) => { b += T(26, y + 54 + j * 19, ln, 'z14'); });
+  });
+  return { vb: [360, 262], body: b, alt: rows.map(r => `${r[0]}: ${r[1]}`).join('. ') + '.' };
 };
 }
 /* ---- content/school/_fig/gy_vac.js ---- */
@@ -9031,6 +9427,25 @@ ROUTE.fosysop = (ms, ui) => rvSvg(150, 'The Operation of Systems Task on the che
     + rvT(210, 96, 'Using the fuel', { s: 12.5 }) + rvT(210, 112, 'selector', { s: 12.5 })
     + rvMarks([[196, 100]], ms));
 }
+/* ---- content/school/_fig/route_fsflight.js ---- */
+{
+/* ROUTE.fsflight: the checkride flight's figure ("What the examiner watches") for lesson forward-slip-to-a-landing.
+   Task IV.M's knowledge (K1 energy management, K3 wind correction, K4 when and why) and risk elements (R3a and R4 to R9) are
+   asked on the test and the oral. On the flight the examiner watches the flightpath planned to the landing area (S3),
+   the airplane configured (S6), in a crosswind the slip into the wind and the sideslip before touchdown (S7), the
+   touchdown within 400 feet with the axis aligned (S8) and the ground track on the centerline (S9). */
+ROUTE.fsflight = (ms, ui) => rvSvg(232, "The checkride's view of this lesson. On the knowledge test and the oral: energy management, wind correction, and when and why to slip, elements K1, K3 and K4 of Task M, and its risks R3a and R4 to R9. On the flight the examiner watches the flightpath planned to the landing area, the airplane configured correctly, in a crosswind the slip into the wind and the sideslip before touchdown, a touchdown within 400 feet with the axis aligned, and the ground track on the centerline.",
+    '<rect class="k-card s-acc" x="4" y="4" width="312" height="88" rx="10" stroke-width="1.6"/>'
+    + '<rect class="k-card s-acc" x="4" y="98" width="312" height="130" rx="10" stroke-width="1.6"/>'
+    + rvT(160, 22, 'Test and oral', { b: 1, a: 'middle' }) + rvT(160, 116, 'Flight', { b: 1, a: 'middle' })
+    + [['K1 K4', 'Energy, and when and why to slip'], ['K3', 'Wind correction in the slip'], ['R3a R4-R9', 'Go-around, fuel, flaps, airspeed']]
+        .map(([c, t], i) => `<rect class="k-acc" x="14" y="${32 + 19 * i}" width="66" height="16" rx="6"/>` + rvT(47, 44 + 19 * i, c, { c: 'k-on', m: 1, s: 11, a: 'middle' })
+            + rvT(86, 44 + 19 * i, t, { s: 12 })).join('')
+    + [['M.S3', 'Flightpath to the landing area'], ['M.S6', 'Configured correctly'], ['M.S7', 'Slip into the wind, then sideslip'],
+       ['M.S8', 'Within 400 feet, axis aligned'], ['M.S9', 'Track on the centerline']]
+        .map(([c, t], i) => `<text class="k-ink" x="14" y="${138 + 18 * i}" style="font-size:12px"><tspan class="k-acc mono" style="font-size:11px">${c}</tspan></text>`
+            + rvT(70, 138 + 18 * i, t, { s: 12 })).join(''));
+}
 /* ---- content/school/_fig/route_fvground.js ---- */
 {
 /* ROUTE.fvground: the checkride flight's figure ("What the examiner watches") for lesson fog-visibility-and-obstructions.
@@ -9065,6 +9480,22 @@ ROUTE.fxground = (ms, ui) => rvSvg(150, "The Human Factors Task on the checkride
     + `<text class="k-ink" x="186" y="72" style="font-size:12.5px"><tspan class="k-acc mono">S2</tspan> Self-assessment</text>`
     + rvT(186, 94, 'asked on the ground', { s: 12.5 })
     + rvT(246, 122, 'Not flown on', { c: 'k-muted', s: 12.5, a: 'middle' }) + rvT(246, 138, 'the checkride', { c: 'k-muted', s: 12.5, a: 'middle' }));
+}
+/* ---- content/school/_fig/route_gaflight.js ---- */
+{
+/* ROUTE.gaflight: the checkride's view of lesson go-arounds-and-rejected-landings. The stabilized approach (IV.N.K1),
+   delayed recognition (R1), a delayed go-around at low altitude (R2), power (R3), configuration (R4), collision hazards
+   (R5), low-altitude maneuvering (R6), distractions (R7) and a go-around after a LAHSO clearance (R9) are asked on the
+   test and the oral, with the go-around plan of the normal, soft-field, short-field and forward-slip landings (IV.B,
+   D, F and M R3a). On the flight the examiner watches skill elements S1 to S8 every time, and S9 where runway
+   incursion avoidance applies. */
+ROUTE.gaflight = (ms, ui) => rvSvg(258, "The checkride's view of this lesson. The stabilized approach, the risks of a late decision or a late go-around, power, configuration, collision hazards, low-altitude maneuvering, distractions and a go-around after a hold short clearance, elements IV.N.K1, R1 to R7 and R9, are on the knowledge test and the oral, with the go-around plan of tasks IV.B, D, F and M. On the flight the examiner watches skill elements S1 to S8 every time, and S9 where runway incursion avoidance applies.",
+    '<rect class="k-card s-acc" x="4" y="4" width="72" height="250" rx="10" stroke-width="1.6"/><rect class="k-card s-acc" x="82" y="4" width="72" height="250" rx="10" stroke-width="1.6"/>'
+    + '<rect class="k-card s-acc" x="160" y="4" width="156" height="250" rx="10" stroke-width="1.6"/>'
+    + rvT(40, 24, 'Test', { b: 1, a: 'middle' }) + rvT(118, 24, 'Oral', { b: 1, a: 'middle' }) + rvT(238, 24, 'Flight', { b: 1, a: 'middle' })
+    + [40, 118].map(x => ['IV.N.K1', 'IV.N.R1', 'IV.N.R2', 'IV.N.R3', 'IV.N.R4', 'IV.N.R5', 'IV.N.R6', 'IV.N.R7', 'IV.N.R9', 'IV.B.R3a', 'IV.D.R3a', 'IV.F.R3a', 'IV.M.R3a'].map((c, i) => `<rect class="k-acc" x="${x - 31}" y="${33 + 16.5 * i}" width="62" height="14" rx="5"/>` + rvT(x, 44 + 16.5 * i, c, { c: 'k-on', m: 1, s: 10, a: 'middle' })).join('')).join('')
+    + [['S1', 'Checklists'], ['S2', 'Radio calls'], ['S3', 'Timely decision'], ['S4', 'Power, climb pitch'], ['S5', 'Configure on climb'], ['S6', 'Clear the traffic'], ['S7', 'VY +10/-5'], ['S8', 'Wind drift'], ['S9', 'Incursion rules*']].map(([c, t], i) => `<text class="k-ink" x="168" y="${50 + 20 * i}" style="font-size:12px"><tspan class="k-acc mono">${c}</tspan> ${t}</text>`).join('')
+    + rvT(238, 246, '*where they apply', { c: 'k-muted', s: 11.5, a: 'middle' }));
 }
 /* ---- content/school/_fig/route_gcglass.js ---- */
 {
@@ -9104,6 +9535,23 @@ ROUTE.gnflight = (ms, ui) => rvSvg(164, 'Chart-style map of a cross-country leg 
     + rvMarks([[24, 84], [82, 76], [154, 44], [240, 38]], ms)
     + sprite('c172s-top', 112, 93, 22, 78)
     + rvT(14, 156, ui.flight_fig_route, { s: 12.5 }));
+}
+/* ---- content/school/_fig/route_grflight.js ---- */
+{
+/* ROUTE.grflight: the checkride flight's figure ("What the examiner watches") for lesson
+   steep-turns-and-ground-reference-maneuvers. How to fly a steep turn (V.A.K1), the purpose of ground reference
+   maneuvers, wind and the rectangular course (V.B.K1, K2, K4) and both tasks' risks (R1 to R5) are asked on the test
+   and the oral. On the flight the examiner watches the steep turn every time (V.A.S1 to S5) and at least one ground
+   reference maneuver of the examiner's choice (V.B.S1 to S7). */
+ROUTE.grflight = (ms, ui) => rvSvg(196, "The checkride's view of this lesson. How to fly a steep turn, the purpose of ground reference maneuvers, wind drift, the rectangular course and the risks of both tasks are on the knowledge test and the oral. On the flight the examiner watches a steep turn every time, skill elements V.A.S1 to S5, and at least one ground reference maneuver the examiner picks, skill elements V.B.S1 to S7.",
+    '<rect class="k-card s-acc" x="4" y="4" width="80" height="188" rx="10" stroke-width="1.6"/><rect class="k-card s-acc" x="90" y="4" width="80" height="188" rx="10" stroke-width="1.6"/>'
+    + '<rect class="k-card s-acc" x="176" y="4" width="140" height="188" rx="10" stroke-width="1.6"/>'
+    + rvT(44, 24, 'Test', { b: 1, a: 'middle' }) + rvT(130, 24, 'Oral', { b: 1, a: 'middle' }) + rvT(246, 24, 'Flight', { b: 1, a: 'middle' })
+    + [44, 130].map(x => ['V.A.K1', 'V.B.K1', 'V.B.K2', 'V.B.K4', 'A.R1 to R5', 'B.R1 to R5'].map((c, i) => `<rect class="k-acc" x="${x - 34}" y="${34 + 22 * i}" width="68" height="18" rx="6"/>` + rvT(x, 47 + 22 * i, c, { c: 'k-on', m: 1, s: c.length > 7 ? 9.5 : 11, a: 'middle' })).join('')).join('')
+    + rvT(184, 46, 'Steep turn', { b: 1, s: 12 })
+    + [['A.S1', 'Clear the area'], ['A.S3', 'Coordinated 45°'], ['A.S5', 'Hold ±100 feet']].map(([c, t], i) => `<text class="k-ink" x="184" y="${66 + 18 * i}" style="font-size:11.5px"><tspan class="k-acc mono">${c}</tspan> ${t}</text>`).join('')
+    + rvT(184, 128, 'Ground reference', { b: 1, s: 12 })
+    + [['B.S3', '600 to 1,000 ft'], ['B.S4', 'Correct for wind'], ['B.S7', 'Hold ±100 feet']].map(([c, t], i) => `<text class="k-ink" x="184" y="${146 + 16 * i}" style="font-size:11.5px"><tspan class="k-acc mono">${c}</tspan> ${t}</text>`).join(''));
 }
 /* ---- content/school/_fig/route_gyvac.js ---- */
 {
@@ -11301,6 +11749,25 @@ SKETCH.fpplan = ui => rvSvg(150, 'A time line of a VFR flight plan. File it befo
     + rvT(210, 132, 'ETA', { s: 11.5, a: 'middle' })
     + rvT(290, 132, '+30 min', { s: 11.5, a: 'middle', c: 'k-red' }));
 }
+/* ---- content/school/_fig/sketch_fsslip.js ---- */
+{
+/* SKETCH.fsslip: the oral's figure ("Be ready to sketch") for lesson forward-slip-to-a-landing: a forward slip seen from
+   above on final, a crosswind from the left. The track stays on the centerline, the upwind wing is lowered with
+   aileron, opposite rudder yaws the nose away from the wind, and before touchdown the sideslip lines the nose up with
+   the runway. */
+SKETCH.fsslip = ui => rvSvg(170, 'A forward slip from above on final, with a crosswind from the left. The track stays on the runway centerline. The upwind wing is lowered with aileron and opposite rudder yaws the nose to the right. Before touchdown, a sideslip lines the nose up with the runway.',
+    '<path class="k-ground" d="M128 8H168V58H128Z"/>'
+    + '<path class="k-none s-line" stroke-width="1.4" stroke-dasharray="8 6" d="M148 14V164"/>'
+    + arrow(14, 96, 62, 96, 'acc', 2.4)
+    + rvT(14, 84, 'Wind', { s: 12.5, b: 1, c: 'k-acc' })
+    + sprite('c172s-top', 148, 132, 40, 24)
+    + sprite('c172s-top', 148, 78, 40, 0)
+    + rvT(184, 124, 'Forward slip', { s: 12.5, b: 1, c: 'k-amber' })
+    + rvT(184, 142, 'Upwind wing down,', { s: 12 })
+    + rvT(184, 158, 'nose yawed away', { s: 12 })
+    + rvT(184, 74, 'Sideslip to land', { s: 12.5, b: 1, c: 'k-green' })
+    + rvT(184, 92, 'Nose lined up', { s: 12 }));
+}
 /* ---- content/school/_fig/sketch_fvfog.js ---- */
 {
 /* SKETCH.fvfog: the oral's figure ("Be ready to sketch") for lesson fog-visibility-and-obstructions: radiation fog
@@ -11335,6 +11802,23 @@ SKETCH.fxalc = ui => rvSvg(150, 'A timeline from the last drink to takeoff. The 
     + rvT(225, 60, '12 to 24 h: safer', { s: 12.5, c: 'k-green', b: 1, a: 'middle' })
     + rvT(160, 136, 'Hours after the last drink', { c: 'k-muted', s: 12.5, a: 'middle' }));
 }
+/* ---- content/school/_fig/sketch_gaclimb.js ---- */
+{
+/* SKETCH.gaclimb: the oral's figure ("Be ready to sketch") for lesson go-arounds-and-rejected-landings: a go-around
+   from just above the runway, seen from the side, with the three cardinal principles in order (AFH 9-11): power, then
+   attitude, then configuration (flaps in small steps, the gear after a positive rate of climb, AFH 9-12). */
+SKETCH.gaclimb = ui => rvSvg(150, 'A go-around from just above the runway, seen from the side. The approach path descends toward the runway. At the go-around point, one, power: full power, smoothly. Two, attitude: hold the nose and climb. Three, configuration: flaps up in small steps, then the gear after a positive rate of climb.',
+    '<path class="k-ground" d="M130 112H316V124H130Z"/>'
+    + '<path class="k-none s-line" stroke-width="2" d="M4 124H316"/>'
+    + rvLine('M4 76L150 110')
+    + '<path class="k-none s-green" stroke-width="2.4" d="M150 110Q200 120 312 40"/>'
+    + rvMarks([[150, 110], [186, 108], [241, 85]], [1, 1, 1])
+    + rvMarks([[16, 14], [16, 34], [16, 54]], [0, 0, 0])
+    + rvT(32, 19, 'Power: full and smooth', { s: 12.5, b: 1 })
+    + rvT(32, 39, 'Attitude: hold the nose', { s: 12.5, b: 1 })
+    + rvT(32, 59, 'Flaps in steps, then gear', { s: 12.5, b: 1 })
+    + rvT(232, 142, 'Go-around point at 1', { s: 12.5, a: 'middle', c: 'k-muted' }));
+}
 /* ---- content/school/_fig/sketch_gcdata.js ---- */
 {
 /* SKETCH.gcdata: the oral's figure ("Be ready to sketch") for lesson glass-cockpit-avionics-and-automation: pitot,
@@ -11368,6 +11852,30 @@ SKETCH.gnraim = ui => rvSvg(170, 'The sky over a GPS receiver, with six satellit
       + `<path class="k-none s-muted" stroke-width="1" stroke-dasharray="2 3" d="M${x} ${y + 6}L160 128"/>` + rvT(x, y - 10, n, { b: 1, s: 12, a: 'middle', c: c === 'k-ink' ? 'k-ink' : c })).join('')
     + rvT(12, 162, '1 to 3: 2-D', { s: 12 }) + rvT(100, 162, '4: altitude', { s: 12 })
     + rvT(190, 162, '5: RAIM', { c: 'k-green', b: 1, s: 12 }) + rvT(254, 162, '6: FDE', { c: 'k-cyan', b: 1, s: 12 }));
+}
+/* ---- content/school/_fig/sketch_grwind.js ---- */
+{
+/* SKETCH.grwind: the oral's figure ("Be ready to sketch") for lesson steep-turns-and-ground-reference-maneuvers: a
+   turn around a point seen from above, the wind blowing from the left. Headed downwind (the top of the circle) the
+   groundspeed is highest and the bank steepest; headed upwind (the bottom) the groundspeed is lowest and the bank
+   shallowest. */
+SKETCH.grwind = ui => {
+  const cx = 116, cy = 90, r = 58;
+  const head = (x, y, dir, cls) => `<path class="${cls}" d="M${x + 9 * dir} ${y}L${x - 5 * dir} ${y - 6}L${x - 5 * dir} ${y + 6}Z"/>`;
+  return rvSvg(176, 'A turn around a point seen from above, with the wind blowing from the left. Headed downwind at the top of the circle, groundspeed is highest and the bank is steepest. Headed upwind at the bottom, groundspeed is lowest and the bank is shallowest.',
+    `<path class="k-none s-acc" stroke-width="1.8" stroke-dasharray="5 4" d="M10 ${cy}H40"/>` + head(44, cy, 1, 'k-acc')
+    + rvT(30, cy - 12, 'Wind', { c: 'k-acc', b: 1, s: 12, a: 'middle' })
+    + `<circle class="k-none s-ink" stroke-width="2.4" cx="${cx}" cy="${cy}" r="${r}"/>`
+    + head(cx, cy - r, 1, 'k-green') + head(cx, cy + r, -1, 'k-ink')
+    + `<circle class="k-acc" cx="${cx}" cy="${cy}" r="5"/>`
+    + rvT(cx, cy + 20, 'Point', { c: 'k-muted', s: 12, a: 'middle' })
+    + rvT(190, 30, 'Downwind', { c: 'k-green', b: 1 })
+    + rvT(190, 48, 'Fastest groundspeed', { c: 'k-muted', s: 12 })
+    + rvT(190, 64, 'Steepest bank', { c: 'k-green', s: 12 })
+    + rvT(190, 132, 'Upwind', { b: 1 })
+    + rvT(190, 150, 'Slowest groundspeed', { c: 'k-muted', s: 12 })
+    + rvT(190, 166, 'Shallowest bank', { s: 12 }));
+};
 }
 /* ---- content/school/_fig/sketch_gyvac.js ---- */
 {
