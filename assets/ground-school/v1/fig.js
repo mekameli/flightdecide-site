@@ -5226,7 +5226,9 @@ FIG.gr_air = f => {
       b += T(cx, cy + r + 34, 'Heading downwind', 'am z14 w7');
       b += T(cx, cy - r - 22, 'Heading upwind', 'am z14 w7');
       b += R(270, 112, 84, 46, 'k-amberlo s-amber', 10, ' stroke-width="1.6"') + T(312, 132, 'Steepest', 'am z14 w8') + T(312, 150, 'bank?', 'am z14 w8 k-amber');
-      b += T(18, 248, 'Same distance from the point all around', 'z14 k-muted');
+      /* The note sits in the lower left, one short line each, clear of "Heading downwind" (it ran into it on 12-20). */
+      const note = Array.isArray(f.note) ? f.note.slice(0, 3) : ['Same distance', 'from the point', 'all around'];
+      note.forEach((ln, i) => { b += T(14, 248 - (note.length - 1 - i) * 18, String(ln), 'z14 k-muted'); });
       return { vb: [360, 262], body: b, alt: 'A turn around a point seen from above, with the wind blowing from the left of the page. The airplane flies a circle around the point, heading downwind at the bottom of the circle and upwind at the top. A box asks where the bank is steepest.' };
     }
     b += chip(cx, cy + r + 36, 'Steepest, about 45°', 'amber');
@@ -5245,7 +5247,7 @@ FIG.gr_air = f => {
     b += L(rx, ry, cx + (rx - cx) * 1.22, cy + (ry - cy) * 1.22, 's-amber', 2.4);
     b += sprite('c172s-top', ex, ey, 30, 270);
     b += T(ex, ey + 32, 'Entry and rollout, 270°', 'am z14 w8');
-    b += T(rx + 12, ry + 32, 'Start rollout, 240°', 'z14 w8 k-amber');
+    b += T(352, ry + 10, 'Start rollout', 'ae z14 w8 k-amber') + T(352, ry + 28, 'at 240°', 'ae z14 w8 k-amber');
     b += chip(cx, cy - 6, '60° of bank', 'ink') + T(cx, cy + 20, 'Lead by 30°', 'am z14 w7 k-amber');
     b += P('M30 140 L40 104 L50 140 Z', 'k-none s-ink', ' fill="none" stroke-width="1.8"') + L(26, 140, 54, 140, 's-ink', 1.8);
     b += T(40, 160, 'Distant', 'am z14 w7') + T(40, 177, 'reference', 'am z14 w7');
@@ -5297,7 +5299,7 @@ FIG.gr_air = f => {
     b += chip(x2 - 6, yr + 34, 'Shallow', 'green', 'end');
     b += chip(x2 + 6, yr - 26, 'Shallow', 'green', 'start');
     b += chip(x3 - 4, yr - 26, 'Steep', 'amber', 'end');
-    b += T(x1 + r, yr + r + 30, 'Heading downwind, then upwind', 'am z14 w7');
+    b += T(x1 + r + 22, yr + r + 30, 'Heading downwind, then upwind', 'am z14 w7');
     b += T(x2 + r, yr - r - 14, 'Upwind, then downwind', 'am z14 w7');
     b += T(180, 252, 'Two equal half circles, wings level over the road', 'am z14 k-muted');
     return { vb: [360, 262], body: b, alt: 'S-turns across a straight road seen from above, with the wind blowing down the page. The airplane crosses the road heading downwind and flies a half circle below the road, steep at first and shallow by the time it crosses back heading upwind. It then flies an equal half circle above the road, shallow at first and steep by the end, heading downwind again. The wings are level each time it crosses the road.' };
@@ -10042,6 +10044,25 @@ ROUTE.sgground = (ms, ui) => rvSvg(280, "The checkride's view of this lesson. EL
     + rvT(246, 128, 'Every time,', { c: 'k-muted', s: 11.5, a: 'middle' })
     + rvT(246, 144, 'S3 if equipped', { c: 'k-muted', s: 11.5, a: 'middle' }));
 }
+/* ---- content/school/_fig/route_skflight.js ---- */
+{
+/* ROUTE.skflight: the checkride flight's figure ("What the examiner watches") for lesson slow-flight-and-stall-warnings.
+   Slow flight aerodynamics (VII.A.K1) and its risks, inadvertent slow flight, the stall warning indicators' range and
+   limits, uncoordinated flight, collision hazards and distractions (VII.A.R1 to R3, R5, R6 and the R2 of VII.B to D),
+   are asked on the test and the oral. On the flight the examiner watches slow flight every time: clearing the area
+   (VII.A.S1), an airspeed just above the stall warning (VII.A.S3), coordinated maneuvers without a stall warning
+   (VII.A.S4) and the tolerances (VII.A.S5). Each skill's code sits on its own line above its words, so the 140-wide
+   card holds them. */
+ROUTE.skflight = (ms, ui) => rvSvg(236, "The checkride's view of this lesson. Slow flight aerodynamics, element VII.A.K1, and its risks, elements VII.A.R1 to R3, R5 and R6 with the R2 of tasks B to D, are on the knowledge test and the oral. On the flight the examiner watches slow flight every time: clearing the area, skill element A.S1, an airspeed just above the stall warning, A.S3, coordinated maneuvers without a stall warning, A.S4, and the tolerances, A.S5.",
+    '<rect class="k-card s-acc" x="4" y="4" width="80" height="228" rx="10" stroke-width="1.6"/><rect class="k-card s-acc" x="90" y="4" width="80" height="228" rx="10" stroke-width="1.6"/>'
+    + '<rect class="k-card s-acc" x="176" y="4" width="140" height="228" rx="10" stroke-width="1.6"/>'
+    + rvT(44, 24, 'Test', { b: 1, a: 'middle' }) + rvT(130, 24, 'Oral', { b: 1, a: 'middle' }) + rvT(246, 24, 'Flight', { b: 1, a: 'middle' })
+    + [44, 130].map(x => ['VII.A.K1', 'VII.A.R1', 'VII.A.R2', 'VII.A.R3', 'VII.A.R5', 'VII.A.R6', 'VII.B.R2', 'VII.C.R2', 'VII.D.R2'].map((c, i) => `<rect class="k-acc" x="${x - 36}" y="${34 + 22 * i}" width="72" height="18" rx="6"/>` + rvT(x, 47 + 22 * i, c, { c: 'k-on', m: 1, s: 11, a: 'middle' })).join('')).join('')
+    + rvT(184, 46, 'Slow flight', { b: 1, s: 12 })
+    + [['A.S1', 'Clear the area'], ['A.S3', 'Just above the warning'], ['A.S4', 'No stall warning'], ['A.S5', '100 ft, 10°, +10/-0 kt']].map(([c, t], i) => `<text class="k-acc mono" x="184" y="${66 + 30 * i}" style="font-size:11px">${c}</text><text class="k-ink" x="184" y="${80 + 30 * i}" style="font-size:11.5px">${t}</text>`).join('')
+    + rvT(246, 196, 'The examiner picks', { c: 'k-muted', s: 11, a: 'middle' })
+    + rvT(246, 212, 'the configuration', { c: 'k-muted', s: 11, a: 'middle' }));
+}
 /* ---- content/school/_fig/route_slflight.js ---- */
 {
 /* ROUTE.slflight: the checkride flight's figure ("What the examiner watches") for lesson
@@ -10118,6 +10139,24 @@ ROUTE.soflight2 = (ms, ui) => rvSvg(324, "The checkride's view of this lesson. O
         .map(([ns, c, t], i) => ns.map((n, j) => rvMark(n, 20 + 22 * j, 180 + 24 * i, ms[n - 1])).join('')
             + `<text class="k-ink" x="58" y="${184 + 24 * i}" style="font-size:12px"><tspan class="k-acc mono" style="font-size:11px">${c}</tspan></text>`
             + rvT(138, 184 + 24 * i, t, { s: 12 })).join(''));
+}
+/* ---- content/school/_fig/route_srflight.js ---- */
+{
+/* ROUTE.srflight: the checkride flight's figure ("What the examiner watches") for lesson stall-and-spin-recovery.
+   The factors behind power-off and power-on stalls, the fundamentals of recovery, stall warnings in normal operations,
+   the special stalls, spin recovery, collision hazards and distractions (VII.B.K3, K4, R1, R3 to R5, R7, R8; VII.C the
+   same; VII.D.R1, R3, R5, R6) are asked on the test and the oral. On the flight the examiner watches the power-off stall
+   (B.S1, S7, S8) and the power-on stall (C.S1, S4, S7). Spin awareness has no skill elements: no spin is flown. */
+ROUTE.srflight = (ms, ui) => rvSvg(232, "The checkride's view of this lesson. The factors behind power-off and power-on stalls, the fundamentals of stall recovery, stall warnings, the special stalls, spin recovery, collision hazards and distractions are on the knowledge test and the oral: elements VII.B and VII.C K3, K4, R1, R3 to R5, R7 and R8, and VII.D R1, R3, R5 and R6. On the flight the examiner watches the power-off stall: clearing the area, skill B.S1, the cues then a prompt recovery, B.S7, and the POH recovery, B.S8. In the power-on stall the examiner watches clearing, C.S1, at least 65 percent power, C.S4, and the cues then a prompt recovery, C.S7. No spin is flown on the checkride.",
+  '<rect class="k-card s-acc" x="4" y="4" width="80" height="224" rx="10" stroke-width="1.6"/><rect class="k-card s-acc" x="90" y="4" width="80" height="224" rx="10" stroke-width="1.6"/>'
+  + '<rect class="k-card s-acc" x="176" y="4" width="140" height="224" rx="10" stroke-width="1.6"/>'
+  + rvT(44, 24, 'Test', { b: 1, a: 'middle' }) + rvT(130, 24, 'Oral', { b: 1, a: 'middle' }) + rvT(246, 24, 'Flight', { b: 1, a: 'middle' })
+  + [44, 130].map(x => ['B.K3 K4', 'B.R1 R3-5', 'B.R7 R8', 'C.K3 K4', 'C.R1 R3-5', 'C.R7 R8', 'D.R1 R3', 'D.R5 R6'].map((c, i) => `<rect class="k-acc" x="${x - 36}" y="${34 + 23 * i}" width="72" height="18" rx="6"/>` + rvT(x, 47 + 23 * i, c, { c: 'k-on', m: 1, s: 11, a: 'middle' })).join('')).join('')
+  + rvT(184, 46, 'Power-off stall', { b: 1, s: 12 })
+  + [['B.S1', 'Clear the area'], ['B.S7', 'Cues, then recover'], ['B.S8', 'POH recovery']].map(([c, t], i) => `<text class="k-ink" x="184" y="${64 + 17 * i}" style="font-size:11.5px"><tspan class="k-acc mono">${c}</tspan> ${t}</text>`).join('')
+  + rvT(184, 144, 'Power-on stall', { b: 1, s: 12 })
+  + [['C.S1', 'Clear the area'], ['C.S4', '65% power'], ['C.S7', 'Cues, then recover']].map(([c, t], i) => `<text class="k-ink" x="184" y="${162 + 17 * i}" style="font-size:11.5px"><tspan class="k-acc mono">${c}</tspan> ${t}</text>`).join('')
+  + rvT(246, 220, 'No spin is flown', { c: 'k-muted', s: 11, a: 'middle' }));
 }
 /* ---- content/school/_fig/route_ssflight.js ---- */
 {
@@ -11257,6 +11296,132 @@ FIG.sg_gear = f => {
   });
   b += T(180, 212, 'Someone has to know where you are', 'am z14 w8');
   return { vb: [360, 224], body: b, alt: 'Two cards. ' + rows.map(r => `${r[0]}: ${r[1]}.`).join(' ') + ' Someone has to know where you are.' };
+};
+}
+/* ---- content/school/_fig/sk_air.js ---- */
+{
+/* FIG.sk_air: slow flight and stall warnings (lesson slow-flight-and-stall-warnings). Colours: green what keeps you
+   safe, amber the stall warning, the danger and the value being judged, the rest ink. Modes: 'ask' (airspeed against
+   time in slow flight: a bump of turbulence takes a few knots off, then a question mark), 'solved' (the same trace
+   below L/D max: the airspeed keeps decaying toward the stall warning until the pilot lowers the nose or adds power),
+   'curve' (the power needed against airspeed: L/D max at the bottom, the backside to its left where slower needs more
+   power, slow flight just above the stall warning), 'yaw' (the trainer from above in slow flight: torque, slipstream
+   and P-factor yaw it left, right rudder keeps the ball centered), 'warn' (an angle of attack scale with slow flight,
+   the warning band and the critical angle, then each kind of stall warning beside its limit), 'clear' (a high-wing
+   trainer seen from behind raising its left wing before a left turn, with clear left, right, above and below called
+   out). The trap passes the lesson's trap object, which has rows: with no mode it draws 'trap' (raising the nose
+   against adding power in slow flight). */
+FIG.sk_air = f => {
+  f = f || {};
+  const mode = f.mode || (f.rows ? 'trap' : 'ask');
+  let b = '';
+  const card = (x, y, w, h, cls) => R(x, y, w, h, cls || 'k-card s-line', 10, ' stroke-width="1.2"');
+
+  if (mode === 'ask' || mode === 'solved') {
+    const ask = mode === 'ask';
+    b += arrow(40, 210, 40, 46, 'muted', 2, 9) + arrow(40, 210, 348, 210, 'muted', 2, 9);
+    b += T(48, 44, 'Airspeed', 'z14 w7 k-muted') + T(344, 230, 'Time', 'ae z14 w7 k-muted');
+    b += L(44, 176, 344, 176, 's-amber', 2, ' stroke-dasharray="6 5"') + T(344, 196, 'Stall warning', 'ae z14 w8 k-amber');
+    b += L(44, 104, 150, 104, 's-ink', 3, ' stroke-linecap="round"') + T(48, 96, 'Slow flight speed', 'z14 w7');
+    b += cloudAt(150, 66, .8) + T(110, 70, 'Bump', 'ae z14 k-muted');
+    b += L(150, 104, 170, 118, 's-ink', 3, ' stroke-linecap="round"');
+    if (ask) {
+      b += T(232, 132, '?', 'am z30 w8 k-amber');
+      b += T(196, 20, 'Below L/D max, you change nothing', 'am z14 w7');
+      return { vb: [360, 238], body: b, alt: 'A graph of airspeed against time in slow flight. The airspeed holds at the slow flight speed until a bump of turbulence takes a few knots off. Then a question mark: what does the airspeed do next if you change nothing?' };
+    }
+    b += P('M170 118 C210 130 250 150 296 175', 'k-none s-amber', ' fill="none" stroke-width="3" stroke-linecap="round"') + head(300, 177, 26, 'k-amber', 11);
+    b += T(226, 124, 'Keeps decaying', 'z14 w8 k-amber halo');
+    b += T(344, 66, 'Lower the nose', 'ae z14 w8 k-green') + T(344, 84, 'or add power', 'ae z14 w8 k-green');
+    b += T(196, 20, 'Below L/D max, speed is unstable', 'am z14 w7');
+    return { vb: [360, 238], body: b, alt: 'The same graph. After the bump the airspeed keeps decaying toward the stall warning, because below L/D max the airplane is speed unstable. Only lowering the nose or adding power stops it.' };
+  }
+
+  if (mode === 'curve') {
+    const xs = t => 70 + t * 270, ys = t => 215 - 1.1 * (30 / (t + .2) + 60 * t * t);
+    b += R(70, 30, 135, 178, 'k-amberlo', 0, ' opacity=".55"');
+    b += arrow(40, 208, 40, 26, 'muted', 2, 9) + arrow(40, 208, 350, 208, 'muted', 2, 9);
+    b += T(48, 22, 'Power needed', 'z14 w7 k-muted') + T(348, 230, 'Airspeed', 'ae z14 w7 k-muted');
+    let d = '';
+    for (let t = 0; t <= 1.0001; t += .02) d += (t ? 'L' : 'M') + f1(xs(t)) + ' ' + f1(ys(t));
+    b += P(d, 'k-none s-ink', ' fill="none" stroke-width="2.6"');
+    b += L(78, 30, 78, 208, 's-amber', 2, ' stroke-dasharray="5 4"') + T(78, 230, 'Stall warning', 'z14 w8 k-amber');
+    b += Ci(205, ys(.5), 5, 'k-ink') + T(205, ys(.5) - 12, 'L/D max', 'am z14 w8');
+    b += Ci(xs(.08), ys(.08), 6, 'k-amber') + T(xs(.08) + 12, ys(.08) - 14, 'Slow flight', 'z14 w8 k-amber halo');
+    b += T(82, 178, 'Backside', 'z15 w8 k-amber') + T(82, 196, 'slower needs more power', 'z14');
+    b += T(340, 98, 'Faster needs', 'ae z14 k-muted') + T(340, 114, 'more power', 'ae z14 k-muted');
+    b += card(222, 30, 130, 50) + T(232, 50, 'Pitch: airspeed', 'z14 w8') + T(232, 70, 'Power: the path', 'z14 w8');
+    return { vb: [360, 240], body: b, alt: 'The power needed to hold altitude against airspeed. It is lowest at L/D max. To the left is the backside of the power curve, where flying slower needs more power. Slow flight sits far down the backside, just above the stall warning. There, pitch controls the airspeed and power controls the path.' };
+  }
+
+  if (mode === 'yaw') {
+    b += sprite('c172s-top', 104, 132, 130, 0);
+    b += P('M96 50 Q74 34 52 50', 'k-none s-amber', ' fill="none" stroke-width="3"') + head(50, 52, 138, 'k-amber', 11);
+    b += P('M112 50 Q134 34 156 50', 'k-none s-green', ' fill="none" stroke-width="3"') + head(158, 52, 42, 'k-green', 11);
+    b += T(222, 34, 'Left yaw from', 'z15 w8 k-amber') + T(222, 54, 'torque, P-factor', 'z14') + T(222, 72, 'and slipstream', 'z14');
+    b += T(222, 108, 'Right rudder', 'z15 w8 k-green') + T(222, 128, 'holds the nose', 'z14') + T(222, 146, 'straight', 'z14');
+    const x = 216, y = 176;
+    b += P(`M${x} ${y} Q${x + 64} ${y + 34} ${x + 128} ${y}`, 'k-none s-ink', ' fill="none" stroke-width="16" stroke-linecap="round" opacity=".18"')
+      + P(`M${x} ${y} Q${x + 64} ${y + 34} ${x + 128} ${y}`, 'k-none s-ink', ' fill="none" stroke-width="1.4"')
+      + L(x + 56, y + 6, x + 56, y + 28, 's-muted', 1.2) + L(x + 72, y + 6, x + 72, y + 28, 's-muted', 1.2)
+      + Ci(x + 64, y + 17, 7, 'k-green');
+    b += T(x + 64, y + 52, 'Ball centered', 'am z14 w8 k-green');
+    return { vb: [360, 240], body: b, alt: 'The trainer seen from above in slow flight. Torque, P-factor and the slipstream yaw its nose to the left. Right rudder holds the nose straight, and the ball stays centered.' };
+  }
+
+  if (mode === 'warn') {
+    b += arrow(20, 60, 346, 60, 'muted', 2, 9);
+    b += R(160, 48, 65, 24, 'k-greenlo', 0) + R(225, 48, 57, 24, 'k-amberlo', 0);
+    b += L(282, 38, 282, 82, 's-amber', 3);
+    b += T(222, 32, 'Slow flight', 'ae z14 w8') + T(290, 32, 'Critical angle', 'am z14 w8 k-amber');
+    b += T(20, 92, 'Angle of attack', 'z14 k-muted') + T(253, 92, 'Warning', 'am z14 w8 k-amber');
+    b += T(20, 124, 'Warning', 'z14 w7 k-muted') + T(190, 124, 'Its limit', 'z14 w7 k-muted');
+    const rows = [['Horn, light, shaker', 'Many have none'], ['Pre-stall buffet', 'May be the only cue'], ['AOA indicator', 'Has its own limits'], ['Your eyes', 'Not foolproof']];
+    rows.forEach(([w, l], i) => {
+      const yy = 152 + i * 30;
+      b += L(16, yy - 20, 344, yy - 20, 's-line', 1);
+      b += T(20, yy, w, 'z14 w8') + T(190, yy, l, 'z14 k-amber');
+    });
+    return { vb: [360, 256], body: b, alt: 'An angle of attack scale. Slow flight sits just below the warning band, and the warning comes before the critical angle. Each warning has a limit: many airplanes have no horn, light or shaker, the pre-stall buffet may be the only cue, an AOA indicator has limits of its own, and your eyes alone are not foolproof.' };
+  }
+
+  if (mode === 'clear') {
+    const cx = 180, cy = 132, span = 196, r = 15;
+    b += `<g transform="rotate(10 ${cx} ${cy})">`
+      + L(cx - span * .17, cy + 4, cx + span * .17, cy + 4, 's-ink', 2.4, ' stroke-linecap="round"')
+      + L(cx - 8, cy + 8, cx - span * .3, cy - r, 's-ink', 1.6) + L(cx + 8, cy + 8, cx + span * .3, cy - r, 's-ink', 1.6)
+      + L(cx, cy - r, cx, cy - r * 3.4, 's-ink', 2.6, ' stroke-linecap="round"')
+      + L(cx - span / 2, cy - r, cx + span / 2, cy - r, 's-ink', 4, ' stroke-linecap="round"')
+      + Ci(cx, cy, r, 'k-card s-ink', ' stroke-width="2"') + '</g>';
+    b += L(cx - 8, cy - 4, 40, 130, 's-acc', 2, ' stroke-dasharray="5 4"') + head(36, 130, 180, 'k-acc', 10);
+    b += T(180, 22, 'Clear above', 'am z15 w8 k-acc');
+    b += T(16, 156, 'Clear left', 'z15 w8 k-acc') + T(344, 108, 'Clear right', 'ae z15 w8 k-acc');
+    b += T(180, 186, 'Clear below', 'am z15 w8 k-acc');
+    b += card(40, 204, 280, 50) + T(180, 224, 'Before a left turn,', 'am z14') + T(180, 244, 'raise the left wing and look', 'am z14 w8');
+    return { vb: [360, 262], body: b, alt: 'A high-wing trainer seen from behind. Before a left turn it raises its left wing for a moment so the pilot can look under it. The pilot calls out clear left, right, above and below.' };
+  }
+
+  if (mode === 'trap') {
+    const rows = (f.rows || []).slice(0, 2);
+    const draw = [
+      (x, y) => sprite('c172s-side', x + 70, y + 40, 110, -16) + arrow(x + 142, y + 8, x + 142, y + 60, 'amber', 3, 10),
+      (x, y) => sprite('c172s-side', x + 70, y + 46, 110, -6) + arrow(x + 112, y + 62, x + 150, y + 14, 'green', 3, 10)
+    ];
+    let h = 0;
+    const lines = rows.map(r => wrapT(r[1], 146, 14, false));
+    const hh = 128 + Math.max(0, ...lines.map(l => l.length)) * 18;
+    rows.forEach((r, i) => {
+      const x = 6 + i * 178;
+      b += card(x, 6, 170, hh, i ? 'k-card s-green' : 'k-card s-amber');
+      b += T(x + 12, 30, r[0], `z15 w8 ${i ? 'k-green' : 'k-amber'}`);
+      b += draw[i](x + 4, 46);
+      lines[i].forEach((ln, k) => { b += T(x + 12, 140 + k * 18, ln, 'z14'); });
+      h = Math.max(h, hh);
+    });
+    return { vb: [360, h + 12], body: b, alt: rows.map(r => `${r[0]}: ${r[1]}`).join('. ') + '.' };
+  }
+
+  return { vb: [360, 40], body: T(180, 26, '', 'am z14'), alt: '' };
 };
 }
 /* ---- content/school/_fig/sketch_adattitudes.js ---- */
@@ -12431,6 +12596,29 @@ SKETCH.sggear = ui => rvSvg(150, 'A timeline from a forced landing to rescue. A 
     + rvT(112, 118, 'Injured odds fall 80%', { s: 12, a: 'middle' })
     + rvT(176, 136, 'No flight plan: alert at 36 h', { s: 12, a: 'middle', c: 'k-amber' }));
 }
+/* ---- content/school/_fig/sketch_skcurve.js ---- */
+{
+/* SKETCH.skcurve: the oral's figure ("Be ready to sketch") for lesson slow-flight-and-stall-warnings: the power needed
+   against airspeed, L/D max at its bottom, the backside to its left where slower needs more power, and slow flight far
+   down the backside, just above the stall warning. */
+SKETCH.skcurve = ui => {
+  let d = '';
+  for (let t = 0; t <= 1.0001; t += .02) d += (t ? 'L' : 'M') + f1(60 + t * 240) + ' ' + f1(156 - .8 * (30 / (t + .2) + 60 * t * t));
+  return rvSvg(176, 'The power needed against airspeed. It is lowest at L/D max. To its left is the backside, where flying slower needs more power. Slow flight sits far down the backside, just above the stall warning.',
+    '<rect class="k-amberlo" x="60" y="12" width="120" height="140" opacity=".55"/>'
+    + '<path class="k-none s-muted" stroke-width="2" d="M40 152H312M40 152V10"/>'
+    + rvT(46, 20, 'Power needed', { c: 'k-muted', s: 12 }) + rvT(312, 170, 'Airspeed', { c: 'k-muted', s: 12, a: 'end' })
+    + `<path class="k-none s-ink" stroke-width="2.4" fill="none" d="${d}"/>`
+    + '<path class="k-none s-amber" stroke-width="2" stroke-dasharray="5 4" d="M66 12V152"/>'
+    + rvT(66, 170, 'Stall warning', { c: 'k-amber', b: 1, s: 12 })
+    + `<circle class="k-amber" cx="${f1(60 + .08 * 240)}" cy="${f1(156 - .8 * (30 / .28 + 60 * .0064))}" r="5"/>`
+    + rvT(90, 70, 'Slow flight', { c: 'k-amber', b: 1, s: 12.5 })
+    + rvT(70, 132, 'Backside', { c: 'k-amber', b: 1, s: 12.5 })
+    + `<circle class="k-ink" cx="180" cy="${f1(156 - .8 * (30 / .7 + 15))}" r="4.5"/>`
+    + rvT(180, f1(156 - .8 * (30 / .7 + 15) - 10), 'L/D max', { b: 1, s: 12.5, a: 'middle' })
+    + rvT(220, 40, 'Pitch: airspeed', { b: 1, s: 12.5 }) + rvT(220, 58, 'Power: the path', { b: 1, s: 12.5 }));
+};
+}
 /* ---- content/school/_fig/sketch_slpath.js ---- */
 {
 /* SKETCH.slpath: the oral's figure ("Be ready to sketch") for lesson stabilized-approach-and-normal-landing: the final
@@ -12463,6 +12651,25 @@ SKETCH.sofield = ui => rvSvg(150, 'A soft-field takeoff over an obstacle. The ai
     + rvT(140, 144, 'Stay low to VX', { s: 12.5, b: 1, a: 'middle', c: 'k-green' })
     + rvT(204, 52, 'VX until clear', { s: 12.5, b: 1, a: 'middle', c: 'k-green' })
     + rvT(280, 22, 'Then VY', { s: 12.5, b: 1, a: 'middle', c: 'k-green' }));
+}
+/* ---- content/school/_fig/sketch_srrecover.js ---- */
+{
+/* SKETCH.srrecover: the oral's figure ("Be ready to sketch") for lesson stall-and-spin-recovery: the stall recovery
+   order in a trainer, angle of attack first, then wings level, then power, then the flightpath, with the two wrong
+   first moves (aileron first, power first) struck out beside it. */
+SKETCH.srrecover = ui => rvSvg(204, 'The stall recovery order in a trainer. First lower the nose to reduce the angle of attack, then roll the wings level, then add power as needed, then return to the flightpath. Leveling the wings first or adding power first are the wrong first moves.',
+  [['Lower the nose', 'k-green'], ['Wings level', 'k-ink'], ['Add power', 'k-ink'], ['Flightpath', 'k-ink']].map(([t, c], i) => {
+    const y = 8 + i * 40;
+    return `<rect class="k-card ${i ? 's-line' : 's-green'}" x="6" y="${y}" width="176" height="32" rx="9" stroke-width="1.6"/>`
+      + rvMark(i + 1, 24, y + 16, !i) + rvT(42, y + 21, t, { c, b: 1 })
+      + (i < 3 ? `<path class="k-none s-muted" stroke-width="1.6" d="M94 ${y + 32}V${y + 40}"/>` : '');
+  }).join('')
+  + rvT(252, 28, 'Not first', { c: 'k-amber', b: 1, a: 'middle' })
+  + [['Aileron', 64], ['Power', 112]].map(([t, y]) => `<rect class="k-amberlo s-amber" x="198" y="${y - 22}" width="108" height="32" rx="9" stroke-width="1.4"/>`
+    + rvT(252, y - 1, t, { c: 'k-amber', b: 1, a: 'middle' })
+    + `<path class="k-none s-amber" stroke-width="2" d="M210 ${y - 6}H294"/>`).join('')
+  + rvT(252, 160, 'Angle of attack', { c: 'k-muted', s: 12, a: 'middle' })
+  + rvT(252, 176, 'comes down first', { c: 'k-muted', s: 12, a: 'middle' }));
 }
 /* ---- content/school/_fig/sketch_ssspin.js ---- */
 {
@@ -13056,6 +13263,158 @@ FIG.so_air = f => {
   });
   b += T(180, 212, 'Let the soft surface slow you', 'am z14 w8');
   return { vb: [360, 224], body: b, alt: 'Two cards. ' + rows.map(r => `${r[0]}: ${r[1]}.`).join(' ') + ' Let the soft surface slow you.' };
+};
+}
+/* ---- content/school/_fig/sr_air.js ---- */
+{
+/* FIG.sr_air: stall and spin recovery (lesson stall-and-spin-recovery). Airplanes are the side sprite or a schematic
+   seen from behind (a wing line, a fuselage circle and a fin, the pilot's left on the left of the page). Colours: green
+   the right action and what keeps you safe, amber the stall, the danger and the wrong action, the rest ink. Modes: 'ask'
+   (a trainer in a climbing turn, stall horn on, its left wing dropping: what first?), 'solved' (the same trainer with
+   its nose lowered first, then wings level, then power), 'steps' (the trainer's four recovery steps in order, the two
+   skipped steps named), 'where' (the traffic pattern from above, with the four places stalls happen: nose high after
+   takeoff, the base to final turn, low on final, the go-around), 'special' (the secondary, accelerated, cross-control
+   and elevator trim stalls, each with its cause), 'spin' (the six spin recovery steps down a timeline, control and
+   position), 'alt' (the altitude a spin takes: about 1,000 feet for the first turn and about half that for each next,
+   recovered by 1,500 feet above the ground, the area cleared above and below). The trap passes the lesson's trap
+   object, which has rows: with no mode it draws 'trap' (power first against the nose lowered first). */
+FIG.sr_air = f => {
+  f = f || {};
+  const mode = f.mode || (f.rows ? 'trap' : 'ask');
+  let b = '';
+  const card = (x, y, w, h, cls) => R(x, y, w, h, cls || 'k-card s-line', 10, ' stroke-width="1.2"');
+  /* The airplane from behind, centred on (cx, cy), banked `bank` degrees (positive: the left of the page low). */
+  const rear = (cx, cy, span, bank) => {
+    const r = span * .075, top = cy - r * 3.6;
+    return `<g transform="rotate(${-bank} ${f1(cx)} ${f1(cy)})">`
+      + L(cx - span * .17, cy - r * 2.4, cx + span * .17, cy - r * 2.4, 's-ink', 2.4, ' stroke-linecap="round"')
+      + L(cx, cy - r, cx, top, 's-ink', 2.6, ' stroke-linecap="round"')
+      + L(cx - span / 2, cy - r * .5, cx + span / 2, cy - r * .5, 's-ink', 4, ' stroke-linecap="round"')
+      + Ci(cx, cy, r, 'k-card s-ink', ' stroke-width="2"') + '</g>';
+  };
+  const num = (x, y, n, cls) => Ci(x, y, 11, cls || 'k-acc') + T(x, y + 5, String(n), 'am z14 w8 k-on');
+
+  if (mode === 'ask') {
+    b += T(180, 22, 'Climbing turn, stall horn on', 'am z14 w7');
+    b += rear(150, 132, 200, 22);
+    b += P('M58 96 Q40 120 52 150', 'k-none s-amber', ' fill="none" stroke-width="3" stroke-linecap="round"') + head(54, 154, 70, 'k-amber', 11);
+    b += T(20, 190, 'Left wing drops', 'z14 w8 k-amber');
+    b += T(304, 140, '?', 'am z30 w8 k-amber') + T(304, 170, 'What first?', 'am z14 w7');
+    return { vb: [360, 206], body: b, alt: 'A trainer seen from behind in a climbing turn with the stall horn on. Its left wing drops. A question mark asks what the pilot does first.' };
+  }
+
+  if (mode === 'solved') {
+    b += T(180, 22, 'Lower the nose first', 'am z15 w8 k-green');
+    b += sprite('c172s-side', 150, 92, 170, 10);
+    b += arrow(228, 74, 252, 116, 'green', 3, 11);
+    b += T(262, 100, 'Angle of', 'z14 k-muted') + T(262, 118, 'attack down', 'z14 k-muted');
+    [[6, 118, 'Nose down', 'k-card s-green', 'k-green'], [130, 128, 'Wings level', 'k-card s-line', 'k-ink'], [264, 90, 'Power', 'k-card s-line', 'k-ink']].forEach(([x, w, t, c, k], i) => {
+      b += card(x, 156, w, 44, c) + num(x + 18, 178, i + 1, i ? 'k-muted' : 'k-green') + T(x + 34, 183, t, `z14 w8 ${k}`);
+    });
+    return { vb: [360, 210], body: b, alt: 'The same trainer with its nose lowered first, which brings the angle of attack down and ends the stall. Then the wings are rolled level, and then power is added as needed.' };
+  }
+
+  if (mode === 'steps') {
+    b += T(180, 22, 'In a trainer: four of the six steps', 'am z14 w7');
+    const rows = [['Lower the nose', 'until the stall warning stops'], ['Roll the wings level', 'ailerons, with rudder against yaw'],
+      ['Add power as needed', 'with right rudder as it comes in'], ['Return to the flightpath', 'smoothly, with no second stall']];
+    rows.forEach(([h, s], i) => {
+      const y = 38 + i * 54;
+      b += card(6, y, 348, 46, i ? 'k-card s-line' : 'k-card s-green');
+      b += num(28, y + 23, i + 1, i ? 'k-acc' : 'k-green');
+      b += T(50, y + 20, h, `z15 w8${i ? '' : ' k-green'}`) + T(50, y + 38, s, 'z14 k-muted');
+    });
+    b += T(180, 268, 'Skipped: autopilot off, speedbrakes', 'am z14 k-muted');
+    return { vb: [360, 280], body: b, alt: 'The trainer recovery in four steps. One, lower the nose until the stall warning stops. Two, roll the wings level with the ailerons, using rudder against yaw. Three, add power as needed, with right rudder. Four, return smoothly to the flightpath with no secondary stall. The autopilot and speedbrake steps are skipped in a trainer that has neither.' };
+  }
+
+  if (mode === 'where') {
+    b += R(130, 144, 120, 14, 'k-muted', 2) + L(140, 151, 240, 151, 's-card', 1.5, ' stroke-dasharray="8 6"');
+    const path = 'M330 151 L330 50 L40 50 L40 151 L130 151';
+    b += P(path, 'k-none s-ink', ' fill="none" stroke-width="2" stroke-dasharray="6 5" opacity=".7"');
+    b += L(250, 151, 330, 151, 's-ink', 2, ' stroke-dasharray="6 5" opacity=".7"');
+    b += head(186, 50, 180, 'k-ink', 9) + head(40, 104, 90, 'k-ink', 9) + head(330, 98, -90, 'k-ink', 9);
+    b += T(180, 40, 'Downwind', 'am z14 k-muted');
+    const marks = [[292, 151, 'Power-on', 'Nose high after takeoff'], [40, 151, 'Power-off', 'The base to final turn'],
+      [92, 151, 'Power-off', 'Low on final, stretching'], [190, 151, 'Power-on', 'The go-around']];
+    marks.forEach(([x, y, k, t], i) => {
+      b += num(x, y, i + 1, 'k-amber');
+      const yy = 196 + i * 24;
+      b += num(18, yy - 5, i + 1, 'k-amber') + T(38, yy, k, 'z14 w8 k-amber') + T(126, yy, t, 'z14');
+    });
+    return { vb: [360, 280], body: b, alt: 'The traffic pattern seen from above, with four places stalls happen. One, power-on, nose high right after takeoff. Two, power-off, the turn from base to final. Three, power-off, low on final or stretching a glide. Four, power-on, the go-around.' };
+  }
+
+  if (mode === 'special') {
+    b += T(180, 22, 'Four special stalls', 'am z14 w7');
+    const cards = [['Secondary', 'Pulling up again before you have flying speed'], ['Accelerated', 'Above 1 G, at a higher airspeed than usual'],
+      ['Cross-control', 'A skidding turn from base to final'], ['Elevator trim', 'Full power with the trim set nose up']];
+    cards.forEach(([h, s], i) => {
+      const x = 6 + (i % 2) * 178, y = 36 + Math.floor(i / 2) * 104;
+      b += card(x, y, 170, 96, 'k-card s-amber');
+      b += T(x + 12, y + 24, h, 'z15 w8 k-amber');
+      wrapT(s, 146, 14, false).forEach((ln, k) => { b += T(x + 12, y + 48 + k * 18, ln, 'z14'); });
+    });
+    b += T(180, 268, 'Same recovery: angle of attack first', 'am z14 w8 k-green');
+    return { vb: [360, 280], body: b, alt: 'Four special stalls. Secondary: pulling up again before the airplane has flying speed. Accelerated: above 1 G, at a higher airspeed than usual. Cross-control: a skidding turn from base to final. Elevator trim: full power with the trim set nose up. Each one recovers the same way, angle of attack first.' };
+  }
+
+  if (mode === 'spin') {
+    b += T(180, 22, 'Spin recovery, when the POH gives none', 'am z14 w7');
+    b += L(26, 46, 26, 238, 's-line', 3, ' stroke-linecap="round"');
+    const rows = [['Throttle', 'Idle'], ['Ailerons', 'Neutral'], ['Rudder', 'Full opposite, held'], ['Elevator', 'Brisk, forward of neutral'],
+      ['Rudder', 'Neutral, rotation stopped'], ['Elevator', 'Back gently to level']];
+    rows.forEach(([c, s], i) => {
+      const y = 52 + i * 37;
+      b += num(26, y, i + 1, i === 2 || i === 3 ? 'k-green' : 'k-acc');
+      b += T(48, y + 5, c, 'z15 w8') + T(140, y + 5, s, i === 2 || i === 3 ? 'z14 w8 k-green' : 'z14');
+    });
+    b += card(6, 254, 348, 48, 'k-card s-amber') + T(180, 274, 'Read the turn indicator for the direction,', 'am z14') + T(180, 292, 'not the ball', 'am z14 w8 k-amber');
+    return { vb: [360, 310], body: b, alt: 'The six spin recovery steps down a timeline. One, throttle to idle. Two, ailerons neutral. Three, full opposite rudder, held. Four, brisk forward elevator, forward of neutral. Five, rudder neutral once the rotation stops. Six, back elevator gently to level flight. The spin direction is read on the turn indicator, not the ball.' };
+  }
+
+  if (mode === 'alt') {
+    const yft = ft => 286 - ft * .06;
+    let d = '';
+    for (let t = 0; t <= 1.0001; t += .02) {
+      const y = yft(4000) + t * (yft(2000) - yft(4000)), x = 110 + 22 * Math.sin(t * Math.PI * 6);
+      d += (t ? 'L' : 'M') + f1(x) + ' ' + f1(y);
+    }
+    b += P(d, 'k-none s-amber', ' fill="none" stroke-width="2.6"');
+    b += P(`M110 ${f1(yft(2000))} Q112 ${f1(yft(1750))} 150 ${f1(yft(1650))}`, 'k-none s-green', ' fill="none" stroke-width="3" stroke-linecap="round"') + head(156, yft(1650), 0, 'k-green', 10);
+    b += T(110, 22, 'Clear above', 'am z14 w8 k-acc');
+    b += L(196, yft(4000), 196, yft(3000), 's-ink', 1.6) + L(190, yft(4000), 202, yft(4000), 's-ink', 1.6) + L(190, yft(3000), 202, yft(3000), 's-ink', 1.6);
+    b += T(210, yft(3500) - 4, 'First turn', 'z14 w8') + T(210, yft(3500) + 14, 'about 1,000 ft', 'z14');
+    b += L(196, yft(3000), 196, yft(2500), 's-ink', 1.6) + L(190, yft(2500), 202, yft(2500), 's-ink', 1.6);
+    b += T(210, yft(2750) - 4, 'Each next turn', 'z14 w8') + T(210, yft(2750) + 14, 'about half that', 'z14');
+    b += L(6, yft(1500), 354, yft(1500), 's-green', 2, ' stroke-dasharray="7 5"');
+    b += T(12, yft(1500) + 20, 'Recovered by 1,500 ft AGL', 'z14 w8 k-green');
+    b += T(110, 256, 'Clear below', 'am z14 w8 k-acc');
+    b += L(6, 286, 354, 286, 's-ink', 2.4) + T(354, 302, 'Ground', 'ae z14 k-muted');
+    return { vb: [360, 310], body: b, alt: 'The altitude a spin takes. The first turn loses about 1,000 feet, and each next turn about half that. The recovery is complete by 1,500 feet above the ground, after the area is cleared above and below.' };
+  }
+
+  if (mode === 'trap') {
+    const rows = (f.rows || []).slice(0, 2);
+    const draw = [
+      (x, y) => sprite('c172s-side', x + 70, y + 40, 110, -16) + arrow(x + 142, y + 8, x + 142, y + 60, 'amber', 3, 10),
+      (x, y) => sprite('c172s-side', x + 70, y + 40, 110, 10) + arrow(x + 120, y + 30, x + 150, y + 62, 'green', 3, 10)
+    ];
+    let h = 0;
+    const lines = rows.map(r => wrapT(r[1], 146, 14, false));
+    const hh = 128 + Math.max(0, ...lines.map(l => l.length)) * 18;
+    rows.forEach((r, i) => {
+      const x = 6 + i * 178;
+      b += card(x, 6, 170, hh, i ? 'k-card s-green' : 'k-card s-amber');
+      b += T(x + 12, 30, r[0], `z15 w8 ${i ? 'k-green' : 'k-amber'}`);
+      b += draw[i](x + 4, 46);
+      lines[i].forEach((ln, k) => { b += T(x + 12, 140 + k * 18, ln, 'z14'); });
+      h = Math.max(h, hh);
+    });
+    return { vb: [360, h + 12], body: b, alt: rows.map(r => `${r[0]}: ${r[1]}`).join('. ') + '.' };
+  }
+
+  return { vb: [360, 40], body: T(180, 26, '', 'am z14'), alt: '' };
 };
 }
 /* ---- content/school/_fig/ss_air.js ---- */
