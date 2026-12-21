@@ -1066,6 +1066,153 @@ FIG.af_air = f => {
   return { vb: [360, 224], body: b, alt: 'Two cards. A warm front moves slowly, 10 to 25 miles per hour, up a gentle slope, with low cloud and rain that can last for days. A cold front moves fast, 25 to 30 miles per hour, on a steep slope, with storms in a narrow band that clear in hours.' };
 };
 }
+/* ---- content/school/_fig/ai_air.js ---- */
+{
+/* FIG.ai_air: basic attitude instrument flying (lesson attitude-instrument-flying-basics). Colours: sblue the sky on the
+   attitude indicator, amberlo its ground, amber the question or a trend, green the right move or the primary instrument,
+   red the wrong move, the rest ink (never a white stroke, which vanishes in the light theme).
+   Modes: 'ask' (IFH 7-9: straight-and-level on the attitude indicator, altimeter, heading indicator and airspeed, which
+   is primary for pitch?), 'solved' (the IFH primaries in level flight: altimeter for pitch, heading indicator for bank,
+   airspeed for power), 'scan' (IFH chapter 6: the selected radial, inverted-V and rectangular cross-checks), 'level'
+   (IFH 7-4 and 7-5: a half bar width under 100 feet off, a full bar width over it, a VSI rate about double the error),
+   'climb' (IFH 7-16 and 7-17: lead the level off by 10 percent of the vertical speed), 'turn' (IFH 7-19 and 7-20:
+   standard rate bank about 15 percent of true airspeed, roll out half the bank early), 'imc' (AFH chapter 18: recognize,
+   keep control, get help). The trap passes the lesson's trap object, which has rows: with no mode it draws 'trap'
+   (fixation, omission and emphasis against a scan that keeps moving). */
+FIG.ai_air = f => {
+  f = f || {};
+  const mode = f.mode || (f.rows ? 'trap' : 'ask');
+  let b = '';
+  const rad = d => d * Math.PI / 180;
+  /* A point on a dial: deg clockwise from straight up. */
+  const pol = (cx, cy, r, deg) => [cx + r * Math.sin(rad(deg)), cy - r * Math.cos(rad(deg))];
+  const rot = (deg, cx, cy) => ` transform="rotate(${f1(deg)} ${f1(cx)} ${f1(cy)})"`;
+  const tick = (cx, cy, r0, r1, deg, cls, w) => { const [a, c] = pol(cx, cy, r0, deg), [e, h] = pol(cx, cy, r1, deg); return L(a, c, e, h, cls || 's-ink', w || 1.4); };
+  /* The attitude indicator. bank: degrees, left bank positive. pitch: pixels, nose up positive. ring: the rim class. */
+  const att = (cx, cy, r, bank, pitch, ring) => {
+    const rr = r - 1.5, d = Math.max(-rr + 4, Math.min(rr - 4, pitch || 0)), hw = Math.sqrt(rr * rr - d * d);
+    let s = Ci(cx, cy, r, 'k-sblo ' + (ring || 's-ink'), ` stroke-width="${ring ? 3 : 1.8}"`);
+    s += `<g${rot(bank, cx, cy)}>`;
+    s += P(`M${f1(cx - hw)} ${f1(cy + d)} A${f1(rr)} ${f1(rr)} 0 ${d < 0 ? 1 : 0} 0 ${f1(cx + hw)} ${f1(cy + d)} Z`, 'k-amberlo');
+    s += L(cx - hw, cy + d, cx + hw, cy + d, 's-ink', 1.6);
+    [-1, 1].forEach(k => { const y = cy + d + k * r * .26; if (Math.abs(y - cy) < rr - 6) s += L(cx - r * .16, y, cx + r * .16, y, 's-ink', 1.2); });
+    s += '</g>';
+    [-60, -30, -20, -10, 0, 10, 20, 30, 60].forEach(g => { s += tick(cx, cy, r - 2, r - (g % 30 ? 6 : 10), g); });
+    const w = r * .58;
+    s += L(cx - w, cy, cx - r * .16, cy, 's-ink', 4, ' stroke-linecap="round"') + L(cx + r * .16, cy, cx + w, cy, 's-ink', 4, ' stroke-linecap="round"');
+    return s + Ci(cx, cy, 3.5, 'k-ink');
+  };
+  /* A round dial with ticks and one needle at deg (clockwise from up), its name inside. ring: the rim class. */
+  const dial = (cx, cy, r, deg, name, ring) => {
+    let s = Ci(cx, cy, r, 'k-card ' + (ring || 's-ink'), ` stroke-width="${ring ? 3 : 1.8}"`);
+    for (let i = 0; i < 10; i++) s += tick(cx, cy, r - 2, r - 7, i * 36);
+    const [x, y] = pol(cx, cy, r - 9, deg);
+    s += L(cx, cy, x, y, 's-ink', 2.6, ' stroke-linecap="round"') + Ci(cx, cy, 3.5, 'k-ink');
+    return s + T(cx, cy + r * .5, name, 'am z14 w8 k-muted');
+  };
+  /* The heading indicator: a card with N at the top and a lubber line. */
+  const hdg = (cx, cy, r, ring) => {
+    let s = Ci(cx, cy, r, 'k-card ' + (ring || 's-ink'), ` stroke-width="${ring ? 3 : 1.8}"`);
+    for (let i = 0; i < 12; i++) s += tick(cx, cy, r - 2, r - (i % 3 ? 6 : 10), i * 30);
+    s += T(cx, cy - r + 24, 'N', 'am z14 w8') + T(cx + r - 20, cy + 5, 'E', 'am z14 w8') + T(cx - r + 20, cy + 5, 'W', 'am z14 w8');
+    s += P(`M${f1(cx)} ${f1(cy - 12)} L${f1(cx - 6)} ${f1(cy + 6)} L${f1(cx + 6)} ${f1(cy + 6)} Z`, 'k-ink');
+    return s + T(cx, cy + r * .5, 'Heading', 'am z14 w8 k-muted');
+  };
+  const card = (x, y, w, h, cls) => R(x, y, w, h, cls || 'k-card s-line', 10, ' stroke-width="1.4"');
+  const num = (n, x, y, cls) => Ci(x, y, 11, cls || 'k-green') + T(x, y + 5, String(n), 'am z14 w8 k-on');
+
+  if (mode === 'ask' || mode === 'solved') {
+    const solved = mode === 'solved';
+    const g = solved ? 's-green' : null;
+    b += att(90, 66, 50, 0, 0) + dial(270, 66, 50, 30, 'Altitude', g);
+    b += hdg(90, 200, 50, g) + dial(270, 200, 50, 200, 'Airspeed', g);
+    b += T(90, 136, 'Wings level', 'am z14 w8 k-muted');
+    if (!solved) {
+      b += T(270, 136, 'Primary for pitch?', 'am z14 w8 k-amber') + T(90, 270, 'Primary for bank?', 'am z14 w8 k-amber') + T(270, 270, 'Primary for power?', 'am z14 w8 k-amber');
+      return { vb: [360, 280], body: b, alt: 'Four instruments in straight-and-level flight: the attitude indicator with the wings level, the altimeter, the heading indicator and the airspeed indicator. The question asks which one is primary for pitch, which for bank and which for power.' };
+    }
+    b += T(270, 136, 'Primary for pitch', 'am z14 w8 k-green') + T(90, 270, 'Primary for bank', 'am z14 w8 k-green') + T(270, 270, 'Primary for power', 'am z14 w8 k-green');
+    return { vb: [360, 280], body: b, alt: 'The same four instruments in straight-and-level flight with the answers. The altimeter is primary for pitch, the heading indicator is primary for bank and the airspeed indicator is primary for power. The attitude indicator supports all three.' };
+  }
+
+  if (mode === 'scan') {
+    const six = (ox, oy) => {
+      let s = '';
+      [[0, 0], [1, 0], [2, 0], [0, 1], [1, 1], [2, 1]].forEach(([c, r]) => { s += Ci(ox + c * 30, oy + r * 30, 11, c === 1 && r === 0 ? 'k-sblo s-ink' : 'k-card s-ink', ' stroke-width="1.4"'); });
+      return s;
+    };
+    [['Selected radial', 'Out to one, back to the AI', 'k-green'], ['Inverted-V', 'AI, turn, AI, VSI, AI', 'k-green'], ['Rectangular', 'Slow back to the AI', 'k-amber']].forEach(([h, s, c], i) => {
+      const y = 6 + i * 84, ox = 30, oy = y + 22;
+      b += card(6, y, 348, 74) + six(ox, oy);
+      if (i === 0) [[ox, oy], [ox + 60, oy], [ox, oy + 30], [ox + 30, oy + 30], [ox + 60, oy + 30]].forEach(([px, py]) => { b += L(ox + 30, oy, px, py, 's-green', 2); });
+      if (i === 1) b += P(`M${ox + 30} ${oy} L${ox} ${oy + 30} L${ox + 30} ${oy} L${ox + 60} ${oy + 30} L${ox + 30} ${oy}`, 'k-none s-green', ' stroke-width="2.2" stroke-linejoin="round"');
+      if (i === 2) b += P(`M${ox} ${oy} L${ox + 60} ${oy} L${ox + 60} ${oy + 30} L${ox} ${oy + 30} Z`, 'k-none s-amber', ' stroke-width="2.2" stroke-linejoin="round"');
+      b += T(116, y + 32, h, 'z15 w8') + T(116, y + 54, s, 'z14 ' + c);
+    });
+    return { vb: [360, 256], body: b, alt: 'Three ways to cross-check six instruments. Selected radial: the eyes go out from the attitude indicator to one instrument and back each time, so most of the time is spent on the attitude indicator. Inverted-V: from the attitude indicator down to the turn coordinator, back up, down to the VSI and back up. Rectangular: around the top three and then the bottom three, which is slower to return to the instrument that matters most.' };
+  }
+
+  if (mode === 'level') {
+    [[90, 'Under 100 ft off', 'Half bar width', 8], [270, 'Over 100 ft off', 'Full bar width', 16]].forEach(([x, h, s, p]) => {
+      b += card(x - 84, 4, 168, 176);
+      b += T(x, 28, h, 'am z14 w8') + att(x, 90, 46, 0, p) + T(x, 160, s, 'am z14 w8 k-green');
+    });
+    b += card(6, 190, 348, 62, 'k-card s-green');
+    b += T(180, 214, '100 ft low: climb back at about 200 fpm', 'am z14 w8 k-green');
+    b += T(180, 238, 'Over 200 fpm extra means overcontrolling', 'am z14 k-muted');
+    return { vb: [360, 260], body: b, alt: 'Two attitude indicators. Under 100 feet off the altitude, correct with a half bar width of pitch. Over 100 feet off, start with a full bar width. Below, the rule of thumb: 100 feet low, climb back at about 200 feet per minute, double the error. A rate more than 200 feet per minute past the one you want means overcontrolling.' };
+  }
+
+  if (mode === 'climb') {
+    b += L(30, 40, 330, 40, 's-green', 2, ' stroke-dasharray="6 5"') + T(332, 34, 'Target', 'z14 w8 k-green', ' text-anchor="end"');
+    b += P('M30 200 C120 130 190 70 240 48 C262 41 290 40 330 40', 'k-none s-ink', ' stroke-width="3" stroke-linecap="round"');
+    b += L(208, 60, 208, 40, 's-amber', 2.4) + T(202, 76, 'Start the level off', 'z14 w8 k-amber', ' text-anchor="end"');
+    [['500 fpm', '50 ft lead'], ['1,000 fpm', '100 ft lead']].forEach(([v, l], i) => {
+      const y = 132 + i * 50;
+      b += card(176, y - 22, 170, 42) + T(190, y - 2, v, 'z14 w8') + T(190, y + 15, l, 'z14 k-green');
+    });
+    b += T(30, 230, 'Lead by 10 percent of the vertical speed', 'z14 w8');
+    return { vb: [360, 240], body: b, alt: 'A climb curving up to a target altitude, with the level off started before reaching it. Lead the level off by 10 percent of the vertical speed: a 500 feet per minute climb gets a 50 foot lead, a 1,000 feet per minute climb gets a 100 foot lead.' };
+  }
+
+  if (mode === 'turn') {
+    b += att(78, 80, 58, 15, 0);
+    b += tick(78, 80, 50, 66, -15, 's-green', 3.4);
+    b += T(78, 162, 'Standard rate bank', 'am z14 w8 k-green');
+    [['100 knots', 'About 15° of bank'], ['120 knots', 'About 18° of bank'], ['Roll out', 'Half the bank early']].forEach(([t, s], i) => {
+      const y = 28 + i * 48;
+      b += card(156, y - 20, 196, 42, i === 2 ? 'k-card s-amber' : 'k-card s-line') + T(170, y, t, 'z14 w8') + T(170, y + 16, s, 'z14 ' + (i === 2 ? 'k-amber' : 'k-green'));
+    });
+    b += T(180, 196, '15 percent of true airspeed, 3° a second', 'am z14 w8');
+    return { vb: [360, 206], body: b, alt: 'An attitude indicator in a standard rate bank to the left. At 100 knots that takes about 15 degrees of bank, at 120 knots about 18 degrees: about 15 percent of the true airspeed, for 3 degrees of turn a second. Start the roll out early by half the bank angle.' };
+  }
+
+  if (mode === 'imc') {
+    b += cloudAt(300, 34, .9) + cloudAt(250, 22, .6);
+    [['Recognize it', 'Accept it is an emergency'], ['Keep control', 'Wings level, trust the instruments'], ['Get help', 'Ask ATC early, not late']].forEach(([t, s], i) => {
+      const y = 50 + i * 56;
+      b += card(8, y, 344, 46, i ? 'k-card s-line' : 'k-card s-green');
+      b += num(i + 1, 30, y + 23) + T(50, y + 20, t, 'z15 w8' + (i ? '' : ' k-green')) + T(50, y + 38, s, 'z14 k-muted');
+    });
+    return { vb: [360, 222], body: b, alt: 'Three steps when a VFR pilot flies into cloud. First, recognize the situation and accept it as an emergency. Second, keep control: level the wings and trust the flight instruments. Third, get help early from ATC to land safely.' };
+  }
+
+  if (mode === 'trap') {
+    [['Fixation', 'Staring at one instrument'], ['Omission', 'Leaving one out of the scan'], ['Emphasis', 'Trusting one instrument alone']].forEach(([t, s], i) => {
+      const y = 6 + i * 50;
+      b += card(8, y, 344, 42, 'k-card s-red');
+      b += L(22, y + 13, 38, y + 29, 's-red', 3, ' stroke-linecap="round"') + L(38, y + 13, 22, y + 29, 's-red', 3, ' stroke-linecap="round"');
+      b += T(50, y + 26, t, 'z15 w8 k-red') + T(136, y + 26, s, 'z14 k-muted');
+    });
+    b += card(8, 160, 344, 86, 'k-card s-green');
+    b += att(52, 203, 32, 0, 0);
+    b += T(100, 190, 'Keep the eyes moving', 'z15 w8 k-green') + T(100, 212, 'Back to the attitude', 'z14 k-muted') + T(100, 232, 'indicator, then the next', 'z14 k-muted');
+    return { vb: [360, 254], body: b, alt: 'Three cross-check errors crossed out in red: fixation, staring at one instrument; omission, leaving one out of the scan; and emphasis, trusting one instrument alone. Below, the right habit in green: keep the eyes moving, back to the attitude indicator and then on to the next instrument.' };
+  }
+
+  return { vb: [360, 40], body: T(180, 26, '', 'am z14'), alt: '' };
+};
+}
 /* ---- content/school/_fig/al_air.js ---- */
 {
 /* FIG.al_air: airport lighting (lesson airport-lighting). Every light keeps its real colour in both themes (inline
@@ -8998,6 +9145,23 @@ ROUTE.afground = (ms, ui) => rvSvg(150, "Where this lesson is tested. The knowle
   + `<text class="k-ink" x="186" y="120" style="font-size:12.5px"><tspan class="k-acc mono">S3</tspan> Go or no-go</text>`
   + rvT(246, 140, 'All on the ground', { c: 'k-muted', s: 12.5, a: 'middle' }));
 }
+/* ---- content/school/_fig/route_aiflight.js ---- */
+{
+/* ROUTE.aiflight: the checkride flight's figure ("What the examiner watches") for lesson
+   attitude-instrument-flying-basics. The cross-check (K1d) and the risk elements R1 to R8 of tasks VIII.A to VIII.D are
+   asked on the test and the oral. On the flight, by reference to instruments alone, the examiner watches straight and
+   level (A.S1, A.S2), constant airspeed climbs and descents with the level off (B and C, S1 to S3) and turns to
+   headings at standard rate (D.S1), each inside 200 feet, 20 degrees of heading (10 on the roll out) and 10 knots. */
+ROUTE.aiflight = (ms, ui) => rvSvg(196, "The checkride's view of this lesson. The instrument cross-check, element K1d, and the risks of instrument flying hazards, when to ask for help or declare an emergency, collision hazards, distractions, fixation and omission, instrument interpretation, control by instruments alone and trim, elements R1 to R8 of tasks VIII.A to VIII.D, are on the knowledge test and the oral. On the flight, by instruments alone, the examiner watches straight-and-level flight, constant airspeed climbs and descents with the level off, and standard rate turns to headings, within 200 feet, 20 degrees of heading or 10 on the roll out, and 10 knots.",
+  '<rect class="k-card s-acc" x="4" y="4" width="80" height="188" rx="10" stroke-width="1.6"/><rect class="k-card s-acc" x="90" y="4" width="80" height="188" rx="10" stroke-width="1.6"/>'
+  + '<rect class="k-card s-acc" x="176" y="4" width="140" height="188" rx="10" stroke-width="1.6"/>'
+  + rvT(44, 24, 'Test', { b: 1, a: 'middle' }) + rvT(130, 24, 'Oral', { b: 1, a: 'middle' }) + rvT(246, 24, 'Flight', { b: 1, a: 'middle' })
+  + [44, 130].map(x => ['K1d', 'R1 R2', 'R3 R4', 'R5 R6', 'R7 R8'].map((c, i) => `<rect class="k-acc" x="${x - 36}" y="${34 + 25 * i}" width="72" height="19" rx="6"/>` + rvT(x, 48 + 25 * i, c, { c: 'k-on', m: 1, s: 11, a: 'middle' })).join('')).join('')
+  + rvT(184, 46, 'By instruments', { b: 1, s: 12 })
+  + [['A', 'Straight and level'], ['B', 'Climbs'], ['C', 'Descents'], ['B C', 'Level off'], ['D', 'Turns to headings']].map(([c, t], i) => `<text class="k-ink" x="184" y="${68 + 20 * i}" style="font-size:11.5px"><tspan class="k-acc mono">${c}</tspan> ${t}</text>`).join('')
+  + rvT(246, 172, '±200 ft  ±20°  ±10 kt', { c: 'k-muted', s: 11, a: 'middle' })
+  + rvT(246, 186, 'Roll out ±10°', { c: 'k-muted', s: 11, a: 'middle' }));
+}
 /* ---- content/school/_fig/route_alnight.js ---- */
 {
 /* ROUTE.alnight: the checkride flight's figure ("What the examiner watches") for lesson airport-lighting. A night
@@ -10311,6 +10475,21 @@ ROUTE.txground = (ms, ui) => rvSvg(164, "Top view of an airport. Your taxi route
     + sprite('c172s-top', 108, 119, 26, 90)
     + rvT(14, 96, ui.flight_fig_route, { s: 12.5 }) + rvT(240, 18, 'Departure runway', { c: 'k-sblue', b: 1, a: 'middle' }));
 }
+/* ---- content/school/_fig/route_uaflight.js ---- */
+{
+/* ROUTE.uaflight: the checkride flight's figure ("What the examiner watches") for lesson
+   unusual-attitudes-and-inadvertent-imc. Prevention, the recovery procedures, regaining VMC after IIMC, automation and
+   the risk elements (VIII.E.K1 to K4, R1, R3 to R5, R7 to R10) are asked on the test and the oral. On the flight the
+   examiner watches the cross-check and the recovery in the right sequence, nose high and nose low (S1), and SRM (S2). */
+ROUTE.uaflight = (ms, ui) => rvSvg(196, "The checkride's view of this lesson. Preventing unusual attitudes, the recovery procedures, regaining visual conditions after inadvertent IMC, automation, and the risks of loss of control, collision hazards, distractions, interpreting the instruments, the operating envelope, control input errors, assessing the attitude and flying by instruments alone are on the knowledge test and the oral: elements VIII.E K1 to K4, R1, R3 to R5 and R7 to R10. On the flight, by reference to instruments, the examiner watches you identify a nose-high and a nose-low attitude by cross-check and recover in the correct sequence, skill S1, and use single-pilot resource management, skill S2.",
+  '<rect class="k-card s-acc" x="4" y="4" width="80" height="188" rx="10" stroke-width="1.6"/><rect class="k-card s-acc" x="90" y="4" width="80" height="188" rx="10" stroke-width="1.6"/>'
+  + '<rect class="k-card s-acc" x="176" y="4" width="140" height="188" rx="10" stroke-width="1.6"/>'
+  + rvT(44, 24, 'Test', { b: 1, a: 'middle' }) + rvT(130, 24, 'Oral', { b: 1, a: 'middle' }) + rvT(246, 24, 'Flight', { b: 1, a: 'middle' })
+  + [44, 130].map(x => ['K1 K2', 'K3 K4', 'R1 R3', 'R4 R5', 'R7 R8', 'R9 R10'].map((c, i) => `<rect class="k-acc" x="${x - 36}" y="${34 + 25 * i}" width="72" height="19" rx="6"/>` + rvT(x, 48 + 25 * i, c, { c: 'k-on', m: 1, s: 11, a: 'middle' })).join('')).join('')
+  + rvT(184, 46, 'By instruments', { b: 1, s: 12 })
+  + [['S1', 'Cross-check'], ['S1', 'Nose high'], ['S1', 'Nose low'], ['S1', 'Right sequence'], ['S2', 'SRM']].map(([c, t], i) => `<text class="k-ink" x="184" y="${68 + 20 * i}" style="font-size:11.5px"><tspan class="k-acc mono">${c}</tspan> ${t}</text>`).join('')
+  + rvT(246, 180, 'Level flight, stabilized', { c: 'k-muted', s: 11, a: 'middle' }));
+}
 /* ---- content/school/_fig/route_vfrplan.js ---- */
 {
 /* ROUTE.vfrplan: the checkride flight's figure ("What the examiner watches") for lesson vfr-flight-plans. Task I.D's
@@ -11453,6 +11632,23 @@ SKETCH.afcold = ui => rvSvg(176, 'A cold front from the side. Dense cold air on 
   + rvT(312, 76, 'Warm air', { c: 'k-amber', b: 1, a: 'end' })
   + rvT(16, 168, 'Clears behind it', { s: 12.5 })
   + rvT(312, 168, 'Storms along the front', { s: 12.5, a: 'end' }));
+}
+/* ---- content/school/_fig/sketch_aiscan.js ---- */
+{
+/* SKETCH.aiscan: the oral's figure ("Be ready to sketch") for lesson attitude-instrument-flying-basics: the selected
+   radial cross-check on six instruments (IFH chapter 6), the eyes going out from the attitude indicator and back each
+   time, with the level flight primaries of IFH 7-9 marked: altimeter for pitch, heading indicator for bank, airspeed
+   for power. */
+SKETCH.aiscan = ui => {
+  const six = [[70, 50, 'Airspeed', 'power'], [160, 50, 'Attitude', ''], [250, 50, 'Altimeter', 'pitch'],
+    [70, 140, 'Turn', ''], [160, 140, 'Heading', 'bank'], [250, 140, 'VSI', '']];
+  return rvSvg(204, 'Six flight instruments in two rows. Lines run out from the attitude indicator in the top middle to each of the other five, the selected radial cross-check: the eyes go out to one instrument and come back each time. Three are marked as primary in level flight: the altimeter for pitch, the heading indicator for bank and the airspeed indicator for power.',
+    six.map(([x, y], i) => i === 1 ? '' : `<path class="k-none s-acc" stroke-width="1.8" d="M160 50L${x} ${y}"/>`).join('')
+    + six.map(([x, y, n, p], i) =>
+      `<circle class="${i === 1 ? 'k-sblo' : 'k-card'} ${p ? 's-green' : 's-line'}" cx="${x}" cy="${y}" r="30" stroke-width="${p ? 2.6 : 1.6}"/>`
+      + rvT(x, y + 4, n, { b: 1, s: 11.5, a: 'middle' })
+      + (p ? rvT(x, y + 46, 'Primary ' + p, { c: 'k-green', s: 11.5, b: 1, a: 'middle' }) : '')).join(''));
+};
 }
 /* ---- content/school/_fig/sketch_alvasi.js ---- */
 {
@@ -12856,6 +13052,22 @@ SKETCH.txhot = ui => rvSvg(170, 'An airport diagram with two crossing runways. A
     + rvT(236, 146, 'Hot spot', { c: 'k-red', b: 1 })
     + rvT(186, 100, 'Hold short', { c: 'k-amber', b: 1, a: 'end' })
     + rvT(14, 30, 'Trace the route before you move', { s: 12.5 }));
+}
+/* ---- content/school/_fig/sketch_uarecover.js ---- */
+{
+/* SKETCH.uarecover: the oral's figure ("Be ready to sketch") for lesson unusual-attitudes-and-inadvertent-imc: the two
+   IFH recovery sequences side by side. Nose high with the airspeed falling: power up, nose down, wings level. Nose low
+   with the airspeed rising: power back, wings level, then ease the nose up. */
+SKETCH.uarecover = ui => rvSvg(196, 'The two unusual attitude recoveries side by side. Nose high, with the airspeed falling: first add power, second lower the nose with forward pressure, third level the wings. Nose low, with the airspeed rising: first reduce power, second level the wings on the turn coordinator, third raise the nose with smooth back pressure.',
+  [[82, 'Nose high', 'Airspeed falling', ['Add power', 'Nose down', 'Wings level']],
+   [238, 'Nose low', 'Airspeed rising', ['Reduce power', 'Wings level', 'Ease back']]].map(([x, h, s, steps]) =>
+    rvT(x, 18, h, { b: 1, a: 'middle' }) + rvT(x, 34, s, { c: 'k-muted', s: 12, a: 'middle' })
+    + steps.map((t, i) => {
+      const y = 44 + i * 50;
+      return `<rect class="k-card ${i ? 's-line' : 's-green'}" x="${x - 74}" y="${y}" width="148" height="38" rx="9" stroke-width="1.6"/>`
+        + rvMark(i + 1, x - 54, y + 19, !i) + rvT(x - 38, y + 24, t, { c: i ? 'k-ink' : 'k-green', b: 1 })
+        + (i < 2 ? `<path class="k-none s-muted" stroke-width="1.6" d="M${x} ${y + 38}V${y + 50}"/>` : '');
+    }).join('')).join(''));
 }
 /* ---- content/school/_fig/sketch_vrvor.js ---- */
 {
@@ -14772,6 +14984,163 @@ FIG.tx_air = f => {
   b += card(8, 176, 344, 48, 's-amber');
   b += T(180, 196, 'About 65% of runway incursions', 'am z14 w8 k-amber') + T(180, 214, 'are caused by pilots', 'am z14 w8 k-amber');
   return { vb: [360, 232], body: b, alt: 'Three numbered cards for the three major areas behind runway incursions. One, communications: read back, ask, and say unable. Two, airport knowledge: the diagram, hot spots and signs. Three, flight deck procedures: heads up, with checklists done while stopped. Below, about 65 percent of runway incursions are caused by pilots.' };
+};
+}
+/* ---- content/school/_fig/ua_air.js ---- */
+{
+/* FIG.ua_air: unusual attitudes and inadvertent IMC (lesson unusual-attitudes-and-inadvertent-imc). Colours: sblue the
+   sky on the attitude indicator, amberlo its ground, amber a trend or the question, green the right move and a limit to
+   stay inside, red the wrong move, the rest ink (never a white stroke, which vanishes in the light theme).
+   Modes: 'ask' (IFH Figure 7-40: nose low, a diving left turn, airspeed increasing, on four instruments), 'solved' (the
+   IFH nose-low recovery: power, then bank, then pitch), 'causes' (AFH chapter 5: the upset limits of 25 degrees nose
+   up, 10 nose down and 45 of bank), 'cross' (IFH Figures 7-39 and 7-40 side by side: what the altimeter, VSI and
+   airspeed show nose high and nose low), 'recover' (the two IFH sequences), 'imc' (AFH chapter 18: the limits for a VFR
+   pilot in IMC on the attitude indicator), 'back' (automation, ATC and the transition to visual flight). The trap
+   passes the lesson's trap object, which has rows: with no mode it draws 'trap' (searching outside against trusting
+   the instruments). */
+FIG.ua_air = f => {
+  f = f || {};
+  const mode = f.mode || (f.rows ? 'trap' : 'ask');
+  let b = '';
+  const rad = d => d * Math.PI / 180;
+  /* A point on a dial: deg clockwise from straight up. */
+  const pol = (cx, cy, r, deg) => [cx + r * Math.sin(rad(deg)), cy - r * Math.cos(rad(deg))];
+  const rot = (deg, cx, cy) => ` transform="rotate(${f1(deg)} ${f1(cx)} ${f1(cy)})"`;
+  const tick = (cx, cy, r0, r1, deg, cls, w) => { const [a, c] = pol(cx, cy, r0, deg), [e, h] = pol(cx, cy, r1, deg); return L(a, c, e, h, cls || 's-ink', w || 1.4); };
+  /* The attitude indicator. bank: degrees, left bank positive (the sky and ground turn clockwise with the gyro).
+     pitch: pixels, nose up positive, so the horizon sits below the miniature aircraft. */
+  const att = (cx, cy, r, bank, pitch) => {
+    const rr = r - 1.5, d = Math.max(-rr + 4, Math.min(rr - 4, pitch || 0)), hw = Math.sqrt(rr * rr - d * d);
+    let s = Ci(cx, cy, r, 'k-sblo s-ink', ' stroke-width="1.8"');
+    s += `<g${rot(bank, cx, cy)}>`;
+    s += P(`M${f1(cx - hw)} ${f1(cy + d)} A${f1(rr)} ${f1(rr)} 0 ${d < 0 ? 1 : 0} 0 ${f1(cx + hw)} ${f1(cy + d)} Z`, 'k-amberlo');
+    s += L(cx - hw, cy + d, cx + hw, cy + d, 's-ink', 1.6);
+    [-1, 1].forEach(k => { const y = cy + d + k * r * .26; if (Math.abs(y - cy) < rr - 6) s += L(cx - r * .16, y, cx + r * .16, y, 's-ink', 1.2); });
+    s += '</g>';
+    [-60, -30, -20, -10, 0, 10, 20, 30, 60].forEach(g => { s += tick(cx, cy, r - 2, r - (g % 30 ? 6 : 10), g); });
+    const w = r * .58;
+    s += L(cx - w, cy, cx - r * .16, cy, 's-ink', 4, ' stroke-linecap="round"') + L(cx + r * .16, cy, cx + w, cy, 's-ink', 4, ' stroke-linecap="round"');
+    return s + Ci(cx, cy, 3.5, 'k-ink');
+  };
+  /* A round dial with ticks and one needle at deg (clockwise from up), its name inside. */
+  const dial = (cx, cy, r, deg, name) => {
+    let s = Ci(cx, cy, r, 'k-card s-ink', ' stroke-width="1.8"');
+    for (let i = 0; i < 10; i++) s += tick(cx, cy, r - 2, r - 7, i * 36);
+    const [x, y] = pol(cx, cy, r - 9, deg);
+    s += L(cx, cy, x, y, 's-ink', 2.6, ' stroke-linecap="round"') + Ci(cx, cy, 3.5, 'k-ink');
+    return s + T(cx, cy + r * .5, name, 'am z14 w8 k-muted');
+  };
+  /* The VSI: zero at nine o'clock, a climb turns the needle up, a descent down. */
+  const vsi = (cx, cy, r, v) => {
+    let s = Ci(cx, cy, r, 'k-card s-ink', ' stroke-width="1.8"');
+    for (let i = 0; i < 8; i++) s += tick(cx, cy, r - 2, r - 7, i * 45);
+    const [x, y] = pol(cx, cy, r - 9, 270 + v);
+    return s + L(cx, cy, x, y, 's-ink', 2.6, ' stroke-linecap="round"') + Ci(cx, cy, 3.5, 'k-ink') + T(cx, cy + r * .5, 'VSI', 'am z14 w8 k-muted');
+  };
+  /* The turn coordinator: the miniature airplane banked right by bankR, the ball centered. */
+  const turn = (cx, cy, r, bankR, cls) => {
+    let s = Ci(cx, cy, r, 'k-card s-ink', ' stroke-width="1.8"');
+    [90, 270, 110, 250].forEach(g => { s += tick(cx, cy, r - 2, r - 10, g, 's-ink', 2); });
+    const w = r * .62, y = cy - 4;
+    s += `<g${rot(bankR, cx, y)}>` + L(cx - w, y, cx + w, y, cls || 's-ink', 3.6, ' stroke-linecap="round"') + Ci(cx, y, 5, 'k-ink') + L(cx, y - 4, cx, y - 13, 's-ink', 2.6, ' stroke-linecap="round"') + '</g>';
+    s += P(`M${f1(cx - r * .45)} ${f1(cy + r * .42)} Q${f1(cx)} ${f1(cy + r * .62)} ${f1(cx + r * .45)} ${f1(cy + r * .42)}`, 'k-none s-line', ' stroke-width="11" stroke-linecap="round"');
+    return s + Ci(cx, cy + r * .52, 4.5, 'k-ink');
+  };
+  /* A trend arrow beside a dial: up or down. */
+  const trend = (x, y, up, col) => arrow(x, up ? y + 14 : y - 14, x, up ? y - 14 : y + 14, col || 'amber', 3, 9);
+  const card = (x, y, w, h, cls) => R(x, y, w, h, cls || 'k-card s-line', 10, ' stroke-width="1.4"');
+  const num = (n, x, y, cls) => Ci(x, y, 11, cls || 'k-green') + T(x, y + 5, String(n), 'am z14 w8 k-on');
+
+  if (mode === 'ask' || mode === 'solved') {
+    const solved = mode === 'solved';
+    b += att(80, 64, 50, 25, -16) + dial(268, 64, 50, 250, 'Airspeed');
+    b += trend(338, 64, true);
+    b += dial(80, 196, 50, 300, 'Altitude') + trend(150, 196, false);
+    b += turn(268, 196, 50, -20, solved ? 's-ink' : null);
+    b += T(80, 134, 'Nose low', 'am z14 w8 k-amber') + T(268, 134, 'Airspeed rising', 'am z14 w8 k-amber');
+    b += T(80, 266, 'Altitude falling', 'am z14 w8 k-amber') + T(268, 266, 'Turning left', 'am z14 w8 k-amber');
+    if (!solved) {
+      return { vb: [360, 276], body: b, alt: 'Four instruments in cloud. The attitude indicator shows the nose below the horizon in a left bank. The airspeed is rising, the altimeter is unwinding and the turn coordinator shows a left turn. This is a nose-low unusual attitude.' };
+    }
+    b += R(0, 282, 360, 2, 'k-line');
+    [['Reduce power', 'Stops the speed building'], ['Level the wings', 'On the turn coordinator'], ['Ease back', 'Smooth back pressure']].forEach(([t, s], i) => {
+      const y = 304 + i * 52;
+      b += num(i + 1, 22, y + 6) + T(42, y + 4, t, 'z15 w8 k-green') + T(42, y + 23, s, 'z14 k-muted');
+    });
+    return { vb: [360, 456], body: b, alt: 'The same nose-low attitude, a diving left turn with the airspeed rising and the altitude falling. The recovery runs in order: first reduce power to stop the speed, second level the wings with coordinated aileron and rudder on the turn coordinator, third raise the nose with smooth back pressure.' };
+  }
+
+  if (mode === 'causes') {
+    [[60, 0, 30, 'Pitch up', 'over 25°'], [180, 0, -14, 'Pitch down', 'over 10°'], [300, 50, 0, 'Bank', 'over 45°']].forEach(([x, bank, p, t, s]) => {
+      b += att(x, 62, 50, bank, p) + T(x, 136, t, 'am z14 w8') + T(x, 154, s, 'am z15 w8 k-amber');
+    });
+    b += R(8, 172, 344, 44, 'k-amberlo s-amber', 10, ' stroke-width="1.4"');
+    b += T(180, 199, 'Or a speed wrong for the conditions', 'am z14 w8 k-amber');
+    return { vb: [360, 224], body: b, alt: 'Three attitude indicators show the FAA upset limits: pitch more than 25 degrees nose up, pitch more than 10 degrees nose down, and bank more than 45 degrees. An upset also includes flying at a speed wrong for the conditions, even inside those limits.' };
+  }
+
+  if (mode === 'cross') {
+    [[90, 'Nose high', -18, 22, [['Altitude', true], ['VSI', true], ['Airspeed', false]]],
+     [270, 'Nose low', 25, -16, [['Altitude', false], ['VSI', false], ['Airspeed', true]]]].forEach(([x, h, bank, p, rows]) => {
+      b += card(x - 84, 4, 168, 246);
+      b += T(x, 28, h, 'am z15 w8') + att(x, 88, 48, bank, p);
+      rows.forEach(([t, up], i) => {
+        const y = 164 + i * 28;
+        b += T(x - 66, y + 5, t, 'z14 w8') + trend(x + 52, y, up, up ? 'green' : 'amber');
+      });
+    });
+    return { vb: [360, 256], body: b, alt: 'Nose high and nose low side by side. Nose high, in a climbing right turn: the altitude and vertical speed go up and the airspeed goes down. Nose low, in a diving left turn: the altitude and vertical speed go down and the airspeed goes up. The same instruments move the opposite way.' };
+  }
+
+  if (mode === 'recover') {
+    [[90, 'Nose high', 'airspeed falling', ['Add power', 'Nose down', 'Wings level']],
+     [270, 'Nose low', 'airspeed rising', ['Reduce power', 'Wings level', 'Ease back']]].forEach(([x, h, s, steps]) => {
+      b += T(x, 20, h, 'am z15 w8') + T(x, 38, s, 'am z14 k-muted');
+      steps.forEach((t, i) => {
+        const y = 52 + i * 52;
+        b += card(x - 82, y, 164, 40, i ? 'k-card s-line' : 'k-card s-green');
+        b += num(i + 1, x - 62, y + 20) + T(x - 44, y + 25, t, 'z14 w8' + (i ? '' : ' k-green'));
+        if (i < 2) b += L(x, y + 40, x, y + 52, 's-muted', 1.6);
+      });
+    });
+    b += T(180, 226, 'Almost together, but in that order', 'am z14 w8 k-muted');
+    return { vb: [360, 236], body: b, alt: 'The two recovery sequences. Nose high with the airspeed falling: first add power, second lower the nose with forward pressure, third level the wings. Nose low with the airspeed rising: first reduce power, second level the wings, third ease back to raise the nose. The inputs come almost together, but in that order.' };
+  }
+
+  if (mode === 'imc') {
+    b += att(86, 100, 72, 10, 0);
+    b += tick(86, 100, 64, 80, -10, 's-green', 3.4) + tick(86, 100, 64, 80, 10, 's-green', 3.4);
+    b += T(86, 200, '10° bank at most', 'am z14 w8 k-green');
+    [['Bank', '10° at most'], ['Pitch change', 'One bar width'], ['Power change', '100 rpm steps'], ['Descent', '500 fpm at most'], ['Turns', 'Few degrees at a time']].forEach(([t, s], i) => {
+      const y = 32 + i * 36;
+      b += T(176, y, t, 'z14 w8') + T(176, y + 17, s, 'z14 k-green');
+    });
+    return { vb: [360, 210], body: b, alt: 'An attitude indicator in a gentle bank, with green marks at 10 degrees of bank either side. The limits for a VFR pilot in IMC: bank 10 degrees at most, pitch changes of one bar width, power changes in 100 rpm steps, descents of 500 feet per minute at most, and turns a few degrees at a time.' };
+  }
+
+  if (mode === 'back') {
+    [['Autopilot or wing leveler', 'Let it hold the attitude', 'In an upset, disconnect it'],
+     ['ATC', 'Get help to land safely', 'Too rushed? Ask to slow down'],
+     ['Breaking out', 'Take time to get oriented', 'Especially at night']].forEach(([h, s, n], i) => {
+      const y = 6 + i * 78;
+      b += card(8, y, 344, 68, i ? 'k-card s-line' : 'k-card s-green');
+      b += T(22, y + 22, h, 'z15 w8') + T(22, y + 42, s, 'z14 k-green') + T(22, y + 60, n, 'z14 k-muted');
+    });
+    b += cloudAt(318, 186, .7);
+    return { vb: [360, 242], body: b, alt: 'Three ways back to visual flight. An autopilot or wing leveler can hold the attitude, but disconnect it in an upset. ATC can help you land safely, and if the instructions feel rushed, ask the controller to slow down. When you break out, take time to get oriented, especially at night.' };
+  }
+
+  if (mode === 'trap') {
+    b += card(6, 6, 168, 196, 'k-card s-red') + card(186, 6, 168, 196, 'k-card s-green');
+    b += R(28, 28, 124, 80, 'k-sblo s-line', 8, ' stroke-width="1.4"') + cloudAt(70, 62, .9) + cloudAt(112, 80, .8);
+    b += L(70, 132, 110, 172, 's-red', 4, ' stroke-linecap="round"') + L(110, 132, 70, 172, 's-red', 4, ' stroke-linecap="round"');
+    b += T(90, 194, 'Searching outside', 'am z14 w8 k-red');
+    b += att(270, 84, 56, 0, 0);
+    b += T(270, 166, 'Wings level', 'am z14 w8 k-green') + T(270, 194, 'Fly the instruments', 'am z14 w8 k-green');
+    return { vb: [360, 208], body: b, alt: 'Two choices in cloud. On the left, searching outside the windshield for the horizon, crossed out in red. On the right, an attitude indicator with the wings level: trust the instruments.' };
+  }
+
+  return { vb: [360, 40], body: T(180, 26, '', 'am z14'), alt: '' };
 };
 }
 /* ---- content/school/_fig/vm_air.js ---- */
