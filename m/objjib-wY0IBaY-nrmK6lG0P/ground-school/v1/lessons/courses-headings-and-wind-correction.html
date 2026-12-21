@@ -559,11 +559,434 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
 .gs-web .gs-meta{color:var(--muted);font-size:calc(15px*var(--rs));margin:0 0 20px}
 .gs-web .gs-noscript{border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px 16px;color:var(--muted)}
 .gs-cta{margin:40px 0 0}
+
+/* Vendored for the ground school's E6-B dock (src/school/vendor/VENDOR.md): the website's
+   website/assets/classic-e6b.css, upstream sha256 a53b9d4044014e223d8d810a32562abf7a496877a47e3235491244206bb79b6e,
+   last changed upstream in cefe3614e6d74dc8f1b75b1de37a358c7f5179b0 (2026-12-04, FD-1094). No local change:
+   page/calc.css sizes the face inside the dock. Inlined only in pages that carry the dock. */
+/* FlightDecide Classic E6-B face (assets/classic-e6b.js). Everything is scoped under .fdc, the container
+   FDClassic.mount() renders into. Colours are the app's ClassicPalette (three LCD themes) and its dark keypad. */
+
+.fdc {
+  --fdc-lcd-bg: #0A0F14;
+  --fdc-text: #F2F5FA;
+  --fdc-dim: #9EABBF;
+  --fdc-hi: #14803D;
+  --fdc-hi-text: #FFFFFF;
+  --fdc-status-bg: #212B3D;
+  --fdc-status-text: #F2F5FA;
+  --fdc-good: #21C45E;
+  --fdc-missing: #F59E0A;
+  --fdc-global: #61A6FA;
+  --fdc-alert: #F77070;
+  --fdc-ink: var(--fdc-lcd-bg);
+  --fdc-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  --fdc-keyfont: ui-rounded, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --fdc-key-h: 48px;
+  --fdc-row-h: 44px;
+  /* Everything on screen but the LCD's lines: the nav (60), the status bar and
+     hint (76), the bezel (12), the keypad (7 keys and 6 gaps, 10 above), margins. */
+  --fdc-chrome: calc(60px + 76px + 12px + 10px + 7 * var(--fdc-key-h) + 36px + 24px);
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  max-width: 440px;
+  margin: 0 auto;
+  color: var(--fdc-text);
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: manipulation;
+  outline: none;
+}
+.fdc *, .fdc *::before, .fdc *::after { box-sizing: border-box; }
+@media (pointer: fine) { .fdc:focus-visible { outline: 2px solid #6EA8FA; outline-offset: 4px; border-radius: 18px; } }
+
+.fdc[data-theme="night"] {
+  --fdc-lcd-bg: #030805;
+  --fdc-text: #4ADE80;
+  --fdc-dim: #29944F;
+  --fdc-hi: #14542E;
+  --fdc-hi-text: #BAF7D1;
+  --fdc-status-bg: #0A1F12;
+  --fdc-status-text: #4ADE80;
+  --fdc-good: #4ADE80;
+  --fdc-missing: #EBB333;
+  --fdc-global: #73B3F2;
+  --fdc-alert: #F77070;
+}
+.fdc[data-theme="daylight"] {
+  --fdc-lcd-bg: #F5F7F0;
+  --fdc-text: #0F1729;
+  --fdc-dim: #475469;
+  --fdc-hi: #14803D;
+  --fdc-hi-text: #FFFFFF;
+  --fdc-status-bg: #0F1729;
+  --fdc-status-text: #FFFFFF;
+  --fdc-good: #14803D;
+  --fdc-missing: #B5540A;
+  --fdc-global: #1C4FD9;
+  --fdc-alert: #DB2626;
+}
+
+/* ---- LCD */
+.fdc .fdc-bezel {
+  background: #050505;
+  border-radius: 16px;
+  padding: 6px;
+}
+.fdc .fdc-lcd {
+  display: flex;
+  flex-direction: column;
+  background: var(--fdc-lcd-bg);
+  border-radius: 12px;
+  overflow: hidden;
+  font-family: var(--fdc-mono);
+}
+.fdc .fdc-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 30px;
+  padding: 6px 10px;
+  background: var(--fdc-status-bg);
+  color: var(--fdc-status-text);
+  border-bottom: 1px solid rgba(158, 171, 191, 0.35);
+  font: 700 11px/1.2 var(--fdc-mono);
+  letter-spacing: 0.02em;
+}
+.fdc .fdc-menu { flex: none; }
+.fdc .fdc-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.fdc .fdc-mflag {
+  flex: none;
+  padding: 0 4px;
+  border: 1px solid currentColor;
+  border-radius: 3px;
+}
+.fdc .fdc-mflag[hidden] { display: none; }
+.fdc .fdc-clock { flex: none; font-variant-numeric: tabular-nums; }
+
+/* The LCD's lines take the height the keypad leaves under the site's nav, so the
+   whole computer fits one screen (UX review r1 F1): at least 3 lines, at most 7. */
+.fdc .fdc-rows {
+  height: clamp(132px, calc(100vh - var(--fdc-chrome)), 312px);
+  height: clamp(132px, calc(100svh - var(--fdc-chrome)), 312px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 3px 0;
+  scrollbar-width: none;
+}
+.fdc .fdc-rows::-webkit-scrollbar { display: none; }
+
+.fdc .fdc-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: var(--fdc-row-h);
+  margin: 0 4px;
+  padding: 0 8px;
+  border-radius: 6px;
+  color: var(--fdc-text);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.fdc .fdc-row.is-sel { background: var(--fdc-hi); color: var(--fdc-hi-text); --fdc-ink: var(--fdc-hi); }
+.fdc .fdc-row.is-header { min-height: 28px; cursor: default; }
+.fdc .fdc-row.is-calc { cursor: default; min-height: 34px; }
+.fdc .fdc-row.is-calc .fdc-label { font-size: 15px; color: var(--fdc-text); }
+.fdc .fdc-row.is-entry { min-height: 48px; }
+.fdc .fdc-row.is-entry .fdc-val { font-size: 22px; }
+
+.fdc .fdc-ico {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  font: 800 10px/1 var(--fdc-mono);
+  color: var(--fdc-lcd-bg);
+}
+.fdc .fdc-ico svg { display: block; }
+.fdc .fdc-ico-q { background: var(--fdc-missing); }
+.fdc .fdc-ico-eq { background: var(--fdc-good); }
+.fdc .fdc-ico-ok { color: var(--fdc-good); }
+.fdc .is-sel .fdc-ico-ok { color: var(--fdc-hi-text); }
+.fdc .fdc-ico-dot::before {
+  content: "";
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--fdc-global);
+}
+.fdc .fdc-ico-act { color: var(--fdc-dim); border-radius: 0; font-size: 10px; }
+.fdc .is-sel .fdc-ico-act { color: var(--fdc-hi-text); }
+.fdc .fdc-ico-none { width: 2px; }
+
+.fdc .fdc-lab {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.fdc .fdc-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: pre;
+  font: 500 15px/1.25 var(--fdc-mono);
+}
+.fdc .is-header .fdc-label { font-size: 12px; font-weight: 700; color: var(--fdc-dim); letter-spacing: 0.03em; }
+.fdc .is-sel.is-header .fdc-label { color: var(--fdc-hi-text); }
+.fdc .fdc-detail {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 400 11px/1.2 var(--fdc-mono);
+  color: var(--fdc-dim);
+}
+.fdc .is-sel .fdc-detail { color: var(--fdc-hi-text); }
+.fdc .fdc-val {
+  flex: none;
+  max-width: 58%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: clip;
+  font: 600 17px/1.2 var(--fdc-mono);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.fdc .fdc-val.is-editing { box-shadow: inset 0 -2px 0 currentColor; }
+.fdc .fdc-val.is-remembered { color: var(--fdc-dim); }
+.fdc .is-sel .fdc-val.is-remembered { color: var(--fdc-hi-text); opacity: 0.85; }
+.fdc .fdc-val.is-alert { color: var(--fdc-alert); }
+.fdc .fdc-unit {
+  flex: none;
+  width: 50px;
+  overflow: hidden;
+  white-space: nowrap;
+  font: 500 10.5px/1 var(--fdc-mono);
+  color: var(--fdc-dim);
+}
+.fdc .is-sel .fdc-unit { color: var(--fdc-hi-text); }
+.fdc .fdc-chev { flex: none; width: 12px; font: 700 16px/1 var(--fdc-mono); color: var(--fdc-dim); text-align: right; }
+.fdc .is-sel .fdc-chev { color: var(--fdc-hi-text); }
+
+.fdc .fdc-hint {
+  height: 44px;
+  padding: 5px 10px 0;
+  border-top: 1px solid rgba(158, 171, 191, 0.35);
+  color: var(--fdc-dim);
+}
+.fdc .fdc-hint.is-msg { color: var(--fdc-text); }
+.fdc .fdc-hint-text {
+  font: 500 12px/1.35 var(--fdc-mono);
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+/* ---- keypad */
+.fdc .fdc-keys {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 10px;
+}
+.fdc .fdc-key {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  height: var(--fdc-key-h);
+  min-height: 44px;
+  margin: 0;
+  padding: 0 2px;
+  border: 1px solid rgba(0, 0, 0, 0.25);
+  border-radius: 12px;
+  background: #334160;
+  color: #FFFFFF;
+  font-family: var(--fdc-keyfont);
+  font-weight: 700;
+  text-align: center;
+  line-height: 1.05;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: manipulation;
+  transition: transform 0.06s ease-out, filter 0.06s ease-out;
+}
+.fdc .fdc-key:focus { outline: none; }
+.fdc .fdc-key:focus-visible { outline: 2px solid #6EA8FA; outline-offset: 2px; }
+.fdc .fdc-key.is-pressed,
+.fdc .fdc-key:active { transform: scale(0.95); filter: brightness(1.25); }
+.fdc .fdc-k-menu { background: #465880; }
+.fdc .fdc-k-fn { background: #334160; }
+.fdc .fdc-k-digit { background: #1C2540; }
+.fdc .fdc-k-op {
+  background: linear-gradient(rgba(30, 195, 94, 0.16), rgba(30, 195, 94, 0.16)), #0F172A;
+  color: #1EC35E;
+}
+.fdc .fdc-k-enter { background: #15803D; }
+.fdc .fdc-s-big { font-size: 22px; font-weight: 600; }
+.fdc .fdc-s-mid { font-size: 19px; }
+.fdc .fdc-s-small { font-size: 13px; letter-spacing: 0.02em; }
+.fdc .fdc-s-tiny { font-size: 10px; letter-spacing: 0.03em; }
+
+@media (pointer: fine) {
+  .fdc { --fdc-row-h: 40px; --fdc-key-h: 46px; }
+  .fdc .fdc-key:hover { filter: brightness(1.12); }
+}
+@media (max-width: 359px) {
+  .fdc .fdc-keys { gap: 5px; }
+  .fdc .fdc-s-small { font-size: 12px; letter-spacing: 0; }
+  .fdc .fdc-s-tiny { font-size: 9px; letter-spacing: 0; }
+  .fdc .fdc-label { font-size: 14px; }
+  .fdc .fdc-val { font-size: 16px; }
+  .fdc .fdc-unit { width: 44px; }
+}
+/* A short screen (a phone with the browser's bars showing): 44 px keys, a
+   tighter status bar, hint and bezel, and shorter LCD lines, so 4 or 5 lines
+   show above the keypad (UX review r2 R2-2). */
+@media (max-height: 760px) {
+  .fdc {
+    --fdc-key-h: 44px;
+    --fdc-row-h: 36px;
+    --fdc-chrome: calc(60px + 26px + 34px + 8px + 8px + 7 * 44px + 30px + 14px);
+  }
+  .fdc .fdc-bezel { padding: 4px; }
+  .fdc .fdc-status { min-height: 26px; padding: 4px 10px; }
+  .fdc .fdc-hint { height: 34px; padding-top: 3px; }
+  .fdc .fdc-hint-text { font-size: 10.5px; line-height: 1.3; }
+  .fdc .fdc-keys { gap: 5px; margin-top: 8px; }
+}
+/* The smallest phones (320 x 568): two and a half LCD lines, so the whole
+   keypad, its bottom row too, stays on screen (UX review r2 R2-1). */
+@media (max-height: 600px) {
+  .fdc .fdc-keys { gap: 4px; margin-top: 6px; }
+  .fdc .fdc-rows { height: clamp(88px, calc(100vh - var(--fdc-chrome)), 312px); height: clamp(88px, calc(100svh - var(--fdc-chrome)), 312px); }
+}
+/* The face takes focus for the keyboard; show where it is. */
+.fdc:focus { outline: none; }
+@media (pointer: fine) { .fdc:focus-visible { outline: 2px solid #6EA8FA; outline-offset: 4px; border-radius: 18px; } }
+@media (prefers-reduced-motion: reduce) {
+  .fdc .fdc-key { transition: none; }
+  .fdc .fdc-key.is-pressed,
+  .fdc .fdc-key:active { transform: none; }
+}
+/* The ground school's calculation parts (src/school/page/calc.css): Practice, the app boxes and the E6-B dock.
+   build.py inlines it, after lesson.css and the vendored Classic face (src/school/vendor/classic-e6b.css), only in
+   a lesson with lesson.practice, lesson.app or lesson.e6b. Practice and the app boxes sit inside .gs and use its
+   tokens; the dock and its button sit outside .gs (on body), so they carry their own colours: the Classic's face is
+   dark in every theme, and its panel matches it. */
+
+/* ---------- Practice ---------- */
+.gs .practice{margin-top:8px}
+.gs .pq .pact{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.gs .psteps{list-style:none;margin:14px 0 0;padding:0;counter-reset:ps}
+.gs .pstep{position:relative;margin:0 0 10px;padding:12px 14px 10px 46px;border:1px solid var(--border);border-radius:12px;background:var(--bg-card);counter-increment:ps}
+.gs .pstep::before{content:counter(ps);position:absolute;left:12px;top:12px;width:24px;height:24px;border-radius:50%;background:var(--green-tint);color:var(--green-ink);font-weight:800;font-size:13px;line-height:24px;text-align:center}
+.gs .pstep.new{border-color:var(--green-line)}
+.gs .psh{margin:0 0 4px;font-weight:700;font-size:calc(15px*var(--rs));line-height:calc(1.4*var(--ls))}
+.gs .pstep p{margin:0 0 6px;font-size:calc(15px*var(--rs));line-height:calc(1.55*var(--ls));overflow-wrap:anywhere}
+.gs .e6keys{margin:8px 0 4px;padding:10px 12px;border-radius:10px;background:var(--code-bg)}
+.gs .klist{margin:6px 0;padding-left:22px}
+.gs .klist li{margin:0 0 4px;font-size:calc(14px*var(--rs));line-height:calc(1.6*var(--ls))}
+.gs .klist .kl{display:inline-block;min-width:4.5em;font-family:var(--mono);font-size:.9em;color:var(--muted)}
+.gs kbd{display:inline-block;font-family:var(--mono);font-size:.86em;line-height:1.5;padding:0 6px;border-radius:6px;border:1px solid var(--border-bright);background:var(--bg-card);color:var(--text);white-space:nowrap}
+.gs .ksub{margin:4px 0;font-size:calc(14px*var(--rs));line-height:calc(1.5*var(--ls))}
+.gs .e6keys .btn{margin-top:8px}
+.gs .ppager{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0 0}
+.gs .ppager .pn{color:var(--muted);font-size:calc(14px*var(--rs));white-space:nowrap}
+.gs .pq .fx .cmk{transition:opacity .25s}
+.gs .pq .fx .cmk-off{opacity:0}
+.gs .pq .fx .cmk-on .cmk-ring{stroke-width:4}
+
+/* ---------- the app boxes ---------- */
+.gs .appbox{display:flex;gap:14px;align-items:flex-start;margin:18px 0;padding:14px;border-radius:var(--radius);border:1px solid var(--green-line);background:var(--green-tint)}
+.gs .appbox .ab-shot{flex:none;width:96px;height:auto;border-radius:12px;border:1px solid var(--border)}
+.gs .appbox .ab-text{min-width:0;flex:1 1 auto}
+.gs .appbox .ab-eb{margin:0 0 2px;font-size:calc(12px*var(--rs));font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--green-ink)}
+.gs .appbox .ab-t{margin:0 0 6px;font-size:calc(17px*var(--rs));line-height:calc(1.35*var(--ls))}
+.gs .appbox .ab-p{margin:0 0 6px;font-size:calc(15px*var(--rs));line-height:calc(1.5*var(--ls))}
+.gs .appbox .ab-where{margin:8px 0 0;font-size:calc(14px*var(--rs));font-weight:600;color:var(--muted)}
+.gs .appbox .ab-link{display:inline-flex;align-items:center;min-height:40px;margin-top:8px;padding:8px 14px;border-radius:10px;background:var(--green);color:var(--btn-ink);font-weight:700;font-size:calc(14px*var(--rs));text-decoration:none}
+.gs .appbox .ab-link:hover{filter:brightness(1.08)}
+@media (max-width:420px){.gs .appbox{gap:12px;padding:12px}.gs .appbox .ab-shot{width:72px}}
+
+/* ---------- the E6-B button and dock (outside .gs) ---------- */
+html body .e6b-fab{position:fixed;z-index:60;right:calc(16px + env(safe-area-inset-right, 0px));bottom:calc(18px + env(safe-area-inset-bottom, 0px));height:48px;min-width:72px;padding:0 18px;border:0;border-radius:999px;background:#15803D;color:#FFFFFF;font:800 15px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;letter-spacing:.02em;box-shadow:0 6px 18px rgba(0,0,0,.35);cursor:pointer}
+html body .e6b-fab:hover{filter:brightness(1.08)}
+html body .e6b-fab:focus-visible{outline:3px solid #FBBF24;outline-offset:3px}
+.e6b-fab[hidden]{display:none}
+.e6b-dock{position:fixed;z-index:61;left:0;right:0;bottom:0;height:min(72vh, 600px);display:flex;flex-direction:column;box-sizing:border-box;padding:0 10px calc(8px + env(safe-area-inset-bottom, 0px));background:#0B1220;color:#F2F5FA;border-top:1px solid rgba(255,255,255,.14);border-radius:18px 18px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.45);font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif}
+.e6b-dock[hidden]{display:none}
+.e6b-dock *,.e6b-dock *::before,.e6b-dock *::after{box-sizing:border-box}
+.e6b-bar{flex:none;display:flex;align-items:center;gap:10px;min-height:44px;padding:2px 2px 2px 6px}
+.e6b-t{margin:0;font-weight:800;font-size:15px;letter-spacing:.02em}
+.e6b-for{flex:1 1 auto;min-width:0;margin:0;color:#9EABBF;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.e6b-x{flex:none;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.08);color:#F2F5FA;cursor:pointer}
+.e6b-x svg{width:18px;height:18px}
+.e6b-x:focus-visible{outline:3px solid #FBBF24;outline-offset:2px}
+.e6b-face{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.e6b-dock .fdc{--fdc-key-h:44px;--fdc-row-h:36px;max-width:420px}
+/* a phone's sheet, compact: 44 px keys (a finger's size), a slim status line and hint, and the LCD's lines in the
+   height left over (fit() in fig/_calc.js sets it to the room under the problem's answer choices) */
+.e6b-dock .fdc .fdc-key{min-height:44px}
+.e6b-dock .fdc .fdc-keys{gap:4px;margin-top:6px}
+.e6b-dock .fdc .fdc-bezel{padding:4px}
+.e6b-dock .fdc .fdc-status{min-height:24px;padding:3px 10px}
+.e6b-dock .fdc .fdc-rows{height:clamp(44px, calc(72vh - 450px), 186px)}
+.e6b-dock .fdc .fdc-row.is-entry{min-height:38px}
+.e6b-dock .fdc .fdc-hint{height:30px;padding-top:3px}
+.e6b-dock .fdc .fdc-hint-text{font-size:10.5px;line-height:1.3}
+@media (max-height:700px){html:not(.e6b-side) .e6b-bar{min-height:40px;padding:0 2px 0 6px}html:not(.e6b-side) .e6b-dock .fdc .fdc-hint{height:26px;padding-top:2px}html:not(.e6b-side) .e6b-dock .fdc .fdc-keys{gap:3px;margin-top:2px}}
+html.e6b-sheet body{padding-bottom:min(72vh, 600px) !important}   /* over the site's App Store bar's inline padding (learn-app-bar.js), only while the sheet is open */
+/* while the sheet is open the answer choices sit a little closer, so they and the question fit above it */
+html.e6b-sheet .gs .pq .opts{gap:6px}
+html.e6b-sheet .gs .pq .opt{min-height:44px;padding:8px 12px}
+/* wide screens: a panel on the right, the lesson beside it */
+html.e6b-side .e6b-dock{left:auto;top:0;width:392px;height:auto;padding:0 14px 14px;border-top:0;border-left:1px solid rgba(255,255,255,.14);border-radius:0;box-shadow:-10px 0 30px rgba(0,0,0,.35)}
+html.e6b-side .e6b-dock .fdc{--fdc-key-h:44px;--fdc-row-h:40px}
+html.e6b-side .e6b-dock .fdc .fdc-row.is-entry{min-height:48px}
+html.e6b-side .e6b-dock .fdc .fdc-hint{height:38px}
+html.e6b-side .e6b-dock .fdc .fdc-rows{height:clamp(132px, calc(100vh - 520px), 312px)}
+html.e6b-side body{padding-right:392px}
+@media (prefers-reduced-motion:no-preference){.e6b-dock{animation:e6b-in .18s ease-out}html.e6b-side .e6b-dock{animation:none}}
+@keyframes e6b-in{from{transform:translateY(24px);opacity:.6}to{transform:none;opacity:1}}
+/* the web page: above the site's bars (the sticky menu bar is z 100, the App Store bar at the bottom z 9000, an open
+   site menu z 9500), the button lifted over the App Store bar, a problem scrolled to clear the 60 px menu bar */
+html.e6b-web .e6b-fab{z-index:9100;bottom:calc(84px + env(safe-area-inset-bottom, 0px))}
+html.e6b-web .e6b-dock{z-index:9200}
+.pq .stem{scroll-margin-top:12px}
+html.e6b-web .pq .stem{scroll-margin-top:72px}
+/* the web page at phone width: while the sheet is open the site's sticky menu bar is moved up out of the way, so the
+   problem and its choices get its 60 px above the sheet, and it is back the moment the sheet closes. Only a transform
+   and visibility, no transition (a frame that is not painting never runs one): the nav stays first in <body>, where
+   the site's iOS top-bar fill needs it. */
+html.e6b-web.e6b-sheet nav.site-nav{transform:translateY(calc(-100% - 2px));visibility:hidden}
+html.e6b-web.e6b-sheet .pq .stem{scroll-margin-top:8px}
+@media print{.e6b-fab,.e6b-dock{display:none}}
 </style>
 </head>
 <body class="gs gs-phone">
 <main id="gs" data-mode="phone"></main>
-<script type="application/json" id="fd-lesson">{"acs":{"PA.VI.A.K5a":"Determining heading, speed, and course","PA.VI.A.K5b":"Wind correction angle","PA.VI.A.S3":"Navigate by means of pre-computed headings, groundspeeds, elapsed time, and reference to landmarks or checkpoints.","PA.VI.A.S5":"Verify position within three nautical miles of the flight-planned route."},"free":false,"id":"courses-headings-and-wind-correction","lesson":{"back":{"cap":"Nose 14° left of the line. The track stays on 090°.","fig":{"kind":"wca_hook","solved":true},"nos":["Point straight down the line and the wind pushes you right, off the course.","","The wind already pushes you right, so pointing right only adds to the drift."],"p":"The wind comes from your left front, so it pushes you right. Point the nose into it, 14° left of the course. \u003cb>Left of the line, 076°.\u003c/b> You track 090° over the ground at 88 knots."},"check":{"h":"Six questions, FAA style","p":"Tap an answer, then lock it in as Sure or Guess. Wrong answers you were sure of come back first."},"cites":[{"cite":"PHAK chapter 16","link":"https://www.faa.gov/sites/faa.gov/files/18_phak_ch16.pdf#page=6"},{"cite":"14 CFR 91.151","link":"https://www.ecfr.gov/current/title-14/section-91.151"}],"deeper":[{"hint":"Opens at p. 16-6, through p. 16-8","label":"PHAK ch. 16 · Variation","url":"https://www.faa.gov/sites/faa.gov/files/18_phak_ch16.pdf#page=6","what":"True and magnetic north and the isogonic lines. East is least and west is best."},{"hint":"Opens at p. 16-8","label":"PHAK ch. 16 · Deviation","url":"https://www.faa.gov/sites/faa.gov/files/18_phak_ch16.pdf#page=8","what":"Why the compass reads off in each airplane, and the deviation card."},{"hint":"Opens at p. 16-9","label":"PHAK ch. 16 · Effect of Wind","url":"https://www.faa.gov/sites/faa.gov/files/18_phak_ch16.pdf#page=9","what":"Heading, track and drift angle. How the wind changes your groundspeed."},{"hint":"Opens at p. 16-14, through p. 16-16","label":"PHAK ch. 16 · Wind Triangle or Vector Analysis","url":"https://www.faa.gov/sites/faa.gov/files/18_phak_ch16.pdf#page=14","what":"The FAA's worked example, step by step, from 090° true to 076° and 88 knots."},{"hint":"Opens at p. 3-15","label":"AWH ch. 3 · Products with Wind Information","url":"https://www.faa.gov/sites/faa.gov/files/FAA-H-8083-28B.pdf#page=38","what":"Table 3-5: which reports give wind in degrees true and which in degrees magnetic."},{"hint":"Opens at paragraph 4-3-6","label":"AIM 4-3-6 · Use of Runways/Declared Distances","url":"https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap4_section_3.html#4-3-6","what":"Runway numbers and the tower's wind, both magnetic."},{"hint":"Opens at the section","label":"14 CFR 91.151 · Fuel requirements for flight in VFR conditions","url":"https://www.ecfr.gov/current/title-14/section-91.151","what":"The 30 and 45 minute reserves."}],"guess":{"ask":"Your true course is 090° and the wind is from 045° at 40 knots. Which way do you point the nose?","cap":"A true course of 090°. The wind is from 045° at 40 knots.","fig":{"kind":"wca_hook","solved":false},"ok":1,"opts":["Straight down the line, 090°","Left of the line","Right of the line"]},"key":"courses-headings-and-wind-correction","keys":["Course is the line on the chart. Heading is where the nose points, and track is your path over the ground.","Wind from the right of the course, add the wind correction angle. Wind from the left, subtract it.","True course corrected for wind gives true heading. Variation turns it into magnetic heading, and deviation into compass heading.","East is least and west is best when you correct for variation.","Groundspeed sets your time, and time sets your fuel. Add 30 minutes of fuel by day and 45 at night.","Forecast and METAR winds are in degrees true. ATIS and the tower give degrees magnetic."],"mins":8,"objs":[["Turn","a true course on the chart into the compass heading you fly.",["PA.VI.A.K5a"]],["Find","the wind correction angle, true heading and groundspeed with a wind triangle.",["PA.VI.A.K5b"]],["Use","your groundspeed to see what the wind does to time and fuel.",["PA.VI.A.K5a"]]],"oral":{"ask":"Walk me through how you got the compass heading for your first leg.","el":["PA.VI.A.K5a","PA.VI.A.K5b"],"find":{"nos":["","91.205 lists the instruments and equipment you need.","The Chart Supplement publishes airport data, such as the declared distances of each runway."],"ok":0,"opts":["14 CFR 91.151","14 CFR 91.205","The Chart Supplement"],"stem":"Where's the day VFR fuel reserve written?","yes":"91.151 asks for enough fuel to fly 30 more minutes by day and 45 at night."},"follow":["Twenty minutes in, you're 2 miles right of course. Why, and what now?","The wind across the course is stronger than forecast, so it pushes us right more than planned. I'd turn left to rejoin the line, then hold a bigger correction to the left."],"strong":"I measured the true course at a meridian near the middle of the line, 090°. The winds aloft at our altitude are 045° at 40 knots. They're already true, so they go straight into the wind triangle. That gives a correction of 14° left, a true heading of 076° and 88 knots over the ground. Variation here is 16° east. East is least, so that's 060° magnetic. The deviation card says to steer 057 for 060, so I'll hold 057° on the compass. The 220 NM leg takes 2.5 hours and about 20 gallons, plus at least 4 for the day reserve.","where":"PHAK pages 16-6 to 16-16 and 14 CFR 91.151, plus page 3-15 of the Aviation Weather Handbook."},"qs":[{"at":"s2","el":["PA.VI.A.K5a"],"id":"q-223cce64a8","no":["Subtracting is for easterly variation.","","200° is the true heading, before variation."],"ok":1,"opts":["188°","212°","200°"],"quick":true,"stem":"True heading 200°, variation 12° W. What's the magnetic heading?","why":"West is best, so add westerly variation. 200 plus 12 is 212°."},{"at":"s1","el":["PA.VI.A.K5b"],"id":"q-c9185cdd66","no":["","Subtracting is for a wind from the left.","Any crosswind makes you drift, so you correct for it."],"ok":0,"opts":["Add it to the true course","Subtract it from the true course","Ignore it below 10 knots"],"stem":"The wind is from the right of your course. What do you do with the wind correction angle?","why":"A wind from the right pushes you left, so you head right of the course by adding the angle."},{"at":"s1","el":["PA.VI.A.K5b"],"id":"q-52a668769a","no":["262° would be 8° left.","270° is the course. In a crosswind you'd drift off it.",""],"ok":2,"opts":["262°","270°","278°"],"stem":"True course 270°. The wind triangle gives a wind correction angle of 8° right. What's the true heading?","why":"Right means add. 270 plus 8 is 278°."},{"at":"s2","el":["PA.VI.A.K5a"],"id":"q-694796136e","no":["Isogonic lines give variation, which depends on where you are, not on the airplane.","","The forecast gives the wind. It knows nothing about your compass."],"ok":1,"opts":["On the isogonic lines on the chart","On a card mounted near the compass","In the winds aloft forecast"],"stem":"Where do you find the compass deviation for your heading?","why":"Each airplane's deviation is on its own card, mounted near the compass."},{"at":"s3","el":["PA.VI.A.K5a"],"id":"q-848b82d655","no":["","1:20 would need about 108 knots.","1:50 would need about 79 knots."],"ok":0,"opts":["1 hour 30 minutes","1 hour 20 minutes","1 hour 50 minutes"],"stem":"Groundspeed 96 knots, leg 144 NM. How long is the leg?","why":"Time is distance over groundspeed. 144 divided by 96 is 1.5 hours, or 1:30."},{"at":"s1","el":["PA.VI.A.K5b"],"id":"q-2b4358f8da","no":["Converting would put the variation into your wind.","Deviation applies only at the end, to the magnetic heading.",""],"ok":2,"opts":["Convert them to magnetic first","Apply the compass deviation to them","Use them as they are, since they're already true"],"stem":"Winds aloft are forecast from 300° at 25 knots. Before you use them in a wind triangle with your true course, what do you do?","why":"Winds aloft forecasts are in degrees true, the same as your true course. Use them as they are."},{"at":"s0","el":["PA.VI.A.K5b"],"id":"q-f2c6b84152","no":["","A wind from the left pushes you away from it, to the right.","Only a wind straight down the course changes speed alone. A crosswind also makes you drift."],"ok":0,"opts":["To the right of the course","To the left of the course","Along the course, only slower"],"stem":"The wind blows from the left of your true course and you hold the nose on the course line. Where does your track go?","why":"A wind from the left pushes the airplane right, so the track falls right of the course."}],"segs":[{"cap":"With the wind from the left, you point a little left so your track stays on the line.","fig":{"kind":"course_heading"},"h":"Course, heading and track","p":["The true course is the line you draw on the chart. You measure it clockwise from true north, at a meridian near the middle of the line.","Heading is where the nose points. Track is the path you make over the ground. With no wind the two match, and your groundspeed equals your true airspeed.","In a crosswind they part. The angle between heading and track is the drift angle.","A wind from the left pushes you to the right of the course. So you point the nose left, into the wind, by the wind correction angle. Get that angle right and your track stays on the course."]},{"cap":"The FAA's own example, drawn to scale. True course 090°, wind from 045° at 40 knots, true airspeed 120 knots.","fig":{"kind":"wind_triangle"},"h":"The wind triangle","p":["The wind triangle gives you heading, groundspeed and time for a leg before you fly it. Draw all three arrows to one scale.","Forecast winds aloft come in degrees true, the same north as your course. They go into the triangle as they are.","Start with the course line. Then draw the wind arrow the way the air moves. A wind from 045° blows toward the southwest, so the arrow points downwind.","From the wind arrow's tip, swing a 120 knot airspeed arrow until it meets the course line. That point is where you would be after one hour.","Now read the answers off the drawing. The distance along the course line is your groundspeed, 88 knots. The airspeed arrow points along your true heading, 076°.","The angle between heading and course is the wind correction angle, 14° here. The wind is from the left, so you subtract it. That turns 090° into 076°.","Wind from the right of the course, add the angle. Wind from the left, subtract it."]},{"cap":"One leg, from the line on the chart to the number you hold on the compass.","fig":{"kind":"tvmdc"},"h":"True to magnetic to compass","p":["Your chart measures from true north, while the compass points to magnetic north. So the true heading has to become a magnetic one before you can fly it.","The angle between true north and magnetic north is variation. Charts show it with broken magenta isogonic lines, and you use the nearest one.","East is least and west is best. Subtract easterly variation and add westerly. Say the nearest line reads 16° east. Then a true heading of 076° becomes 060° magnetic.","Last comes deviation, the error that the airplane's own engine, radios and wiring put into the compass. It differs from one airplane to the next, and from one heading to another.","A deviation card mounted near the compass tells you what to steer. The FAA's sample card says to steer 057 for 060, so you hold 057° on the compass."],"quick":"q-223cce64a8"},{"cap":"Same leg, same airplane. This wind adds 40 minutes to a leg that takes 1:50 with no wind.","fig":{"kind":"time_fuel"},"h":"What the wind does to time and fuel","p":["Groundspeed sets your time. In the FAA's example the leg is 220 NM, and at 88 knots it takes 2.5 hours, or 2:30.","With no wind you would fly it at 120 knots in about 1:50. So this wind costs you 40 minutes.","Fuel follows time. At 8 gallons an hour, 2.5 hours burns about 20 gallons.","For a day VFR flight you also need enough fuel to fly 30 more minutes at normal cruising speed. At night it is 45 minutes. Here the day reserve is 4 more gallons, so plan on at least 24."]}],"task":["PA.VI.A","Pilotage and dead reckoning"],"title":"Courses, headings and wind correction","trap":{"cols":[["Degrees true",["Winds aloft forecast","METAR","TAF"]],["Degrees magnetic",["ATIS and automated voice broadcasts","The tower","Runway numbers"]]],"h":"Check which north the wind uses","kind":"true_mag","p":"Winds aloft forecasts, METARs and TAFs give wind in degrees true. The winds aloft go straight into the wind triangle with your true course. ATIS and the tower give wind in degrees magnetic. Mix them up and your wind is off by the variation, 16° in this example."},"why":[["On the checkride","The examiner expects you to work out your heading, speed and course for a leg. The wind correction angle is part of it. Be ready to show how each line on your chart became a heading you can fly."],["In the air","Fly the line you drew without a correction and a crosswind carries you off it. On the checkride you verify your position within 3 NM of the planned route."]]},"lesson_count":10,"lesson_num":3,"mins":8,"mod_title":"Navigation and cross-country planning","module":{"id":"m11-navigation-and-cross-country","num":12,"slug":"navigation-and-cross-country","title":"Navigation and cross-country planning"},"num":"12.3","r1":null,"rules":{"flight":{"r":[["Private Pilot ACS · Appendix 1: Practical Test Roles, Responsibilities, and Outcomes","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=75","Opens at p. 67","Private Pilot ACS p. 67"]],"s":"The examiner tests each skill element by watching you perform it."},"oral":{"r":[["Private Pilot ACS · Use of the ACS During a Practical Test","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=74","Opens at p. 66","Private Pilot ACS p. 66"]],"s":"The examiner tests every code you missed, plus at least one knowledge and one risk element per Task."},"test":{"r":[["Private Pilot ACS · Appendix 1: Practical Test Roles, Responsibilities, and Outcomes","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=75","Opens at p. 67","Private Pilot ACS p. 67"],["Private Pilot ACS · Use of the ACS During a Practical Test","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=74","Opens at p. 66","Private Pilot ACS p. 66"]],"s":"The knowledge test covers the knowledge (K) and risk (R) elements, and its report lists any codes you miss."}},"rv":{"c":["PA.VI.A.K5a","PA.VI.A.K5b"],"f":{"g":"chwind","h":null,"w":[{"c":"PA.VI.A.S3","m":"always","r":[["Private Pilot ACS · Task A. Pilotage and Dead Reckoning","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=46","Opens at p. 38","Private Pilot ACS p. 38"]],"s":"The examiner watches you fly the headings, groundspeeds and times you worked out before the flight.","w":""},{"c":"PA.VI.A.S5","m":"always","r":[["Private Pilot ACS · Task A. Pilotage and Dead Reckoning","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=46","Opens at p. 38","Private Pilot ACS p. 38"]],"s":"You verify your position within three nautical miles of the planned route.","w":""}],"x":null},"k":"courses-headings-and-wind-correction","o":{"a":false,"g":"chwind","k":{"r":[["PHAK ch. 16 · Wind Triangle or Vector Analysis","https://www.faa.gov/sites/faa.gov/files/18_phak_ch16.pdf#page=15","Opens at p. 16-15","PHAK p. 16-15"]],"s":"Sketch the wind triangle: the course line, the wind arrow drawn downwind, and the airspeed arrow meeting the course line."},"m":false,"q":[{"a":"With true course 090°, wind 045° at 40 knots and 120 knots true, what are your heading and groundspeed?","c":["PA.VI.A.K5a","PA.VI.A.K5b"],"r":[["PHAK ch. 16 · Wind Triangle or Vector Analysis","https://www.faa.gov/sites/faa.gov/files/18_phak_ch16.pdf#page=15","Opens at p. 16-15","PHAK p. 16-15"]],"s":"The wind triangle gives a true heading of 076°, which is 14° left of the course. Your groundspeed comes out at 88 knots, slower than your airspeed."},{"a":"How do you turn a true heading into the compass heading you hold in the airplane?","c":["PA.VI.A.K5a"],"r":[["PHAK ch. 16 · Variation","https://www.faa.gov/sites/faa.gov/files/18_phak_ch16.pdf#page=7","Opens at p. 16-7","PHAK p. 16-7"],["PHAK ch. 16 · Magnetic Deviation","https://www.faa.gov/sites/faa.gov/files/18_phak_ch16.pdf#page=8","Opens at p. 16-8","PHAK p. 16-8"]],"s":"Apply variation from the nearest isogonic line to get magnetic heading, adding west and subtracting east. Then apply the deviation from the card mounted near the compass to get compass heading."},{"a":"Halfway along a leg you find yourself drifting right of the course line, so what is the wind doing?","c":["PA.VI.A.K5b"],"r":[["PHAK ch. 16 · Effect of Wind","https://www.faa.gov/sites/faa.gov/files/18_phak_ch16.pdf#page=9","Opens at p. 16-9","PHAK p. 16-9"]],"s":"The wind is pushing you right, so it has a part blowing from the left. Turn back to the line, then hold a larger correction to the left."}]},"p":[{"f":[["PA.VI.A.S3","always",""]],"n":"Heading and track","o":["PA.VI.A.K5a"],"r":[["PHAK ch. 16 · Effect of Wind","https://www.faa.gov/sites/faa.gov/files/18_phak_ch16.pdf#page=9","Opens at p. 16-9","PHAK p. 16-9"]],"s":"Heading is where the nose points, and track is the path you make over the ground.","t":["PA.VI.A.K5a"]},{"f":[["PA.VI.A.S3","always",""],["PA.VI.A.S5","always",""]],"n":"Wind correction angle","o":["PA.VI.A.K5b"],"r":[["PHAK ch. 16 · Wind Triangle or Vector Analysis","https://www.faa.gov/sites/faa.gov/files/18_phak_ch16.pdf#page=15","Opens at p. 16-15","PHAK p. 16-15"]],"s":"Add the wind correction angle for a wind from the right and subtract it for one from the left.","t":["PA.VI.A.K5b"]},{"f":[["PA.VI.A.S3","always",""]],"n":"The wind triangle","o":["PA.VI.A.K5a","PA.VI.A.K5b"],"r":[["PHAK ch. 16 · Wind Triangle or Vector Analysis","https://www.faa.gov/sites/faa.gov/files/18_phak_ch16.pdf#page=13","Opens at p. 16-13","PHAK p. 16-13"]],"s":"Drawn to one scale, the wind triangle gives your true heading, groundspeed and time for each leg.","t":["PA.VI.A.K5a","PA.VI.A.K5b"]},{"f":[],"n":"Variation and deviation","o":["PA.VI.A.K5a"],"r":[["PHAK ch. 16 · Wind Triangle or Vector Analysis","https://www.faa.gov/sites/faa.gov/files/18_phak_ch16.pdf#page=16","Opens at p. 16-16","PHAK p. 16-16"]],"s":"Variation from the isogonic line gives magnetic heading, and the deviation card gives the compass heading you fly.","t":["PA.VI.A.K5a"]},{"f":[],"n":"True or magnetic wind","o":["PA.VI.A.K5b"],"r":[["AWH ch. 3 · Standard Briefing","https://www.faa.gov/sites/faa.gov/files/FAA-H-8083-28B.pdf#page=27","Opens at p. 3-4","AWH p. 3-4"],["AWH ch. 3 · Products with Wind Information","https://www.faa.gov/sites/faa.gov/files/FAA-H-8083-28B.pdf#page=38","Opens at p. 3-15","AWH p. 3-15"],["AIM 4-3-6 · Use of Runways/Declared Distances","https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap4_section_3.html#4-3-6:~:text=Wind%20direction%20issued%20by,tower%20is%20also%20magnetic","Opens at the cited lines in 4-3-6","AIM 4-3-6"]],"s":"Winds aloft and METARs give wind in degrees true, while ATIS and the tower give it in magnetic.","t":["PA.VI.A.K5b"]}],"t":{"a":{"r":[["Private Pilot ACS · Task A. Pilotage and Dead Reckoning","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=46","Opens at p. 38","Private Pilot ACS p. 38"]],"s":"Expect questions on how you work out heading, speed and course, plus the wind correction angle."},"c":["PA.VI.A.K5a","PA.VI.A.K5b"],"q":{"k":0,"o":["076°","104°","090°"],"r":[["PHAK ch. 16 · Wind Triangle or Vector Analysis","https://www.faa.gov/sites/faa.gov/files/18_phak_ch16.pdf#page=15","Opens at p. 16-15","PHAK p. 16-15"]],"s":"True course 090°, wind from the left, wind correction angle 14°: what true heading do you fly?","w":"A wind from the left means you subtract the angle, so 090° minus 14° gives a true heading of 076°."}}},"schema":1,"title":"Courses, headings and wind correction","ui":{"card_eb":"Try one, test style","card_tag":"Not scored","flight_fig_cap":"Each numbered mark is a moment the examiner watches. Hollow ones count only if your route meets them.","flight_fig_eb":"What the examiner watches","flight_fig_route":"Your route","flight_stand":"Your instructor signs off the flying.","mx_cols":["Point","Test","Oral","Flight"],"mx_legend":["Tested there","Flight: only if your route meets it","Not tested there"],"mx_vals":{"always":"Every flight","no":"No","route":"If your route meets it","yes":"Yes"},"oral_asks":"The examiner asks:","oral_fig_eb":"Be ready to sketch","oral_fig_note":"Draw it the way you would for the examiner","oral_hide":"Hide the strong answer","oral_main_eb":"The examiner's question","oral_more_eb":"More oral questions","oral_rate":["Nailed it","Partly","Missed it"],"oral_rate_eb":"How did you do?","oral_say_first":"Say your answer out loud first. Then compare.","oral_show":"Show a strong answer","rv_each_h":"Each place on its own","rv_eyebrow":"Test, oral and checkride","rv_h":"Where this is tested","rv_intro":"Points asked in more than one place come first, then each place on its own.","rv_mx_h":"Asked in more than one place","rv_tabs":["Knowledge test","Oral","Checkride flight"],"stand_eb":"Where you stand","stand_oral":"Add the codes from your test report on the Readiness tab. Any from this lesson show here.","stand_test_note":"From your answers in this lesson and in Practice.","test_asks_eb":"What the test asks","test_fig_cap":"A code you miss on the test comes back on the oral.","test_fig_eb":"From the test to the oral","test_more":"The questions in Check yourself are test style too, and they count in your readiness.","test_more_btn":"Go to Check yourself"},"where":"members"}</script>
+<script type="application/json" id="fd-lesson">{"acs":{"PA.VI.A.K5a":"Determining heading, speed, and course","PA.VI.A.K5b":"Wind correction angle","PA.VI.A.S3":"Navigate by means of pre-computed headings, groundspeeds, elapsed time, and reference to landmarks or checkpoints.","PA.VI.A.S5":"Verify position within three nautical miles of the flight-planned route."},"apps":{"tools-compass-heading":{"lines":["The Tools tab has Classic, an E6-B style computer.","FLT has 17 functions, from wind correction and density altitude to top of descent and holding pattern.","Leave one line blank and Classic solves for it."],"shot":{"alt":"Classic in the Tools tab: the E6-B wind correction screen above the keypad.","h":1391,"name":"tools-classic","w":640},"title":"Headings on the Classic","where":"In the app: Tools, then Classic, then FLT."},"tools-heading-gs":{"lines":["The Tools tab has Classic, an E6-B style computer.","Its wind correction screen has groundspeed, true airspeed, true course, true heading, wind and the wind correction angle.","Leave one line blank and Classic solves for it."],"shot":{"alt":"Classic in the Tools tab: the E6-B wind correction screen above the keypad.","h":1391,"name":"tools-classic","w":640},"title":"Wind correction on the Classic","where":"In the app: Tools, then Classic, then FLT."}},"free":false,"id":"courses-headings-and-wind-correction","lesson":{"app":[{"at":"s1","tool":"tools-heading-gs"},{"at":"s2","tool":"tools-compass-heading"}],"back":{"cap":"Nose 14° left of the line. The track stays on 090°.","fig":{"kind":"wca_hook","solved":true},"nos":["Point straight down the line and the wind pushes you right, off the course.","","The wind already pushes you right, so pointing right only adds to the drift."],"p":"The wind comes from your left front, so it pushes you right. Point the nose into it, 14° left of the course. \u003cb>Left of the line, 076°.\u003c/b> You track 090° over the ground at 88 knots."},"chart_meta":{"sec-seattle-isogonic-route":{"credit":"FAA Seattle Sectional Aeronautical Chart (Oct 29 2026)","edition":"Seattle Sectional, 99th Edition, effective Oct 29 2026","h":1200,"nav":true,"title":"Route Wenatchee to Ephrata with an isogonic line (14 30' E)","w":1600},"t8080-fig58":{"credit":"FAA-CT-8080-2H, Figure 58","edition":"FAA-CT-8080-2H (2018)","h":422,"nav":false,"title":"Compass Card","w":1600},"t8080-fig68":{"credit":"FAA-CT-8080-2H, Figure 68","edition":"FAA-CT-8080-2H (2018)","h":1600,"nav":false,"title":"Wind Triangle","w":862}},"check":{"h":"Six questions, FAA style","p":"Tap an answer, then lock it in as Sure or Guess. Wrong answers you were sure of come back first."},"cites":[{"cite":"PHAK chapter 16","link":"https://www.faa.gov/sites/faa.gov/files/18_phak_ch16.pdf#page=6"},{"cite":"14 CFR 91.151","link":"https://www.ecfr.gov/current/title-14/section-91.151"}],"deeper":[{"hint":"Opens at p. 16-6, through p. 16-8","label":"PHAK ch. 16 · Variation","url":"https://www.faa.gov/sites/faa.gov/files/18_phak_ch16.pdf#page=6","what":"True and magnetic north and the isogonic lines. East is least and west is best."},{"hint":"Opens at p. 16-8","label":"PHAK ch. 16 · Deviation","url":"https://www.faa.gov/sites/faa.gov/files/18_phak_ch16.pdf#page=8","what":"Why the compass reads off in each airplane, and the deviation card."},{"hint":"Opens at p. 16-9","label":"PHAK ch. 16 · Effect of Wind","url":"https://www.faa.gov/sites/faa.gov/files/18_phak_ch16.pdf#page=9","what":"Heading, track and drift angle. How the wind changes your groundspeed."},{"hint":"Opens at p. 16-14, through p. 16-16","label":"PHAK ch. 16 · Wind Triangle or Vector Analysis","url":"https://www.faa.gov/sites/faa.gov/files/18_phak_ch16.pdf#page=14","what":"The FAA's worked example, step by step, from 090° true to 076° and 88 knots."},{"hint":"Opens at p. 3-15","label":"AWH ch. 3 · Products with Wind Information","url":"https://www.faa.gov/sites/faa.gov/files/FAA-H-8083-28B.pdf#page=38","what":"Table 3-5: which reports give wind in degrees true and which in degrees magnetic."},{"hint":"Opens at paragraph 4-3-6","label":"AIM 4-3-6 · Use of Runways/Declared Distances","url":"https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap4_section_3.html#4-3-6","what":"Runway numbers and the tower's wind, both magnetic."},{"hint":"Opens at the section","label":"14 CFR 91.151 · Fuel requirements for flight in VFR conditions","url":"https://www.ecfr.gov/current/title-14/section-91.151","what":"The 30 and 45 minute reserves."}],"guess":{"ask":"Your true course is 090° and the wind is from 045° at 40 knots. Which way do you point the nose?","cap":"A true course of 090°. The wind is from 045° at 40 knots.","fig":{"kind":"wca_hook","solved":false},"ok":1,"opts":["Straight down the line, 090°","Left of the line","Right of the line"]},"key":"courses-headings-and-wind-correction","keys":["Course is the line on the chart. Heading is where the nose points, and track is your path over the ground.","Wind from the right of the course, add the wind correction angle. Wind from the left, subtract it.","True course corrected for wind gives true heading. Variation turns it into magnetic heading, and deviation into compass heading.","East is least and west is best when you correct for variation.","Groundspeed sets your time, and time sets your fuel. Add 30 minutes of fuel by day and 45 at night.","Forecast and METAR winds are in degrees true. ATIS and the tower give degrees magnetic."],"mins":8,"objs":[["Turn","a true course on the chart into the compass heading you fly.",["PA.VI.A.K5a"]],["Find","the wind correction angle, true heading and groundspeed with a wind triangle.",["PA.VI.A.K5b"]],["Use","your groundspeed to see what the wind does to time and fuel.",["PA.VI.A.K5a"]]],"oral":{"ask":"Walk me through how you got the compass heading for your first leg.","el":["PA.VI.A.K5a","PA.VI.A.K5b"],"find":{"nos":["","91.205 lists the instruments and equipment you need.","The Chart Supplement publishes airport data, such as the declared distances of each runway."],"ok":0,"opts":["14 CFR 91.151","14 CFR 91.205","The Chart Supplement"],"stem":"Where's the day VFR fuel reserve written?","yes":"91.151 asks for enough fuel to fly 30 more minutes by day and 45 at night."},"follow":["Twenty minutes in, you're 2 miles right of course. Why, and what now?","The wind across the course is stronger than forecast, so it pushes us right more than planned. I'd turn left to rejoin the line, then hold a bigger correction to the left."],"strong":"I measured the true course at a meridian near the middle of the line, 090°. The winds aloft at our altitude are 045° at 40 knots. They're already true, so they go straight into the wind triangle. That gives a correction of 14° left, a true heading of 076° and 88 knots over the ground. Variation here is 16° east. East is least, so that's 060° magnetic. The deviation card says to steer 057 for 060, so I'll hold 057° on the compass. The 220 NM leg takes 2.5 hours and about 20 gallons, plus at least 4 for the day reserve.","where":"PHAK pages 16-6 to 16-16 and 14 CFR 91.151, plus page 3-15 of the Aviation Weather Handbook."},"practice":{"h":"Work it like the test","items":[{"at":"s1","calc":{"find":"thdg","fn":"heading-gs","gen":"wind-correction","given":{"tas":105,"tcrs":160,"wdir":220,"wspd":25},"steps":[{"h":"What you know","p":["True course 160°. True airspeed 105 knots. Wind from 220° at 25 knots."]},{"h":"Which side is the wind on?","p":["The wind blows from 60° to the right of your course. It pushes you left, so you turn right and add the angle."]},{"h":"By hand, the wind triangle","p":["Draw the 160° course line. From its start, draw a 25 unit wind arrow downwind, toward 040°.","Swing a 105 unit airspeed arrow from the wind's tip to the course line. It sits about 12° right of the course."]},{"e6b":true,"h":"On the E6-B","p":["Open Heading & GS under FLT. Type each number and press ENTER. THdg shows the true heading."]},{"h":"The answer","p":["Turn 12° to the right. 160° + 12 gives 172°."]}]},"el":["PA.VI.A.K5b"],"id":"c-25edbefdf3","no":["","That turns 12° away from the wind, the correction on the wrong side. Turn the nose toward the wind.","That is the course with no correction. The wind would push you left of your line."],"ok":0,"opts":["172°","148°","160°"],"stem":"You plan a true course of 160° at 105 knots true airspeed. The wind is from 220° at 25 knots. What true heading do you fly?","why":"The wind comes from the right, so you turn 12° to the right and fly 172°."},{"at":"s1","calc":{"find":"thdg","fn":"heading-gs","gen":"wind-correction","given":{"tas":120,"tcrs":300,"wdir":250,"wspd":30},"steps":[{"h":"What you know","p":["True course 300°. True airspeed 120 knots. Wind from 250° at 30 knots."]},{"h":"Which side is the wind on?","p":["The wind blows from 50° to the left of your course. It pushes you right, so you turn left and subtract the angle."]},{"h":"By hand, the wind triangle","p":["Draw the 300° course line. From its start, draw a 30 unit wind arrow downwind, toward 070°.","Swing a 120 unit airspeed arrow from the wind's tip to the course line. It sits about 11° left of the course."]},{"e6b":true,"h":"On the E6-B","p":["Open Heading & GS under FLT. Type each number and press ENTER. THdg shows the true heading."]},{"h":"The answer","p":["Turn 11° to the left. 300° − 11 gives 289°."]}]},"el":["PA.VI.A.K5b"],"id":"c-4d806a37e4","no":["That turns 11° away from the wind, the correction on the wrong side. Turn the nose toward the wind.","","That is the course with no correction. The wind would push you right of your line."],"ok":1,"opts":["311°","289°","300°"],"stem":"You plan a true course of 300° at 120 knots true airspeed. The wind is from 250° at 30 knots. What true heading do you fly?","why":"The wind comes from the left, so you turn 11° to the left and fly 289°."},{"at":"s1","calc":{"find":"gs","fn":"heading-gs","given":{"tas":110,"tcrs":45,"wdir":20,"wspd":30},"steps":[{"h":"What you know","p":["True course 045°. True airspeed 110 knots. Wind from 020° at 30 knots."]},{"h":"Where is the wind?","p":["The wind is only 25° left of the nose, so most of it is a headwind. Expect a groundspeed well below 110 knots."]},{"h":"By hand, the wind triangle","p":["Draw the course, the wind arrow downwind and the airspeed arrow to one scale.","The groundspeed is the length along the course line, from the start to where the airspeed arrow meets it. It measures about 82 units."]},{"e6b":true,"h":"On the E6-B","p":["Open Heading & GS under FLT. Type each number and press ENTER. GS shows the groundspeed."]},{"h":"The answer","p":["Plan 82 knots. Using 110 knots would make every leg time too short."]}]},"el":["PA.VI.A.K5a"],"id":"c-307f440c28","no":["That is the true airspeed. It equals the groundspeed only with no wind.","That treats the headwind as a tailwind and adds it.",""],"ok":2,"opts":["110 knots","137 knots","82 knots"],"stem":"You plan a true course of 045° at 110 knots true airspeed. The wind is from 020° at 30 knots. What groundspeed do you plan?","why":"The wind is mostly on the nose, so it slows you down. The E6-B gives 82 knots."},{"at":"s2","calc":{"find":"chdg","fn":"compass-heading","gen":"compass-heading","given":{"dev":-2,"thdg":212,"var":9},"steps":[{"h":"What you know","p":["True heading 212°. Variation 9° west. The card says subtract 2°."]},{"h":"True to magnetic","p":["East is least and west is best. Subtract east variation and add west.","212° + 9 = 221° magnetic."]},{"h":"Magnetic to compass","p":["221° − 2 = 219° on the compass."]},{"e6b":true,"h":"On the E6-B","p":["Open Compass Heading under FLT. West variation is a plus number on the E6-B and east is a minus number."]},{"h":"The answer","p":["Fly 219° on the compass."]}]},"el":["PA.VI.A.K5a"],"id":"c-eabd818b9a","no":["","That applies the variation the wrong way. You add west variation.","That applies the deviation the wrong way. The card says to subtract 2°."],"ok":0,"opts":["219°","201°","223°"],"stem":"You fly a true heading of 212°. Variation is 9° west. The deviation card says to subtract 2° on this heading. What compass heading do you fly?","why":"212° true with 9° west variation is 221° magnetic. The deviation makes it 219°."},{"at":"s2","calc":{"find":"chdg","fn":"compass-heading","gen":"compass-heading","given":{"dev":3,"thdg":47,"var":-13},"steps":[{"h":"What you know","p":["True heading 047°. Variation 13° east. The card says add 3°."]},{"h":"True to magnetic","p":["East is least and west is best. Subtract east variation and add west.","047° − 13 = 034° magnetic."]},{"h":"Magnetic to compass","p":["034° + 3 = 037° on the compass."]},{"e6b":true,"h":"On the E6-B","p":["Open Compass Heading under FLT. West variation is a plus number on the E6-B and east is a minus number."]},{"h":"The answer","p":["Fly 037° on the compass."]}]},"el":["PA.VI.A.K5a"],"id":"c-0243613224","no":["That applies the variation the wrong way. You subtract east variation.","That applies the deviation the wrong way. The card says to add 3°.",""],"ok":2,"opts":["063°","031°","037°"],"stem":"You fly a true heading of 047°. Variation is 13° east. The deviation card says to add 3° on this heading. What compass heading do you fly?","why":"047° true with 13° east variation is 034° magnetic. The deviation makes it 037°."},{"at":"s2","calc":{"find":"mhdg","fn":"heading-gs","given":{"tas":100,"tcrs":250,"var":-12,"wdir":190,"wspd":20},"steps":[{"h":"What you know","p":["True course 250°. True airspeed 100 knots. Wind from 190° at 20 knots. Variation 12° east."]},{"h":"Wind first","p":["The wind is 60° left of the course, so you turn left. The wind triangle gives about 10°, so the true heading is 240°."]},{"h":"Then variation","p":["East is least, so subtract. 240° − 12 = 228° magnetic."]},{"e6b":true,"h":"On the E6-B","p":["Open Heading & GS under FLT. Enter the variation too, east as a minus number. MHdg shows the magnetic heading."]},{"h":"The answer","p":["Fly 228° magnetic. Then the deviation card turns it into a compass heading."]}]},"el":["PA.VI.A.K5a","PA.VI.A.K5b"],"id":"c-1fe2c16c36","no":["That adds the east variation, the wrong way. East is least.","","That puts the wind correction on the wrong side, 260° true, before the variation."],"ok":1,"opts":["252°","228°","248°"],"stem":"True course 250°, true airspeed 100 knots, wind from 190° at 20 knots, variation 12° east. What magnetic heading do you fly?","why":"The wind from the left gives a 10° left correction, so 240° true. East is least, so 228° magnetic."},{"at":"s2","calc":{"find":"magnetic course","fn":"none","given":{},"read":"figure","steps":[{"h":"What you know","p":["The route runs from EAT to EPH, a little south of east. The question wants the magnetic course."]},{"h":"Measure the true course","p":["Draw the line from EAT to EPH. Put the plotter's hole where it crosses a meridian, with its edge on the line.","Read the scale over the meridian. The true course is about 101°."]},{"h":"Find the variation","marks":[2],"p":["The nearest isogonic line is the broken magenta line at the lower left. It reads 14°30' east."]},{"h":"The answer","p":["East is least, so subtract. 101° − 14.5 is about 087° magnetic.","Adding it instead gives 116°, nearly 30° off your line."]}]},"cap":"Seattle sectional, central Washington. Pangborn Memorial (EAT) at left, Ephrata Municipal (EPH) at right.","el":["PA.VI.A.K5a"],"fig":{"id":"sec-seattle-isogonic-route","kind":"chart","marks":[{"label":"EAT","r":34,"x":258,"y":519},{"label":"EPH","r":34,"x":1338,"y":711},{"label":"14°30' E","r":40,"x":655,"y":1108}],"zoom":[150,380,1600,1200]},"id":"c-aa86a3c9c8","no":["That is the true course, before the variation.","","That adds the east variation, the wrong way. East is least."],"ok":1,"opts":["101°","087°","116°"],"stem":"On the Seattle sectional excerpt, you fly from Pangborn Memorial (EAT) to Ephrata Municipal (EPH). Measure the true course and apply the nearest isogonic line. What is the magnetic course?","why":"The true course measures about 101°. The isogonic line reads 14°30' east, and east is least. So the magnetic course is about 087°."},{"at":"s2","calc":{"find":"compass heading","fn":"none","given":{},"read":"figure","steps":[{"h":"What you know","p":["True heading 075°. Variation 15° east. The compass card is Figure 58."]},{"h":"True to magnetic","p":["East is least, so subtract. 075° − 15 = 060° magnetic."]},{"h":"Read the card","marks":[0],"p":["Find 60 in a For row. The Steer row under it reads 56."]},{"h":"The answer","p":["Fly 056° on the compass. The card's correction comes last, after variation."]}]},"cap":"FAA test Figure 58, a compass card. Each For heading has the number to steer under it.","el":["PA.VI.A.K5a"],"fig":{"id":"t8080-fig58","kind":"chart","marks":[{"r":36,"x":800,"y":147}],"zoom":[40,20,1600,340]},"id":"c-187a5a7378","no":["That adds the east variation to get 090°, then steers 85 off the card. East is least.","That is the magnetic heading, before the compass card.",""],"ok":2,"opts":["085°","060°","056°"],"stem":"Your true heading is 075° and the variation is 15° east. Use the compass card in FAA test Figure 58. What compass heading do you fly?","why":"075° true with 15° east variation is 060° magnetic. The card says to steer 56 for 60, so you fly 056°."},{"at":"s1","calc":{"find":"the line C to B","fn":"none","given":{},"read":"figure","steps":[{"h":"Find the start","marks":[0],"p":["C sits on the north and south line. That is where you start drawing, like point E in the FAA's worked example."]},{"h":"The wind","marks":[1],"p":["The short arrow runs from C to A, downwind. Its length is the wind speed."]},{"h":"The airspeed","marks":[2],"p":["The long arrow from A to B is the airspeed line. Its direction is the true heading."]},{"h":"The answer","p":["C to B lies along the course, from the start to where the airspeed line meets it. That is true course and groundspeed."]}]},"cap":"FAA test Figure 68, a wind triangle with points A, B and C.","el":["PA.VI.A.K5b"],"fig":{"id":"t8080-fig68","kind":"chart","marks":[{"r":40,"x":258,"y":1162},{"r":40,"x":615,"y":1425},{"r":40,"x":318,"y":112}],"zoom":[0,40,862,1500]},"id":"c-b144f8bd69","no":["The wind is the short arrow from C to A, drawn downwind from the start.","","Heading and airspeed is the long arrow from A to B, drawn from the tip of the wind arrow."],"ok":1,"opts":["Wind direction and speed","True course and groundspeed","True heading and true airspeed"],"stem":"In the wind triangle of FAA test Figure 68, what does the line from C to B stand for?","why":"C is the start, on the north and south line. C to B runs along the course to the airspeed line. So it stands for true course and groundspeed."}],"p":"Nine problems like the ones on the knowledge test. Work each one by hand first, then on the E6-B. Show the steps when you want to see how the answer comes out."},"qs":[{"at":"s2","el":["PA.VI.A.K5a"],"id":"q-223cce64a8","no":["Subtracting is for easterly variation.","","200° is the true heading, before variation."],"ok":1,"opts":["188°","212°","200°"],"quick":true,"stem":"True heading 200°, variation 12° W. What's the magnetic heading?","why":"West is best, so add westerly variation. 200 plus 12 is 212°."},{"at":"s1","el":["PA.VI.A.K5b"],"id":"q-c9185cdd66","no":["","Subtracting is for a wind from the left.","Any crosswind makes you drift, so you correct for it."],"ok":0,"opts":["Add it to the true course","Subtract it from the true course","Ignore it below 10 knots"],"stem":"The wind is from the right of your course. What do you do with the wind correction angle?","why":"A wind from the right pushes you left, so you head right of the course by adding the angle."},{"at":"s1","el":["PA.VI.A.K5b"],"id":"q-52a668769a","no":["262° would be 8° left.","270° is the course. In a crosswind you'd drift off it.",""],"ok":2,"opts":["262°","270°","278°"],"stem":"True course 270°. The wind triangle gives a wind correction angle of 8° right. What's the true heading?","why":"Right means add. 270 plus 8 is 278°."},{"at":"s2","el":["PA.VI.A.K5a"],"id":"q-694796136e","no":["Isogonic lines give variation, which depends on where you are, not on the airplane.","","The forecast gives the wind. It knows nothing about your compass."],"ok":1,"opts":["On the isogonic lines on the chart","On a card mounted near the compass","In the winds aloft forecast"],"stem":"Where do you find the compass deviation for your heading?","why":"Each airplane's deviation is on its own card, mounted near the compass."},{"at":"s3","el":["PA.VI.A.K5a"],"id":"q-848b82d655","no":["","1:20 would need about 108 knots.","1:50 would need about 79 knots."],"ok":0,"opts":["1 hour 30 minutes","1 hour 20 minutes","1 hour 50 minutes"],"stem":"Groundspeed 96 knots, leg 144 NM. How long is the leg?","why":"Time is distance over groundspeed. 144 divided by 96 is 1.5 hours, or 1:30."},{"at":"s1","el":["PA.VI.A.K5b"],"id":"q-2b4358f8da","no":["Converting would put the variation into your wind.","Deviation applies only at the end, to the magnetic heading.",""],"ok":2,"opts":["Convert them to magnetic first","Apply the compass deviation to them","Use them as they are, since they're already true"],"stem":"Winds aloft are forecast from 300° at 25 knots. Before you use them in a wind triangle with your true course, what do you do?","why":"Winds aloft forecasts are in degrees true, the same as your true course. Use them as they are."},{"at":"s0","el":["PA.VI.A.K5b"],"id":"q-f2c6b84152","no":["","A wind from the left pushes you away from it, to the right.","Only a wind straight down the course changes speed alone. A crosswind also makes you drift."],"ok":0,"opts":["To the right of the course","To the left of the course","Along the course, only slower"],"stem":"The wind blows from the left of your true course and you hold the nose on the course line. Where does your track go?","why":"A wind from the left pushes the airplane right, so the track falls right of the course."}],"segs":[{"cap":"With the wind from the left, you point a little left so your track stays on the line.","fig":{"kind":"course_heading"},"h":"Course, heading and track","p":["The true course is the line you draw on the chart. You measure it clockwise from true north, at a meridian near the middle of the line.","Heading is where the nose points. Track is the path you make over the ground. With no wind the two match, and your groundspeed equals your true airspeed.","In a crosswind they part. The angle between heading and track is the drift angle.","A wind from the left pushes you to the right of the course. So you point the nose left, into the wind, by the wind correction angle. Get that angle right and your track stays on the course."]},{"cap":"The FAA's own example, drawn to scale. True course 090°, wind from 045° at 40 knots, true airspeed 120 knots.","fig":{"kind":"wind_triangle"},"h":"The wind triangle","p":["The wind triangle gives you heading, groundspeed and time for a leg before you fly it. Draw all three arrows to one scale.","Forecast winds aloft come in degrees true, the same north as your course. They go into the triangle as they are.","Start with the course line. Then draw the wind arrow the way the air moves. A wind from 045° blows toward the southwest, so the arrow points downwind.","From the wind arrow's tip, swing a 120 knot airspeed arrow until it meets the course line. That point is where you would be after one hour.","Now read the answers off the drawing. The distance along the course line is your groundspeed, 88 knots. The airspeed arrow points along your true heading, 076°.","The angle between heading and course is the wind correction angle, 14° here. The wind is from the left, so you subtract it. That turns 090° into 076°.","Wind from the right of the course, add the angle. Wind from the left, subtract it."]},{"cap":"A real isogonic line on the Seattle sectional. The broken magenta line marks 14°30' east variation.","fig":{"id":"sec-seattle-isogonic-route","kind":"chart","marks":[{"label":"14°30' E","r":40,"x":655,"y":1108}],"zoom":[350,420,1600,1200]},"h":"True to magnetic to compass","p":["Your chart measures from true north, while the compass points to magnetic north. So the true heading has to become a magnetic one before you can fly it.","The angle between true north and magnetic north is variation. Charts show it with broken magenta isogonic lines, and you use the nearest one.","East is least and west is best. Subtract easterly variation and add westerly. Say the nearest line reads 16° east. Then a true heading of 076° becomes 060° magnetic.","Last comes deviation, the error that the airplane's own engine, radios and wiring put into the compass. It differs from one airplane to the next, and from one heading to another.","A deviation card mounted near the compass tells you what to steer. The FAA's sample card says to steer 057 for 060, so you hold 057° on the compass."],"quick":"q-223cce64a8","table":{"head":["Step","This leg"],"note":"One leg, from the line on the chart to the number you hold on the compass.","rows":[["True course","090°"],["Wind correction, 14° left","076° true heading"],["Variation, 16° east","060° magnetic heading"],["Deviation card, steer 057 for 060","057° compass heading"]]}},{"cap":"Same leg, same airplane. This wind adds 40 minutes to a leg that takes 1:50 with no wind.","fig":{"kind":"time_fuel"},"h":"What the wind does to time and fuel","p":["Groundspeed sets your time. In the FAA's example the leg is 220 NM, and at 88 knots it takes 2.5 hours, or 2:30.","With no wind you would fly it at 120 knots in about 1:50. So this wind costs you 40 minutes.","Fuel follows time. At 8 gallons an hour, 2.5 hours burns about 20 gallons.","For a day VFR flight you also need enough fuel to fly 30 more minutes at normal cruising speed. At night it is 45 minutes. Here the day reserve is 4 more gallons, so plan on at least 24."]}],"task":["PA.VI.A","Pilotage and dead reckoning"],"title":"Courses, headings and wind correction","trap":{"cols":[["Degrees true",["Winds aloft forecast","METAR","TAF"]],["Degrees magnetic",["ATIS and automated voice broadcasts","The tower","Runway numbers"]]],"h":"Check which north the wind uses","kind":"true_mag","p":"Winds aloft forecasts, METARs and TAFs give wind in degrees true. The winds aloft go straight into the wind triangle with your true course. ATIS and the tower give wind in degrees magnetic. Mix them up and your wind is off by the variation, 16° in this example."},"why":[["On the checkride","The examiner expects you to work out your heading, speed and course for a leg. The wind correction angle is part of it. Be ready to show how each line on your chart became a heading you can fly."],["In the air","Fly the line you drew without a correction and a crosswind carries you off it. On the checkride you verify your position within 3 NM of the planned route."]]},"lesson_count":10,"lesson_num":3,"mins":8,"mod_title":"Navigation and cross-country planning","module":{"id":"m11-navigation-and-cross-country","num":12,"slug":"navigation-and-cross-country","title":"Navigation and cross-country planning"},"num":"12.3","r1":null,"rules":{"flight":{"r":[["Private Pilot ACS · Appendix 1: Practical Test Roles, Responsibilities, and Outcomes","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=75","Opens at p. 67","Private Pilot ACS p. 67"]],"s":"The examiner tests each skill element by watching you perform it."},"oral":{"r":[["Private Pilot ACS · Use of the ACS During a Practical Test","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=74","Opens at p. 66","Private Pilot ACS p. 66"]],"s":"The examiner tests every code you missed, plus at least one knowledge and one risk element per Task."},"test":{"r":[["Private Pilot ACS · Appendix 1: Practical Test Roles, Responsibilities, and Outcomes","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=75","Opens at p. 67","Private Pilot ACS p. 67"],["Private Pilot ACS · Use of the ACS During a Practical Test","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=74","Opens at p. 66","Private Pilot ACS p. 66"]],"s":"The knowledge test covers the knowledge (K) and risk (R) elements, and its report lists any codes you miss."}},"rv":{"c":["PA.VI.A.K5a","PA.VI.A.K5b"],"f":{"g":"chwind","h":null,"w":[{"c":"PA.VI.A.S3","m":"always","r":[["Private Pilot ACS · Task A. Pilotage and Dead Reckoning","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=46","Opens at p. 38","Private Pilot ACS p. 38"]],"s":"The examiner watches you fly the headings, groundspeeds and times you worked out before the flight.","w":""},{"c":"PA.VI.A.S5","m":"always","r":[["Private Pilot ACS · Task A. Pilotage and Dead Reckoning","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=46","Opens at p. 38","Private Pilot ACS p. 38"]],"s":"You verify your position within three nautical miles of the planned route.","w":""}],"x":null},"k":"courses-headings-and-wind-correction","o":{"a":false,"g":"chwind","k":{"r":[["PHAK ch. 16 · Wind Triangle or Vector Analysis","https://www.faa.gov/sites/faa.gov/files/18_phak_ch16.pdf#page=15","Opens at p. 16-15","PHAK p. 16-15"]],"s":"Sketch the wind triangle: the course line, the wind arrow drawn downwind, and the airspeed arrow meeting the course line."},"m":false,"q":[{"a":"With true course 090°, wind 045° at 40 knots and 120 knots true, what are your heading and groundspeed?","c":["PA.VI.A.K5a","PA.VI.A.K5b"],"r":[["PHAK ch. 16 · Wind Triangle or Vector Analysis","https://www.faa.gov/sites/faa.gov/files/18_phak_ch16.pdf#page=15","Opens at p. 16-15","PHAK p. 16-15"]],"s":"The wind triangle gives a true heading of 076°, which is 14° left of the course. Your groundspeed comes out at 88 knots, slower than your airspeed."},{"a":"How do you turn a true heading into the compass heading you hold in the airplane?","c":["PA.VI.A.K5a"],"r":[["PHAK ch. 16 · Variation","https://www.faa.gov/sites/faa.gov/files/18_phak_ch16.pdf#page=7","Opens at p. 16-7","PHAK p. 16-7"],["PHAK ch. 16 · Magnetic Deviation","https://www.faa.gov/sites/faa.gov/files/18_phak_ch16.pdf#page=8","Opens at p. 16-8","PHAK p. 16-8"]],"s":"Apply variation from the nearest isogonic line to get magnetic heading, adding west and subtracting east. Then apply the deviation from the card mounted near the compass to get compass heading."},{"a":"Halfway along a leg you find yourself drifting right of the course line, so what is the wind doing?","c":["PA.VI.A.K5b"],"r":[["PHAK ch. 16 · Effect of Wind","https://www.faa.gov/sites/faa.gov/files/18_phak_ch16.pdf#page=9","Opens at p. 16-9","PHAK p. 16-9"]],"s":"The wind is pushing you right, so it has a part blowing from the left. Turn back to the line, then hold a larger correction to the left."}]},"p":[{"f":[["PA.VI.A.S3","always",""]],"n":"Heading and track","o":["PA.VI.A.K5a"],"r":[["PHAK ch. 16 · Effect of Wind","https://www.faa.gov/sites/faa.gov/files/18_phak_ch16.pdf#page=9","Opens at p. 16-9","PHAK p. 16-9"]],"s":"Heading is where the nose points, and track is the path you make over the ground.","t":["PA.VI.A.K5a"]},{"f":[["PA.VI.A.S3","always",""],["PA.VI.A.S5","always",""]],"n":"Wind correction angle","o":["PA.VI.A.K5b"],"r":[["PHAK ch. 16 · Wind Triangle or Vector Analysis","https://www.faa.gov/sites/faa.gov/files/18_phak_ch16.pdf#page=15","Opens at p. 16-15","PHAK p. 16-15"]],"s":"Add the wind correction angle for a wind from the right and subtract it for one from the left.","t":["PA.VI.A.K5b"]},{"f":[["PA.VI.A.S3","always",""]],"n":"The wind triangle","o":["PA.VI.A.K5a","PA.VI.A.K5b"],"r":[["PHAK ch. 16 · Wind Triangle or Vector Analysis","https://www.faa.gov/sites/faa.gov/files/18_phak_ch16.pdf#page=13","Opens at p. 16-13","PHAK p. 16-13"]],"s":"Drawn to one scale, the wind triangle gives your true heading, groundspeed and time for each leg.","t":["PA.VI.A.K5a","PA.VI.A.K5b"]},{"f":[],"n":"Variation and deviation","o":["PA.VI.A.K5a"],"r":[["PHAK ch. 16 · Wind Triangle or Vector Analysis","https://www.faa.gov/sites/faa.gov/files/18_phak_ch16.pdf#page=16","Opens at p. 16-16","PHAK p. 16-16"]],"s":"Variation from the isogonic line gives magnetic heading, and the deviation card gives the compass heading you fly.","t":["PA.VI.A.K5a"]},{"f":[],"n":"True or magnetic wind","o":["PA.VI.A.K5b"],"r":[["AWH ch. 3 · Standard Briefing","https://www.faa.gov/sites/faa.gov/files/FAA-H-8083-28B.pdf#page=27","Opens at p. 3-4","AWH p. 3-4"],["AWH ch. 3 · Products with Wind Information","https://www.faa.gov/sites/faa.gov/files/FAA-H-8083-28B.pdf#page=38","Opens at p. 3-15","AWH p. 3-15"],["AIM 4-3-6 · Use of Runways/Declared Distances","https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap4_section_3.html#4-3-6:~:text=Wind%20direction%20issued%20by,tower%20is%20also%20magnetic","Opens at the cited lines in 4-3-6","AIM 4-3-6"]],"s":"Winds aloft and METARs give wind in degrees true, while ATIS and the tower give it in magnetic.","t":["PA.VI.A.K5b"]}],"t":{"a":{"r":[["Private Pilot ACS · Task A. Pilotage and Dead Reckoning","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=46","Opens at p. 38","Private Pilot ACS p. 38"]],"s":"Expect questions on how you work out heading, speed and course, plus the wind correction angle."},"c":["PA.VI.A.K5a","PA.VI.A.K5b"],"q":{"k":0,"o":["076°","104°","090°"],"r":[["PHAK ch. 16 · Wind Triangle or Vector Analysis","https://www.faa.gov/sites/faa.gov/files/18_phak_ch16.pdf#page=15","Opens at p. 16-15","PHAK p. 16-15"]],"s":"True course 090°, wind from the left, wind correction angle 14°: what true heading do you fly?","w":"A wind from the left means you subtract the angle, so 090° minus 14° gives a true heading of 076°."}}},"schema":1,"title":"Courses, headings and wind correction","ui":{"card_eb":"Try one, test style","card_tag":"Not scored","flight_fig_cap":"Each numbered mark is a moment the examiner watches. Hollow ones count only if your route meets them.","flight_fig_eb":"What the examiner watches","flight_fig_route":"Your route","flight_stand":"Your instructor signs off the flying.","mx_cols":["Point","Test","Oral","Flight"],"mx_legend":["Tested there","Flight: only if your route meets it","Not tested there"],"mx_vals":{"always":"Every flight","no":"No","route":"If your route meets it","yes":"Yes"},"oral_asks":"The examiner asks:","oral_fig_eb":"Be ready to sketch","oral_fig_note":"Draw it the way you would for the examiner","oral_hide":"Hide the strong answer","oral_main_eb":"The examiner's question","oral_more_eb":"More oral questions","oral_rate":["Nailed it","Partly","Missed it"],"oral_rate_eb":"How did you do?","oral_say_first":"Say your answer out loud first. Then compare.","oral_show":"Show a strong answer","rv_each_h":"Each place on its own","rv_eyebrow":"Test, oral and checkride","rv_h":"Where this is tested","rv_intro":"Points asked in more than one place come first, then each place on its own.","rv_mx_h":"Asked in more than one place","rv_tabs":["Knowledge test","Oral","Checkride flight"],"stand_eb":"Where you stand","stand_oral":"Add the codes from your test report on the Readiness tab. Any from this lesson show here.","stand_test_note":"From your answers in this lesson and in Practice.","test_asks_eb":"What the test asks","test_fig_cap":"A code you miss on the test comes back on the oral.","test_fig_eb":"From the test to the oral","test_more":"The questions in Check yourself are test style too, and they count in your readiness.","test_more_btn":"Go to Check yourself"},"where":"members"}</script>
 <script src="../fig.js"></script>
 <script>
 /* The ground school's lesson page (src/school/page/lesson.js), inlined into every lesson page by src/school/build.py.
@@ -584,7 +1007,8 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
        "paper" | "dark" | "night", spacing: 1..3}) restyles the page (defaults 4, system, auto, 1);
      - "#step=N" (and size=, font=, theme=, spacing=) in the address opens the page there;
      - with the bridge it keeps no state of its own; without it, the step is kept in localStorage, inside try/catch.
-   Figures come from fig.js (window.FDFig), loaded beside the page by relative path. */
+   Figures come from fig.js (window.FDFig), loaded beside the page by relative path. So do Practice (lesson.practice,
+   a step after "Back to your guess"), the app boxes (lesson.app) and the E6-B dock: window.FDCalc, src/school/fig/_calc.js. */
 (function () {
   'use strict';
   const root = document.getElementById('gs');
@@ -593,6 +1017,9 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
   const D = JSON.parse(dataEl.textContent);
   const L = D.lesson, U = D.ui || {}, RV = D.rv || null, KEY = D.id;
   const F = window.FDFig || null;
+  const C = window.FDCalc && window.FDCalc.ready ? window.FDCalc : null;   // Practice, the app boxes, the E6-B dock (fig.js)
+  const PR = !!(C && L.practice && (L.practice.items || []).length);
+  const appBox = at => C ? C.appHTML(at) : '';
   const HP = {};
   String(location.hash || '').replace(/^#/, '').split('&').forEach(kv => {
     if (!kv) return;
@@ -671,7 +1098,9 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
   const STEPS = (() => {
     const s = [['why', 'Why it matters'], ['objs', 'By the end you can'], ['guess', 'Guess first']];
     (L.segs || []).forEach((g, i) => s.push(['s' + i, g.h]));
-    s.push(['back', 'Back to your guess'], ['trap', 'The trap']);
+    s.push(['back', 'Back to your guess']);
+    if (PR) s.push(['practice', L.practice.h]);
+    s.push(['trap', 'The trap']);
     s.push(RV ? ['rv', 'Where this is tested'] : ['oral', 'The examiner’s question']);
     s.push(['keys', 'Key points']);
     return s;
@@ -914,8 +1343,9 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
     if (m) {
       const i = +m[1], s = L.segs[i];
       return `<h2 class="a-h2">${esc(s.h)}</h2>${figHTML(s.fig, s.cap, figNum(i))}${s.p.map(t => `<p class="a-p">${rich(t)}</p>`).join('')}${s.table ? tableHTML(s.table) : ''}`
-        + calloutHTML(s) + (s.quick && QBY[s.quick] ? `<div style="margin-top:16px">${qHTML(QBY[s.quick], 'Quick check')}</div>` : '');
+        + calloutHTML(s) + (s.quick && QBY[s.quick] ? `<div style="margin-top:16px">${qHTML(QBY[s.quick], 'Quick check')}</div>` : '') + appBox(id);
     }
+    if (id === 'practice' && PR) return C.practiceHTML('phone') + appBox('practice');
     if (id === 'back') return `<h2 class="a-h2">Back to your guess</h2>${figHTML(L.back.fig, L.back.cap, 'F' + (nSegs() + 2))}<p class="a-p"><b>${esc(L.guess.ask)}</b></p><div data-backbox></div><p class="a-p" style="margin-top:12px">${rich(L.back.p)}</p>`;
     if (id === 'trap') return `<p class="a-eyebrow">The trap</p><h2 class="a-h2">${esc(L.trap.h)}</h2><p class="a-p">${rich(L.trap.p)}</p>${figHTML(L.trap, '', 'F' + (nSegs() + 3))}${trapExtra()}`;
     if (id === 'rv') return `<p class="a-eyebrow">${esc(U.rv_eyebrow)}</p><h2 class="a-h2">${esc(U.rv_h)}</h2>${rvBlock('phone')}`;
@@ -975,6 +1405,7 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
     (L.segs || []).forEach((s, i) => add(figNum(i), s.h, figHTML(s.fig, s.cap, figNum(i)), 'a-body'));
     add('F' + (n + 2), 'Back to your guess', figHTML(L.back.fig, L.back.cap, 'F' + (n + 2)), 'a-body');
     add('F' + (n + 3), 'The trap', figHTML(L.trap, '', 'F' + (n + 3)), 'a-body');
+    if (PR) L.practice.items.forEach((it, i) => { if (it.fig) add('P' + (i + 1), 'Practice ' + (i + 1), figHTML(it.fig, it.cap || '', 'P' + (i + 1)), 'a-body'); });
     if (RV) {
       add('R1', U.rv_mx_h, `<div class="rv">${rvMx()}</div>`, 'a-body');
       add('R2', U.test_fig_eb, `<div class="rv">${rvFig(testFig(), U.test_fig_cap, '', 'rv_test', 'R2')}</div>`, 'a-body');
@@ -992,7 +1423,9 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
   function webHTML() {
     const parts = [['why', 'Why it matters'], ['objs', 'By the end you can'], ['guess', 'Guess first']];
     (L.segs || []).forEach((s, i) => parts.push(['s' + i, s.h]));
-    parts.push(['back', 'Back to your guess'], ['trap', 'The trap'], ['check', 'Check yourself'], RV ? ['rv', 'Where this is tested'] : ['oral', 'The examiner’s question'], ['deeper', 'Go deeper']);
+    parts.push(['back', 'Back to your guess']);
+    if (PR) parts.push(['practice', L.practice.h]);
+    parts.push(['trap', 'The trap'], ['check', 'Check yourself'], RV ? ['rv', 'Where this is tested'] : ['oral', 'The examiner’s question'], ['deeper', 'Go deeper']);
     if (CARDS.length) parts.push(['cards', 'Flashcards']);
     parts.push(['keys', 'Key points']);
     if ((L.cites || []).length) parts.push(['sources', 'Sources']);
@@ -1000,9 +1433,10 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
     h += whySec() + objsSec();
     h += sec('guess', `<h2 class="eyebrow" id="h-guess">Guess first</h2>${figHTML(L.guess.fig, L.guess.cap, 'F1')}<div style="height:14px"></div>${guessHTML()}`);
     (L.segs || []).forEach((s, i) => {
-      h += sec('s' + i, `<div class="seghead"><span class="n" aria-hidden="true">${i + 1}</span><h2 id="h-s${i}">${esc(s.h)}</h2></div>${figHTML(s.fig, s.cap, figNum(i))}${s.p.map(t => `<p>${rich(t)}</p>`).join('')}${s.table ? tableHTML(s.table) : ''}${calloutHTML(s)}${s.quick && QBY[s.quick] ? qHTML(QBY[s.quick], 'Quick check') : ''}`);
+      h += sec('s' + i, `<div class="seghead"><span class="n" aria-hidden="true">${i + 1}</span><h2 id="h-s${i}">${esc(s.h)}</h2></div>${figHTML(s.fig, s.cap, figNum(i))}${s.p.map(t => `<p>${rich(t)}</p>`).join('')}${s.table ? tableHTML(s.table) : ''}${calloutHTML(s)}${s.quick && QBY[s.quick] ? qHTML(QBY[s.quick], 'Quick check') : ''}${appBox('s' + i)}`);
     });
     h += sec('back', `<h2 class="eyebrow" id="h-back">Back to your guess</h2>${figHTML(L.back.fig, L.back.cap, 'F' + (nSegs() + 2))}<p class="stem" style="margin-top:16px">${esc(L.guess.ask)}</p><div data-backbox></div><p style="margin-top:14px">${rich(L.back.p)}</p>`);
+    if (PR) h += sec('practice', C.practiceHTML('web') + appBox('practice'));
     h += sec('trap', `<p class="eyebrow">The trap</p><h2 id="h-trap">${esc(L.trap.h)}</h2><p>${rich(L.trap.p)}</p>${figHTML(L.trap, '', 'F' + (nSegs() + 3))}${trapExtra()}`);
     const cq = checkOf(), ch = L.check || {};
     h += sec('check', `<p class="eyebrow">Check yourself</p><h2 id="h-check">${esc(ch.h || `${NUMW[cq.length] || cq.length} questions, FAA style`)}</h2>${ch.p ? `<p class="small">${esc(ch.p)}</p>` : ''}${cq.map((q, i) => qHTML(q, `Question ${i + 1} of ${cq.length}`)).join('')}<p class="score" data-score aria-live="polite"></p>`);
@@ -1036,6 +1470,7 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
   function render() {
     root.innerHTML = MODE === 'phone' ? phoneHTML() : MODE === 'web' ? webHTML() : MODE === 'preview' ? previewHTML() : sheetHTML();
     refresh();
+    if (C) C.paint(root);
   }
   function repaintDeck() {
     if (MODE === 'web') { const d = $('[data-deck]', root); if (d) d.innerHTML = deckWeb(); } else render();
@@ -1107,6 +1542,7 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
     const want = HP.step != null ? parseInt(HP.step, 10) : keptStep();
     if (want != null && want >= 0 && want < STEPS.length) S.step = want;
   }
+  if (C) C.init({ root: root, D: D, L: L, esc: esc, rich: rich, figHTML: figHTML, mode: MODE, bridge: bridge });
   render();
   window.FDSchool = Object.freeze({
     version: 1, lesson: KEY, mode: MODE,

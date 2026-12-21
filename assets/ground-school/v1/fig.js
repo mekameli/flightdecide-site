@@ -12103,7 +12103,8 @@ FIG.mf_sys = f => {
    information when suction is low), 'turn' (AFH 18-7's turn back example: 300 ft above the ground, 225 degrees of turn,
    1,016 ft below the runway, against straight ahead or a slight turn), 'trap' (the lesson's trap rows, belief beside
    fact). The trap passes the lesson's trap object, which has rows: with no mode it draws 'trap'. The bars and curves
-   are schematic. */
+   are schematic. Options (each optional, the old drawing without it): 'carb' `iceY`, the baseline of the ice label;
+   'elec' `act`, the lines under "Shed the load" (the card grows to fit); 'vac' `tc`, the turn coordinator's line. */
 FIG.mo_sys = f => {
   f = f || {};
   const mode = f.mode || (f.rows ? 'trap' : 'hook');
@@ -12154,7 +12155,7 @@ FIG.mo_sys = f => {
     b += L(on, 34, on, 186, 's-muted', 1.2, ' stroke-dasharray="3 3"') + T(on, 204, 'Heat on', 'am z14 k-muted');
     b += P(`M${f1(x0)} ${yb} L${f1(on)} ${yb} L${f1(X(0.3))} 118 C${f1(X(0.55))} 118 ${f1(X(0.75))} 74 ${f1(X(0.98))} 64`, 'k-none s-green', ' stroke-width="2.4" fill="none"');
     b += P(`M${f1(x0)} ${yb + 6} L${f1(on)} ${yb + 6} L${f1(X(0.3))} 150 L${f1(X(0.98))} 150`, 'k-none s-sblue', ' stroke-width="2.4" fill="none" stroke-dasharray="6 4"');
-    b += T(X(0.98), 92, 'Ice: climbs back as it melts', 'ae z14 w8 k-green');
+    b += T(X(0.98), Number.isFinite(f.iceY) ? f.iceY : 92, 'Ice: climbs back as it melts', 'ae z14 w8 k-green');
     b += T(X(0.98), 174, 'No ice: drops and stays', 'ae z14 w8 k-sblue');
     b += T(180, 230, 'Not to scale', 'am z14 k-muted');
     return { vb: [360, 240], body: b, alt: 'Rpm after full carburetor heat is applied. With ice present, the rpm drops, then climbs back gradually as the ice melts. With no ice, the rpm drops and then stays constant. Not to scale.' };
@@ -12167,11 +12168,12 @@ FIG.mo_sys = f => {
     b += R(16, 60, W(5), 22, 'k-greenlo s-green', 6, ' stroke-width="1.4"');
     b += T(16, 112, '10 amps', 'z14 w7 k-amber') + T(344, 112, 'Only about 2 hours', 'ae z14 w8 k-amber');
     b += R(16, 120, W(2), 22, 'k-amberlo s-amber', 6, ' stroke-width="1.4"');
-    b += card(6, 160, 348, 62, 'k-none s-green');
+    const act = Array.isArray(f.act) && f.act.length ? f.act : ['Tell ATC, land at the nearest suitable'], dy = (act.length - 1) * 24;
+    b += card(6, 160, 348, 62 + dy, 'k-none s-green');
     b += T(180, 184, 'Shed the load you do not need', 'am z14 w8 k-green');
-    b += T(180, 208, 'Tell ATC, land at the nearest suitable', 'am z14 w8');
-    b += T(344, 242, 'Example only, not to scale', 'ae z14 k-muted');
-    return { vb: [360, 252], body: b, alt: 'A 25 amp-hour battery after the alternator fails. At 5 amps it could last about 5 hours. At 10 amps it might last only about 2 hours. So shed the load you do not need, tell ATC, and land at the nearest suitable airport.' };
+    act.forEach((t, i) => { b += T(180, 208 + i * 24, t, 'am z14 w8'); });
+    b += T(344, 242 + dy, 'Example only, not to scale', 'ae z14 k-muted');
+    return { vb: [360, 252 + dy], body: b, alt: 'A 25 amp-hour battery after the alternator fails. At 5 amps it could last about 5 hours. At 10 amps it might last only about 2 hours. So shed the load you do not need, tell ATC, and land at the nearest suitable airport.' };
   }
 
   if (mode === 'vac') {
@@ -12182,10 +12184,11 @@ FIG.mo_sys = f => {
     b += R(10, 104, 164, 34, 'k-card s-line', 8, ' stroke-width="1.2"') + T(92, 126, 'Attitude', 'am z14 k-muted');
     b += R(10, 146, 164, 34, 'k-card s-line', 8, ' stroke-width="1.2"') + T(92, 168, 'Heading', 'am z14 k-muted');
     b += R(186, 104, 164, 76, 'k-none s-green', 8, ' stroke-width="1.4"') + T(268, 136, 'Turn coordinator', 'am z14 w8 k-green');
-    b += T(268, 160, 'Still shows bank', 'am z14 k-green');
+    const tc = typeof f.tc === 'string' && f.tc ? f.tc : 'Still shows bank';
+    b += T(268, 160, tc, 'am z14 k-green');
     b += T(92, 202, 'May be unreliable', 'am z14 w7 k-red');
     b += T(180, 232, 'Normal suction: about 4.5 to 5.5 in Hg', 'am z14 k-muted');
-    return { vb: [360, 244], body: b, alt: 'With low suction, the vacuum pump no longer drives the attitude and heading indicators reliably. The electrical system still powers the turn coordinator, which still shows bank. Normal suction is about 4.5 to 5.5 inches of mercury.' };
+    return { vb: [360, 244], body: b, alt: 'With low suction, the vacuum pump no longer drives the attitude and heading indicators reliably. The electrical system still powers the turn coordinator, ' + (f.tc ? 'which is ' + tc.toLowerCase() : 'which still shows bank') + '. Normal suction is about 4.5 to 5.5 inches of mercury.' };
   }
 
   if (mode === 'turn') {
@@ -19831,6 +19834,121 @@ FIG.tp_air = f => {
   b += T(10, 240, 'Be on final at least 1/4 mile out', 'z14');
   b += T(10, 258, 'Turn crosswind past the runway end,', 'z14') + T(10, 276, 'within 300 ft of pattern altitude', 'z14');
   return { vb: [360, 284], body: b, alt: 'A left pattern for runway 9. Fly downwind 1/2 to 1 mile out at pattern altitude, and start down abeam the approach end. Turn base, then final, finishing the turn at least 1/4 mile out. After takeoff, turn crosswind past the runway end within 300 feet of pattern altitude, or leave straight out or on a 45 degree turn.' };
+};
+}
+/* ---- content/school/_fig/tr_report.js ---- */
+{
+/* FIG.tr_report: your test report, and what to do next (lesson checkride-your-test-report-and-what-to-do-next).
+   Modes: 'ask' (a passed knowledge test report with three missed ACS codes, and a question mark), 'solved' (the codes
+   going two ways: the instructor retrains and endorses, the examiner must test them), 'code' (PA.I.C.K2 taken apart
+   into its four parts), 'retest' (a failed test, then training, an endorsement and the retest), 'outcomes' (the three
+   ways a checkride ends), 'credit' (the 60 days to finish a stopped test and keep credit, with what to bring), 'trap'
+   (the lesson's trap rows, belief beside fact). The trap passes the lesson's trap object, which has rows: with no mode
+   it draws 'trap'. */
+FIG.tr_report = f => {
+  f = f || {};
+  const mode = f.mode || (f.rows ? 'trap' : 'ask');
+  let b = '';
+  const card = (x, y, w, h, cls) => R(x, y, w, h, cls || 'k-card s-line', 10, ' stroke-width="1.2"');
+  const arrow = (x1, y1, x2, y2, col) => {
+    const a = Math.atan2(y2 - y1, x2 - x1), s = 7;
+    const hx1 = x2 - s * Math.cos(a - 0.5), hy1 = y2 - s * Math.sin(a - 0.5);
+    const hx2 = x2 - s * Math.cos(a + 0.5), hy2 = y2 - s * Math.sin(a + 0.5);
+    return L(x1, y1, x2, y2, `s-${col}`, 1.8) + P(`M${hx1.toFixed(1)} ${hy1.toFixed(1)}L${x2} ${y2}L${hx2.toFixed(1)} ${hy2.toFixed(1)}`, `k-none s-${col}`, ' stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"');
+  };
+  const codes = ['PA.I.C.K2', 'PA.I.E.K1', 'PA.III.B.K1'];
+
+  if (mode === 'ask') {
+    b += card(6, 6, 348, 150);
+    b += T(20, 30, 'Knowledge test report', 'z15 w8');
+    b += T(20, 56, 'Result', 'z14 k-muted') + T(120, 56, 'Passed', 'z14 w7 k-green');
+    b += T(20, 82, 'Missed', 'z14 k-muted');
+    codes.forEach((c, i) => { b += R(118, 68 + i * 26, 116, 22, 'k-none s-amber', 5, ' stroke-width="1.4"') + T(176, 84 + i * 26, c, 'am z14 w7 k-amber'); });
+    b += T(300, 116, '?', 'am z40 w8 k-amber');
+    b += T(180, 182, 'What happens to these codes?', 'am z15 w8');
+    return { vb: [360, 194], body: b, alt: 'A knowledge test report marked passed. It lists three missed ACS codes: PA.I.C.K2, PA.I.E.K1 and PA.III.B.K1. A question mark asks what happens to these codes.' };
+  }
+
+  if (mode === 'solved') {
+    b += card(110, 6, 140, 92, 'k-none s-amber');
+    b += T(180, 28, 'Missed codes', 'am z14 w8 k-amber');
+    codes.forEach((c, i) => { b += T(180, 50 + i * 18, c, 'am z14 w7'); });
+    b += arrow(140, 100, 92, 132, 'green') + arrow(220, 100, 268, 132, 'cyan');
+    b += card(6, 136, 168, 78, 'k-none s-green');
+    b += T(90, 160, 'Your instructor', 'am z14 w8 k-green') + T(90, 182, 'retrains you', 'am z14') + T(90, 200, 'and signs you off', 'am z14');
+    b += card(186, 136, 168, 78, 'k-none s-cyan');
+    b += T(270, 160, 'The examiner', 'am z14 w8 k-cyan') + T(270, 182, 'must test those', 'am z14') + T(270, 200, 'elements', 'am z14');
+    return { vb: [360, 222], body: b, alt: 'The three missed codes go two ways. Your instructor retrains you on them and signs you off. The examiner must test those elements on the checkride.' };
+  }
+
+  if (mode === 'code') {
+    const parts = [['PA', 'The ACS'], ['I', 'Area of operation'], ['C', 'Task'], ['K2', 'Element']];
+    const xs = [40, 88, 124, 164];
+    parts.forEach(([p], i) => { b += T(xs[i], 34, p, 'am z24 w8'); });
+    [64, 106, 144].forEach(x => { b += T(x, 34, '.', 'am z24 w8 k-muted'); });
+    parts.forEach(([p, h], i) => {
+      const y = 62 + i * 40;
+      b += L(xs[i], 42, xs[i], y + 8, 's-line', 1.2) + L(xs[i], y + 8, 174, y + 8, 's-line', 1.2);
+      b += R(174, y - 8, 180, 32, 'k-none s-green', 6, ' stroke-width="1.4"');
+      b += T(184, y + 13, p, 'z14 w8 k-green') + T(214, y + 13, h, 'z13 w7');
+    });
+    b += T(180, 236, 'Each code points to one element of one task', 'am z14 w7 k-muted');
+    return { vb: [360, 248], body: b, alt: 'The code PA.I.C.K2 taken apart. PA is the ACS. I is the area of operation. C is the task. K2 is the element, here knowledge element 2. Each code points to one element of one task.' };
+  }
+
+  if (mode === 'retest') {
+    const steps = [['Test failed', 'red'], ['More training', 'green'], ['Instructor endorses', 'green'], ['Retest', 'cyan']];
+    steps.forEach(([t, col], i) => {
+      const y = 8 + i * 54;
+      b += R(60, y, 240, 38, `k-none s-${col}`, 8, ' stroke-width="1.6"') + T(180, y + 24, t, `am z15 w8 k-${col}`);
+      if (i < steps.length - 1) b += arrow(180, y + 40, 180, y + 52, 'line');
+    });
+    b += T(180, 236, 'The same instructor trains and signs', 'am z14 w7 k-muted');
+    return { vb: [360, 248], body: b, alt: 'Four steps after a failed test: the test failed, more training from an instructor, that instructor endorses you, then the retest. The same instructor trains you and signs the endorsement.' };
+  }
+
+  if (mode === 'outcomes') {
+    const outs = [['Temporary Airman Certificate', 'Satisfactory', 'green'], ['Notice of Disapproval', 'A task not met', 'red'], ['Letter of Discontinuance', 'Stopped for another reason', 'amber']];
+    b += T(180, 22, 'Three ways a checkride ends', 'am z15 w8');
+    outs.forEach(([t, c, col], i) => {
+      const y = 36 + i * 58;
+      b += R(6, y, 348, 48, `k-none s-${col}`, 8, ' stroke-width="1.6"');
+      b += Ci(28, y + 24, 8, `k-${col}`);
+      b += T(48, y + 21, t, 'z14 w8') + T(48, y + 39, c, `z14 w7 k-${col}`);
+    });
+    return { vb: [360, 216], body: b, alt: 'Three ways a checkride ends. A Temporary Airman Certificate when it is satisfactory. A Notice of Disapproval when a task is not met. A Letter of Discontinuance when the test stops for another reason, such as weather or illness.' };
+  }
+
+  if (mode === 'credit') {
+    const x0 = 24, x1 = 336, y = 62;
+    b += T(180, 22, 'After a stopped or failed test', 'am z14 w8 k-muted');
+    b += R(x0, y - 14, x1 - x0, 28, 'k-greenlo', 6);
+    b += T(180, y + 5, '60 days to pass the rest', 'am z14 w8');
+    b += Ci(x0, y + 22, 6, 'k-amber') + T(x0 - 4, y + 44, 'Test stops', 'z14 w7 k-amber');
+    b += Ci(x1, y + 22, 6, 'k-red') + T(x1 + 4, y + 44, 'Credit ends', 'ae z14 w7 k-red');
+    b += L(x0, y + 22, x1, y + 22, 's-line', 1.6);
+    const items = ['The notice or letter', 'A signed application', 'Any new endorsements'];
+    b += T(180, 136, 'Bring to the retest', 'am z14 w8 k-green');
+    items.forEach((t, i) => { b += R(60, 148 + i * 32, 240, 26, 'k-none s-green', 6, ' stroke-width="1.4"') + T(180, 166 + i * 32, t, 'am z14 w7'); });
+    return { vb: [360, 254], body: b, alt: 'A timeline. When a test stops, you have 60 days to pass the rest and keep credit for the areas you passed. Then the credit ends. Bring to the retest the original notice or letter, a signed application, and any new instructor endorsements.' };
+  }
+
+  /* trap: the lesson's rows, belief on the left and fact on the right */
+  const rows = Array.isArray(f.rows) ? f.rows : [];
+  let y = 8, alt = [];
+  b += T(91, y + 16, 'You think', 'am z14 w8 k-muted') + T(269, y + 16, 'The rule', 'am z14 w8 k-green');
+  y += 28;
+  rows.forEach(([l, r]) => {
+    const ll = wrapT(l, 150, 14), rl = wrapT(r, 150, 14, true);
+    const h = Math.max(ll.length, rl.length) * 18 + 16;
+    b += R(8, y, 166, h, 'k-card s-line', 8, ' stroke-width="1.2"');
+    b += R(186, y, 166, h, 'k-none s-green', 8, ' stroke-width="1.2"');
+    ll.forEach((t, i) => { b += T(91, y + 22 + i * 18, t, 'am z14'); });
+    rl.forEach((t, i) => { b += T(269, y + 22 + i * 18, t, 'am z14 w7'); });
+    alt.push(`${l}. ${r}.`);
+    y += h + 8;
+  });
+  return { vb: [360, y], body: b, alt: 'Beliefs beside the rule. ' + alt.join(' ') };
 };
 }
 /* ---- content/school/_fig/ts_air.js ---- */
