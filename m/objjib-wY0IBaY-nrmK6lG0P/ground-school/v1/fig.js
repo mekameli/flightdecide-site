@@ -4540,7 +4540,7 @@ window.FDCalc = (function () {
     if (!k) return '';
     const rows = k.lines.map(l => `<li><span class="kl">${esc(l.label)}</span> <kbd>${esc(l.text)}</kbd> <kbd>ENTER</kbd></li>`).join('');
     const neg = k.lines.some(l => l.neg) ? '<p class="ksub">The ± key makes a number negative.</p>' : '';
-    const put = linkPairs(calc) ? `<button type="button" class="btn small" data-cact="put" data-pi="${pi}">Put these numbers in</button>` : '';
+    const put = linkPairs(calc) ? `<button type="button" class="btn small" data-cact="put" data-pi="${pi}" aria-expanded="false" aria-controls="e6b-dock">Put these numbers in</button>` : '';
     return `<div class="e6keys"><p class="ksub"><kbd>${esc(k.menu)}</kbd> then <b>${esc(k.title)}</b></p><ol class="klist">${rows}</ol>${neg}<p class="ksub">Read <b>${esc(k.find)}</b>.</p>${put}</div>`;
   }
   function stepsHTML(st, pi) {
@@ -4562,7 +4562,7 @@ window.FDCalc = (function () {
     const gen = it.calc && it.calc.gen ? `<button type="button" class="btn small ghost" data-cact="new" data-pi="${i}">New numbers</button>` : '';
     return `<div class="q pq" data-pi="${i}" id="pq-${id}"><p class="qlab">Problem ${i + 1} of ${n}${st.n ? '<span class="qtag">New numbers</span>' : ''}</p>${fig}`
       + `<p class="stem" id="ps-${id}">${esc(it.stem)}</p><div class="opts" role="group" aria-labelledby="ps-${id}">${opts}</div>${fb}`
-      + `<div class="pact"><button type="button" class="btn small" data-cact="e6b" data-pi="${i}">Use the E6-B</button>`
+      + `<div class="pact"><button type="button" class="btn small" data-cact="e6b" data-pi="${i}" aria-expanded="false" aria-controls="e6b-dock">Use the E6-B</button>`
       + `<button type="button" class="btn small" data-cact="steps" data-pi="${i}" aria-expanded="${st.shown > 0}" aria-controls="pst-${id}">${sLab}</button>${gen}</div>`
       + `<ol class="psteps" id="pst-${id}" aria-live="polite"${st.shown ? '' : ' hidden'}>${stepsHTML(st, i)}</ol></div>`;
   }
@@ -4611,6 +4611,21 @@ window.FDCalc = (function () {
     paintMarks(el, X.items[i]);
     if (focusSel) { const f = el.querySelector(focusSel); if (f) { try { f.focus({ preventScroll: false }); } catch (e) { /* focus is a nicety */ } } }
   }
+  /* An answer picked: only the choices (marked, locked) and the feedback change, in place, so the problem's other
+     buttons keep their elements; the one that opened the dock, now the dock's x, still has its place to go back to. */
+  function pickPaint(i) {
+    const old = X.root && X.root.querySelector(`.pq[data-pi="${i}"]`);
+    if (!old) return;
+    const t = document.createElement('div');
+    t.innerHTML = itemHTML(i);
+    const nu = t.firstElementChild, oo = old.querySelectorAll('.opts > .opt'), no = nu.querySelectorAll('.opts > .opt');
+    const f0 = old.querySelector('.fb'), f1 = nu.querySelector('.fb');
+    if (!f0 || !f1 || oo.length !== no.length) { repaintItem(i, '.fb'); return; }
+    oo.forEach((b, j) => { b.className = no[j].className; b.disabled = no[j].disabled; });
+    f0.replaceWith(f1);
+    paintMarks(old, X.items[i]);
+    try { f1.focus({ preventScroll: false }); } catch (e) { /* focus is a nicety */ }
+  }
   function repaintList() {
     const box = X.root && X.root.querySelector('[data-practice]');
     if (!box) return;
@@ -4623,7 +4638,7 @@ window.FDCalc = (function () {
     const a = t.getAttribute('data-cact'), i = +t.getAttribute('data-pi'), st = X.items[i];
     if (a === 'pgo') { X.cur = Math.max(0, Math.min(X.items.length - 1, X.cur + +t.getAttribute('data-d'))); repaintList(); const s = X.root.querySelector('[data-practice] .stem'); if (s) { s.setAttribute('tabindex', '-1'); try { s.focus(); } catch (err) { /* nicety */ } } return; }
     if (!st) return;
-    if (a === 'popt') { if (st.pick != null) return; st.pick = +t.getAttribute('data-i'); repaintItem(i, '.fb'); return; }
+    if (a === 'popt') { if (st.pick != null) return; st.pick = +t.getAttribute('data-i'); pickPaint(i); return; }
     if (a === 'steps') { const total = (st.cur.calc.steps || []).length; st.shown = st.shown >= total ? 0 : st.shown + 1; repaintItem(i, '[data-cact="steps"]'); return; }
     if (a === 'new') {
       const it = gen(st.cur.calc.gen, (hash(st.src.id || String(i)) + (st.n + 1) * 7919) >>> 0);
@@ -4652,29 +4667,43 @@ window.FDCalc = (function () {
      feedback, an answer choice and an app box's last line). It sits in the page: on the phone page in the pager row at
      the foot of every step and Check yourself (Back, E6-B, Next), on the web page in the Practice strip (or, in a lesson
      with lesson.e6b and no practice, a strip at the top of the lesson). seat() puts the one button there after every
-     paint; with no pager row (a flashcard) it is not on the page. While the dock is open the button keeps its place,
-     unseen (calc.css), so nothing in the row moves. */
+     paint; with no pager row (a flashcard) it is not on the page.
+     Every button that opens the dock is one toggle, as a disclosure is (aria-expanded, aria-controls e6b-dock): this
+     button, a problem's Use the E6-B and Put these numbers in. While the dock is open, the button that opened it is
+     the dock's close control, the x at the end of the dock's bar ("Close the E6-B", aria-expanded true, class e6b-x),
+     on top and on the screen, and a second tap on it closes the dock (12-22: hidden under the sheet this one could not
+     be closed, and a problem's opener left the sheet over the page, the site's WebKit check found). An empty box of
+     its size holds its place meanwhile, so nothing moves; on close it goes back there, as it was, and takes the focus.
+     When a problem opened the dock, this button keeps its place in the row, unseen, as before. The x's look comes
+     from .e6b-x and the place-holder's size is inline, so a page built before this (its own calc.css) shows them the
+     same way. */
   const dock = (() => {
-    let fab = null, el = null, face = null, M = null, open = false, item = null, opener = null;
+    let fab = null, el = null, face = null, M = null, open = false, item = null, opener = null, bar = null, ph = null, ctl = null, was = null;
     const WIDE = 900;
     const wide = () => (W.innerWidth || 0) >= WIDE;
+    const XICON = '<svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M5 5l10 10M15 5 5 15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
     function build() {
       if (fab || !HAS_DOC || !CL) return;
       fab = document.createElement('button');
-      fab.type = 'button'; fab.className = 'e6b-fab'; fab.textContent = 'E6-B';
-      fab.setAttribute('aria-expanded', 'false'); fab.setAttribute('aria-controls', 'e6b-dock');
-      fab.setAttribute('aria-label', 'Open the E6-B flight computer');
+      fab.type = 'button'; fab.className = 'e6b-fab';
+      fab.innerHTML = '<span class="e6b-lab">E6-B</span><span class="e6b-ico" hidden>' + XICON + '</span>';
+      fab.setAttribute('aria-controls', 'e6b-dock');
       el = document.createElement('aside');
       el.id = 'e6b-dock'; el.className = 'e6b-dock'; el.hidden = true;
       el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'false'); el.setAttribute('aria-labelledby', 'e6b-t');
-      el.innerHTML = '<div class="e6b-bar"><p class="e6b-t" id="e6b-t">E6-B</p><p class="e6b-for" aria-live="polite"></p>'
-        + '<button type="button" class="e6b-x" aria-label="Close the E6-B"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M5 5l10 10M15 5 5 15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></div>'
+      el.innerHTML = '<div class="e6b-bar"><p class="e6b-t" id="e6b-t">E6-B</p><p class="e6b-for" aria-live="polite"></p></div>'
         + '<div class="e6b-face"></div>';
       face = el.querySelector('.e6b-face');
+      bar = el.querySelector('.e6b-bar');
+      look();
       document.body.appendChild(el);
       if (X.mode === 'web') document.documentElement.classList.add('e6b-web');   // the site's bars: calc.css puts the dock above them
       fab.addEventListener('click', () => { if (open) close(); else openAt(null, 'keep', fab); });
-      el.querySelector('.e6b-x').addEventListener('click', () => close());
+      bar.addEventListener('click', e => {   // a problem's opener as the dock's x (the E6-B button has its own)
+        if (!ctl || ctl === fab || !ctl.contains(e.target)) return;
+        e.stopPropagation();                 // back in its problem it is an opener again: this tap is not one
+        close();
+      });
       W.addEventListener('resize', () => { layout(); fit(); });
     }
     function startFn() {
@@ -4807,7 +4836,8 @@ window.FDCalc = (function () {
         else { e.open(c.fn); e.clearScreen(); if (e.cancelHold) e.cancelHold(); }
       }
       opener = from || null;
-      open = true; el.hidden = false; fab.setAttribute('aria-expanded', 'true'); fab.hidden = true;
+      open = true; el.hidden = false;
+      toBar(from && from !== fab && from.getAttribute('data-cact') ? from : fab);
       layout(); label();
       m.render();                      // once the dock shows: the face scrolls its screen to the cursor only when laid out
       keepInView(i);
@@ -4817,7 +4847,8 @@ window.FDCalc = (function () {
     function close() {
       if (!open) return;
       const sheet = !wide();
-      open = false; el.hidden = true; fab.hidden = false; fab.setAttribute('aria-expanded', 'false'); watch++;
+      open = false; el.hidden = true; watch++;
+      fromBar(); seat();
       layout(); fit();
       /* the web page: the site's bar is back over the top 60 px, so a problem the sheet left at the top of the screen
          moves down under it, in full view (one the reader scrolled away from stays where it is) */
@@ -4844,15 +4875,70 @@ window.FDCalc = (function () {
       }
       return s;
     }
+    function put(n, s) {
+      if (X.mode === 'web') s.appendChild(n);
+      else { s.insertBefore(n, s.lastElementChild); s.classList.add('has-e6b'); }
+    }
+    const drop = n => { if (n && n.parentNode) n.parentNode.removeChild(n); };
+    /* this button's look and words: the E6-B in the page, or the x that closes the dock in its bar; while a problem's
+       opener is the x, it is hidden in its place (calc.css keeps the room) */
+    function look() {
+      const x = ctl === fab;
+      fab.hidden = open && !x;
+      fab.classList.toggle('e6b-x', x);
+      fab.setAttribute('aria-expanded', open ? 'true' : 'false');
+      fab.setAttribute('aria-label', x ? 'Close the E6-B' : 'Open the E6-B flight computer');
+      fab.querySelector('.e6b-lab').hidden = x;
+      fab.querySelector('.e6b-ico').hidden = !x;
+    }
+    /* the place-holder: an empty box the button's size, sized inline, unseen and unread */
+    function holder(r) {
+      if (!ph) {
+        ph = document.createElement('span');
+        ph.className = 'e6b-ph'; ph.setAttribute('aria-hidden', 'true');
+        ph.style.display = 'inline-block'; ph.style.flex = 'none'; ph.style.visibility = 'hidden'; ph.style.pointerEvents = 'none';
+      }
+      ph.style.width = r && r.width > 0 ? r.width + 'px' : '';
+      ph.style.height = r && r.width > 0 ? r.height + 'px' : '';
+      return ph;
+    }
+    /* b becomes the dock's x: its place keeps the place-holder; a problem's opener lends its words and class meanwhile */
+    function toBar(b) {
+      if (ctl === b) return;
+      if (ctl) { fromBar(); seat(); }        // another opener was the x: home first
+      const h = holder(b.parentNode ? b.getBoundingClientRect() : null);
+      if (b.parentNode) b.parentNode.replaceChild(h, b);
+      ctl = b;
+      if (b !== fab) {
+        was = { cls: b.className, html: b.innerHTML, act: b.getAttribute('data-cact'), label: b.getAttribute('aria-label') };
+        b.className = 'e6b-x'; b.innerHTML = XICON; b.removeAttribute('data-cact');
+        b.setAttribute('aria-label', 'Close the E6-B'); b.setAttribute('aria-expanded', 'true');
+      }
+      look();
+      bar.appendChild(b);
+    }
+    /* the x goes home: to its place-holder, as it was; if its place is gone (the problem drawn again, the step left) a
+       problem's opener goes with it (its problem has a new one), and this button back to the row (seat) */
+    function fromBar() {
+      const b = ctl;
+      if (!b) return;
+      ctl = null;
+      if (b !== fab && was) {
+        b.className = was.cls; b.innerHTML = was.html;
+        if (was.act) b.setAttribute('data-cact', was.act);
+        if (was.label == null) b.removeAttribute('aria-label'); else b.setAttribute('aria-label', was.label);
+        b.setAttribute('aria-expanded', 'false');
+        was = null;
+      }
+      look();
+      if (ph && ph.parentNode && document.contains(ph)) ph.parentNode.replaceChild(b, ph);
+      else { drop(ph); drop(b); }
+    }
     function seat() {
       if (!fab) return;
-      const s = slot();
-      if (!s) { if (fab.parentNode) fab.parentNode.removeChild(fab); return; }
-      if (fab.parentNode !== s) {
-        if (X.mode === 'web') s.appendChild(fab);
-        else { s.insertBefore(fab, s.lastElementChild); s.classList.add('has-e6b'); }
-      }
-      fab.hidden = open;
+      const s = slot(), n = ctl === fab ? ph : fab;   // in the row: this button, or while it is the dock's x its place-holder
+      if (!s) { if (n) drop(n); return; }
+      if (n && n.parentNode !== s) put(n, s);
     }
     function sync() { seat(); }
     function retarget(i) { if (open && item === i) label(); }

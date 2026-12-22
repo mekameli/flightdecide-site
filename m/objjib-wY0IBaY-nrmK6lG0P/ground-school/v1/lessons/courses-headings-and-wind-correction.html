@@ -935,15 +935,20 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
 @media (max-width:420px){.gs .appbox{gap:12px;padding:12px}.gs .appbox .ab-shot{width:72px}}
 
 /* ---------- the real charts (FIG.chart) ----------
-   The picture is never taller than the screen between the page's bars: its width is capped from its ratio (--ar,
-   width over height, set by FIG.chart), so a tall test figure shows whole, centred. --chart-room is what the bars and
-   the figure's own frame take: on the website the 60 px menu bar, the Practice strip and the App Store bar, in the app
-   only the frame. */
+   The picture, with its credit and Enlarge line and its caption's first line, is never taller than the screen between
+   the page's bars: its width is capped from its ratio (--ar, width over height, set by FIG.chart), so a tall test
+   figure shows whole, centred, and a chart centred on the screen keeps its Enlarge button on it. --chart-room is what
+   the bars and the figure's own frame take: on the website the 60 px menu bar, the Practice strip and the App Store bar,
+   in the app only the frame. --chart-below is what the figure puts under the picture: the credit and Enlarge line (8 px
+   and the 44 px button), a sectional's "Not for navigation" and the caption's first line, at the reader's text size. */
 .gs{--chart-room:56px}
 .gs-web{--chart-room:210px}
+.gs figure.fx{--chart-nav:0px;--chart-cap:0px;--chart-below:calc(52px + var(--chart-nav) + var(--chart-cap))}
+.gs figure.fx:has(.chartnav){--chart-nav:calc(2px + 21px * var(--rs) * var(--ls))}
+.gs figure.fx:has(> figcaption){--chart-cap:calc(10px + 22px * var(--rs) * var(--ls))}
 .gs .chartbox{max-width:520px;margin:0 auto;cursor:zoom-in}
-.gs .chartbox .chartsvg{display:block;width:100%;height:auto;max-width:calc((100vh - var(--chart-room)) * var(--ar, 1));margin:0 auto}
-@supports (height:100svh){.gs .chartbox .chartsvg{max-width:calc((100svh - var(--chart-room)) * var(--ar, 1))}}
+.gs .chartbox .chartsvg{display:block;width:100%;height:auto;max-width:calc((100vh - var(--chart-room) - var(--chart-below, 52px)) * var(--ar, 1));margin:0 auto}
+@supports (height:100svh){.gs .chartbox .chartsvg{max-width:calc((100svh - var(--chart-room) - var(--chart-below, 52px)) * var(--ar, 1))}}
 /* under the picture: the credit and the edition (page text at the caption's size, never scaled with the picture), and
    the Enlarge button beside it, so nothing sits over the chart's own print */
 .gs figure.fx .chartfoot{display:flex;align-items:center;justify-content:space-between;gap:10px;max-width:520px;margin:8px auto 0;padding:0 2px}
@@ -980,7 +985,9 @@ html.zv-open,html.zv-open body{overflow:hidden}
 /* ---------- the E6-B button: in the page, never floating over it ----------
    On the phone page it is the middle of the pager row at the foot of every step (Back, E6-B, Next); on the web page it
    sits in the Practice strip, which stays under the site's menu bar while the problems are on screen (dock.seat in
-   fig/_calc.js). While the dock is open the button keeps its place, unseen. */
+   fig/_calc.js). While the dock is open the button that opened it (this one, or a problem's) is the dock's close
+   control, the x in its bar (.e6b-x below), and an empty box its size (.e6b-ph, sized inline by fig/_calc.js) keeps
+   its place, so nothing moves; while a problem's opener is the x, this button keeps its place, unseen. */
 .gs .e6b-fab{display:inline-flex;align-items:center;justify-content:center;flex:none;box-sizing:border-box;margin:0;border:0;cursor:pointer;white-space:nowrap;font-family:inherit;font-weight:800;letter-spacing:.02em;line-height:1}
 .gs .e6b-fab:hover{filter:brightness(1.08)}
 .gs .e6b-fab:focus-visible{outline:3px solid #FBBF24;outline-offset:3px}
@@ -993,6 +1000,8 @@ html.zv-open,html.zv-open body{overflow:hidden}
 .gs .e6b-slot{flex:none;display:flex}
 .gs .e6b-slot .e6b-fab{height:44px;min-width:76px;padding:0 18px;border-radius:999px;background:#15803D;color:#FFFFFF;font-size:15px}
 .gs .a-nav .e6b-fab[hidden],.gs .e6b-slot .e6b-fab[hidden]{display:inline-flex !important;visibility:hidden}
+.gs .a-nav .e6b-ph{height:54px;min-width:64px}
+.gs .e6b-slot .e6b-ph{height:44px;min-width:76px}
 html.e6b-sheet .gs .e6b-strip,html.e6b-side .gs .e6b-strip{visibility:hidden}
 
 /* ---------- the E6-B dock (on body) ---------- */
@@ -1003,7 +1012,7 @@ html.e6b-sheet .gs .e6b-strip,html.e6b-side .gs .e6b-strip{visibility:hidden}
 .e6b-t{margin:0;font-weight:800;font-size:15px;letter-spacing:.02em;white-space:nowrap}
 .e6b-for{flex:1 1 auto;min-width:0;margin:0;color:#9EABBF;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .e6b-x{flex:none;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.08);color:#F2F5FA;cursor:pointer}
-.e6b-x svg{width:18px;height:18px}
+.e6b-x svg{display:block;width:18px;height:18px}
 .e6b-x:focus-visible{outline:3px solid #FBBF24;outline-offset:2px}
 .e6b-face{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 .e6b-dock .fdc{--fdc-key-h:44px;--fdc-row-h:36px;max-width:420px}
@@ -1549,7 +1558,7 @@ html.e6b-web.e6b-sheet .pq .stem{scroll-margin-top:8px}
     list.forEach(nbText);
   }
   if (window.MutationObserver) {
-    new MutationObserver(ms => ms.forEach(m => { if (m.type === 'characterData') nobr(m.target); else m.addedNodes.forEach(nobr); }))
+    new MutationObserver(ms => ms.forEach(m => { if (m.type === 'characterData') nobr(m.target); else m.addedNodes.forEach(n => { nobr(n); armZoom(n); }); }))
       .observe(root, { childList: true, subtree: true, characterData: true });
   }
 
@@ -1557,7 +1566,11 @@ html.e6b-web.e6b-sheet .pq .stem{scroll-margin-top:8px}
      A chart (FIG.chart's .chartbox: tap it, or the Enlarge button under it) opens full screen, so a student can read a
      chart's small print as on paper: a copy of the picture with its marks as they stand, on a dark layer above everything; on a
      phone pinch to zoom and drag to move, on a computer the wheel, + and - (the buttons or the keys) and the arrow keys;
-     a double tap zooms in, and back out. The close button and Escape close it. The picture is resized, not scaled, so
+     a double tap zooms in, and back out. It opens at least 1.25 times the area the page draws the chart at (open() below).
+     The close button and Escape close it. The Enlarge button is one toggle, as a disclosure is (aria-expanded,
+     aria-controls zv): while the viewer is open it is the viewer's close button, the x in its bar ("Close the chart"),
+     an empty box its size keeping its place under the chart, and a second tap on it closes the viewer and puts it back
+     (12-22: left open by a tap, the viewer stayed over the page, the site's WebKit check found). The picture is resized, not scaled, so
      it is drawn sharp at every zoom (the crop's own pixels at about 4x on a phone). It sends no bridge event, keeps
      nothing, and adds no history entry; while it is open the page's own navigation (FDSchool.go and tab(), the step and
      tab buttons, which it covers) does nothing. It is built on the first tap, inside the page's .gs (its tokens and the
@@ -1571,7 +1584,7 @@ html.e6b-web.e6b-sheet .pq .stem{scroll-margin-top:8px}
     function build() {
       if (el) return;
       el = document.createElement('div');
-      el.className = 'zv'; el.hidden = true;
+      el.className = 'zv'; el.id = 'zv'; el.hidden = true;
       el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'zv-t');
       el.innerHTML = '<div class="zv-bar"><p class="zv-t" id="zv-t"></p>'
         + '<button type="button" class="zv-b" data-zv="out" aria-label="Zoom out">\u2212</button>'
@@ -1585,7 +1598,8 @@ html.e6b-web.e6b-sheet .pq .stem{scroll-margin-top:8px}
         const b = e.target.closest ? e.target.closest('[data-zv]') : null;
         if (!b) return;
         const a = b.getAttribute('data-zv');
-        if (a === 'close') close(); else zoomAt(a === 'in' ? 1.6 : 1 / 1.6, vw / 2, vh / 2);
+        if (a === 'close') { e.stopPropagation(); close(); }   // the Enlarge button, home again, is not tapped by it
+        else zoomAt(a === 'in' ? 1.6 : 1 / 1.6, vw / 2, vh / 2);
       });
       stage.addEventListener('pointerdown', down);
       stage.addEventListener('pointermove', move);
@@ -1676,6 +1690,7 @@ html.e6b-web.e6b-sheet .pq .stem{scroll-margin-top:8px}
     function open(fig, from) {
       const src = fig && fig.querySelector('.chartbox svg.chartsvg');
       if (!src || isOpen()) return;
+      const pw = src.getBoundingClientRect().width;   // the width the page draws it at, read before the page is covered
       build();
       svg = src.cloneNode(true);
       svg.setAttribute('class', 'zv-svg');
@@ -1685,15 +1700,52 @@ html.e6b-web.e6b-sheet .pq .stem{scroll-margin-top:8px}
       const cap = fig.querySelector('figcaption'), cs = fig.querySelector('.chartsrc');
       el.querySelector('.zv-t').textContent = ((cap && cap.textContent) || (cs && cs.textContent) || 'Chart').trim();
       back = fig.querySelector('.chartzoom') || from || null;
+      if (back && back.classList.contains('chartzoom')) lend(back);
       el.hidden = false;
       document.documentElement.classList.add('zv-open');
       document.addEventListener('keydown', keys, true);
-      s = 1; fit(); clamp(); draw();
+      // it opens larger than the page draws it, never about the same size: fitted to the screen (1x, the whole chart)
+      // when that is at least 1.25 times the page's picture by area, as on a phone; otherwise, where the page already
+      // draws a tall chart nearly the screen's height (the app on a computer or a tablet), zoomed in to 1.25 times the
+      // page's width and height, centred, ready to drag. 0, a pinch out or a double tap show it whole, as before.
+      s = 1; fit();
+      const k = pw > 0 ? fw / pw : 2;
+      if (k * k < 1.25) s = Math.min(MAX, 1.25 / k);
+      x = (vw - fw * s) / 2; y = (vh - fh * s) / 2;
+      clamp(); draw();
       try { el.querySelector('.zv-x').focus({ preventScroll: true }); } catch (err) { /* focus is a nicety */ }
+    }
+    /* the Enlarge button as the viewer's x: its words and class lent, the bar's own x out meanwhile, a place-holder of
+       its size under the chart (sized inline); home again on close, as it was (if its chart was drawn again meanwhile,
+       the new chart has its own) */
+    let lent = null;
+    function lend(b) {
+      const r = b.getBoundingClientRect(), ph = document.createElement('span'), x0 = el.querySelector('.zv-bar > .zv-x');
+      ph.className = 'zv-ph'; ph.setAttribute('aria-hidden', 'true');
+      ph.style.display = 'inline-block'; ph.style.flex = 'none'; ph.style.visibility = 'hidden'; ph.style.pointerEvents = 'none';
+      if (r.width > 0) { ph.style.width = r.width + 'px'; ph.style.height = r.height + 'px'; }
+      lent = { b: b, ph: ph, x0: x0, cls: b.className, html: b.innerHTML, label: b.getAttribute('aria-label') };
+      if (b.parentNode) b.parentNode.replaceChild(ph, b);
+      b.className = 'zv-b zv-x'; b.innerHTML = IX; b.removeAttribute('data-act'); b.setAttribute('data-zv', 'close');
+      b.setAttribute('aria-label', 'Close the chart'); b.setAttribute('aria-expanded', 'true');
+      x0.parentNode.replaceChild(b, x0);
+    }
+    function giveBack() {
+      const t = lent;
+      if (!t) return;
+      lent = null;
+      const b = t.b;
+      b.className = t.cls; b.innerHTML = t.html; b.removeAttribute('data-zv'); b.setAttribute('data-act', 'zoom');
+      if (t.label == null) b.removeAttribute('aria-label'); else b.setAttribute('aria-label', t.label);
+      b.setAttribute('aria-expanded', 'false');
+      if (b.parentNode) b.parentNode.replaceChild(t.x0, b);
+      if (t.ph.parentNode && document.contains(t.ph)) t.ph.parentNode.replaceChild(b, t.ph);
+      else if (t.ph.parentNode) t.ph.parentNode.removeChild(t.ph);
     }
     function close() {
       if (!isOpen()) return;
       el.hidden = true; pic.innerHTML = ''; svg = null; pts.clear(); g = null; tap = null;
+      giveBack();
       document.documentElement.classList.remove('zv-open');
       document.removeEventListener('keydown', keys, true);
       if (back && document.contains(back)) { try { back.focus({ preventScroll: true }); } catch (err) { /* nicety */ } }
@@ -1701,6 +1753,13 @@ html.e6b-web.e6b-sheet .pq .stem{scroll-margin-top:8px}
     }
     return { open: open, close: close, isOpen: isOpen, zoom: f => zoomAt(f, vw / 2, vh / 2), scale: () => s };
   })();
+  /* every Enlarge button is that toggle from the start, the viewer shut: armZoom on each one the page draws */
+  function armZoom(n) {
+    if (!n || n.nodeType !== 1) return;
+    (n.matches('.chartzoom') ? [n] : Array.from(n.querySelectorAll('.chartzoom'))).forEach(b => {
+      if (!b.hasAttribute('aria-expanded')) { b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-controls', 'zv'); }
+    });
+  }
 
   /* ---------- painting ---------- */
   function paintBlocks(r) {
@@ -1792,6 +1851,7 @@ html.e6b-web.e6b-sheet .pq .stem{scroll-margin-top:8px}
   }
   if (C) C.init({ root: root, D: D, L: L, esc: esc, rich: rich, figHTML: figHTML, mode: MODE, bridge: bridge });
   render();
+  armZoom(root);
   window.FDSchool = Object.freeze({
     version: 1, lesson: KEY, mode: MODE,
     setReader: setReader,
