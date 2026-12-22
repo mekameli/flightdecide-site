@@ -889,15 +889,19 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
   .fdc .fdc-key.is-pressed,
   .fdc .fdc-key:active { transform: none; }
 }
-/* The ground school's calculation parts (src/school/page/calc.css): Practice, the app boxes and the E6-B dock.
-   build.py inlines it, after lesson.css and the vendored Classic face (src/school/vendor/classic-e6b.css), only in
-   a lesson with lesson.practice, lesson.app or lesson.e6b. Practice and the app boxes sit inside .gs and use its
-   tokens; the dock and its button sit outside .gs (on body), so they carry their own colours: the Classic's face is
-   dark in every theme, and its panel matches it. */
+/* The ground school's calculation parts (src/school/page/calc.css): Practice, the app boxes, the E6-B dock and its
+   button, and the real charts (FIG.chart) with their full-screen viewer. build.py inlines it, after lesson.css and the
+   vendored Classic face (src/school/vendor/classic-e6b.css), only in a lesson with lesson.practice, lesson.app,
+   lesson.e6b or a chart figure (calc.needs_calc). Practice, the app boxes, the button and the charts sit inside .gs
+   and use its tokens; the dock sits on body, so it carries its own colours: the Classic's face is dark in every theme,
+   and its panel matches it. */
 
 /* ---------- Practice ---------- */
 .gs .practice{margin-top:8px}
 .gs .pq .pact{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+/* a phone: the three buttons (Use the E6-B, Show the steps, New numbers) in one row, a little smaller; on a phone too
+   narrow for that, a label takes two lines in its button rather than a button going to a row of its own */
+@media (max-width:420px){.gs .pq .pact{flex-wrap:nowrap;gap:6px}.gs .pq .pact .btn.small{flex:0 1 auto;min-width:0;padding-left:8px;padding-right:8px;font-size:calc(13px*var(--rs))}.gs .pq .pact .btn.ghost{padding-left:4px;padding-right:4px}}
 .gs .psteps{list-style:none;margin:14px 0 0;padding:0;counter-reset:ps}
 .gs .pstep{position:relative;margin:0 0 10px;padding:12px 14px 10px 46px;border:1px solid var(--border);border-radius:12px;background:var(--bg-card);counter-increment:ps}
 .gs .pstep::before{content:counter(ps);position:absolute;left:12px;top:12px;width:24px;height:24px;border-radius:50%;background:var(--green-tint);color:var(--green-ink);font-weight:800;font-size:13px;line-height:24px;text-align:center}
@@ -916,6 +920,7 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
 .gs .pq .fx .cmk{transition:opacity .25s}
 .gs .pq .fx .cmk-off{opacity:0}
 .gs .pq .fx .cmk-on .cmk-ring{stroke-width:4}
+.gs .nb{white-space:nowrap}
 
 /* ---------- the app boxes ---------- */
 .gs .appbox{display:flex;gap:14px;align-items:flex-start;margin:18px 0;padding:14px;border-radius:var(--radius);border:1px solid var(--green-line);background:var(--green-tint)}
@@ -929,16 +934,73 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
 .gs .appbox .ab-link:hover{filter:brightness(1.08)}
 @media (max-width:420px){.gs .appbox{gap:12px;padding:12px}.gs .appbox .ab-shot{width:72px}}
 
-/* ---------- the E6-B button and dock (outside .gs) ---------- */
-html body .e6b-fab{position:fixed;z-index:60;right:calc(16px + env(safe-area-inset-right, 0px));bottom:calc(18px + env(safe-area-inset-bottom, 0px));height:48px;min-width:72px;padding:0 18px;border:0;border-radius:999px;background:#15803D;color:#FFFFFF;font:800 15px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;letter-spacing:.02em;box-shadow:0 6px 18px rgba(0,0,0,.35);cursor:pointer}
-html body .e6b-fab:hover{filter:brightness(1.08)}
-html body .e6b-fab:focus-visible{outline:3px solid #FBBF24;outline-offset:3px}
-.e6b-fab[hidden]{display:none}
+/* ---------- the real charts (FIG.chart) ----------
+   The picture is never taller than the screen between the page's bars: its width is capped from its ratio (--ar,
+   width over height, set by FIG.chart), so a tall test figure shows whole, centred. --chart-room is what the bars and
+   the figure's own frame take: on the website the 60 px menu bar, the Practice strip and the App Store bar, in the app
+   only the frame. */
+.gs{--chart-room:56px}
+.gs-web{--chart-room:210px}
+.gs .chartbox{max-width:520px;margin:0 auto;cursor:zoom-in}
+.gs .chartbox .chartsvg{display:block;width:100%;height:auto;max-width:calc((100vh - var(--chart-room)) * var(--ar, 1));margin:0 auto}
+@supports (height:100svh){.gs .chartbox .chartsvg{max-width:calc((100svh - var(--chart-room)) * var(--ar, 1))}}
+/* under the picture: the credit and the edition (page text at the caption's size, never scaled with the picture), and
+   the Enlarge button beside it, so nothing sits over the chart's own print */
+.gs figure.fx .chartfoot{display:flex;align-items:center;justify-content:space-between;gap:10px;max-width:520px;margin:8px auto 0;padding:0 2px}
+.gs figure.fx .chartsrc,.gs figure.fx .chartnav{font-size:calc(14px*var(--rs));line-height:calc(1.5*var(--ls));color:var(--muted);margin:0;overflow-wrap:anywhere}
+.gs figure.fx .chartfoot .chartsrc{flex:1 1 auto;min-width:0}
+.gs figure.fx .chartnav{max-width:520px;margin:2px auto 0;padding:0 2px;font-weight:700;color:var(--amber-ink)}
+.gs .a-stage figure.fx .chartsrc,.gs .a-stage figure.fx .chartnav{font-size:calc(13px*var(--rs))}
+.gs .a-stage figure.fx .chartsrc{color:var(--app-muted)}
+.gs .chartzoom{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;margin:0;padding:0 14px;border:1px solid var(--border-bright);border-radius:999px;background:var(--bg-card);color:var(--text);font-family:inherit;font-size:calc(14px*var(--rs));font-weight:700;line-height:1;white-space:nowrap;cursor:pointer}
+.gs .chartzoom svg{width:16px;height:16px;flex:none}
+.gs .chartzoom:hover{filter:brightness(1.08)}
+.gs .chartzoom:focus-visible{outline:3px solid #FBBF24;outline-offset:2px}
+.gs .a-stage .chartzoom{border-color:var(--app-line);background:var(--app-card-2);color:var(--app-fg)}
+.gs .sheet .chartzoom{display:none}
+
+/* ---------- the chart viewer (lesson.js): a chart full screen, pinch-zoom and drag ---------- */
+.gs .zv{position:fixed;inset:0;z-index:9700;display:flex;flex-direction:column;background:#05080F;color:#F2F5FA;font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;touch-action:none;overscroll-behavior:contain;padding:env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px)}
+.gs .zv[hidden]{display:none !important}
+.gs .zv-bar{flex:none;display:flex;align-items:center;gap:8px;min-height:56px;padding:6px 10px 6px 16px;border-bottom:1px solid rgba(255,255,255,.12)}
+.gs .zv-t{flex:1 1 auto;min-width:0;margin:0;font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gs .zv-b{flex:none;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.10);color:#F2F5FA;font:700 24px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;cursor:pointer}
+.gs .zv-b svg{width:20px;height:20px}
+.gs .zv-x{background:rgba(255,255,255,.18)}
+.gs .zv-b:focus-visible{outline:3px solid #FBBF24;outline-offset:2px}
+.gs .zv-stage{position:relative;flex:1 1 auto;min-height:0;overflow:hidden;touch-action:none;cursor:grab}
+.gs .zv-stage:active{cursor:grabbing}
+.gs .zv-pic{position:absolute;inset:0}
+.gs .zv-svg{position:absolute;left:0;top:0;display:block;max-width:none}
+.gs .zv .cmk-off{opacity:0}
+.gs .zv .cmk-on .cmk-ring{stroke-width:4}
+.gs .zv-hint{flex:none;margin:0;padding:8px 16px;font-size:13px;line-height:1.4;color:#9EABBF;text-align:center}
+html.zv-open,html.zv-open body{overflow:hidden}
+
+/* ---------- the E6-B button: in the page, never floating over it ----------
+   On the phone page it is the middle of the pager row at the foot of every step (Back, E6-B, Next); on the web page it
+   sits in the Practice strip, which stays under the site's menu bar while the problems are on screen (dock.seat in
+   fig/_calc.js). While the dock is open the button keeps its place, unseen. */
+.gs .e6b-fab{display:inline-flex;align-items:center;justify-content:center;flex:none;box-sizing:border-box;margin:0;border:0;cursor:pointer;white-space:nowrap;font-family:inherit;font-weight:800;letter-spacing:.02em;line-height:1}
+.gs .e6b-fab:hover{filter:brightness(1.08)}
+.gs .e6b-fab:focus-visible{outline:3px solid #FBBF24;outline-offset:3px}
+.gs .a-nav.has-e6b{grid-template-columns:minmax(0,1fr) auto minmax(0,1.6fr)}
+.gs .a-nav.has-e6b .a-big{padding:0 10px}
+.gs .a-nav .e6b-fab{height:54px;min-width:64px;padding:0 14px;border-radius:27px;background:var(--app-card-2);color:var(--app-fg);box-shadow:inset 0 0 0 2px var(--app-green);font-size:calc(16px*var(--rs))}
+.gs .e6b-strip{position:sticky;top:60px;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;margin:0 0 14px;padding:6px 0;box-sizing:border-box;background:var(--bg);border-bottom:1px solid var(--border);box-shadow:-20px 0 0 var(--bg), 20px 0 0 var(--bg)}
+.gs .e6b-strip .e6b-sl{margin:0;min-width:0;font-size:calc(15px*var(--rs));line-height:calc(1.3*var(--ls));color:var(--muted)}
+.gs .e6b-strip .e6b-sl b{color:var(--text)}
+.gs .e6b-slot{flex:none;display:flex}
+.gs .e6b-slot .e6b-fab{height:44px;min-width:76px;padding:0 18px;border-radius:999px;background:#15803D;color:#FFFFFF;font-size:15px}
+.gs .a-nav .e6b-fab[hidden],.gs .e6b-slot .e6b-fab[hidden]{display:inline-flex !important;visibility:hidden}
+html.e6b-sheet .gs .e6b-strip,html.e6b-side .gs .e6b-strip{visibility:hidden}
+
+/* ---------- the E6-B dock (on body) ---------- */
 .e6b-dock{position:fixed;z-index:61;left:0;right:0;bottom:0;height:min(72vh, 600px);display:flex;flex-direction:column;box-sizing:border-box;padding:0 10px calc(8px + env(safe-area-inset-bottom, 0px));background:#0B1220;color:#F2F5FA;border-top:1px solid rgba(255,255,255,.14);border-radius:18px 18px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.45);font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif}
 .e6b-dock[hidden]{display:none}
 .e6b-dock *,.e6b-dock *::before,.e6b-dock *::after{box-sizing:border-box}
 .e6b-bar{flex:none;display:flex;align-items:center;gap:10px;min-height:44px;padding:2px 2px 2px 6px}
-.e6b-t{margin:0;font-weight:800;font-size:15px;letter-spacing:.02em}
+.e6b-t{margin:0;font-weight:800;font-size:15px;letter-spacing:.02em;white-space:nowrap}
 .e6b-for{flex:1 1 auto;min-width:0;margin:0;color:#9EABBF;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .e6b-x{flex:none;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.08);color:#F2F5FA;cursor:pointer}
 .e6b-x svg{width:18px;height:18px}
@@ -969,19 +1031,18 @@ html.e6b-side .e6b-dock .fdc .fdc-rows{height:clamp(132px, calc(100vh - 520px), 
 html.e6b-side body{padding-right:392px}
 @media (prefers-reduced-motion:no-preference){.e6b-dock{animation:e6b-in .18s ease-out}html.e6b-side .e6b-dock{animation:none}}
 @keyframes e6b-in{from{transform:translateY(24px);opacity:.6}to{transform:none;opacity:1}}
-/* the web page: above the site's bars (the sticky menu bar is z 100, the App Store bar at the bottom z 9000, an open
-   site menu z 9500), the button lifted over the App Store bar, a problem scrolled to clear the 60 px menu bar */
-html.e6b-web .e6b-fab{z-index:9100;bottom:calc(84px + env(safe-area-inset-bottom, 0px))}
+/* the web page: the dock above the site's bars (the sticky menu bar is z 100, the App Store bar at the bottom z 9000,
+   an open site menu z 9500); a problem scrolled to clear the 60 px menu bar and the 56 px Practice strip under it */
 html.e6b-web .e6b-dock{z-index:9200}
 .pq .stem{scroll-margin-top:12px}
-html.e6b-web .pq .stem{scroll-margin-top:72px}
-/* the web page at phone width: while the sheet is open the site's sticky menu bar is moved up out of the way, so the
-   problem and its choices get its 60 px above the sheet, and it is back the moment the sheet closes. Only a transform
-   and visibility, no transition (a frame that is not painting never runs one): the nav stays first in <body>, where
-   the site's iOS top-bar fill needs it. */
+html.e6b-web .pq .stem{scroll-margin-top:128px}
+/* the web page at phone width: while the sheet is open the site's sticky menu bar is moved up out of the way (and the
+   Practice strip with it), so the problem and its choices get the room above the sheet, and both are back the moment
+   the sheet closes. Only a transform and visibility, no transition (a frame that is not painting never runs one): the
+   nav stays first in <body>, where the site's iOS top-bar fill needs it. */
 html.e6b-web.e6b-sheet nav.site-nav{transform:translateY(calc(-100% - 2px));visibility:hidden}
 html.e6b-web.e6b-sheet .pq .stem{scroll-margin-top:8px}
-@media print{.e6b-fab,.e6b-dock{display:none}}
+@media print{.e6b-fab,.e6b-dock,.e6b-strip,.chartzoom,.zv{display:none}}
 </style>
 </head>
 <body class="gs gs-phone">
@@ -1008,7 +1069,8 @@ html.e6b-web.e6b-sheet .pq .stem{scroll-margin-top:8px}
      - "#step=N" (and size=, font=, theme=, spacing=) in the address opens the page there;
      - with the bridge it keeps no state of its own; without it, the step is kept in localStorage, inside try/catch.
    Figures come from fig.js (window.FDFig), loaded beside the page by relative path. So do Practice (lesson.practice,
-   a step after "Back to your guess"), the app boxes (lesson.app) and the E6-B dock: window.FDCalc, src/school/fig/_calc.js. */
+   a step after "Back to your guess"), the app boxes (lesson.app) and the E6-B dock: window.FDCalc, src/school/fig/_calc.js.
+   A chart figure (FIG.chart) opens full screen on a tap, in the chart viewer below; "E6-B" never breaks at its hyphen. */
 (function () {
   'use strict';
   const root = document.getElementById('gs');
@@ -1111,10 +1173,13 @@ html.e6b-web.e6b-sheet .pq .stem{scroll-margin-top:8px}
   };
 
   /* ---------- figures ---------- */
+  // what this page can do with a figure: it has the chart viewer (ZV below), so a chart comes with its Enlarge button
+  // and opens on a tap (a page built before the viewer passes nothing, and the shared fig.js leaves both out there)
+  const FOPT = Object.freeze({ zoom: true });
   function figHTML(spec, cap, fl) {
     if (!spec || !F || !F.has(spec.kind)) return '';
     let r;
-    try { r = F.fig(spec, L, U); } catch (e) { later(e); return ''; }
+    try { r = F.fig(spec, L, U, FOPT); } catch (e) { later(e); return ''; }
     if (!r) return '';
     const capH = cap ? `<figcaption>${rich(cap)}</figcaption>` : '', lab = fl ? ` data-fl="${fl}"` : '';
     if (r.html) return `<figure class="fx" data-kind="${esc(spec.kind)}"${lab}>${r.html}${capH}</figure>`;
@@ -1457,6 +1522,186 @@ html.e6b-web.e6b-sheet .pq .stem{scroll-margin-top:8px}
   }
   const previewHTML = () => whySec() + objsSec() + rvSec('preview');
 
+  /* ---------- "E6-B" never breaks at its hyphen ----------
+     (12-21, lesson 73 at 390 px: "then on the E6-" with "B." on the next line.) Every "E6-B" the page draws is
+     put in a <span class="nb"> that does not wrap, by a MutationObserver on the root, so it holds for every way a part
+     is drawn (render, a repainted question, Practice's steps). The words stay the lesson's own: textContent is
+     unchanged, and G1, search and the review read the same "E6-B". */
+  const NB = 'E6-B';
+  function nbText(t) {
+    const p = t.parentNode;
+    if (!p || p.nodeType !== 1 || t.nodeValue.indexOf(NB) < 0 || p.closest('svg, script, style, textarea, .nb')) return;
+    // one wrapper for the whole run of text: in a flex or grid parent (a button) the run stays one item, its spaces kept
+    const w = p.classList.contains('nbw') ? document.createDocumentFragment() : document.createElement('span');
+    if (w.nodeType === 1) w.className = 'nbw';
+    t.nodeValue.split(NB).forEach((s, i) => {
+      if (i) { const sp = document.createElement('span'); sp.className = 'nb'; sp.style.whiteSpace = 'nowrap'; sp.textContent = NB; w.appendChild(sp); }
+      if (s) w.appendChild(document.createTextNode(s));
+    });
+    p.replaceChild(w, t);
+  }
+  function nobr(n) {
+    if (!n) return;
+    if (n.nodeType === 3) { nbText(n); return; }
+    if (n.nodeType !== 1 || (n.textContent || '').indexOf(NB) < 0) return;
+    const w = document.createTreeWalker(n, NodeFilter.SHOW_TEXT), list = [];
+    for (let x = w.nextNode(); x; x = w.nextNode()) if (x.nodeValue.indexOf(NB) >= 0) list.push(x);
+    list.forEach(nbText);
+  }
+  if (window.MutationObserver) {
+    new MutationObserver(ms => ms.forEach(m => { if (m.type === 'characterData') nobr(m.target); else m.addedNodes.forEach(nobr); }))
+      .observe(root, { childList: true, subtree: true, characterData: true });
+  }
+
+  /* ---------- the chart viewer ----------
+     A chart (FIG.chart's .chartbox: tap it, or the Enlarge button under it) opens full screen, so a student can read a
+     chart's small print as on paper: a copy of the picture with its marks as they stand, on a dark layer above everything; on a
+     phone pinch to zoom and drag to move, on a computer the wheel, + and - (the buttons or the keys) and the arrow keys;
+     a double tap zooms in, and back out. The close button and Escape close it. The picture is resized, not scaled, so
+     it is drawn sharp at every zoom (the crop's own pixels at about 4x on a phone). It sends no bridge event, keeps
+     nothing, and adds no history entry; while it is open the page's own navigation (FDSchool.go and tab(), the step and
+     tab buttons, which it covers) does nothing. It is built on the first tap, inside the page's .gs (its tokens and the
+     figures' styles: calc.css). */
+  const ZV = (() => {
+    let el = null, stage = null, pic = null, svg = null, back = null, ar = 1, vw = 0, vh = 0, fw = 0, fh = 0, s = 1, x = 0, y = 0;
+    let g = null, tap = null;
+    const MAX = 8, pts = new Map();
+    const isOpen = () => !!el && !el.hidden;
+    const IX = '<svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M5 5l10 10M15 5 5 15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
+    function build() {
+      if (el) return;
+      el = document.createElement('div');
+      el.className = 'zv'; el.hidden = true;
+      el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'zv-t');
+      el.innerHTML = '<div class="zv-bar"><p class="zv-t" id="zv-t"></p>'
+        + '<button type="button" class="zv-b" data-zv="out" aria-label="Zoom out">\u2212</button>'
+        + '<button type="button" class="zv-b" data-zv="in" aria-label="Zoom in">+</button>'
+        + `<button type="button" class="zv-b zv-x" data-zv="close" aria-label="Close the chart">${IX}</button></div>`
+        + '<div class="zv-stage"><div class="zv-pic fx"></div></div>'
+        + '<p class="zv-hint">Pinch or use + and \u2212 to zoom. Drag to move. Double-tap to zoom in or out.</p>';
+      stage = el.querySelector('.zv-stage'); pic = el.querySelector('.zv-pic');
+      (root.parentElement || document.body).appendChild(el);
+      el.addEventListener('click', e => {
+        const b = e.target.closest ? e.target.closest('[data-zv]') : null;
+        if (!b) return;
+        const a = b.getAttribute('data-zv');
+        if (a === 'close') close(); else zoomAt(a === 'in' ? 1.6 : 1 / 1.6, vw / 2, vh / 2);
+      });
+      stage.addEventListener('pointerdown', down);
+      stage.addEventListener('pointermove', move);
+      stage.addEventListener('pointerup', up);
+      stage.addEventListener('pointercancel', up);
+      stage.addEventListener('wheel', e => { e.preventDefault(); const p = at(e); zoomAt(Math.exp(-e.deltaY * 0.0015), p.x, p.y); }, { passive: false });
+      el.addEventListener('touchmove', e => { e.preventDefault(); }, { passive: false });   // no page scroll or swipe under it
+      window.addEventListener('resize', () => { if (isOpen()) { fit(); clamp(); draw(); } });
+    }
+    const at = e => { const r = stage.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+    function fit() {
+      vw = stage.clientWidth; vh = stage.clientHeight;
+      fw = Math.max(1, Math.min(vw, vh * ar)); fh = fw / ar;
+    }
+    function clamp() {
+      const cw = fw * s, ch = fh * s;
+      x = cw <= vw ? (vw - cw) / 2 : Math.min(0, Math.max(vw - cw, x));
+      y = ch <= vh ? (vh - ch) / 2 : Math.min(0, Math.max(vh - ch, y));
+    }
+    function draw() {
+      if (!svg) return;
+      svg.style.width = (fw * s) + 'px'; svg.style.height = (fh * s) + 'px';
+      svg.style.left = x + 'px'; svg.style.top = y + 'px';
+      el.setAttribute('data-zoom', String(Math.round(s * 100) / 100));
+    }
+    function zoomAt(f, cx, cy) {
+      const ns = Math.max(1, Math.min(MAX, s * f)), k = ns / s;
+      x = cx - (cx - x) * k; y = cy - (cy - y) * k; s = ns;
+      clamp(); draw();
+    }
+    function two() { const v = Array.from(pts.values()); return { d: Math.hypot(v[0].x - v[1].x, v[0].y - v[1].y) || 1, m: { x: (v[0].x + v[1].x) / 2, y: (v[0].y + v[1].y) / 2 } }; }
+    function start() {
+      if (pts.size >= 2) { const t2 = two(); g = { k: 'pinch', d0: t2.d, m0: t2.m, s0: s, x0: x, y0: y }; }
+      else if (pts.size === 1) { const p = pts.values().next().value; g = { k: 'pan', p0: p, x0: x, y0: y, moved: false, t0: Date.now() }; }
+      else g = null;
+    }
+    function down(e) {
+      try { stage.setPointerCapture(e.pointerId); } catch (err) { /* capture is a nicety */ }
+      pts.set(e.pointerId, at(e));
+      if (pts.size > 1) tap = null;
+      start();
+      e.preventDefault();
+    }
+    function move(e) {
+      if (!pts.has(e.pointerId) || !g) return;
+      pts.set(e.pointerId, at(e));
+      if (g.k === 'pinch' && pts.size >= 2) {
+        const t2 = two(), ns = Math.max(1, Math.min(MAX, g.s0 * t2.d / g.d0)), k = ns / g.s0;
+        s = ns; x = t2.m.x - (g.m0.x - g.x0) * k; y = t2.m.y - (g.m0.y - g.y0) * k;
+      } else if (g.k === 'pan') {
+        const p = pts.get(e.pointerId), dx = p.x - g.p0.x, dy = p.y - g.p0.y;
+        if (Math.abs(dx) + Math.abs(dy) > 6) g.moved = true;
+        x = g.x0 + dx; y = g.y0 + dy;
+      }
+      clamp(); draw();
+    }
+    function up(e) {
+      if (!pts.has(e.pointerId)) return;
+      const p = pts.get(e.pointerId), was = g;
+      pts.delete(e.pointerId);
+      if (was && was.k === 'pan' && !was.moved && pts.size === 0 && Date.now() - was.t0 < 400) {
+        const now = Date.now();
+        if (tap && now - tap.t < 350 && Math.abs(p.x - tap.x) + Math.abs(p.y - tap.y) < 30) {   // a double tap
+          tap = null;
+          if (s > 1.01) { s = 1; clamp(); draw(); } else zoomAt(2.5, p.x, p.y);
+        } else tap = { t: now, x: p.x, y: p.y };
+      }
+      start();
+    }
+    function keys(e) {
+      if (!isOpen()) return;
+      const k = e.key;
+      if (k === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); return; }
+      if (k === 'Tab') {                                 // the focus stays in the viewer
+        const bs = Array.from(el.querySelectorAll('button')), i = bs.indexOf(document.activeElement);
+        e.preventDefault(); e.stopPropagation();
+        bs[(i + (e.shiftKey ? bs.length - 1 : 1) + bs.length) % bs.length].focus();
+        return;
+      }
+      const pan = { ArrowLeft: [60, 0], ArrowRight: [-60, 0], ArrowUp: [0, 60], ArrowDown: [0, -60] }[k];
+      if (k === '+' || k === '=') zoomAt(1.6, vw / 2, vh / 2);
+      else if (k === '-' || k === '_') zoomAt(1 / 1.6, vw / 2, vh / 2);
+      else if (k === '0') { s = 1; clamp(); draw(); }
+      else if (pan) { x += pan[0]; y += pan[1]; clamp(); draw(); }
+      else return;                                       // any other key (Enter on a button) as usual
+      e.preventDefault(); e.stopPropagation();
+    }
+    function open(fig, from) {
+      const src = fig && fig.querySelector('.chartbox svg.chartsvg');
+      if (!src || isOpen()) return;
+      build();
+      svg = src.cloneNode(true);
+      svg.setAttribute('class', 'zv-svg');
+      pic.innerHTML = ''; pic.appendChild(svg);
+      const vb = String(src.getAttribute('viewBox') || '0 0 1 1').split(/[\s,]+/).map(Number);
+      ar = vb[2] > 0 && vb[3] > 0 ? vb[2] / vb[3] : 1;
+      const cap = fig.querySelector('figcaption'), cs = fig.querySelector('.chartsrc');
+      el.querySelector('.zv-t').textContent = ((cap && cap.textContent) || (cs && cs.textContent) || 'Chart').trim();
+      back = fig.querySelector('.chartzoom') || from || null;
+      el.hidden = false;
+      document.documentElement.classList.add('zv-open');
+      document.addEventListener('keydown', keys, true);
+      s = 1; fit(); clamp(); draw();
+      try { el.querySelector('.zv-x').focus({ preventScroll: true }); } catch (err) { /* focus is a nicety */ }
+    }
+    function close() {
+      if (!isOpen()) return;
+      el.hidden = true; pic.innerHTML = ''; svg = null; pts.clear(); g = null; tap = null;
+      document.documentElement.classList.remove('zv-open');
+      document.removeEventListener('keydown', keys, true);
+      if (back && document.contains(back)) { try { back.focus({ preventScroll: true }); } catch (err) { /* nicety */ } }
+      back = null;
+    }
+    return { open: open, close: close, isOpen: isOpen, zoom: f => zoomAt(f, vw / 2, vh / 2), scale: () => s };
+  })();
+
   /* ---------- painting ---------- */
   function paintBlocks(r) {
     $$('.q[data-q]', r).forEach(paintHost);
@@ -1478,6 +1723,7 @@ html.e6b-web.e6b-sheet .pq .stem{scroll-margin-top:8px}
   const focusEl = el => { if (!el) return; if (!el.matches('button, a, [tabindex]')) el.setAttribute('tabindex', '-1'); try { el.focus({ preventScroll: true }); } catch (e) { /* focus is a nicety */ } };
   const topOf = el => el.getBoundingClientRect().top + window.scrollY;
   function goStep(n) {
+    if (ZV.isOpen()) return;                           // the chart viewer is open: the page stays where it is
     if (!Number.isInteger(n) || n < 0 || n >= STEPS.length || n === S.step) return;   // FDSchool.go("x") is NaN: ignored
     S.step = n; S.tab = 'lesson'; keepStep(); render();
     const st = $('#a-steps', root);
@@ -1486,6 +1732,7 @@ html.e6b-web.e6b-sheet .pq .stem{scroll-margin-top:8px}
     post('step');
   }
   function goTab(v) {
+    if (ZV.isOpen()) return;
     if (MODE !== 'phone') { const el = document.getElementById('p-' + v); if (el) el.scrollIntoView(); return; }
     if (!['lesson', 'check', 'cards'].includes(v)) return;
     S.tab = v; if (v === 'check') S.aq = null; render();
@@ -1525,7 +1772,8 @@ html.e6b-web.e6b-sheet .pq .stem{scroll-margin-top:8px}
     dreset: () => { S.known = {}; S.deck = CARDS.map(c => c.id); S.flip = false; repaintDeck(); focusEl($('[data-act="dflip"]', root)); },
     rvtab: t => { S.rv.tab = t.dataset.v; repaintRv(); focusEl($(`#rv-tab-${t.dataset.v}`, root)); },
     rvcard: t => { if (S.rv.card != null) return; S.rv.card = +t.dataset.j; rvPaint(); focusEl($('#rv-card .fb', root)); },
-    rvshow: t => { const i = t.dataset.i; S.rv.open[i] = !S.rv.open[i]; repaintRv(); focusEl($(`[data-act="rvshow"][data-i="${i}"]`, root)); }
+    rvshow: t => { const i = t.dataset.i; S.rv.open[i] = !S.rv.open[i]; repaintRv(); focusEl($(`[data-act="rvshow"][data-i="${i}"]`, root)); },
+    zoom: t => ZV.open(t.closest('figure'), t)
   };
   root.addEventListener('click', e => {
     const t = e.target.closest('[data-act]');

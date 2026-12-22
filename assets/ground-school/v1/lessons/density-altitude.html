@@ -559,11 +559,495 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
 .gs-web .gs-meta{color:var(--muted);font-size:calc(15px*var(--rs));margin:0 0 20px}
 .gs-web .gs-noscript{border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px 16px;color:var(--muted)}
 .gs-cta{margin:40px 0 0}
+
+/* Vendored for the ground school's E6-B dock (src/school/vendor/VENDOR.md): the website's
+   website/assets/classic-e6b.css, upstream sha256 a53b9d4044014e223d8d810a32562abf7a496877a47e3235491244206bb79b6e,
+   last changed upstream in cefe3614e6d74dc8f1b75b1de37a358c7f5179b0 (2026-12-04, FD-1094). No local change:
+   page/calc.css sizes the face inside the dock. Inlined only in pages that carry the dock. */
+/* FlightDecide Classic E6-B face (assets/classic-e6b.js). Everything is scoped under .fdc, the container
+   FDClassic.mount() renders into. Colours are the app's ClassicPalette (three LCD themes) and its dark keypad. */
+
+.fdc {
+  --fdc-lcd-bg: #0A0F14;
+  --fdc-text: #F2F5FA;
+  --fdc-dim: #9EABBF;
+  --fdc-hi: #14803D;
+  --fdc-hi-text: #FFFFFF;
+  --fdc-status-bg: #212B3D;
+  --fdc-status-text: #F2F5FA;
+  --fdc-good: #21C45E;
+  --fdc-missing: #F59E0A;
+  --fdc-global: #61A6FA;
+  --fdc-alert: #F77070;
+  --fdc-ink: var(--fdc-lcd-bg);
+  --fdc-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  --fdc-keyfont: ui-rounded, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --fdc-key-h: 48px;
+  --fdc-row-h: 44px;
+  /* Everything on screen but the LCD's lines: the nav (60), the status bar and
+     hint (76), the bezel (12), the keypad (7 keys and 6 gaps, 10 above), margins. */
+  --fdc-chrome: calc(60px + 76px + 12px + 10px + 7 * var(--fdc-key-h) + 36px + 24px);
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  max-width: 440px;
+  margin: 0 auto;
+  color: var(--fdc-text);
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: manipulation;
+  outline: none;
+}
+.fdc *, .fdc *::before, .fdc *::after { box-sizing: border-box; }
+@media (pointer: fine) { .fdc:focus-visible { outline: 2px solid #6EA8FA; outline-offset: 4px; border-radius: 18px; } }
+
+.fdc[data-theme="night"] {
+  --fdc-lcd-bg: #030805;
+  --fdc-text: #4ADE80;
+  --fdc-dim: #29944F;
+  --fdc-hi: #14542E;
+  --fdc-hi-text: #BAF7D1;
+  --fdc-status-bg: #0A1F12;
+  --fdc-status-text: #4ADE80;
+  --fdc-good: #4ADE80;
+  --fdc-missing: #EBB333;
+  --fdc-global: #73B3F2;
+  --fdc-alert: #F77070;
+}
+.fdc[data-theme="daylight"] {
+  --fdc-lcd-bg: #F5F7F0;
+  --fdc-text: #0F1729;
+  --fdc-dim: #475469;
+  --fdc-hi: #14803D;
+  --fdc-hi-text: #FFFFFF;
+  --fdc-status-bg: #0F1729;
+  --fdc-status-text: #FFFFFF;
+  --fdc-good: #14803D;
+  --fdc-missing: #B5540A;
+  --fdc-global: #1C4FD9;
+  --fdc-alert: #DB2626;
+}
+
+/* ---- LCD */
+.fdc .fdc-bezel {
+  background: #050505;
+  border-radius: 16px;
+  padding: 6px;
+}
+.fdc .fdc-lcd {
+  display: flex;
+  flex-direction: column;
+  background: var(--fdc-lcd-bg);
+  border-radius: 12px;
+  overflow: hidden;
+  font-family: var(--fdc-mono);
+}
+.fdc .fdc-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 30px;
+  padding: 6px 10px;
+  background: var(--fdc-status-bg);
+  color: var(--fdc-status-text);
+  border-bottom: 1px solid rgba(158, 171, 191, 0.35);
+  font: 700 11px/1.2 var(--fdc-mono);
+  letter-spacing: 0.02em;
+}
+.fdc .fdc-menu { flex: none; }
+.fdc .fdc-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.fdc .fdc-mflag {
+  flex: none;
+  padding: 0 4px;
+  border: 1px solid currentColor;
+  border-radius: 3px;
+}
+.fdc .fdc-mflag[hidden] { display: none; }
+.fdc .fdc-clock { flex: none; font-variant-numeric: tabular-nums; }
+
+/* The LCD's lines take the height the keypad leaves under the site's nav, so the
+   whole computer fits one screen (UX review r1 F1): at least 3 lines, at most 7. */
+.fdc .fdc-rows {
+  height: clamp(132px, calc(100vh - var(--fdc-chrome)), 312px);
+  height: clamp(132px, calc(100svh - var(--fdc-chrome)), 312px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 3px 0;
+  scrollbar-width: none;
+}
+.fdc .fdc-rows::-webkit-scrollbar { display: none; }
+
+.fdc .fdc-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: var(--fdc-row-h);
+  margin: 0 4px;
+  padding: 0 8px;
+  border-radius: 6px;
+  color: var(--fdc-text);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.fdc .fdc-row.is-sel { background: var(--fdc-hi); color: var(--fdc-hi-text); --fdc-ink: var(--fdc-hi); }
+.fdc .fdc-row.is-header { min-height: 28px; cursor: default; }
+.fdc .fdc-row.is-calc { cursor: default; min-height: 34px; }
+.fdc .fdc-row.is-calc .fdc-label { font-size: 15px; color: var(--fdc-text); }
+.fdc .fdc-row.is-entry { min-height: 48px; }
+.fdc .fdc-row.is-entry .fdc-val { font-size: 22px; }
+
+.fdc .fdc-ico {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  font: 800 10px/1 var(--fdc-mono);
+  color: var(--fdc-lcd-bg);
+}
+.fdc .fdc-ico svg { display: block; }
+.fdc .fdc-ico-q { background: var(--fdc-missing); }
+.fdc .fdc-ico-eq { background: var(--fdc-good); }
+.fdc .fdc-ico-ok { color: var(--fdc-good); }
+.fdc .is-sel .fdc-ico-ok { color: var(--fdc-hi-text); }
+.fdc .fdc-ico-dot::before {
+  content: "";
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--fdc-global);
+}
+.fdc .fdc-ico-act { color: var(--fdc-dim); border-radius: 0; font-size: 10px; }
+.fdc .is-sel .fdc-ico-act { color: var(--fdc-hi-text); }
+.fdc .fdc-ico-none { width: 2px; }
+
+.fdc .fdc-lab {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.fdc .fdc-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: pre;
+  font: 500 15px/1.25 var(--fdc-mono);
+}
+.fdc .is-header .fdc-label { font-size: 12px; font-weight: 700; color: var(--fdc-dim); letter-spacing: 0.03em; }
+.fdc .is-sel.is-header .fdc-label { color: var(--fdc-hi-text); }
+.fdc .fdc-detail {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 400 11px/1.2 var(--fdc-mono);
+  color: var(--fdc-dim);
+}
+.fdc .is-sel .fdc-detail { color: var(--fdc-hi-text); }
+.fdc .fdc-val {
+  flex: none;
+  max-width: 58%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: clip;
+  font: 600 17px/1.2 var(--fdc-mono);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.fdc .fdc-val.is-editing { box-shadow: inset 0 -2px 0 currentColor; }
+.fdc .fdc-val.is-remembered { color: var(--fdc-dim); }
+.fdc .is-sel .fdc-val.is-remembered { color: var(--fdc-hi-text); opacity: 0.85; }
+.fdc .fdc-val.is-alert { color: var(--fdc-alert); }
+.fdc .fdc-unit {
+  flex: none;
+  width: 50px;
+  overflow: hidden;
+  white-space: nowrap;
+  font: 500 10.5px/1 var(--fdc-mono);
+  color: var(--fdc-dim);
+}
+.fdc .is-sel .fdc-unit { color: var(--fdc-hi-text); }
+.fdc .fdc-chev { flex: none; width: 12px; font: 700 16px/1 var(--fdc-mono); color: var(--fdc-dim); text-align: right; }
+.fdc .is-sel .fdc-chev { color: var(--fdc-hi-text); }
+
+.fdc .fdc-hint {
+  height: 44px;
+  padding: 5px 10px 0;
+  border-top: 1px solid rgba(158, 171, 191, 0.35);
+  color: var(--fdc-dim);
+}
+.fdc .fdc-hint.is-msg { color: var(--fdc-text); }
+.fdc .fdc-hint-text {
+  font: 500 12px/1.35 var(--fdc-mono);
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+/* ---- keypad */
+.fdc .fdc-keys {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 10px;
+}
+.fdc .fdc-key {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  height: var(--fdc-key-h);
+  min-height: 44px;
+  margin: 0;
+  padding: 0 2px;
+  border: 1px solid rgba(0, 0, 0, 0.25);
+  border-radius: 12px;
+  background: #334160;
+  color: #FFFFFF;
+  font-family: var(--fdc-keyfont);
+  font-weight: 700;
+  text-align: center;
+  line-height: 1.05;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: manipulation;
+  transition: transform 0.06s ease-out, filter 0.06s ease-out;
+}
+.fdc .fdc-key:focus { outline: none; }
+.fdc .fdc-key:focus-visible { outline: 2px solid #6EA8FA; outline-offset: 2px; }
+.fdc .fdc-key.is-pressed,
+.fdc .fdc-key:active { transform: scale(0.95); filter: brightness(1.25); }
+.fdc .fdc-k-menu { background: #465880; }
+.fdc .fdc-k-fn { background: #334160; }
+.fdc .fdc-k-digit { background: #1C2540; }
+.fdc .fdc-k-op {
+  background: linear-gradient(rgba(30, 195, 94, 0.16), rgba(30, 195, 94, 0.16)), #0F172A;
+  color: #1EC35E;
+}
+.fdc .fdc-k-enter { background: #15803D; }
+.fdc .fdc-s-big { font-size: 22px; font-weight: 600; }
+.fdc .fdc-s-mid { font-size: 19px; }
+.fdc .fdc-s-small { font-size: 13px; letter-spacing: 0.02em; }
+.fdc .fdc-s-tiny { font-size: 10px; letter-spacing: 0.03em; }
+
+@media (pointer: fine) {
+  .fdc { --fdc-row-h: 40px; --fdc-key-h: 46px; }
+  .fdc .fdc-key:hover { filter: brightness(1.12); }
+}
+@media (max-width: 359px) {
+  .fdc .fdc-keys { gap: 5px; }
+  .fdc .fdc-s-small { font-size: 12px; letter-spacing: 0; }
+  .fdc .fdc-s-tiny { font-size: 9px; letter-spacing: 0; }
+  .fdc .fdc-label { font-size: 14px; }
+  .fdc .fdc-val { font-size: 16px; }
+  .fdc .fdc-unit { width: 44px; }
+}
+/* A short screen (a phone with the browser's bars showing): 44 px keys, a
+   tighter status bar, hint and bezel, and shorter LCD lines, so 4 or 5 lines
+   show above the keypad (UX review r2 R2-2). */
+@media (max-height: 760px) {
+  .fdc {
+    --fdc-key-h: 44px;
+    --fdc-row-h: 36px;
+    --fdc-chrome: calc(60px + 26px + 34px + 8px + 8px + 7 * 44px + 30px + 14px);
+  }
+  .fdc .fdc-bezel { padding: 4px; }
+  .fdc .fdc-status { min-height: 26px; padding: 4px 10px; }
+  .fdc .fdc-hint { height: 34px; padding-top: 3px; }
+  .fdc .fdc-hint-text { font-size: 10.5px; line-height: 1.3; }
+  .fdc .fdc-keys { gap: 5px; margin-top: 8px; }
+}
+/* The smallest phones (320 x 568): two and a half LCD lines, so the whole
+   keypad, its bottom row too, stays on screen (UX review r2 R2-1). */
+@media (max-height: 600px) {
+  .fdc .fdc-keys { gap: 4px; margin-top: 6px; }
+  .fdc .fdc-rows { height: clamp(88px, calc(100vh - var(--fdc-chrome)), 312px); height: clamp(88px, calc(100svh - var(--fdc-chrome)), 312px); }
+}
+/* The face takes focus for the keyboard; show where it is. */
+.fdc:focus { outline: none; }
+@media (pointer: fine) { .fdc:focus-visible { outline: 2px solid #6EA8FA; outline-offset: 4px; border-radius: 18px; } }
+@media (prefers-reduced-motion: reduce) {
+  .fdc .fdc-key { transition: none; }
+  .fdc .fdc-key.is-pressed,
+  .fdc .fdc-key:active { transform: none; }
+}
+/* The ground school's calculation parts (src/school/page/calc.css): Practice, the app boxes, the E6-B dock and its
+   button, and the real charts (FIG.chart) with their full-screen viewer. build.py inlines it, after lesson.css and the
+   vendored Classic face (src/school/vendor/classic-e6b.css), only in a lesson with lesson.practice, lesson.app,
+   lesson.e6b or a chart figure (calc.needs_calc). Practice, the app boxes, the button and the charts sit inside .gs
+   and use its tokens; the dock sits on body, so it carries its own colours: the Classic's face is dark in every theme,
+   and its panel matches it. */
+
+/* ---------- Practice ---------- */
+.gs .practice{margin-top:8px}
+.gs .pq .pact{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+/* a phone: the three buttons (Use the E6-B, Show the steps, New numbers) in one row, a little smaller; on a phone too
+   narrow for that, a label takes two lines in its button rather than a button going to a row of its own */
+@media (max-width:420px){.gs .pq .pact{flex-wrap:nowrap;gap:6px}.gs .pq .pact .btn.small{flex:0 1 auto;min-width:0;padding-left:8px;padding-right:8px;font-size:calc(13px*var(--rs))}.gs .pq .pact .btn.ghost{padding-left:4px;padding-right:4px}}
+.gs .psteps{list-style:none;margin:14px 0 0;padding:0;counter-reset:ps}
+.gs .pstep{position:relative;margin:0 0 10px;padding:12px 14px 10px 46px;border:1px solid var(--border);border-radius:12px;background:var(--bg-card);counter-increment:ps}
+.gs .pstep::before{content:counter(ps);position:absolute;left:12px;top:12px;width:24px;height:24px;border-radius:50%;background:var(--green-tint);color:var(--green-ink);font-weight:800;font-size:13px;line-height:24px;text-align:center}
+.gs .pstep.new{border-color:var(--green-line)}
+.gs .psh{margin:0 0 4px;font-weight:700;font-size:calc(15px*var(--rs));line-height:calc(1.4*var(--ls))}
+.gs .pstep p{margin:0 0 6px;font-size:calc(15px*var(--rs));line-height:calc(1.55*var(--ls));overflow-wrap:anywhere}
+.gs .e6keys{margin:8px 0 4px;padding:10px 12px;border-radius:10px;background:var(--code-bg)}
+.gs .klist{margin:6px 0;padding-left:22px}
+.gs .klist li{margin:0 0 4px;font-size:calc(14px*var(--rs));line-height:calc(1.6*var(--ls))}
+.gs .klist .kl{display:inline-block;min-width:4.5em;font-family:var(--mono);font-size:.9em;color:var(--muted)}
+.gs kbd{display:inline-block;font-family:var(--mono);font-size:.86em;line-height:1.5;padding:0 6px;border-radius:6px;border:1px solid var(--border-bright);background:var(--bg-card);color:var(--text);white-space:nowrap}
+.gs .ksub{margin:4px 0;font-size:calc(14px*var(--rs));line-height:calc(1.5*var(--ls))}
+.gs .e6keys .btn{margin-top:8px}
+.gs .ppager{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0 0}
+.gs .ppager .pn{color:var(--muted);font-size:calc(14px*var(--rs));white-space:nowrap}
+.gs .pq .fx .cmk{transition:opacity .25s}
+.gs .pq .fx .cmk-off{opacity:0}
+.gs .pq .fx .cmk-on .cmk-ring{stroke-width:4}
+.gs .nb{white-space:nowrap}
+
+/* ---------- the app boxes ---------- */
+.gs .appbox{display:flex;gap:14px;align-items:flex-start;margin:18px 0;padding:14px;border-radius:var(--radius);border:1px solid var(--green-line);background:var(--green-tint)}
+.gs .appbox .ab-shot{flex:none;width:96px;height:auto;border-radius:12px;border:1px solid var(--border)}
+.gs .appbox .ab-text{min-width:0;flex:1 1 auto}
+.gs .appbox .ab-eb{margin:0 0 2px;font-size:calc(12px*var(--rs));font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--green-ink)}
+.gs .appbox .ab-t{margin:0 0 6px;font-size:calc(17px*var(--rs));line-height:calc(1.35*var(--ls))}
+.gs .appbox .ab-p{margin:0 0 6px;font-size:calc(15px*var(--rs));line-height:calc(1.5*var(--ls))}
+.gs .appbox .ab-where{margin:8px 0 0;font-size:calc(14px*var(--rs));font-weight:600;color:var(--muted)}
+.gs .appbox .ab-link{display:inline-flex;align-items:center;min-height:40px;margin-top:8px;padding:8px 14px;border-radius:10px;background:var(--green);color:var(--btn-ink);font-weight:700;font-size:calc(14px*var(--rs));text-decoration:none}
+.gs .appbox .ab-link:hover{filter:brightness(1.08)}
+@media (max-width:420px){.gs .appbox{gap:12px;padding:12px}.gs .appbox .ab-shot{width:72px}}
+
+/* ---------- the real charts (FIG.chart) ----------
+   The picture is never taller than the screen between the page's bars: its width is capped from its ratio (--ar,
+   width over height, set by FIG.chart), so a tall test figure shows whole, centred. --chart-room is what the bars and
+   the figure's own frame take: on the website the 60 px menu bar, the Practice strip and the App Store bar, in the app
+   only the frame. */
+.gs{--chart-room:56px}
+.gs-web{--chart-room:210px}
+.gs .chartbox{max-width:520px;margin:0 auto;cursor:zoom-in}
+.gs .chartbox .chartsvg{display:block;width:100%;height:auto;max-width:calc((100vh - var(--chart-room)) * var(--ar, 1));margin:0 auto}
+@supports (height:100svh){.gs .chartbox .chartsvg{max-width:calc((100svh - var(--chart-room)) * var(--ar, 1))}}
+/* under the picture: the credit and the edition (page text at the caption's size, never scaled with the picture), and
+   the Enlarge button beside it, so nothing sits over the chart's own print */
+.gs figure.fx .chartfoot{display:flex;align-items:center;justify-content:space-between;gap:10px;max-width:520px;margin:8px auto 0;padding:0 2px}
+.gs figure.fx .chartsrc,.gs figure.fx .chartnav{font-size:calc(14px*var(--rs));line-height:calc(1.5*var(--ls));color:var(--muted);margin:0;overflow-wrap:anywhere}
+.gs figure.fx .chartfoot .chartsrc{flex:1 1 auto;min-width:0}
+.gs figure.fx .chartnav{max-width:520px;margin:2px auto 0;padding:0 2px;font-weight:700;color:var(--amber-ink)}
+.gs .a-stage figure.fx .chartsrc,.gs .a-stage figure.fx .chartnav{font-size:calc(13px*var(--rs))}
+.gs .a-stage figure.fx .chartsrc{color:var(--app-muted)}
+.gs .chartzoom{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;margin:0;padding:0 14px;border:1px solid var(--border-bright);border-radius:999px;background:var(--bg-card);color:var(--text);font-family:inherit;font-size:calc(14px*var(--rs));font-weight:700;line-height:1;white-space:nowrap;cursor:pointer}
+.gs .chartzoom svg{width:16px;height:16px;flex:none}
+.gs .chartzoom:hover{filter:brightness(1.08)}
+.gs .chartzoom:focus-visible{outline:3px solid #FBBF24;outline-offset:2px}
+.gs .a-stage .chartzoom{border-color:var(--app-line);background:var(--app-card-2);color:var(--app-fg)}
+.gs .sheet .chartzoom{display:none}
+
+/* ---------- the chart viewer (lesson.js): a chart full screen, pinch-zoom and drag ---------- */
+.gs .zv{position:fixed;inset:0;z-index:9700;display:flex;flex-direction:column;background:#05080F;color:#F2F5FA;font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;touch-action:none;overscroll-behavior:contain;padding:env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px)}
+.gs .zv[hidden]{display:none !important}
+.gs .zv-bar{flex:none;display:flex;align-items:center;gap:8px;min-height:56px;padding:6px 10px 6px 16px;border-bottom:1px solid rgba(255,255,255,.12)}
+.gs .zv-t{flex:1 1 auto;min-width:0;margin:0;font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gs .zv-b{flex:none;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.10);color:#F2F5FA;font:700 24px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;cursor:pointer}
+.gs .zv-b svg{width:20px;height:20px}
+.gs .zv-x{background:rgba(255,255,255,.18)}
+.gs .zv-b:focus-visible{outline:3px solid #FBBF24;outline-offset:2px}
+.gs .zv-stage{position:relative;flex:1 1 auto;min-height:0;overflow:hidden;touch-action:none;cursor:grab}
+.gs .zv-stage:active{cursor:grabbing}
+.gs .zv-pic{position:absolute;inset:0}
+.gs .zv-svg{position:absolute;left:0;top:0;display:block;max-width:none}
+.gs .zv .cmk-off{opacity:0}
+.gs .zv .cmk-on .cmk-ring{stroke-width:4}
+.gs .zv-hint{flex:none;margin:0;padding:8px 16px;font-size:13px;line-height:1.4;color:#9EABBF;text-align:center}
+html.zv-open,html.zv-open body{overflow:hidden}
+
+/* ---------- the E6-B button: in the page, never floating over it ----------
+   On the phone page it is the middle of the pager row at the foot of every step (Back, E6-B, Next); on the web page it
+   sits in the Practice strip, which stays under the site's menu bar while the problems are on screen (dock.seat in
+   fig/_calc.js). While the dock is open the button keeps its place, unseen. */
+.gs .e6b-fab{display:inline-flex;align-items:center;justify-content:center;flex:none;box-sizing:border-box;margin:0;border:0;cursor:pointer;white-space:nowrap;font-family:inherit;font-weight:800;letter-spacing:.02em;line-height:1}
+.gs .e6b-fab:hover{filter:brightness(1.08)}
+.gs .e6b-fab:focus-visible{outline:3px solid #FBBF24;outline-offset:3px}
+.gs .a-nav.has-e6b{grid-template-columns:minmax(0,1fr) auto minmax(0,1.6fr)}
+.gs .a-nav.has-e6b .a-big{padding:0 10px}
+.gs .a-nav .e6b-fab{height:54px;min-width:64px;padding:0 14px;border-radius:27px;background:var(--app-card-2);color:var(--app-fg);box-shadow:inset 0 0 0 2px var(--app-green);font-size:calc(16px*var(--rs))}
+.gs .e6b-strip{position:sticky;top:60px;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;margin:0 0 14px;padding:6px 0;box-sizing:border-box;background:var(--bg);border-bottom:1px solid var(--border);box-shadow:-20px 0 0 var(--bg), 20px 0 0 var(--bg)}
+.gs .e6b-strip .e6b-sl{margin:0;min-width:0;font-size:calc(15px*var(--rs));line-height:calc(1.3*var(--ls));color:var(--muted)}
+.gs .e6b-strip .e6b-sl b{color:var(--text)}
+.gs .e6b-slot{flex:none;display:flex}
+.gs .e6b-slot .e6b-fab{height:44px;min-width:76px;padding:0 18px;border-radius:999px;background:#15803D;color:#FFFFFF;font-size:15px}
+.gs .a-nav .e6b-fab[hidden],.gs .e6b-slot .e6b-fab[hidden]{display:inline-flex !important;visibility:hidden}
+html.e6b-sheet .gs .e6b-strip,html.e6b-side .gs .e6b-strip{visibility:hidden}
+
+/* ---------- the E6-B dock (on body) ---------- */
+.e6b-dock{position:fixed;z-index:61;left:0;right:0;bottom:0;height:min(72vh, 600px);display:flex;flex-direction:column;box-sizing:border-box;padding:0 10px calc(8px + env(safe-area-inset-bottom, 0px));background:#0B1220;color:#F2F5FA;border-top:1px solid rgba(255,255,255,.14);border-radius:18px 18px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.45);font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif}
+.e6b-dock[hidden]{display:none}
+.e6b-dock *,.e6b-dock *::before,.e6b-dock *::after{box-sizing:border-box}
+.e6b-bar{flex:none;display:flex;align-items:center;gap:10px;min-height:44px;padding:2px 2px 2px 6px}
+.e6b-t{margin:0;font-weight:800;font-size:15px;letter-spacing:.02em;white-space:nowrap}
+.e6b-for{flex:1 1 auto;min-width:0;margin:0;color:#9EABBF;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.e6b-x{flex:none;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.08);color:#F2F5FA;cursor:pointer}
+.e6b-x svg{width:18px;height:18px}
+.e6b-x:focus-visible{outline:3px solid #FBBF24;outline-offset:2px}
+.e6b-face{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.e6b-dock .fdc{--fdc-key-h:44px;--fdc-row-h:36px;max-width:420px}
+/* a phone's sheet, compact: 44 px keys (a finger's size), a slim status line and hint, and the LCD's lines in the
+   height left over (fit() in fig/_calc.js sets it to the room under the problem's answer choices) */
+.e6b-dock .fdc .fdc-key{min-height:44px}
+.e6b-dock .fdc .fdc-keys{gap:4px;margin-top:6px}
+.e6b-dock .fdc .fdc-bezel{padding:4px}
+.e6b-dock .fdc .fdc-status{min-height:24px;padding:3px 10px}
+.e6b-dock .fdc .fdc-rows{height:clamp(44px, calc(72vh - 450px), 186px)}
+.e6b-dock .fdc .fdc-row.is-entry{min-height:38px}
+.e6b-dock .fdc .fdc-hint{height:30px;padding-top:3px}
+.e6b-dock .fdc .fdc-hint-text{font-size:10.5px;line-height:1.3}
+@media (max-height:700px){html:not(.e6b-side) .e6b-bar{min-height:40px;padding:0 2px 0 6px}html:not(.e6b-side) .e6b-dock .fdc .fdc-hint{height:26px;padding-top:2px}html:not(.e6b-side) .e6b-dock .fdc .fdc-keys{gap:3px;margin-top:2px}}
+html.e6b-sheet body{padding-bottom:min(72vh, 600px) !important}   /* over the site's App Store bar's inline padding (learn-app-bar.js), only while the sheet is open */
+/* while the sheet is open the answer choices sit a little closer, so they and the question fit above it */
+html.e6b-sheet .gs .pq .opts{gap:6px}
+html.e6b-sheet .gs .pq .opt{min-height:44px;padding:8px 12px}
+/* wide screens: a panel on the right, the lesson beside it */
+html.e6b-side .e6b-dock{left:auto;top:0;width:392px;height:auto;padding:0 14px 14px;border-top:0;border-left:1px solid rgba(255,255,255,.14);border-radius:0;box-shadow:-10px 0 30px rgba(0,0,0,.35)}
+html.e6b-side .e6b-dock .fdc{--fdc-key-h:44px;--fdc-row-h:40px}
+html.e6b-side .e6b-dock .fdc .fdc-row.is-entry{min-height:48px}
+html.e6b-side .e6b-dock .fdc .fdc-hint{height:38px}
+html.e6b-side .e6b-dock .fdc .fdc-rows{height:clamp(132px, calc(100vh - 520px), 312px)}
+html.e6b-side body{padding-right:392px}
+@media (prefers-reduced-motion:no-preference){.e6b-dock{animation:e6b-in .18s ease-out}html.e6b-side .e6b-dock{animation:none}}
+@keyframes e6b-in{from{transform:translateY(24px);opacity:.6}to{transform:none;opacity:1}}
+/* the web page: the dock above the site's bars (the sticky menu bar is z 100, the App Store bar at the bottom z 9000,
+   an open site menu z 9500); a problem scrolled to clear the 60 px menu bar and the 56 px Practice strip under it */
+html.e6b-web .e6b-dock{z-index:9200}
+.pq .stem{scroll-margin-top:12px}
+html.e6b-web .pq .stem{scroll-margin-top:128px}
+/* the web page at phone width: while the sheet is open the site's sticky menu bar is moved up out of the way (and the
+   Practice strip with it), so the problem and its choices get the room above the sheet, and both are back the moment
+   the sheet closes. Only a transform and visibility, no transition (a frame that is not painting never runs one): the
+   nav stays first in <body>, where the site's iOS top-bar fill needs it. */
+html.e6b-web.e6b-sheet nav.site-nav{transform:translateY(calc(-100% - 2px));visibility:hidden}
+html.e6b-web.e6b-sheet .pq .stem{scroll-margin-top:8px}
+@media print{.e6b-fab,.e6b-dock,.e6b-strip,.chartzoom,.zv{display:none}}
 </style>
 </head>
 <body class="gs gs-phone">
 <main id="gs" data-mode="phone"></main>
-<script type="application/json" id="fd-lesson">{"acs":{"PA.I.F.K2a":"Atmospheric conditions","PA.I.F.S2":"Use the appropriate airplane performance charts, tables, and data.","PA.IV.A.K1":"Effects of atmospheric conditions, including wind, on takeoff and climb performance.","PA.IV.A.S9":"Rotate and lift off at the recommended airspeed and accelerate to VY.","PA.IV.C.K1":"Effects of atmospheric conditions, including wind, on takeoff and climb performance.","PA.IV.E.K1":"Effects of atmospheric conditions, including wind, on takeoff and climb performance.","PA.IV.N.K2":"Effects of atmospheric conditions, including wind and density altitude, on a go-around or rejected landing.","PA.VI.A.K5d":"True airspeed and density altitude","PA.VII.A.R4":"Effect of environmental elements on airplane performance (e.g., turbulence, microbursts, and high- density altitude).","PA.VII.B.R6":"Effect of environmental elements on airplane performance related to power-off stalls (e.g., turbulence, microbursts, and high-density altitude).","PA.VII.C.R6":"Effect of environmental elements on airplane performance related to power-on stalls (e.g., turbulence, microbursts, and high-density altitude).","PA.VII.D.R4":"Effect of environmental elements on airplane performance related to spins (e.g., turbulence, microbursts, and high-density altitude)."},"free":true,"id":"density-altitude","lesson":{"back":{"cap":"30 °C at a 5,048 ft field gives a density altitude of 7,855 ft.","fig":{"kind":"da_hook","solved":true},"nos":["5,048 ft is the answer only on a standard 5 °C day. Warmer air raises density altitude.","That is too low. At 30 °C the FAA's example comes out near 7,900 ft.",""],"p":"At 30 °C, the 5,048 ft field performs like 7,855 ft on a standard day. The heat added about 2,800 ft you never climbed. \u003cb>About 7,900 ft.\u003c/b> On a minus 25 °C day, the same field performs like 1,232 ft."},"check":{"h":"Eight questions, FAA style","p":"Tap an answer, then lock it in as Sure or Guess. Wrong answers you were sure of come back first."},"deeper":[{"hint":"Opens at p. 4-4","label":"PHAK ch. 4 · Density Altitude","url":"https://www.faa.gov/sites/faa.gov/files/06_phak_ch4_0.pdf#page=4","what":"Page 4-4: what thin air does to the engine, the propeller and the wings."},{"hint":"Opens at p. 8-7","label":"PHAK ch. 8 · Types of Altitude","url":"https://www.faa.gov/sites/faa.gov/files/10_phak_ch8.pdf#page=7","what":"Page 8-7: the 5,048 ft field on a hot day and a cold one."},{"hint":"Opens at p. 11-2, through p. 11-5","label":"PHAK ch. 11 · Structure of the Atmosphere","url":"https://www.faa.gov/sites/faa.gov/files/13_phak_ch11.pdf#page=2","what":"Pages 11-2 to 11-5: the standard atmosphere and pressure altitude. Humidity is on page 11-5."},{"hint":"Opens at p. 11-20","label":"PHAK ch. 11 · Density Altitude Charts","url":"https://www.faa.gov/sites/faa.gov/files/13_phak_ch11.pdf#page=20","what":"Page 11-20: the density altitude chart, worked for a 5,883 ft field."},{"hint":"Opens at p. 11-16","label":"PHAK ch. 11 · Takeoff Performance","url":"https://www.faa.gov/sites/faa.gov/files/13_phak_ch11.pdf#page=16","what":"Page 11-16: why density altitude means a faster liftoff and less thrust."},{"hint":"Opens at p. 6-11","label":"AFH ch. 6 · Ground Effect on Takeoff","url":"https://www.faa.gov/sites/faa.gov/files/regulations_policies/handbooks_manuals/aviation/airplane_handbook/07_afh_ch6.pdf#page=11","what":"Page 6-11: lifting off and still failing to climb out of ground effect."},{"hint":"Opens at p. 8-14, through p. 8-15","label":"AWH ch. 8 · Density Altitude","url":"https://www.faa.gov/sites/faa.gov/files/FAA-H-8083-28B.pdf#page=108","what":"Pages 8-14 and 8-15: true airspeed, longer rolls and a lower service ceiling."},{"hint":"Opens at the section","label":"14 CFR 91.103 · Preflight action","url":"https://www.ecfr.gov/current/title-14/section-91.103","what":"You must know your takeoff and landing distances before you go."}],"guess":{"ask":"At 5 °C, the airplane performs as if it were at 5,048 ft. At 30 °C, about what altitude does it perform like?","cap":"One airport, 5,048 ft above sea level. Standard temperature at that height is 5 °C.","fig":{"kind":"da_hook","solved":false},"ok":2,"opts":["5,048 ft, the same","About 6,000 ft","About 7,900 ft"]},"key":"density-altitude","keys":["Density altitude is pressure altitude corrected for nonstandard temperature.","Heat, height and humidity all raise it. Thin air costs power, thrust and lift.","Work out pressure altitude first, then density altitude from the chart or a flight computer.","Same indicated airspeed, higher true airspeed. Takeoff, climb and a go-around all get worse.","In slow flight, stalls and spins up high, you have less power to climb back."],"mins":12,"objs":[["Explain","what density altitude is, and what thin air does to power, thrust and lift.",["PA.I.F.K2a"]],["Work out","pressure altitude and density altitude, and see why your true airspeed goes up.",["PA.I.F.K2a","PA.VI.A.K5d"]],["Predict","what a high density altitude does to your takeoff, your climb and a go-around.",["PA.IV.A.K1","PA.IV.C.K1","PA.IV.E.K1","PA.IV.N.K2"]],["Manage","the risk in slow flight, stalls and spins when the air is thin.",["PA.VII.A.R4","PA.VII.B.R6","PA.VII.C.R6","PA.VII.D.R4"]]],"oral":{"ask":"We're leaving a 5,000 ft field at 3 in the afternoon in July. What will density altitude do to us, and how would you check it?","el":["PA.I.F.K2a","PA.IV.A.K1"],"find":{"nos":["","91.103 says you must know the takeoff and landing distances. The numbers come from the flight manual.","The airspeed indicator can't show density altitude, so it can't give you a distance."],"ok":0,"opts":["The POH or AFM, section 5","14 CFR 91.103","The airspeed indicator"],"stem":"Where would you find this airplane's takeoff distance for today's conditions?","yes":"Section 5, Performance, holds the takeoff and climb data for your airplane."},"follow":["It's humid, too. Does that change anything?","Yes. Moist air is lighter than dry air, so density altitude goes up more. There's no chart for humidity, so plan on less performance than the chart shows."],"strong":"Density altitude will be well above field elevation, maybe by thousands of feet. I'd set 29.92 to read pressure altitude, then correct it for temperature with a chart or a flight computer. Thin air means less power, less thrust and less lift. So the roll is longer and the climb weaker. I'd work the POH takeoff and climb charts for that temperature and our real weight. If the margin is thin, I'd take less weight.","where":"PHAK pages 4-4, 8-7, 11-3 to 11-5 and 11-16, AFH pages 6-1 and 6-11, and the POH, section 5."},"qs":[{"at":"s1","el":["PA.I.F.K2a"],"id":"q-4c6ace1aa6","no":["","The altimeter setting turns field elevation into pressure altitude. You work that out first, in the next step.","Field elevation is where you start, before either correction."],"ok":0,"opts":["Nonstandard temperature","The altimeter setting","Field elevation"],"quick":true,"stem":"Density altitude is pressure altitude corrected for what?","why":"Density altitude is pressure altitude corrected for nonstandard temperature. The altimeter setting comes in one step earlier, when you work out pressure altitude."},{"at":"s1","el":["PA.I.F.K2a"],"id":"q-6fc95ebc75","no":["Lower is the cold day, when the temperature is below standard.","","They match only when the temperature is standard."],"ok":1,"opts":["It is lower","It is higher","They are the same"],"stem":"It is warmer than standard at your airport. How does density altitude compare with pressure altitude?","why":"When the temperature is above standard, density altitude is higher than pressure altitude. The two match only when the temperature is standard."},{"at":"s1","el":["PA.I.F.K2a"],"id":"q-d948a4f6d7","no":["Cool, dry air is the densest of the three.","Heat thins the air, though moist air is lighter still than dry air.",""],"ok":2,"opts":["Cool and dry","Hot and dry","Hot and humid"],"stem":"Same airport, same altimeter setting. Which afternoon gives the highest density altitude?","why":"Heat makes the air less dense. Moist air is also lighter than dry air, so hot and humid gives the highest density altitude."},{"at":"s2","el":["PA.I.F.K2a"],"id":"q-20c01d7cac","no":["","3,000 ft is field elevation, before any correction.","You subtract only when the setting is above 29.92."],"ok":0,"opts":["3,500 ft","3,000 ft","2,500 ft"],"stem":"Field elevation 3,000 ft, altimeter setting 29.42. About what is the pressure altitude?","why":"29.92 minus 29.42 is half an inch, or about 500 ft. The setting is below 29.92, so you add 500 ft to 3,000 ft."},{"at":"s3","el":["PA.IV.A.K1","PA.VI.A.K5d"],"id":"q-1f035bcb31","no":["In thin air, true airspeed is above indicated airspeed.","The same indicated airspeed in thinner air still means a higher true airspeed and a longer roll.",""],"ok":2,"opts":["Your true airspeed is lower","Nothing, if the indicated airspeed is the same","Your true airspeed is higher"],"stem":"At a high, hot airport you lift off at the same indicated airspeed as at sea level. What is different?","why":"The same indicated airspeed in thin air is a higher true airspeed. You need more speed over the ground with less thrust, so the roll is longer."},{"at":"s3","el":["PA.IV.A.K1","PA.IV.E.K1"],"id":"q-41e2983754","no":["It needs more runway, because it must reach a higher groundspeed with less thrust.","","The climb gets weaker in thin air, even with the higher true airspeed."],"ok":1,"opts":["Use less runway than it needs at sea level","Lift off, then fail to climb out of ground effect","Climb better, because its true airspeed is higher"],"stem":"Hot, high and at maximum weight, what does the FAA warn an airplane may do on takeoff?","why":"With high density altitude, high temperature and maximum weight, the airplane may lift off. It may still be unable to climb out of ground effect."},{"at":"s3","el":["PA.IV.N.K2","PA.IV.C.K1"],"id":"q-91e374c391","no":["","Full power is less power in thin air, so the climb is weaker.","A higher true airspeed at the same indicated speed means a shallower climb."],"ok":0,"opts":["A weaker climb than at sea level","The same climb as at sea level, at full power","A better climb, since true airspeed is higher"],"stem":"On a hot afternoon at a high field, what should you expect from a go-around?","why":"High density altitude reduces the rate of climb, and a go-around is a climb from close to the ground."},{"at":"s4","el":["PA.VII.A.R4","PA.VII.B.R6","PA.VII.C.R6","PA.VII.D.R4"],"id":"q-67efd60a6f","no":["The airspeed indicator can't show density altitude. It reads the same as always.","You fly the same indicated airspeeds at any density altitude.",""],"ok":2,"opts":["The airspeed indicator reads higher than normal","You must fly faster indicated airspeeds up high","The engine makes less power, so the climb is weaker"],"stem":"Why does a stall recovery take more care at a high density altitude?","why":"Power output drops as density altitude rises, so the climb after a recovery is weaker than down low."},{"at":"s2","el":["PA.VI.A.K5d"],"id":"q-ec3604c808","no":["True airspeed falls only when density altitude falls.","","Indicated airspeed stays the same, while true airspeed rises."],"ok":1,"opts":["It goes down","It goes up","It stays the same"],"stem":"You cruise at the same indicated airspeed as yesterday, but density altitude is higher today. What happens to true airspeed?","why":"At a given indicated airspeed, true airspeed and groundspeed rise as density altitude rises."}],"segs":[{"cap":"The same airplane in thinner air gets less power, less thrust and less lift.","fig":{"kind":"da_air"},"h":"Thin air costs power, thrust and lift","p":["Your engine, prop and wings all depend on how much air they get. Density altitude puts a number on that air.","Density altitude is the height in the standard atmosphere where you would find air this dense.","Thin air costs you in three ways. The engine takes in less air, so it makes less power.","The propeller works less well in thin air, so it makes less thrust. The thin air pushes less on the wings, so they make less lift.","Whatever your real altitude, the airplane performs as if it were at the density altitude. Higher means worse performance, and lower means better."]},{"cap":"The blue line is the standard day. At 5,048 ft that is 5 °C. On a 30 °C afternoon, density altitude climbs to 7,855 ft.","fig":{"kind":"std_atmos"},"h":"Hot, high and humid","p":["Height thins the air. Down low, pressure drops about 1 inch of mercury for every 1,000 ft you climb.","Heat thins it too. Temperature matters most, because it changes air density more than anything else from place to place.","Pressure altitude is what the altimeter shows with 29.92 in the window. Density altitude is pressure altitude corrected for nonstandard temperature. Warmer than standard, it is higher than pressure altitude. Colder than standard, it is lower.","On a day of standard temperature, pressure altitude and density altitude are the same.","Humidity adds a little. Water vapor is lighter than air, so moist air is lighter than dry air.","There is no chart or rule of thumb for humidity. On a muggy day, expect less performance than the chart shows."],"quick":"q-4c6ace1aa6"},{"cap":"The FAA's worked example. A 5,883 ft field with an altimeter setting of 30.10 has a pressure altitude of 5,718 ft. At 70 °F, density altitude is about 7,700 ft.","fig":{"kind":"da_chart"},"h":"Work out pressure altitude, then density altitude","p":["Step 1 is pressure altitude. Set 29.92 in the altimeter window and read the altimeter.","You can also correct field elevation yourself, at about 1,000 ft for each inch of mercury. Above 29.92 you subtract, and below it you add.","In the FAA's example, the chart turns 30.10 into minus 165 ft. So the 5,883 ft field has a pressure altitude of 5,718 ft.","Step 2 is density altitude. Find the outside air temperature along the bottom of the chart. Go up to your pressure altitude line, then across to read density altitude.","A flight computer gives you the same answer from the same two numbers.","Pressure altitude also goes into your true airspeed. At the same indicated airspeed, true airspeed rises as density altitude goes up.","The performance section of your POH has a table that turns calibrated airspeed into true airspeed."]},{"cap":"Same airplane, same weight. On the hot, high day the roll is longer and the climb is flatter. Not to scale.","fig":{"kind":"takeoff"},"h":"Takeoff, climb and the go-around","p":["You lift off at the same indicated airspeed as at sea level. In thin air that is a higher true airspeed.","So the airplane needs more speed over the ground, with less thrust to reach it. The takeoff roll gets longer.","Once you are airborne, the rate of climb drops. The climb angle gets shallower too, because you cover more ground each minute.","Hot, high and heavy, the airplane may lift off and still be unable to climb out of ground effect. Then it may not clear obstacles.","Don't pull the nose up to force it. Too much angle of attack can keep you in ground effect. Take off at the recommended speed.","A go-around is a climb from close to the ground, so it gets the same weak climb. Landings need more room too, because you touch down at a faster groundspeed.","Work the POH takeoff and climb charts for the temperature and weight you will really have. If the margin is thin, less weight can make the difference."]},{"cap":"The same indicated airspeed at two density altitudes. Up high the true airspeed is higher and the climb is weaker. Not to scale.","fig":{"kind":"da_ias"},"h":"Slow flight, stalls and spins up high","p":["Your airspeed indicator can't show density altitude. You fly the same indicated airspeeds from liftoff to landing.","At those same indicated speeds, your true airspeed and groundspeed are higher. Everything happens over more ground.","Up high, the engine makes less power. So the climb after a stall recovery, or out of slow flight, is weaker.","The ACS lists high density altitude as a risk in slow flight and in stalls. It names it for spin awareness too.","Slow flight and stall Tasks must end no lower than 1,500 ft above the ground. In thin air the climb back up is slower, so start high enough."]}],"task":["PA.I.F","Performance and Limitations"],"title":"Density altitude","trap":{"h":"Your altimeter can't see density altitude","kind":"readouts","p":"With the local altimeter setting in the window, the altimeter shows field elevation. In the FAA's example, that is 5,883 ft on the ramp. When it is warmer than standard, the airplane performs as if it were near 7,700 ft instead. The altimeter can't show that. Work density altitude out before you go.","rows":[["Altimeter, set to 30.10","5,883 ft"],["Pressure altitude","5,718 ft"],["How the airplane performs","about 7,700 ft"]]},"why":[["On the checkride","Density altitude turns up across the ACS, from takeoff and climb to stalls and spins. On the oral, expect to explain what today's heat and height will do to your takeoff."],["In the air","On a hot afternoon at a high field, the same airplane needs more runway and climbs slower. It can lift off and then fail to climb out of ground effect."]]},"lesson_count":5,"lesson_num":1,"mins":12,"mod_title":"Performance, weight and balance","module":{"id":"m10-performance-and-weight-and-balance","num":11,"slug":"performance-and-weight-and-balance","title":"Performance, weight and balance"},"num":"11.1","r1":null,"rules":{"flight":{"r":[["Private Pilot ACS · Appendix 1: Practical Test Roles, Responsibilities, and Outcomes","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=75","Opens at p. 67","Private Pilot ACS p. 67"]],"s":"The examiner tests each skill element by watching you perform it."},"oral":{"r":[["Private Pilot ACS · Use of the ACS During a Practical Test","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=74","Opens at p. 66","Private Pilot ACS p. 66"]],"s":"The examiner tests every code you missed, plus at least one knowledge and one risk element per Task."},"test":{"r":[["Private Pilot ACS · Appendix 1: Practical Test Roles, Responsibilities, and Outcomes","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=75","Opens at p. 67","Private Pilot ACS p. 67"],["Private Pilot ACS · Use of the ACS During a Practical Test","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=74","Opens at p. 66","Private Pilot ACS p. 66"]],"s":"The knowledge test covers the knowledge (K) and risk (R) elements, and its report lists any codes you miss."}},"rv":{"c":["PA.I.F.K2a","PA.IV.A.K1","PA.IV.C.K1","PA.IV.E.K1","PA.IV.N.K2","PA.VI.A.K5d","PA.VII.A.R4","PA.VII.B.R6","PA.VII.C.R6","PA.VII.D.R4"],"f":{"g":"daflight","h":null,"w":[{"c":"PA.I.F.S2","m":"always","r":[["Private Pilot ACS · Area of Operation I. Preflight Preparation","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=15","Opens at p. 7","Private Pilot ACS p. 7"],["AFH ch. 6 · Prior to Takeoff","https://www.faa.gov/sites/faa.gov/files/regulations_policies/handbooks_manuals/aviation/airplane_handbook/07_afh_ch6.pdf#page=1","Opens at p. 6-1","AFH p. 6-1"]],"s":"Before you fly, the examiner watches you work the takeoff and climb charts for today's conditions.","w":""},{"c":"PA.IV.A.S9","m":"always","r":[["Private Pilot ACS · Area of Operation IV. Takeoffs, Landings, and Go-Arounds","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=27","Opens at p. 19","Private Pilot ACS p. 19"],["AFH ch. 6 · Ground Effect on Takeoff","https://www.faa.gov/sites/faa.gov/files/regulations_policies/handbooks_manuals/aviation/airplane_handbook/07_afh_ch6.pdf#page=11","Opens at p. 6-11","AFH p. 6-11"]],"s":"On takeoff, you lift off at the recommended airspeed, even when the roll feels long in thin air.","w":""}],"x":null},"k":"density-altitude","o":{"a":false,"g":"datwo","k":{"r":[["PHAK ch. 11 · Sample Problem 1","https://www.faa.gov/sites/faa.gov/files/13_phak_ch11.pdf#page=20","Opens at p. 11-20","PHAK p. 11-20"]],"s":"Sketch the FAA's example on one scale, from field elevation to pressure altitude to density altitude."},"m":false,"q":[{"a":"On a hot afternoon at a high field, walk me through how you would find the density altitude.","c":["PA.I.F.K2a","PA.VI.A.K5d"],"r":[["AWH ch. 8 · Density Altitude","https://www.faa.gov/sites/faa.gov/files/FAA-H-8083-28B.pdf#page=109","Opens at p. 8-15","AWH p. 8-15"],["PHAK ch. 11 · Density Altitude Charts","https://www.faa.gov/sites/faa.gov/files/13_phak_ch11.pdf#page=20","Opens at p. 11-20","PHAK p. 11-20"]],"s":"I set 29.92 in the altimeter window and read the pressure altitude off the altimeter. Then I take the outside air temperature and correct for it with the chart or a flight computer."},{"a":"We'll practice power-on stalls today, and the density altitude is high. What changes for you, and how will you plan for that?","c":["PA.VII.C.R6","PA.VII.B.R6","PA.VII.A.R4","PA.VII.D.R4"],"r":[["AWH ch. 8 · Density Altitude","https://www.faa.gov/sites/faa.gov/files/FAA-H-8083-28B.pdf#page=108","Opens at p. 8-14","AWH p. 8-14"],["Private Pilot ACS · Task C. Power-On Stalls","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=52","Opens at p. 44","Private Pilot ACS p. 44"]],"s":"The engine makes less power, so the climb after each recovery is weaker than down low. I pick an entry altitude that lets me finish no lower than 1,500 feet above the ground."},{"a":"If you go around at a high field on a hot afternoon, what climb should you expect, and why?","c":["PA.IV.N.K2","PA.IV.A.K1"],"r":[["AWH ch. 8 · Density Altitude","https://www.faa.gov/sites/faa.gov/files/FAA-H-8083-28B.pdf#page=108","Opens at p. 8-14","AWH p. 8-14"],["Private Pilot ACS · Area of Operation IV. Takeoffs, Landings, and Go-Arounds","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=43","Opens at p. 35","Private Pilot ACS p. 35"]],"s":"I'd expect a weaker climb than the same airplane gets at sea level. Thin air cuts engine power and propeller thrust, and that lowers the rate of climb as well. That is one more reason not to delay a go-around at low altitude."}]},"p":[{"f":[["PA.I.F.S2","always",""]],"n":"Thin air, less performance","o":["PA.I.F.K2a"],"r":[["AWH ch. 8 · Density Altitude","https://www.faa.gov/sites/faa.gov/files/FAA-H-8083-28B.pdf#page=108","Opens at p. 8-14","AWH p. 8-14"]],"s":"High density altitude cuts engine power, propeller thrust and wing lift, so the airplane does less.","t":["PA.I.F.K2a"]},{"f":[],"n":"Pressure, then temperature","o":["PA.I.F.K2a"],"r":[["PHAK ch. 8 · Types of Altitude","https://www.faa.gov/sites/faa.gov/files/10_phak_ch8.pdf#page=7","Opens at p. 8-7","PHAK p. 8-7"],["PHAK ch. 11 · Density Altitude","https://www.faa.gov/sites/faa.gov/files/13_phak_ch11.pdf#page=4","Opens at p. 11-4","PHAK p. 11-4"]],"s":"Find pressure altitude with 29.92 set, then correct it for temperature to get density altitude.","t":["PA.I.F.K2a","PA.VI.A.K5d"]},{"f":[["PA.IV.A.S9","always",""]],"n":"Same reading, faster airplane","o":["PA.VI.A.K5d"],"r":[["AWH ch. 8 · Density Altitude","https://www.faa.gov/sites/faa.gov/files/FAA-H-8083-28B.pdf#page=108","Opens at p. 8-14","AWH p. 8-14"],["PHAK ch. 11 · Takeoff Performance","https://www.faa.gov/sites/faa.gov/files/13_phak_ch11.pdf#page=16","Opens at p. 11-16","PHAK p. 11-16"]],"s":"Indicated airspeeds stay the same up high, while true airspeed and groundspeed rise with density altitude.","t":["PA.VI.A.K5d","PA.IV.A.K1"]},{"f":[["PA.I.F.S2","always",""]],"n":"Longer roll, weaker climb","o":["PA.IV.A.K1","PA.IV.N.K2"],"r":[["AFH ch. 6 · Prior to Takeoff","https://www.faa.gov/sites/faa.gov/files/regulations_policies/handbooks_manuals/aviation/airplane_handbook/07_afh_ch6.pdf#page=1","Opens at p. 6-1","AFH p. 6-1"],["Private Pilot ACS · Area of Operation IV. Takeoffs, Landings, and Go-Arounds","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=43","Opens at p. 35","Private Pilot ACS p. 35"]],"s":"Expect a longer takeoff roll and a weaker climb and go-around, so work the POH charts first.","t":["PA.IV.A.K1","PA.IV.C.K1","PA.IV.E.K1","PA.IV.N.K2"]},{"f":[],"n":"Stalls in thin air","o":["PA.VII.A.R4","PA.VII.B.R6","PA.VII.C.R6","PA.VII.D.R4"],"r":[["Private Pilot ACS · Task A. Maneuvering During Slow Flight","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=50","Opens at p. 42","Private Pilot ACS p. 42"],["Private Pilot ACS · Area of Operation VII. Slow Flight and Stalls","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=51","Opens at p. 43","Private Pilot ACS p. 43"],["Private Pilot ACS · Task C. Power-On Stalls","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=52","Opens at p. 44","Private Pilot ACS p. 44"],["Private Pilot ACS · Task D. Spin Awareness","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=53","Opens at p. 45","Private Pilot ACS p. 45"]],"s":"The ACS lists high density altitude as a risk in slow flight, stalls and spin awareness.","t":["PA.VII.A.R4","PA.VII.B.R6","PA.VII.C.R6","PA.VII.D.R4"]}],"t":{"a":{"r":[["Private Pilot ACS · Task F. Performance and Limitations","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=14","Opens at p. 6","Private Pilot ACS p. 6"],["Private Pilot ACS · Task A. Pilotage and Dead Reckoning","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=46","Opens at p. 38","Private Pilot ACS p. 38"]],"s":"Expect questions on what density altitude is, how you work it out and what it does to performance."},"c":["PA.I.F.K2a","PA.IV.A.K1","PA.IV.C.K1","PA.IV.E.K1","PA.IV.N.K2","PA.VI.A.K5d","PA.VII.A.R4","PA.VII.B.R6","PA.VII.C.R6","PA.VII.D.R4"],"q":{"k":1,"o":["5,048 ft","7,855 ft","1,232 ft"],"r":[["PHAK ch. 8 · Types of Altitude","https://www.faa.gov/sites/faa.gov/files/10_phak_ch8.pdf#page=7","Opens at p. 8-7","PHAK p. 8-7"]],"s":"An airport sits at 5,048 ft, where standard temperature is 5 °C. About what is the density altitude on a 30 °C day?","w":"At 30 °C the field performs as though it were 7,855 ft on a standard day. 5,048 ft is the 5 °C answer, and 1,232 ft is a minus 25 °C day."}}},"schema":1,"title":"Density altitude","ui":{"card_eb":"Try one, test style","card_tag":"Not scored","flight_fig_cap":"Each mark is a skill the examiner watches you perform on every checkride.","flight_fig_eb":"What the examiner watches","flight_fig_route":"Your route","flight_stand":"Your instructor signs off the flying.","mx_cols":["Point","Test","Oral","Flight"],"mx_legend":["Tested there","Flight: only if your route meets it","Not tested there"],"mx_vals":{"always":"Every flight","no":"No","route":"If your route meets it","yes":"Yes"},"oral_asks":"The examiner asks:","oral_fig_eb":"Be ready to sketch","oral_fig_note":"Draw it the way you would for the examiner","oral_hide":"Hide the strong answer","oral_main_eb":"The examiner's question","oral_more_eb":"More oral questions","oral_rate":["Nailed it","Partly","Missed it"],"oral_rate_eb":"How did you do?","oral_say_first":"Say your answer out loud first. Then compare.","oral_show":"Show a strong answer","rv_each_h":"Each place on its own","rv_eyebrow":"Test, oral and checkride","rv_h":"Where this is tested","rv_intro":"Points asked in more than one place come first, then each place on its own.","rv_mx_h":"Asked in more than one place","rv_tabs":["Knowledge test","Oral","Checkride flight"],"stand_eb":"Where you stand","stand_oral":"Add the codes from your test report on the Readiness tab. Any from this lesson show here.","stand_test_note":"From your answers in this lesson and in Practice.","test_asks_eb":"What the test asks","test_fig_cap":"A code you miss on the test comes back on the oral.","test_fig_eb":"From the test to the oral","test_more":"The questions in Check yourself are test style too, and they count in your readiness.","test_more_btn":"Go to Check yourself"},"where":"public"}</script>
+<script type="application/json" id="fd-lesson">{"acs":{"PA.I.F.K2a":"Atmospheric conditions","PA.I.F.S2":"Use the appropriate airplane performance charts, tables, and data.","PA.IV.A.K1":"Effects of atmospheric conditions, including wind, on takeoff and climb performance.","PA.IV.A.S9":"Rotate and lift off at the recommended airspeed and accelerate to VY.","PA.IV.C.K1":"Effects of atmospheric conditions, including wind, on takeoff and climb performance.","PA.IV.E.K1":"Effects of atmospheric conditions, including wind, on takeoff and climb performance.","PA.IV.N.K2":"Effects of atmospheric conditions, including wind and density altitude, on a go-around or rejected landing.","PA.VI.A.K5d":"True airspeed and density altitude","PA.VII.A.R4":"Effect of environmental elements on airplane performance (e.g., turbulence, microbursts, and high- density altitude).","PA.VII.B.R6":"Effect of environmental elements on airplane performance related to power-off stalls (e.g., turbulence, microbursts, and high-density altitude).","PA.VII.C.R6":"Effect of environmental elements on airplane performance related to power-on stalls (e.g., turbulence, microbursts, and high-density altitude).","PA.VII.D.R4":"Effect of environmental elements on airplane performance related to spins (e.g., turbulence, microbursts, and high-density altitude)."},"apps":{"tools-density-altitude":{"lines":["Density Altitude is under Altitude and airspeed in the Tools tab.","Paste a METAR into it to fill the temperature and altimeter.","Both faces work offline."],"shot":{"alt":"The Density Altitude tool: a field at 5,885 ft with a density altitude of 9,070 ft.","h":1391,"name":"tools-density-altitude","w":640},"title":"Density altitude","where":"In the app: Tools, then Visual, then Density Altitude."}},"free":true,"id":"density-altitude","lesson":{"app":[{"at":"s2","tool":"tools-density-altitude"}],"back":{"cap":"30 °C at a 5,048 ft field gives a density altitude of 7,855 ft.","fig":{"kind":"da_hook","solved":true},"nos":["5,048 ft is the answer only on a standard 5 °C day. Warmer air raises density altitude.","That is too low. At 30 °C the FAA's example comes out near 7,900 ft.",""],"p":"At 30 °C, the 5,048 ft field performs like 7,855 ft on a standard day. The heat added about 2,800 ft you never climbed. \u003cb>About 7,900 ft.\u003c/b> On a minus 25 °C day, the same field performs like 1,232 ft."},"chart_meta":{"t8080-fig8":{"credit":"FAA-CT-8080-2H, Figure 8","edition":"FAA-CT-8080-2H (2018)","h":1596,"nav":false,"title":"Density Altitude Chart","w":1600}},"check":{"h":"Eight questions, FAA style","p":"Tap an answer, then lock it in as Sure or Guess. Wrong answers you were sure of come back first."},"deeper":[{"hint":"Opens at p. 4-4","label":"PHAK ch. 4 · Density Altitude","url":"https://www.faa.gov/sites/faa.gov/files/06_phak_ch4_0.pdf#page=4","what":"Page 4-4: what thin air does to the engine, the propeller and the wings."},{"hint":"Opens at p. 8-7","label":"PHAK ch. 8 · Types of Altitude","url":"https://www.faa.gov/sites/faa.gov/files/10_phak_ch8.pdf#page=7","what":"Page 8-7: the 5,048 ft field on a hot day and a cold one."},{"hint":"Opens at p. 11-2, through p. 11-5","label":"PHAK ch. 11 · Structure of the Atmosphere","url":"https://www.faa.gov/sites/faa.gov/files/13_phak_ch11.pdf#page=2","what":"Pages 11-2 to 11-5: the standard atmosphere and pressure altitude. Humidity is on page 11-5."},{"hint":"Opens at p. 11-20","label":"PHAK ch. 11 · Density Altitude Charts","url":"https://www.faa.gov/sites/faa.gov/files/13_phak_ch11.pdf#page=20","what":"Page 11-20: the density altitude chart, worked for a 5,883 ft field."},{"hint":"Opens at p. 11-16","label":"PHAK ch. 11 · Takeoff Performance","url":"https://www.faa.gov/sites/faa.gov/files/13_phak_ch11.pdf#page=16","what":"Page 11-16: why density altitude means a faster liftoff and less thrust."},{"hint":"Opens at p. 6-11","label":"AFH ch. 6 · Ground Effect on Takeoff","url":"https://www.faa.gov/sites/faa.gov/files/regulations_policies/handbooks_manuals/aviation/airplane_handbook/07_afh_ch6.pdf#page=11","what":"Page 6-11: lifting off and still failing to climb out of ground effect."},{"hint":"Opens at p. 8-14, through p. 8-15","label":"AWH ch. 8 · Density Altitude","url":"https://www.faa.gov/sites/faa.gov/files/FAA-H-8083-28B.pdf#page=108","what":"Pages 8-14 and 8-15: true airspeed, longer rolls and a lower service ceiling."},{"hint":"Opens at the section","label":"14 CFR 91.103 · Preflight action","url":"https://www.ecfr.gov/current/title-14/section-91.103","what":"You must know your takeoff and landing distances before you go."}],"guess":{"ask":"At 5 °C, the airplane performs as if it were at 5,048 ft. At 30 °C, about what altitude does it perform like?","cap":"One airport, 5,048 ft above sea level. Standard temperature at that height is 5 °C.","fig":{"kind":"da_hook","solved":false},"ok":2,"opts":["5,048 ft, the same","About 6,000 ft","About 7,900 ft"]},"key":"density-altitude","keys":["Density altitude is pressure altitude corrected for nonstandard temperature.","Heat, height and humidity all raise it. Thin air costs power, thrust and lift.","Work out pressure altitude first, then density altitude from the chart or a flight computer.","Same indicated airspeed, higher true airspeed. Takeoff, climb and a go-around all get worse.","In slow flight, stalls and spins up high, you have less power to climb back."],"mins":12,"objs":[["Explain","what density altitude is, and what thin air does to power, thrust and lift.",["PA.I.F.K2a"]],["Work out","pressure altitude and density altitude, and see why your true airspeed goes up.",["PA.I.F.K2a","PA.VI.A.K5d"]],["Predict","what a high density altitude does to your takeoff, your climb and a go-around.",["PA.IV.A.K1","PA.IV.C.K1","PA.IV.E.K1","PA.IV.N.K2"]],["Manage","the risk in slow flight, stalls and spins when the air is thin.",["PA.VII.A.R4","PA.VII.B.R6","PA.VII.C.R6","PA.VII.D.R4"]]],"oral":{"ask":"We're leaving a 5,000 ft field at 3 in the afternoon in July. What will density altitude do to us, and how would you check it?","el":["PA.I.F.K2a","PA.IV.A.K1"],"find":{"nos":["","91.103 says you must know the takeoff and landing distances. The numbers come from the flight manual.","The airspeed indicator can't show density altitude, so it can't give you a distance."],"ok":0,"opts":["The POH or AFM, section 5","14 CFR 91.103","The airspeed indicator"],"stem":"Where would you find this airplane's takeoff distance for today's conditions?","yes":"Section 5, Performance, holds the takeoff and climb data for your airplane."},"follow":["It's humid, too. Does that change anything?","Yes. Moist air is lighter than dry air, so density altitude goes up more. There's no chart for humidity, so plan on less performance than the chart shows."],"strong":"Density altitude will be well above field elevation, maybe by thousands of feet. I'd set 29.92 to read pressure altitude, then correct it for temperature with a chart or a flight computer. Thin air means less power, less thrust and less lift. So the roll is longer and the climb weaker. I'd work the POH takeoff and climb charts for that temperature and our real weight. If the margin is thin, I'd take less weight.","where":"PHAK pages 4-4, 8-7, 11-3 to 11-5 and 11-16, AFH pages 6-1 and 6-11, and the POH, section 5."},"practice":{"h":"Work it like the test","items":[{"at":"s2","calc":{"find":"palt","fn":"altitude","gen":"pressure-altitude","given":{"baro":30.18,"ialt":3245},"steps":[{"h":"What you know","p":["Field elevation 3,245 feet. Altimeter setting 30.18."]},{"h":"Start from 29.92","p":["30.18 − 29.92 = 0.26 inch. The setting is above 29.92, so pressure altitude is lower than the field."]},{"h":"About 1,000 feet per inch","p":["0.26 × 1,000 = 260 feet. 3,245 − 260 = 2,985 feet."]},{"e6b":true,"h":"On the E6-B","p":["Open Altitude under FLT. Type the field elevation as IAlt and the setting as Baro. PAlt shows the pressure altitude."]},{"h":"The answer","p":["About 2,985 feet. Adding the 260 feet instead gives 3,505 feet, the wrong way."]}],"tol":50},"el":["PA.I.F.K2a"],"id":"c-ef5bb3002b","no":["","That adds the 260 feet, the correction the wrong way. Above 29.92 you subtract.","That is the field elevation. Pressure altitude corrects it to 29.92."],"ok":0,"opts":["2,985 feet","3,505 feet","3,245 feet"],"stem":"The field elevation is 3,245 feet and the altimeter setting is 30.18. What is the pressure altitude?","why":"30.18 is 0.26 above 29.92, about 260 feet. Above 29.92 you subtract, so 3,245 − 260 gives 2,985 feet."},{"at":"s2","calc":{"find":"palt","fn":"altitude","gen":"pressure-altitude","given":{"baro":29.65,"ialt":1870},"steps":[{"h":"What you know","p":["Field elevation 1,870 feet. Altimeter setting 29.65."]},{"h":"Start from 29.92","p":["29.92 − 29.65 = 0.27 inch. The setting is below 29.92, so pressure altitude is higher than the field."]},{"h":"About 1,000 feet per inch","p":["0.27 × 1,000 = 270 feet. 1,870 + 270 = 2,140 feet."]},{"e6b":true,"h":"On the E6-B","p":["Open Altitude under FLT. Type the field elevation as IAlt and the setting as Baro. PAlt shows the pressure altitude."]},{"h":"The answer","p":["About 2,140 feet. Subtracting the 270 feet gives 1,600 feet, the wrong way."]}],"tol":50},"el":["PA.I.F.K2a"],"id":"c-e6f03f4109","no":["That subtracts the 270 feet, the correction the wrong way. Below 29.92 you add.","","That adds only 27 feet, as if 0.27 inch were 27 feet. One inch is about 1,000 feet."],"ok":1,"opts":["1,600 feet","2,140 feet","1,897 feet"],"stem":"The field elevation is 1,870 feet and the altimeter setting is 29.65. What is the pressure altitude?","why":"29.92 − 29.65 = 0.27, about 270 feet. Below 29.92 you add, so 1,870 + 270 gives 2,140 feet."},{"at":"s2","calc":{"find":"pressure altitude","fn":"none","given":{},"read":"figure","steps":[{"h":"What you know","p":["Field elevation 2,740 feet. Altimeter setting 30.30. The table sits at the right of Figure 8."]},{"h":"Read the table","marks":[0],"p":["Find 30.3 in the altimeter setting column. Read across to the correction. It reads −348."]},{"h":"Apply it","p":["The correction is minus, so subtract it from the field. 2,740 − 348 = 2,392 feet."]},{"h":"The answer","p":["About 2,392 feet. The rule of 1,000 feet per inch gives about 2,360 feet, close by."]}]},"cap":"FAA test Figure 8, the altimeter setting table at the right of the chart.","el":["PA.I.F.K2a"],"fig":{"id":"t8080-fig8","kind":"chart","marks":[{"label":"30.3","r":34,"x":1420,"y":1163}],"zoom":[1000,800,1600,1300]},"id":"c-972c78c0db","no":["That adds the 348 feet. The minus sign in the table means subtract.","That is the field elevation, with no correction.",""],"ok":2,"opts":["3,088 feet","2,740 feet","2,392 feet"],"stem":"Use FAA test Figure 8. The field elevation is 2,740 feet and the altimeter setting is 30.30. Using the table, what is the pressure altitude?","why":"The table gives minus 348 for 30.3. Subtract it from the field elevation, and 2,740 − 348 gives 2,392 feet."},{"at":"s1","calc":{"find":"oat","fn":"std-atmosphere","given":{"alt":4000},"steps":[{"h":"What you know","p":["Standard sea level is 15°C. The air cools about 2°C for every 1,000 feet."]},{"h":"Count the thousands","p":["4,000 feet is 4 thousand. 4 × 2 = 8°C of cooling."]},{"h":"Subtract","p":["15 − 8 = 7°C."]},{"e6b":true,"h":"On the E6-B","p":["Open Standard Atmosphere under FLT. Type the altitude. OAT shows the standard temperature."]},{"h":"The answer","p":["About 7°C. Compare it with today's temperature to see if the day is warmer or colder than standard."]}]},"el":["PA.I.F.K2a"],"id":"c-bc7f18ed66","no":["That is the standard temperature at sea level. It leaves out the climb to 4,000 feet.","","That adds the 8 degrees. Standard air gets colder as you climb, not warmer."],"ok":1,"opts":["15°C","7°C","23°C"],"stem":"On a standard day, what is the temperature at 4,000 feet?","why":"Standard sea level is 15°C, and the air cools about 2°C per 1,000 feet. 4 × 2 = 8, so 15 − 8 gives 7°C."},{"at":"s2","calc":{"find":"dalt","fn":"altitude","gen":"density-altitude","given":{"baro":29.8,"ialt":4200,"oat":25},"steps":[{"h":"What you know","p":["Field elevation 4,200 feet. Altimeter 29.80. Temperature 25°C."]},{"h":"Pressure altitude first","p":["29.92 − 29.80 = 0.12, about 120 feet. Below 29.92 you add, so pressure altitude is about 4,320 feet."]},{"h":"How warm is it?","p":["Standard is 15°C, less 2°C per 1,000 feet. At 4,320 feet that is about 6°C, so today is about 19°C warmer."]},{"h":"On Figure 8","p":["Go up from 25°C on the bottom scale to 4,320 feet, a little above the 4,000 feet line. Read left to about 6,300 feet."]},{"e6b":true,"h":"On the E6-B","p":["Open Altitude under FLT. Type IAlt, Baro and OAT. DAlt shows the density altitude."]},{"h":"The answer","p":["About 6,400 feet. The chart reads a little lower, and the closest choice is still 6,400."]}],"tol":200},"el":["PA.I.F.K2a"],"id":"c-8bc3efb80b","no":["That is the pressure altitude. The warm air still adds height.","That takes the temperature correction away. Warmer than standard, density altitude is higher than pressure altitude.",""],"ok":2,"opts":["About 4,300 feet","About 2,200 feet","About 6,400 feet"],"stem":"The field elevation is 4,200 feet with the altimeter at 29.80. The temperature is 25°C. What is the density altitude?","why":"Pressure altitude is about 4,320 feet. At 25°C the air is about 19°C warmer than standard, so density altitude is about 6,400 feet."},{"at":"s2","calc":{"find":"dalt","fn":"altitude","gen":"density-altitude","given":{"baro":30.25,"ialt":4600,"oat":-10},"steps":[{"h":"What you know","p":["Field elevation 4,600 feet. Altimeter 30.25. Temperature −10°C."]},{"h":"Pressure altitude first","p":["30.25 − 29.92 = 0.33, about 330 feet. Above 29.92 you subtract, so pressure altitude is about 4,270 feet."]},{"h":"How cold is it?","p":["Standard at 4,270 feet is about 6.5°C. At −10°C, today is about 17°C colder than standard."]},{"h":"On Figure 8","p":["Go up from −10°C on the bottom scale to 4,270 feet, just above the 4,000 feet line. Read left to about 2,200 feet."]},{"e6b":true,"h":"On the E6-B","p":["Open Altitude under FLT. Type IAlt, Baro and OAT. DAlt shows the density altitude."]},{"h":"The answer","p":["About 2,300 feet. On a cold day the airplane performs as if the field were lower."]}],"tol":200},"el":["PA.I.F.K2a"],"id":"c-40190a1b95","no":["","That adds the temperature correction. Colder than standard, density altitude is lower than pressure altitude.","That is the pressure altitude. The cold air takes height away."],"ok":0,"opts":["About 2,300 feet","About 6,300 feet","About 4,300 feet"],"stem":"The field elevation is 4,600 feet with the altimeter at 30.25. The temperature is −10°C. What is the density altitude?","why":"Pressure altitude is about 4,270 feet. At −10°C the air is about 17°C colder than standard, so density altitude drops to about 2,300 feet."},{"at":"s2","calc":{"find":"dalt","fn":"altitude","given":{"baro":30.05,"ialt":3900,"oat":30},"steps":[{"h":"What you know","p":["Field elevation 3,900 feet. Altimeter 30.05. Temperature 86°F, which is 30°C."]},{"h":"Pressure altitude first","p":["30.05 − 29.92 = 0.13, about 130 feet. Above 29.92 you subtract, so pressure altitude is about 3,770 feet."]},{"h":"On Figure 8","p":["Figure 8 has a Fahrenheit scale too. Go up from 86°F to 3,770 feet, just below the 4,000 feet line. Read left to about 6,200 feet."]},{"e6b":true,"h":"On the E6-B","p":["Open Altitude under FLT. Type IAlt, Baro and OAT, with OAT in Celsius. DAlt shows the density altitude."]},{"h":"The answer","p":["About 6,300 feet. Typed as 86°C, the same numbers give about 11,800 feet."]}],"tol":200},"el":["PA.I.F.K2a"],"id":"c-327ad0117c","no":["That is the pressure altitude, with no correction for the heat.","","That treats 86 as degrees Celsius. Turn 86°F into 30°C first, or use the Fahrenheit scale on Figure 8."],"ok":1,"opts":["About 3,800 feet","About 6,300 feet","About 11,800 feet"],"stem":"The field elevation is 3,900 feet with the altimeter at 30.05. The temperature is 86°F. What is the density altitude?","why":"86°F is 30°C. Pressure altitude is about 3,770 feet, and 30°C is far warmer than standard there. Density altitude is about 6,300 feet."},{"at":"s2","calc":{"find":"density altitude","fn":"none","given":{},"read":"figure","steps":[{"h":"What you know","p":["Field elevation 1,790 feet. Altimeter 29.70. Temperature 95°F."]},{"h":"The table","marks":[0],"p":["Find 29.7 in the table at the right. It reads 205, to add to the field. 1,790 + 205 = 1,995 feet, about 2,000."]},{"h":"Up from the temperature","marks":[1,2],"p":["Find 95°F on the bottom scale. Go straight up to the 2,000 feet pressure altitude line."]},{"h":"Across to the answer","marks":[2],"p":["From that point, go straight left. The density altitude scale reads about 4,700 feet."]},{"h":"The answer","p":["About 4,700 feet. The E6-B gives about the same from 1,995 feet and 35°C."]}]},"cap":"FAA test Figure 8, the density altitude chart with its altimeter setting table.","el":["PA.I.F.K2a"],"fig":{"id":"t8080-fig8","kind":"chart","marks":[{"label":"29.7","r":34,"x":1420,"y":882},{"label":"95°F","r":28,"x":958,"y":1346},{"r":30,"x":958,"y":967}]},"id":"c-87afad8973","no":["That subtracts the 205 feet. For 29.7 the table gives a correction to add.","","That is the pressure altitude. The 95°F heat still adds about 2,700 feet."],"ok":1,"opts":["About 4,200 feet","About 4,700 feet","About 2,000 feet"],"stem":"Use FAA test Figure 8. The field elevation is 1,790 feet, the altimeter setting is 29.70 and the temperature is 95°F. What is the density altitude?","why":"The table adds 205 feet for 29.7, so pressure altitude is about 2,000 feet. From 95°F up to that line, the chart reads about 4,700 feet."},{"at":"s2","calc":{"find":"density altitude change","fn":"none","given":{},"read":"figure","steps":[{"h":"What you know","p":["Pressure altitude 5,000 feet. The temperature rises from 40°F to 80°F."]},{"h":"At 40°F","marks":[0,2],"p":["Go up from 40°F to the 5,000 feet line. Read left to about 4,750 feet."]},{"h":"At 80°F","marks":[1,3],"p":["Go up from 80°F to the same line. Read left to about 7,300 feet."]},{"h":"The answer","p":["About 2,500 feet higher. Pressure altitude did not move, but the heat raised density altitude."]}]},"cap":"FAA test Figure 8, two temperatures on the same pressure altitude line.","el":["PA.I.F.K2a"],"fig":{"id":"t8080-fig8","kind":"chart","marks":[{"label":"40°F","r":26,"x":526,"y":1346},{"label":"80°F","r":26,"x":840,"y":1346},{"r":28,"x":526,"y":962},{"r":28,"x":840,"y":757}]},"id":"c-064957a45d","no":["That is the wrong way. Warmer air raises density altitude.","Pressure altitude stays put, but density altitude still changes with temperature.",""],"ok":2,"opts":["About 2,500 feet lower","No change, since pressure altitude stays the same","About 2,500 feet higher"],"stem":"Use FAA test Figure 8. Pressure altitude stays at 5,000 feet while the temperature rises from 40°F to 80°F. How does density altitude change?","why":"On the 5,000 feet line, 40°F reads about 4,750 feet and 80°F about 7,300 feet. The 40 degree rise adds about 2,500 feet."}],"p":"Nine problems like the ones on the knowledge test. Work each one by hand or on Figure 8 first, then on the E6-B. Show the steps when you want to see how the answer comes out."},"qs":[{"at":"s1","el":["PA.I.F.K2a"],"id":"q-4c6ace1aa6","no":["","The altimeter setting turns field elevation into pressure altitude. You work that out first, in the next step.","Field elevation is where you start, before either correction."],"ok":0,"opts":["Nonstandard temperature","The altimeter setting","Field elevation"],"quick":true,"stem":"Density altitude is pressure altitude corrected for what?","why":"Density altitude is pressure altitude corrected for nonstandard temperature. The altimeter setting comes in one step earlier, when you work out pressure altitude."},{"at":"s1","el":["PA.I.F.K2a"],"id":"q-6fc95ebc75","no":["Lower is the cold day, when the temperature is below standard.","","They match only when the temperature is standard."],"ok":1,"opts":["It is lower","It is higher","They are the same"],"stem":"It is warmer than standard at your airport. How does density altitude compare with pressure altitude?","why":"When the temperature is above standard, density altitude is higher than pressure altitude. The two match only when the temperature is standard."},{"at":"s1","el":["PA.I.F.K2a"],"id":"q-d948a4f6d7","no":["Cool, dry air is the densest of the three.","Heat thins the air, though moist air is lighter still than dry air.",""],"ok":2,"opts":["Cool and dry","Hot and dry","Hot and humid"],"stem":"Same airport, same altimeter setting. Which afternoon gives the highest density altitude?","why":"Heat makes the air less dense. Moist air is also lighter than dry air, so hot and humid gives the highest density altitude."},{"at":"s2","el":["PA.I.F.K2a"],"id":"q-20c01d7cac","no":["","3,000 ft is field elevation, before any correction.","You subtract only when the setting is above 29.92."],"ok":0,"opts":["3,500 ft","3,000 ft","2,500 ft"],"stem":"Field elevation 3,000 ft, altimeter setting 29.42. About what is the pressure altitude?","why":"29.92 minus 29.42 is half an inch, or about 500 ft. The setting is below 29.92, so you add 500 ft to 3,000 ft."},{"at":"s3","el":["PA.IV.A.K1","PA.VI.A.K5d"],"id":"q-1f035bcb31","no":["In thin air, true airspeed is above indicated airspeed.","The same indicated airspeed in thinner air still means a higher true airspeed and a longer roll.",""],"ok":2,"opts":["Your true airspeed is lower","Nothing, if the indicated airspeed is the same","Your true airspeed is higher"],"stem":"At a high, hot airport you lift off at the same indicated airspeed as at sea level. What is different?","why":"The same indicated airspeed in thin air is a higher true airspeed. You need more speed over the ground with less thrust, so the roll is longer."},{"at":"s3","el":["PA.IV.A.K1","PA.IV.E.K1"],"id":"q-41e2983754","no":["It needs more runway, because it must reach a higher groundspeed with less thrust.","","The climb gets weaker in thin air, even with the higher true airspeed."],"ok":1,"opts":["Use less runway than it needs at sea level","Lift off, then fail to climb out of ground effect","Climb better, because its true airspeed is higher"],"stem":"Hot, high and at maximum weight, what does the FAA warn an airplane may do on takeoff?","why":"With high density altitude, high temperature and maximum weight, the airplane may lift off. It may still be unable to climb out of ground effect."},{"at":"s3","el":["PA.IV.N.K2","PA.IV.C.K1"],"id":"q-91e374c391","no":["","Full power is less power in thin air, so the climb is weaker.","A higher true airspeed at the same indicated speed means a shallower climb."],"ok":0,"opts":["A weaker climb than at sea level","The same climb as at sea level, at full power","A better climb, since true airspeed is higher"],"stem":"On a hot afternoon at a high field, what should you expect from a go-around?","why":"High density altitude reduces the rate of climb, and a go-around is a climb from close to the ground."},{"at":"s4","el":["PA.VII.A.R4","PA.VII.B.R6","PA.VII.C.R6","PA.VII.D.R4"],"id":"q-67efd60a6f","no":["The airspeed indicator can't show density altitude. It reads the same as always.","You fly the same indicated airspeeds at any density altitude.",""],"ok":2,"opts":["The airspeed indicator reads higher than normal","You must fly faster indicated airspeeds up high","The engine makes less power, so the climb is weaker"],"stem":"Why does a stall recovery take more care at a high density altitude?","why":"Power output drops as density altitude rises, so the climb after a recovery is weaker than down low."},{"at":"s2","el":["PA.VI.A.K5d"],"id":"q-ec3604c808","no":["True airspeed falls only when density altitude falls.","","Indicated airspeed stays the same, while true airspeed rises."],"ok":1,"opts":["It goes down","It goes up","It stays the same"],"stem":"You cruise at the same indicated airspeed as yesterday, but density altitude is higher today. What happens to true airspeed?","why":"At a given indicated airspeed, true airspeed and groundspeed rise as density altitude rises."}],"segs":[{"cap":"The same airplane in thinner air gets less power, less thrust and less lift.","fig":{"kind":"da_air"},"h":"Thin air costs power, thrust and lift","p":["Your engine, prop and wings all depend on how much air they get. Density altitude puts a number on that air.","Density altitude is the height in the standard atmosphere where you would find air this dense.","Thin air costs you in three ways. The engine takes in less air, so it makes less power.","The propeller works less well in thin air, so it makes less thrust. The thin air pushes less on the wings, so they make less lift.","Whatever your real altitude, the airplane performs as if it were at the density altitude. Higher means worse performance, and lower means better."]},{"cap":"The blue line is the standard day. At 5,048 ft that is 5 °C. On a 30 °C afternoon, density altitude climbs to 7,855 ft.","fig":{"kind":"std_atmos"},"h":"Hot, high and humid","p":["Height thins the air. Down low, pressure drops about 1 inch of mercury for every 1,000 ft you climb.","Heat thins it too. Temperature matters most, because it changes air density more than anything else from place to place.","On a standard day it is 15 °C at sea level. It cools about 2 °C for every 1,000 ft you climb.","Pressure altitude is what the altimeter shows with 29.92 in the window. Density altitude is pressure altitude corrected for nonstandard temperature. Warmer than standard, it is higher than pressure altitude. Colder than standard, it is lower.","On a day of standard temperature, pressure altitude and density altitude are the same.","Humidity adds a little. Water vapor is lighter than air, so moist air is lighter than dry air.","There is no chart or rule of thumb for humidity. On a muggy day, expect less performance than the chart shows."],"quick":"q-4c6ace1aa6"},{"cap":"FAA test Figure 8, worked for the FAA's example. The table turns 30.10 into minus 165 ft. From 70 °F, go up to the 5,718 ft line, then left to about 7,700 ft.","fig":{"id":"t8080-fig8","kind":"chart","marks":[{"label":"30.10","r":34,"x":1420,"y":1083},{"label":"70 °F","r":28,"x":762,"y":1346},{"r":30,"x":762,"y":736},{"r":30,"x":212,"y":736}]},"h":"Work out pressure altitude, then density altitude","p":["Step 1 is pressure altitude. Set 29.92 in the altimeter window and read the altimeter.","You can also correct field elevation yourself, at about 1,000 ft for each inch of mercury. Above 29.92 you subtract, and below it you add.","In the FAA's example, the table beside the chart turns 30.10 into minus 165 ft. So the 5,883 ft field has a pressure altitude of 5,718 ft.","Step 2 is density altitude. Find the outside air temperature along the bottom of the chart. Go up to your pressure altitude line, then across to read density altitude.","A flight computer, such as the E6-B, gives you the same answer from the same two numbers.","Pressure altitude also goes into your true airspeed. At the same indicated airspeed, true airspeed rises as density altitude goes up.","The performance section of your POH has a table that turns calibrated airspeed into true airspeed."]},{"cap":"Same airplane, same weight. On the hot, high day the roll is longer and the climb is flatter. Not to scale.","fig":{"kind":"takeoff"},"h":"Takeoff, climb and the go-around","p":["You lift off at the same indicated airspeed as at sea level. In thin air that is a higher true airspeed.","So the airplane needs more speed over the ground, with less thrust to reach it. The takeoff roll gets longer.","Once you are airborne, the rate of climb drops. The climb angle gets shallower too, because you cover more ground each minute.","Hot, high and heavy, the airplane may lift off and still be unable to climb out of ground effect. Then it may not clear obstacles.","Don't pull the nose up to force it. Too much angle of attack can keep you in ground effect. Take off at the recommended speed.","A go-around is a climb from close to the ground, so it gets the same weak climb. Landings need more room too, because you touch down at a faster groundspeed.","Work the POH takeoff and climb charts for the temperature and weight you will really have. If the margin is thin, less weight can make the difference."]},{"cap":"The same indicated airspeed at two density altitudes. Up high the true airspeed is higher and the climb is weaker. Not to scale.","fig":{"kind":"da_ias"},"h":"Slow flight, stalls and spins up high","p":["Your airspeed indicator can't show density altitude. You fly the same indicated airspeeds from liftoff to landing.","At those same indicated speeds, your true airspeed and groundspeed are higher. Everything happens over more ground.","Up high, the engine makes less power. So the climb after a stall recovery, or out of slow flight, is weaker.","The ACS lists high density altitude as a risk in slow flight and in stalls. It names it for spin awareness too.","Slow flight and stall Tasks must end no lower than 1,500 ft above the ground. In thin air the climb back up is slower, so start high enough."]}],"task":["PA.I.F","Performance and Limitations"],"title":"Density altitude","trap":{"h":"Your altimeter can't see density altitude","kind":"readouts","p":"With the local altimeter setting in the window, the altimeter shows field elevation. In the FAA's example, that is 5,883 ft on the ramp. When it is warmer than standard, the airplane performs as if it were near 7,700 ft instead. The altimeter can't show that. Work density altitude out before you go.","rows":[["Altimeter, set to 30.10","5,883 ft"],["Pressure altitude","5,718 ft"],["How the airplane performs","about 7,700 ft"]]},"why":[["On the checkride","Density altitude turns up across the ACS, from takeoff and climb to stalls and spins. On the oral, expect to explain what today's heat and height will do to your takeoff."],["In the air","On a hot afternoon at a high field, the same airplane needs more runway and climbs slower. It can lift off and then fail to climb out of ground effect."]]},"lesson_count":5,"lesson_num":1,"mins":12,"mod_title":"Performance, weight and balance","module":{"id":"m10-performance-and-weight-and-balance","num":11,"slug":"performance-and-weight-and-balance","title":"Performance, weight and balance"},"num":"11.1","r1":null,"rules":{"flight":{"r":[["Private Pilot ACS · Appendix 1: Practical Test Roles, Responsibilities, and Outcomes","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=75","Opens at p. 67","Private Pilot ACS p. 67"]],"s":"The examiner tests each skill element by watching you perform it."},"oral":{"r":[["Private Pilot ACS · Use of the ACS During a Practical Test","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=74","Opens at p. 66","Private Pilot ACS p. 66"]],"s":"The examiner tests every code you missed, plus at least one knowledge and one risk element per Task."},"test":{"r":[["Private Pilot ACS · Appendix 1: Practical Test Roles, Responsibilities, and Outcomes","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=75","Opens at p. 67","Private Pilot ACS p. 67"],["Private Pilot ACS · Use of the ACS During a Practical Test","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=74","Opens at p. 66","Private Pilot ACS p. 66"]],"s":"The knowledge test covers the knowledge (K) and risk (R) elements, and its report lists any codes you miss."}},"rv":{"c":["PA.I.F.K2a","PA.IV.A.K1","PA.IV.C.K1","PA.IV.E.K1","PA.IV.N.K2","PA.VI.A.K5d","PA.VII.A.R4","PA.VII.B.R6","PA.VII.C.R6","PA.VII.D.R4"],"f":{"g":"daflight","h":null,"w":[{"c":"PA.I.F.S2","m":"always","r":[["Private Pilot ACS · Area of Operation I. Preflight Preparation","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=15","Opens at p. 7","Private Pilot ACS p. 7"],["AFH ch. 6 · Prior to Takeoff","https://www.faa.gov/sites/faa.gov/files/regulations_policies/handbooks_manuals/aviation/airplane_handbook/07_afh_ch6.pdf#page=1","Opens at p. 6-1","AFH p. 6-1"]],"s":"Before you fly, the examiner watches you work the takeoff and climb charts for today's conditions.","w":""},{"c":"PA.IV.A.S9","m":"always","r":[["Private Pilot ACS · Area of Operation IV. Takeoffs, Landings, and Go-Arounds","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=27","Opens at p. 19","Private Pilot ACS p. 19"],["AFH ch. 6 · Ground Effect on Takeoff","https://www.faa.gov/sites/faa.gov/files/regulations_policies/handbooks_manuals/aviation/airplane_handbook/07_afh_ch6.pdf#page=11","Opens at p. 6-11","AFH p. 6-11"]],"s":"On takeoff, you lift off at the recommended airspeed, even when the roll feels long in thin air.","w":""}],"x":null},"k":"density-altitude","o":{"a":false,"g":"datwo","k":{"r":[["PHAK ch. 11 · Sample Problem 1","https://www.faa.gov/sites/faa.gov/files/13_phak_ch11.pdf#page=20","Opens at p. 11-20","PHAK p. 11-20"]],"s":"Sketch the FAA's example on one scale, from field elevation to pressure altitude to density altitude."},"m":false,"q":[{"a":"On a hot afternoon at a high field, walk me through how you would find the density altitude.","c":["PA.I.F.K2a","PA.VI.A.K5d"],"r":[["AWH ch. 8 · Density Altitude","https://www.faa.gov/sites/faa.gov/files/FAA-H-8083-28B.pdf#page=109","Opens at p. 8-15","AWH p. 8-15"],["PHAK ch. 11 · Density Altitude Charts","https://www.faa.gov/sites/faa.gov/files/13_phak_ch11.pdf#page=20","Opens at p. 11-20","PHAK p. 11-20"]],"s":"I set 29.92 in the altimeter window and read the pressure altitude off the altimeter. Then I take the outside air temperature and correct for it with the chart or a flight computer."},{"a":"We'll practice power-on stalls today, and the density altitude is high. What changes for you, and how will you plan for that?","c":["PA.VII.C.R6","PA.VII.B.R6","PA.VII.A.R4","PA.VII.D.R4"],"r":[["AWH ch. 8 · Density Altitude","https://www.faa.gov/sites/faa.gov/files/FAA-H-8083-28B.pdf#page=108","Opens at p. 8-14","AWH p. 8-14"],["Private Pilot ACS · Task C. Power-On Stalls","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=52","Opens at p. 44","Private Pilot ACS p. 44"]],"s":"The engine makes less power, so the climb after each recovery is weaker than down low. I pick an entry altitude that lets me finish no lower than 1,500 feet above the ground."},{"a":"If you go around at a high field on a hot afternoon, what climb should you expect, and why?","c":["PA.IV.N.K2","PA.IV.A.K1"],"r":[["AWH ch. 8 · Density Altitude","https://www.faa.gov/sites/faa.gov/files/FAA-H-8083-28B.pdf#page=108","Opens at p. 8-14","AWH p. 8-14"],["Private Pilot ACS · Area of Operation IV. Takeoffs, Landings, and Go-Arounds","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=43","Opens at p. 35","Private Pilot ACS p. 35"]],"s":"I'd expect a weaker climb than the same airplane gets at sea level. Thin air cuts engine power and propeller thrust, and that lowers the rate of climb as well. That is one more reason not to delay a go-around at low altitude."}]},"p":[{"f":[["PA.I.F.S2","always",""]],"n":"Thin air, less performance","o":["PA.I.F.K2a"],"r":[["AWH ch. 8 · Density Altitude","https://www.faa.gov/sites/faa.gov/files/FAA-H-8083-28B.pdf#page=108","Opens at p. 8-14","AWH p. 8-14"]],"s":"High density altitude cuts engine power, propeller thrust and wing lift, so the airplane does less.","t":["PA.I.F.K2a"]},{"f":[],"n":"Pressure, then temperature","o":["PA.I.F.K2a"],"r":[["PHAK ch. 8 · Types of Altitude","https://www.faa.gov/sites/faa.gov/files/10_phak_ch8.pdf#page=7","Opens at p. 8-7","PHAK p. 8-7"],["PHAK ch. 11 · Density Altitude","https://www.faa.gov/sites/faa.gov/files/13_phak_ch11.pdf#page=4","Opens at p. 11-4","PHAK p. 11-4"]],"s":"Find pressure altitude with 29.92 set, then correct it for temperature to get density altitude.","t":["PA.I.F.K2a","PA.VI.A.K5d"]},{"f":[["PA.IV.A.S9","always",""]],"n":"Same reading, faster airplane","o":["PA.VI.A.K5d"],"r":[["AWH ch. 8 · Density Altitude","https://www.faa.gov/sites/faa.gov/files/FAA-H-8083-28B.pdf#page=108","Opens at p. 8-14","AWH p. 8-14"],["PHAK ch. 11 · Takeoff Performance","https://www.faa.gov/sites/faa.gov/files/13_phak_ch11.pdf#page=16","Opens at p. 11-16","PHAK p. 11-16"]],"s":"Indicated airspeeds stay the same up high, while true airspeed and groundspeed rise with density altitude.","t":["PA.VI.A.K5d","PA.IV.A.K1"]},{"f":[["PA.I.F.S2","always",""]],"n":"Longer roll, weaker climb","o":["PA.IV.A.K1","PA.IV.N.K2"],"r":[["AFH ch. 6 · Prior to Takeoff","https://www.faa.gov/sites/faa.gov/files/regulations_policies/handbooks_manuals/aviation/airplane_handbook/07_afh_ch6.pdf#page=1","Opens at p. 6-1","AFH p. 6-1"],["Private Pilot ACS · Area of Operation IV. Takeoffs, Landings, and Go-Arounds","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=43","Opens at p. 35","Private Pilot ACS p. 35"]],"s":"Expect a longer takeoff roll and a weaker climb and go-around, so work the POH charts first.","t":["PA.IV.A.K1","PA.IV.C.K1","PA.IV.E.K1","PA.IV.N.K2"]},{"f":[],"n":"Stalls in thin air","o":["PA.VII.A.R4","PA.VII.B.R6","PA.VII.C.R6","PA.VII.D.R4"],"r":[["Private Pilot ACS · Task A. Maneuvering During Slow Flight","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=50","Opens at p. 42","Private Pilot ACS p. 42"],["Private Pilot ACS · Area of Operation VII. Slow Flight and Stalls","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=51","Opens at p. 43","Private Pilot ACS p. 43"],["Private Pilot ACS · Task C. Power-On Stalls","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=52","Opens at p. 44","Private Pilot ACS p. 44"],["Private Pilot ACS · Task D. Spin Awareness","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=53","Opens at p. 45","Private Pilot ACS p. 45"]],"s":"The ACS lists high density altitude as a risk in slow flight, stalls and spin awareness.","t":["PA.VII.A.R4","PA.VII.B.R6","PA.VII.C.R6","PA.VII.D.R4"]}],"t":{"a":{"r":[["Private Pilot ACS · Task F. Performance and Limitations","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=14","Opens at p. 6","Private Pilot ACS p. 6"],["Private Pilot ACS · Task A. Pilotage and Dead Reckoning","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=46","Opens at p. 38","Private Pilot ACS p. 38"]],"s":"Expect questions on what density altitude is, how you work it out and what it does to performance."},"c":["PA.I.F.K2a","PA.IV.A.K1","PA.IV.C.K1","PA.IV.E.K1","PA.IV.N.K2","PA.VI.A.K5d","PA.VII.A.R4","PA.VII.B.R6","PA.VII.C.R6","PA.VII.D.R4"],"q":{"k":1,"o":["5,048 ft","7,855 ft","1,232 ft"],"r":[["PHAK ch. 8 · Types of Altitude","https://www.faa.gov/sites/faa.gov/files/10_phak_ch8.pdf#page=7","Opens at p. 8-7","PHAK p. 8-7"]],"s":"An airport sits at 5,048 ft, where standard temperature is 5 °C. About what is the density altitude on a 30 °C day?","w":"At 30 °C the field performs as though it were 7,855 ft on a standard day. 5,048 ft is the 5 °C answer, and 1,232 ft is a minus 25 °C day."}}},"schema":1,"title":"Density altitude","ui":{"card_eb":"Try one, test style","card_tag":"Not scored","flight_fig_cap":"Each mark is a skill the examiner watches you perform on every checkride.","flight_fig_eb":"What the examiner watches","flight_fig_route":"Your route","flight_stand":"Your instructor signs off the flying.","mx_cols":["Point","Test","Oral","Flight"],"mx_legend":["Tested there","Flight: only if your route meets it","Not tested there"],"mx_vals":{"always":"Every flight","no":"No","route":"If your route meets it","yes":"Yes"},"oral_asks":"The examiner asks:","oral_fig_eb":"Be ready to sketch","oral_fig_note":"Draw it the way you would for the examiner","oral_hide":"Hide the strong answer","oral_main_eb":"The examiner's question","oral_more_eb":"More oral questions","oral_rate":["Nailed it","Partly","Missed it"],"oral_rate_eb":"How did you do?","oral_say_first":"Say your answer out loud first. Then compare.","oral_show":"Show a strong answer","rv_each_h":"Each place on its own","rv_eyebrow":"Test, oral and checkride","rv_h":"Where this is tested","rv_intro":"Points asked in more than one place come first, then each place on its own.","rv_mx_h":"Asked in more than one place","rv_tabs":["Knowledge test","Oral","Checkride flight"],"stand_eb":"Where you stand","stand_oral":"Add the codes from your test report on the Readiness tab. Any from this lesson show here.","stand_test_note":"From your answers in this lesson and in Practice.","test_asks_eb":"What the test asks","test_fig_cap":"A code you miss on the test comes back on the oral.","test_fig_eb":"From the test to the oral","test_more":"The questions in Check yourself are test style too, and they count in your readiness.","test_more_btn":"Go to Check yourself"},"where":"public"}</script>
 <script src="../fig.js"></script>
 <script>
 /* The ground school's lesson page (src/school/page/lesson.js), inlined into every lesson page by src/school/build.py.
@@ -584,7 +1068,9 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
        "paper" | "dark" | "night", spacing: 1..3}) restyles the page (defaults 4, system, auto, 1);
      - "#step=N" (and size=, font=, theme=, spacing=) in the address opens the page there;
      - with the bridge it keeps no state of its own; without it, the step is kept in localStorage, inside try/catch.
-   Figures come from fig.js (window.FDFig), loaded beside the page by relative path. */
+   Figures come from fig.js (window.FDFig), loaded beside the page by relative path. So do Practice (lesson.practice,
+   a step after "Back to your guess"), the app boxes (lesson.app) and the E6-B dock: window.FDCalc, src/school/fig/_calc.js.
+   A chart figure (FIG.chart) opens full screen on a tap, in the chart viewer below; "E6-B" never breaks at its hyphen. */
 (function () {
   'use strict';
   const root = document.getElementById('gs');
@@ -593,6 +1079,9 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
   const D = JSON.parse(dataEl.textContent);
   const L = D.lesson, U = D.ui || {}, RV = D.rv || null, KEY = D.id;
   const F = window.FDFig || null;
+  const C = window.FDCalc && window.FDCalc.ready ? window.FDCalc : null;   // Practice, the app boxes, the E6-B dock (fig.js)
+  const PR = !!(C && L.practice && (L.practice.items || []).length);
+  const appBox = at => C ? C.appHTML(at) : '';
   const HP = {};
   String(location.hash || '').replace(/^#/, '').split('&').forEach(kv => {
     if (!kv) return;
@@ -671,7 +1160,9 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
   const STEPS = (() => {
     const s = [['why', 'Why it matters'], ['objs', 'By the end you can'], ['guess', 'Guess first']];
     (L.segs || []).forEach((g, i) => s.push(['s' + i, g.h]));
-    s.push(['back', 'Back to your guess'], ['trap', 'The trap']);
+    s.push(['back', 'Back to your guess']);
+    if (PR) s.push(['practice', L.practice.h]);
+    s.push(['trap', 'The trap']);
     s.push(RV ? ['rv', 'Where this is tested'] : ['oral', 'The examiner’s question']);
     s.push(['keys', 'Key points']);
     return s;
@@ -914,8 +1405,9 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
     if (m) {
       const i = +m[1], s = L.segs[i];
       return `<h2 class="a-h2">${esc(s.h)}</h2>${figHTML(s.fig, s.cap, figNum(i))}${s.p.map(t => `<p class="a-p">${rich(t)}</p>`).join('')}${s.table ? tableHTML(s.table) : ''}`
-        + calloutHTML(s) + (s.quick && QBY[s.quick] ? `<div style="margin-top:16px">${qHTML(QBY[s.quick], 'Quick check')}</div>` : '');
+        + calloutHTML(s) + (s.quick && QBY[s.quick] ? `<div style="margin-top:16px">${qHTML(QBY[s.quick], 'Quick check')}</div>` : '') + appBox(id);
     }
+    if (id === 'practice' && PR) return C.practiceHTML('phone') + appBox('practice');
     if (id === 'back') return `<h2 class="a-h2">Back to your guess</h2>${figHTML(L.back.fig, L.back.cap, 'F' + (nSegs() + 2))}<p class="a-p"><b>${esc(L.guess.ask)}</b></p><div data-backbox></div><p class="a-p" style="margin-top:12px">${rich(L.back.p)}</p>`;
     if (id === 'trap') return `<p class="a-eyebrow">The trap</p><h2 class="a-h2">${esc(L.trap.h)}</h2><p class="a-p">${rich(L.trap.p)}</p>${figHTML(L.trap, '', 'F' + (nSegs() + 3))}${trapExtra()}`;
     if (id === 'rv') return `<p class="a-eyebrow">${esc(U.rv_eyebrow)}</p><h2 class="a-h2">${esc(U.rv_h)}</h2>${rvBlock('phone')}`;
@@ -975,6 +1467,7 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
     (L.segs || []).forEach((s, i) => add(figNum(i), s.h, figHTML(s.fig, s.cap, figNum(i)), 'a-body'));
     add('F' + (n + 2), 'Back to your guess', figHTML(L.back.fig, L.back.cap, 'F' + (n + 2)), 'a-body');
     add('F' + (n + 3), 'The trap', figHTML(L.trap, '', 'F' + (n + 3)), 'a-body');
+    if (PR) L.practice.items.forEach((it, i) => { if (it.fig) add('P' + (i + 1), 'Practice ' + (i + 1), figHTML(it.fig, it.cap || '', 'P' + (i + 1)), 'a-body'); });
     if (RV) {
       add('R1', U.rv_mx_h, `<div class="rv">${rvMx()}</div>`, 'a-body');
       add('R2', U.test_fig_eb, `<div class="rv">${rvFig(testFig(), U.test_fig_cap, '', 'rv_test', 'R2')}</div>`, 'a-body');
@@ -992,7 +1485,9 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
   function webHTML() {
     const parts = [['why', 'Why it matters'], ['objs', 'By the end you can'], ['guess', 'Guess first']];
     (L.segs || []).forEach((s, i) => parts.push(['s' + i, s.h]));
-    parts.push(['back', 'Back to your guess'], ['trap', 'The trap'], ['check', 'Check yourself'], RV ? ['rv', 'Where this is tested'] : ['oral', 'The examiner’s question'], ['deeper', 'Go deeper']);
+    parts.push(['back', 'Back to your guess']);
+    if (PR) parts.push(['practice', L.practice.h]);
+    parts.push(['trap', 'The trap'], ['check', 'Check yourself'], RV ? ['rv', 'Where this is tested'] : ['oral', 'The examiner’s question'], ['deeper', 'Go deeper']);
     if (CARDS.length) parts.push(['cards', 'Flashcards']);
     parts.push(['keys', 'Key points']);
     if ((L.cites || []).length) parts.push(['sources', 'Sources']);
@@ -1000,9 +1495,10 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
     h += whySec() + objsSec();
     h += sec('guess', `<h2 class="eyebrow" id="h-guess">Guess first</h2>${figHTML(L.guess.fig, L.guess.cap, 'F1')}<div style="height:14px"></div>${guessHTML()}`);
     (L.segs || []).forEach((s, i) => {
-      h += sec('s' + i, `<div class="seghead"><span class="n" aria-hidden="true">${i + 1}</span><h2 id="h-s${i}">${esc(s.h)}</h2></div>${figHTML(s.fig, s.cap, figNum(i))}${s.p.map(t => `<p>${rich(t)}</p>`).join('')}${s.table ? tableHTML(s.table) : ''}${calloutHTML(s)}${s.quick && QBY[s.quick] ? qHTML(QBY[s.quick], 'Quick check') : ''}`);
+      h += sec('s' + i, `<div class="seghead"><span class="n" aria-hidden="true">${i + 1}</span><h2 id="h-s${i}">${esc(s.h)}</h2></div>${figHTML(s.fig, s.cap, figNum(i))}${s.p.map(t => `<p>${rich(t)}</p>`).join('')}${s.table ? tableHTML(s.table) : ''}${calloutHTML(s)}${s.quick && QBY[s.quick] ? qHTML(QBY[s.quick], 'Quick check') : ''}${appBox('s' + i)}`);
     });
     h += sec('back', `<h2 class="eyebrow" id="h-back">Back to your guess</h2>${figHTML(L.back.fig, L.back.cap, 'F' + (nSegs() + 2))}<p class="stem" style="margin-top:16px">${esc(L.guess.ask)}</p><div data-backbox></div><p style="margin-top:14px">${rich(L.back.p)}</p>`);
+    if (PR) h += sec('practice', C.practiceHTML('web') + appBox('practice'));
     h += sec('trap', `<p class="eyebrow">The trap</p><h2 id="h-trap">${esc(L.trap.h)}</h2><p>${rich(L.trap.p)}</p>${figHTML(L.trap, '', 'F' + (nSegs() + 3))}${trapExtra()}`);
     const cq = checkOf(), ch = L.check || {};
     h += sec('check', `<p class="eyebrow">Check yourself</p><h2 id="h-check">${esc(ch.h || `${NUMW[cq.length] || cq.length} questions, FAA style`)}</h2>${ch.p ? `<p class="small">${esc(ch.p)}</p>` : ''}${cq.map((q, i) => qHTML(q, `Question ${i + 1} of ${cq.length}`)).join('')}<p class="score" data-score aria-live="polite"></p>`);
@@ -1023,6 +1519,186 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
   }
   const previewHTML = () => whySec() + objsSec() + rvSec('preview');
 
+  /* ---------- "E6-B" never breaks at its hyphen ----------
+     (12-21, lesson 73 at 390 px: "then on the E6-" with "B." on the next line.) Every "E6-B" the page draws is
+     put in a <span class="nb"> that does not wrap, by a MutationObserver on the root, so it holds for every way a part
+     is drawn (render, a repainted question, Practice's steps). The words stay the lesson's own: textContent is
+     unchanged, and G1, search and the review read the same "E6-B". */
+  const NB = 'E6-B';
+  function nbText(t) {
+    const p = t.parentNode;
+    if (!p || p.nodeType !== 1 || t.nodeValue.indexOf(NB) < 0 || p.closest('svg, script, style, textarea, .nb')) return;
+    // one wrapper for the whole run of text: in a flex or grid parent (a button) the run stays one item, its spaces kept
+    const w = p.classList.contains('nbw') ? document.createDocumentFragment() : document.createElement('span');
+    if (w.nodeType === 1) w.className = 'nbw';
+    t.nodeValue.split(NB).forEach((s, i) => {
+      if (i) { const sp = document.createElement('span'); sp.className = 'nb'; sp.style.whiteSpace = 'nowrap'; sp.textContent = NB; w.appendChild(sp); }
+      if (s) w.appendChild(document.createTextNode(s));
+    });
+    p.replaceChild(w, t);
+  }
+  function nobr(n) {
+    if (!n) return;
+    if (n.nodeType === 3) { nbText(n); return; }
+    if (n.nodeType !== 1 || (n.textContent || '').indexOf(NB) < 0) return;
+    const w = document.createTreeWalker(n, NodeFilter.SHOW_TEXT), list = [];
+    for (let x = w.nextNode(); x; x = w.nextNode()) if (x.nodeValue.indexOf(NB) >= 0) list.push(x);
+    list.forEach(nbText);
+  }
+  if (window.MutationObserver) {
+    new MutationObserver(ms => ms.forEach(m => { if (m.type === 'characterData') nobr(m.target); else m.addedNodes.forEach(nobr); }))
+      .observe(root, { childList: true, subtree: true, characterData: true });
+  }
+
+  /* ---------- the chart viewer ----------
+     A chart (FIG.chart's .chartbox: tap it, or the Enlarge button under it) opens full screen, so a student can read a
+     chart's small print as on paper: a copy of the picture with its marks as they stand, on a dark layer above everything; on a
+     phone pinch to zoom and drag to move, on a computer the wheel, + and - (the buttons or the keys) and the arrow keys;
+     a double tap zooms in, and back out. The close button and Escape close it. The picture is resized, not scaled, so
+     it is drawn sharp at every zoom (the crop's own pixels at about 4x on a phone). It sends no bridge event, keeps
+     nothing, and adds no history entry; while it is open the page's own navigation (FDSchool.go and tab(), the step and
+     tab buttons, which it covers) does nothing. It is built on the first tap, inside the page's .gs (its tokens and the
+     figures' styles: calc.css). */
+  const ZV = (() => {
+    let el = null, stage = null, pic = null, svg = null, back = null, ar = 1, vw = 0, vh = 0, fw = 0, fh = 0, s = 1, x = 0, y = 0;
+    let g = null, tap = null;
+    const MAX = 8, pts = new Map();
+    const isOpen = () => !!el && !el.hidden;
+    const IX = '<svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M5 5l10 10M15 5 5 15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
+    function build() {
+      if (el) return;
+      el = document.createElement('div');
+      el.className = 'zv'; el.hidden = true;
+      el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'zv-t');
+      el.innerHTML = '<div class="zv-bar"><p class="zv-t" id="zv-t"></p>'
+        + '<button type="button" class="zv-b" data-zv="out" aria-label="Zoom out">\u2212</button>'
+        + '<button type="button" class="zv-b" data-zv="in" aria-label="Zoom in">+</button>'
+        + `<button type="button" class="zv-b zv-x" data-zv="close" aria-label="Close the chart">${IX}</button></div>`
+        + '<div class="zv-stage"><div class="zv-pic fx"></div></div>'
+        + '<p class="zv-hint">Pinch or use + and \u2212 to zoom. Drag to move. Double-tap to zoom in or out.</p>';
+      stage = el.querySelector('.zv-stage'); pic = el.querySelector('.zv-pic');
+      (root.parentElement || document.body).appendChild(el);
+      el.addEventListener('click', e => {
+        const b = e.target.closest ? e.target.closest('[data-zv]') : null;
+        if (!b) return;
+        const a = b.getAttribute('data-zv');
+        if (a === 'close') close(); else zoomAt(a === 'in' ? 1.6 : 1 / 1.6, vw / 2, vh / 2);
+      });
+      stage.addEventListener('pointerdown', down);
+      stage.addEventListener('pointermove', move);
+      stage.addEventListener('pointerup', up);
+      stage.addEventListener('pointercancel', up);
+      stage.addEventListener('wheel', e => { e.preventDefault(); const p = at(e); zoomAt(Math.exp(-e.deltaY * 0.0015), p.x, p.y); }, { passive: false });
+      el.addEventListener('touchmove', e => { e.preventDefault(); }, { passive: false });   // no page scroll or swipe under it
+      window.addEventListener('resize', () => { if (isOpen()) { fit(); clamp(); draw(); } });
+    }
+    const at = e => { const r = stage.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+    function fit() {
+      vw = stage.clientWidth; vh = stage.clientHeight;
+      fw = Math.max(1, Math.min(vw, vh * ar)); fh = fw / ar;
+    }
+    function clamp() {
+      const cw = fw * s, ch = fh * s;
+      x = cw <= vw ? (vw - cw) / 2 : Math.min(0, Math.max(vw - cw, x));
+      y = ch <= vh ? (vh - ch) / 2 : Math.min(0, Math.max(vh - ch, y));
+    }
+    function draw() {
+      if (!svg) return;
+      svg.style.width = (fw * s) + 'px'; svg.style.height = (fh * s) + 'px';
+      svg.style.left = x + 'px'; svg.style.top = y + 'px';
+      el.setAttribute('data-zoom', String(Math.round(s * 100) / 100));
+    }
+    function zoomAt(f, cx, cy) {
+      const ns = Math.max(1, Math.min(MAX, s * f)), k = ns / s;
+      x = cx - (cx - x) * k; y = cy - (cy - y) * k; s = ns;
+      clamp(); draw();
+    }
+    function two() { const v = Array.from(pts.values()); return { d: Math.hypot(v[0].x - v[1].x, v[0].y - v[1].y) || 1, m: { x: (v[0].x + v[1].x) / 2, y: (v[0].y + v[1].y) / 2 } }; }
+    function start() {
+      if (pts.size >= 2) { const t2 = two(); g = { k: 'pinch', d0: t2.d, m0: t2.m, s0: s, x0: x, y0: y }; }
+      else if (pts.size === 1) { const p = pts.values().next().value; g = { k: 'pan', p0: p, x0: x, y0: y, moved: false, t0: Date.now() }; }
+      else g = null;
+    }
+    function down(e) {
+      try { stage.setPointerCapture(e.pointerId); } catch (err) { /* capture is a nicety */ }
+      pts.set(e.pointerId, at(e));
+      if (pts.size > 1) tap = null;
+      start();
+      e.preventDefault();
+    }
+    function move(e) {
+      if (!pts.has(e.pointerId) || !g) return;
+      pts.set(e.pointerId, at(e));
+      if (g.k === 'pinch' && pts.size >= 2) {
+        const t2 = two(), ns = Math.max(1, Math.min(MAX, g.s0 * t2.d / g.d0)), k = ns / g.s0;
+        s = ns; x = t2.m.x - (g.m0.x - g.x0) * k; y = t2.m.y - (g.m0.y - g.y0) * k;
+      } else if (g.k === 'pan') {
+        const p = pts.get(e.pointerId), dx = p.x - g.p0.x, dy = p.y - g.p0.y;
+        if (Math.abs(dx) + Math.abs(dy) > 6) g.moved = true;
+        x = g.x0 + dx; y = g.y0 + dy;
+      }
+      clamp(); draw();
+    }
+    function up(e) {
+      if (!pts.has(e.pointerId)) return;
+      const p = pts.get(e.pointerId), was = g;
+      pts.delete(e.pointerId);
+      if (was && was.k === 'pan' && !was.moved && pts.size === 0 && Date.now() - was.t0 < 400) {
+        const now = Date.now();
+        if (tap && now - tap.t < 350 && Math.abs(p.x - tap.x) + Math.abs(p.y - tap.y) < 30) {   // a double tap
+          tap = null;
+          if (s > 1.01) { s = 1; clamp(); draw(); } else zoomAt(2.5, p.x, p.y);
+        } else tap = { t: now, x: p.x, y: p.y };
+      }
+      start();
+    }
+    function keys(e) {
+      if (!isOpen()) return;
+      const k = e.key;
+      if (k === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); return; }
+      if (k === 'Tab') {                                 // the focus stays in the viewer
+        const bs = Array.from(el.querySelectorAll('button')), i = bs.indexOf(document.activeElement);
+        e.preventDefault(); e.stopPropagation();
+        bs[(i + (e.shiftKey ? bs.length - 1 : 1) + bs.length) % bs.length].focus();
+        return;
+      }
+      const pan = { ArrowLeft: [60, 0], ArrowRight: [-60, 0], ArrowUp: [0, 60], ArrowDown: [0, -60] }[k];
+      if (k === '+' || k === '=') zoomAt(1.6, vw / 2, vh / 2);
+      else if (k === '-' || k === '_') zoomAt(1 / 1.6, vw / 2, vh / 2);
+      else if (k === '0') { s = 1; clamp(); draw(); }
+      else if (pan) { x += pan[0]; y += pan[1]; clamp(); draw(); }
+      else return;                                       // any other key (Enter on a button) as usual
+      e.preventDefault(); e.stopPropagation();
+    }
+    function open(fig, from) {
+      const src = fig && fig.querySelector('.chartbox svg.chartsvg');
+      if (!src || isOpen()) return;
+      build();
+      svg = src.cloneNode(true);
+      svg.setAttribute('class', 'zv-svg');
+      pic.innerHTML = ''; pic.appendChild(svg);
+      const vb = String(src.getAttribute('viewBox') || '0 0 1 1').split(/[\s,]+/).map(Number);
+      ar = vb[2] > 0 && vb[3] > 0 ? vb[2] / vb[3] : 1;
+      const cap = fig.querySelector('figcaption'), cs = fig.querySelector('.chartsrc');
+      el.querySelector('.zv-t').textContent = ((cap && cap.textContent) || (cs && cs.textContent) || 'Chart').trim();
+      back = fig.querySelector('.chartzoom') || from || null;
+      el.hidden = false;
+      document.documentElement.classList.add('zv-open');
+      document.addEventListener('keydown', keys, true);
+      s = 1; fit(); clamp(); draw();
+      try { el.querySelector('.zv-x').focus({ preventScroll: true }); } catch (err) { /* focus is a nicety */ }
+    }
+    function close() {
+      if (!isOpen()) return;
+      el.hidden = true; pic.innerHTML = ''; svg = null; pts.clear(); g = null; tap = null;
+      document.documentElement.classList.remove('zv-open');
+      document.removeEventListener('keydown', keys, true);
+      if (back && document.contains(back)) { try { back.focus({ preventScroll: true }); } catch (err) { /* nicety */ } }
+      back = null;
+    }
+    return { open: open, close: close, isOpen: isOpen, zoom: f => zoomAt(f, vw / 2, vh / 2), scale: () => s };
+  })();
+
   /* ---------- painting ---------- */
   function paintBlocks(r) {
     $$('.q[data-q]', r).forEach(paintHost);
@@ -1036,6 +1712,7 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
   function render() {
     root.innerHTML = MODE === 'phone' ? phoneHTML() : MODE === 'web' ? webHTML() : MODE === 'preview' ? previewHTML() : sheetHTML();
     refresh();
+    if (C) C.paint(root);
   }
   function repaintDeck() {
     if (MODE === 'web') { const d = $('[data-deck]', root); if (d) d.innerHTML = deckWeb(); } else render();
@@ -1043,6 +1720,7 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
   const focusEl = el => { if (!el) return; if (!el.matches('button, a, [tabindex]')) el.setAttribute('tabindex', '-1'); try { el.focus({ preventScroll: true }); } catch (e) { /* focus is a nicety */ } };
   const topOf = el => el.getBoundingClientRect().top + window.scrollY;
   function goStep(n) {
+    if (ZV.isOpen()) return;                           // the chart viewer is open: the page stays where it is
     if (!Number.isInteger(n) || n < 0 || n >= STEPS.length || n === S.step) return;   // FDSchool.go("x") is NaN: ignored
     S.step = n; S.tab = 'lesson'; keepStep(); render();
     const st = $('#a-steps', root);
@@ -1051,6 +1729,7 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
     post('step');
   }
   function goTab(v) {
+    if (ZV.isOpen()) return;
     if (MODE !== 'phone') { const el = document.getElementById('p-' + v); if (el) el.scrollIntoView(); return; }
     if (!['lesson', 'check', 'cards'].includes(v)) return;
     S.tab = v; if (v === 'check') S.aq = null; render();
@@ -1090,7 +1769,8 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
     dreset: () => { S.known = {}; S.deck = CARDS.map(c => c.id); S.flip = false; repaintDeck(); focusEl($('[data-act="dflip"]', root)); },
     rvtab: t => { S.rv.tab = t.dataset.v; repaintRv(); focusEl($(`#rv-tab-${t.dataset.v}`, root)); },
     rvcard: t => { if (S.rv.card != null) return; S.rv.card = +t.dataset.j; rvPaint(); focusEl($('#rv-card .fb', root)); },
-    rvshow: t => { const i = t.dataset.i; S.rv.open[i] = !S.rv.open[i]; repaintRv(); focusEl($(`[data-act="rvshow"][data-i="${i}"]`, root)); }
+    rvshow: t => { const i = t.dataset.i; S.rv.open[i] = !S.rv.open[i]; repaintRv(); focusEl($(`[data-act="rvshow"][data-i="${i}"]`, root)); },
+    zoom: t => ZV.open(t.closest('figure'), t)
   };
   root.addEventListener('click', e => {
     const t = e.target.closest('[data-act]');
@@ -1107,6 +1787,7 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
     const want = HP.step != null ? parseInt(HP.step, 10) : keptStep();
     if (want != null && want >= 0 && want < STEPS.length) S.step = want;
   }
+  if (C) C.init({ root: root, D: D, L: L, esc: esc, rich: rich, figHTML: figHTML, mode: MODE, bridge: bridge });
   render();
   window.FDSchool = Object.freeze({
     version: 1, lesson: KEY, mode: MODE,

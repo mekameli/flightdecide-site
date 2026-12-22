@@ -4566,9 +4566,15 @@ window.FDCalc = (function () {
       + `<button type="button" class="btn small" data-cact="steps" data-pi="${i}" aria-expanded="${st.shown > 0}" aria-controls="pst-${id}">${sLab}</button>${gen}</div>`
       + `<ol class="psteps" id="pst-${id}" aria-live="polite"${st.shown ? '' : ' hidden'}>${stepsHTML(st, i)}</ol></div>`;
   }
+  /* The web page's Practice strip: it stays under the site's menu bar while the problems are on screen (calc.css), and
+     the E6-B button sits in it (dock.seat), so the button is one tap away from every problem and never over one. */
+  function stripHTML() {
+    const n = X.items.length;
+    return `<div class="e6b-strip"><p class="e6b-sl"><b>Practice</b> · ${n} ${n === 1 ? 'problem' : 'problems'}</p><span class="e6b-slot"></span></div>`;
+  }
   function listHTML(mode) {
     const n = X.items.length;
-    if (mode !== 'phone') return X.items.map((_, i) => itemHTML(i)).join('');
+    if (mode !== 'phone') return stripHTML() + X.items.map((_, i) => itemHTML(i)).join('');
     const i = Math.max(0, Math.min(X.cur, n - 1));
     return itemHTML(i) + (n > 1 ? `<div class="ppager"><button type="button" class="btn small" data-cact="pgo" data-d="-1"${i === 0 ? ' disabled' : ''}>Previous problem</button><span class="pn">${i + 1} of ${n}</span><button type="button" class="btn small" data-cact="pgo" data-d="1"${i === n - 1 ? ' disabled' : ''}>Next problem</button></div>` : '');
   }
@@ -4641,7 +4647,13 @@ window.FDCalc = (function () {
     }).join('');
   }
 
-  /* ---------- the E6-B dock ---------- */
+  /* ---------- the E6-B dock ----------
+     Its button is never a floating one over the lesson (12-21: at phone width it covered the pager's Next, the
+     feedback, an answer choice and an app box's last line). It sits in the page: on the phone page in the pager row at
+     the foot of every step and Check yourself (Back, E6-B, Next), on the web page in the Practice strip (or, in a lesson
+     with lesson.e6b and no practice, a strip at the top of the lesson). seat() puts the one button there after every
+     paint; with no pager row (a flashcard) it is not on the page. While the dock is open the button keeps its place,
+     unseen (calc.css), so nothing in the row moves. */
   const dock = (() => {
     let fab = null, el = null, face = null, M = null, open = false, item = null, opener = null;
     const WIDE = 900;
@@ -4659,8 +4671,8 @@ window.FDCalc = (function () {
         + '<button type="button" class="e6b-x" aria-label="Close the E6-B"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M5 5l10 10M15 5 5 15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></div>'
         + '<div class="e6b-face"></div>';
       face = el.querySelector('.e6b-face');
-      document.body.appendChild(fab); document.body.appendChild(el);
-      if (X.mode === 'web') document.documentElement.classList.add('e6b-web');   // the site's bars: calc.css lifts the button and the dock above them
+      document.body.appendChild(el);
+      if (X.mode === 'web') document.documentElement.classList.add('e6b-web');   // the site's bars: calc.css puts the dock above them
       fab.addEventListener('click', () => { if (open) close(); else openAt(null, 'keep', fab); });
       el.querySelector('.e6b-x').addEventListener('click', () => close());
       W.addEventListener('resize', () => { layout(); fit(); });
@@ -4814,10 +4826,35 @@ window.FDCalc = (function () {
         const t = s.getBoundingClientRect().top, m = marginOf(s);
         if (t > -2 && t < m - 1) { try { W.scrollBy({ top: t - m, behavior: 'instant' }); } catch (err) { W.scrollBy(0, t - m); } }
       }
-      const back = opener && document.contains(opener) ? opener : fab;
-      try { back.focus({ preventScroll: true }); } catch (err) { /* nicety */ }
+      const back = opener && document.contains(opener) ? opener : fab && document.contains(fab) ? fab : null;
+      if (back) { try { back.focus({ preventScroll: true }); } catch (err) { /* nicety */ } }
     }
-    function sync() { if (fab && !open) fab.hidden = false; }
+    /* where the button goes: the phone page's pager row (.a-nav, between Back and Next), the web page's strip */
+    function slot() {
+      const r = X.root;
+      if (!r) return null;
+      if (X.mode !== 'web') return r.querySelector('.a-nav');
+      let s = r.querySelector('.e6b-slot');
+      if (!s && !X.items.length && X.L && X.L.e6b) {
+        const d = document.createElement('div');
+        d.className = 'e6b-strip e6b-top';
+        d.innerHTML = '<p class="e6b-sl"><b>E6-B</b> flight computer</p><span class="e6b-slot"></span>';
+        r.insertBefore(d, r.firstChild);
+        s = d.querySelector('.e6b-slot');
+      }
+      return s;
+    }
+    function seat() {
+      if (!fab) return;
+      const s = slot();
+      if (!s) { if (fab.parentNode) fab.parentNode.removeChild(fab); return; }
+      if (fab.parentNode !== s) {
+        if (X.mode === 'web') s.appendChild(fab);
+        else { s.insertBefore(fab, s.lastElementChild); s.classList.add('has-e6b'); }
+      }
+      fab.hidden = open;
+    }
+    function sync() { seat(); }
     function retarget(i) { if (open && item === i) label(); }
     return { build: build, open: openAt, close: close, isOpen: () => open, sync: sync, retarget: retarget, handle: () => M };
   })();
@@ -4947,10 +4984,41 @@ FIG.as_symbols = () => {
    every number in the crop's own pixels (the catalog's px). The image is sprites/chart-<id>.webp beside fig.js, by
    relative path, so it works from a file:// folder under the CSP. The build hands the page what the catalog says of
    each crop a lesson draws, as lesson.chart_meta[id] = {w, h, title, credit, edition, nav}; without it the figure is
-   left out (figHTML draws nothing for a null). Under the image: the credit and edition, and "Not for navigation" when
-   the catalog sets nav_warning. A mark is <g class="cmk" data-mk="<index>">: a practice step's "marks" light it
-   (FDCalc's paintMarks); everywhere else every mark shows. */
-FIG.chart = (spec, lesson) => {
+   left out (figHTML draws nothing for a null). A mark is <g class="cmk" data-mk="<index>">: a practice step's "marks"
+   light it (FDCalc's paintMarks); everywhere else every mark shows.
+   It returns {html}: the image and its marks in one <svg> inside .chartbox, never taller than the screen (calc.css
+   caps the width from the --ar ratio, so the whole chart fits between the page's bars); under it, in page text at
+   the caption's size, the credit, the edition only where it adds something the credit does not say (chartEdition),
+   and "Not for navigation" when the catalog sets nav_warning. On a page that has the chart viewer the picture opens
+   full screen on a tap and an Enlarge button sits beside the credit: the page asks for it (o.zoom, from lesson.js's
+   figHTML), or, rendered before it asked, its own styles carry the button's (calc.css's ".gs .chartzoom{", built
+   into the page with the lesson.js that has the viewer). A page built before the viewer (lesson 73's first live
+   page) has neither and gets neither, so the newer shared fig.js puts no dead control there. */
+FIG.chart = (spec, lesson, ui, o) => {
+  /* The edition, only where it says something the credit does not: the words the credit already has, filler words
+     ("effective", "edition", "cycle", ...), bare years and an acronym of the credit's words ("TAC" for "Terminal Area
+     Chart") add nothing. So the test supplement's "FAA-CT-8080-2H (2018)" and the TAC's "Seattle TAC, effective Oct 29
+     2026" are left out, the sectional keeps "99th Edition" and an airport diagram its "effective Nov 26 2026 to Dec 24
+     2026". What shows is trimmed of the credit's own words at its start and end. */
+  function chartEdition(credit, edition) {
+    const e = String(edition || '').trim();
+    if (!e) return '';
+    const norm = w => String(w).toLowerCase().replace(/[^a-z0-9']/g, '');
+    const cw = String(credit).split(/[\s,;()·]+/).map(norm).filter(Boolean), has = new Set(cw);
+    const FILL = new Set(['effective', 'edition', 'issued', 'complete', 'cycle', 'to', 'from', 'the', 'of', 'and']);
+    const acro = w => {
+      if (w.length < 2 || /\d/.test(w)) return false;
+      for (let i = 0; i + w.length <= cw.length; i++) if (cw.slice(i, i + w.length).map(x => x[0]).join('') === w) return true;
+      return false;
+    };
+    const tw = e.split(/\s+/).filter(Boolean);
+    if (!tw.some(t => { const w = norm(t); return w && !has.has(w) && !FILL.has(w) && !/^\d{4}$/.test(w) && !acro(w); })) return '';
+    const LEAD = new Set(['complete', 'the', 'of', 'and', 'cycle']), TAIL = new Set(['effective', 'to', 'from', 'the', 'of', 'and', 'issued', 'cycle']);
+    let a = 0, z = tw.length;
+    while (a < z && (has.has(norm(tw[a])) || LEAD.has(norm(tw[a])) || acro(norm(tw[a])) || !norm(tw[a]))) a++;
+    while (z > a && (has.has(norm(tw[z - 1])) || TAIL.has(norm(tw[z - 1])) || !norm(tw[z - 1]))) z--;
+    return tw.slice(a, z).join(' ').replace(/^[\s,;·]+|[\s,;·]+$/g, '');
+  }
   const M = lesson && lesson.chart_meta && spec && lesson.chart_meta[spec.id];
   if (!M || !(M.w > 0) || !(M.h > 0)) return null;
   const z = Array.isArray(spec.zoom) && spec.zoom.length === 4 ? spec.zoom.map(Number) : [0, 0, M.w, M.h];
@@ -4972,14 +5040,19 @@ FIG.chart = (spec, lesson) => {
     }
     b += `<g class="cmk" data-mk="${i}">${g}</g>`;
   });
-  const credit = String(M.credit || '');
-  const ed = M.edition && credit.indexOf(String(M.edition)) < 0 ? String(M.edition) : '';
-  const lines = wrapT(ed ? credit + ' · ' + ed : credit, 352, 14, false);
-  let y = ih + 20;
-  lines.forEach(t => { b += T(0, y, t, 'z14 k-muted'); y += 18; });
-  if (M.nav) { b += T(0, y + 1, 'Not for navigation', 'z14 w8 k-amber'); y += 19; }
+  const credit = String(M.credit || ''), ed = chartEdition(credit, M.edition);
   const alt = (M.title ? M.title + '. ' : '') + (labels.length ? 'Marked: ' + labels.join(', ') + '. ' : '') + credit + (M.nav ? '. Not for navigation.' : '.');
-  return { vb: [W, Math.round((y - 6) * 10) / 10], body: b, alt: alt };
+  const ar = Math.round(W / ih * 10000) / 10000;
+  // the button that opens the viewer sits under the picture, beside the credit, never over the chart's own print;
+  // only on a page that has the viewer: it asks (o.zoom), or its styles have the button's
+  const zv = !!(o && o.zoom) || (typeof document !== 'undefined'
+    && Array.prototype.some.call(document.querySelectorAll('style'), st => (st.textContent || '').indexOf('.gs .chartzoom{') >= 0));
+  const zoom = !zv ? '' : '<button type="button" class="chartzoom" data-act="zoom" aria-label="Enlarge the chart, full screen"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false">'
+    + '<path d="M3 8V3h5M17 8V3h-5M3 12v5h5M17 12v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Enlarge</button>';
+  const html = `<div class="chartbox"${zv ? ' data-act="zoom"' : ''} style="--ar:${ar}"><svg class="chartsvg" viewBox="0 0 ${W} ${f1(ih)}" role="img" aria-label="${esc(alt)}">${b}</svg></div>`
+    + `<div class="chartfoot"><p class="chartsrc">${esc(credit)}${ed ? ' · ' + esc(ed) : ''}</p>${zoom}</div>`
+    + (M.nav ? '<p class="chartnav">Not for navigation</p>' : '');
+  return { html: html };
 };
 }
 /* ---- src/school/fig/course_heading.js ---- */
@@ -21628,7 +21701,7 @@ FIG.xw_air = f => {
 window.FDFig = Object.freeze({
   FIG: FIG, SKETCH: SKETCH, ROUTE: ROUTE,
   has: k => Object.prototype.hasOwnProperty.call(FIG, k),
-  fig: (spec, l, ui) => FIG[spec.kind](spec, l, ui),
+  fig: (spec, l, ui, o) => FIG[spec.kind](spec, l, ui, o),
   sketch: (name, ui) => Object.prototype.hasOwnProperty.call(SKETCH, name) ? SKETCH[name](ui) : null,
   route: (name, ms, ui) => Object.prototype.hasOwnProperty.call(ROUTE, name) ? ROUTE[name](ms, ui) : null,
   kinds: () => ({fig: Object.keys(FIG).sort(), sketch: Object.keys(SKETCH).sort(), route: Object.keys(ROUTE).sort()})
