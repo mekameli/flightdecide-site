@@ -582,6 +582,499 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
 .gs-web .gs-meta{color:var(--muted);font-size:calc(15px*var(--rs));margin:0 0 20px}
 .gs-web .gs-noscript{border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px 16px;color:var(--muted)}
 .gs-cta{margin:40px 0 0}
+
+/* Vendored for the ground school's E6-B dock (src/school/vendor/VENDOR.md): the website's
+   website/assets/classic-e6b.css, upstream sha256 a53b9d4044014e223d8d810a32562abf7a496877a47e3235491244206bb79b6e,
+   last changed upstream in cefe3614e6d74dc8f1b75b1de37a358c7f5179b0 (2026-12-04, FD-1094). No local change:
+   page/calc.css sizes the face inside the dock. Inlined only in pages that carry the dock. */
+/* FlightDecide Classic E6-B face (assets/classic-e6b.js). Everything is scoped under .fdc, the container
+   FDClassic.mount() renders into. Colours are the app's ClassicPalette (three LCD themes) and its dark keypad. */
+
+.fdc {
+  --fdc-lcd-bg: #0A0F14;
+  --fdc-text: #F2F5FA;
+  --fdc-dim: #9EABBF;
+  --fdc-hi: #14803D;
+  --fdc-hi-text: #FFFFFF;
+  --fdc-status-bg: #212B3D;
+  --fdc-status-text: #F2F5FA;
+  --fdc-good: #21C45E;
+  --fdc-missing: #F59E0A;
+  --fdc-global: #61A6FA;
+  --fdc-alert: #F77070;
+  --fdc-ink: var(--fdc-lcd-bg);
+  --fdc-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  --fdc-keyfont: ui-rounded, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --fdc-key-h: 48px;
+  --fdc-row-h: 44px;
+  /* Everything on screen but the LCD's lines: the nav (60), the status bar and
+     hint (76), the bezel (12), the keypad (7 keys and 6 gaps, 10 above), margins. */
+  --fdc-chrome: calc(60px + 76px + 12px + 10px + 7 * var(--fdc-key-h) + 36px + 24px);
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  max-width: 440px;
+  margin: 0 auto;
+  color: var(--fdc-text);
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: manipulation;
+  outline: none;
+}
+.fdc *, .fdc *::before, .fdc *::after { box-sizing: border-box; }
+@media (pointer: fine) { .fdc:focus-visible { outline: 2px solid #6EA8FA; outline-offset: 4px; border-radius: 18px; } }
+
+.fdc[data-theme="night"] {
+  --fdc-lcd-bg: #030805;
+  --fdc-text: #4ADE80;
+  --fdc-dim: #29944F;
+  --fdc-hi: #14542E;
+  --fdc-hi-text: #BAF7D1;
+  --fdc-status-bg: #0A1F12;
+  --fdc-status-text: #4ADE80;
+  --fdc-good: #4ADE80;
+  --fdc-missing: #EBB333;
+  --fdc-global: #73B3F2;
+  --fdc-alert: #F77070;
+}
+.fdc[data-theme="daylight"] {
+  --fdc-lcd-bg: #F5F7F0;
+  --fdc-text: #0F1729;
+  --fdc-dim: #475469;
+  --fdc-hi: #14803D;
+  --fdc-hi-text: #FFFFFF;
+  --fdc-status-bg: #0F1729;
+  --fdc-status-text: #FFFFFF;
+  --fdc-good: #14803D;
+  --fdc-missing: #B5540A;
+  --fdc-global: #1C4FD9;
+  --fdc-alert: #DB2626;
+}
+
+/* ---- LCD */
+.fdc .fdc-bezel {
+  background: #050505;
+  border-radius: 16px;
+  padding: 6px;
+}
+.fdc .fdc-lcd {
+  display: flex;
+  flex-direction: column;
+  background: var(--fdc-lcd-bg);
+  border-radius: 12px;
+  overflow: hidden;
+  font-family: var(--fdc-mono);
+}
+.fdc .fdc-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 30px;
+  padding: 6px 10px;
+  background: var(--fdc-status-bg);
+  color: var(--fdc-status-text);
+  border-bottom: 1px solid rgba(158, 171, 191, 0.35);
+  font: 700 11px/1.2 var(--fdc-mono);
+  letter-spacing: 0.02em;
+}
+.fdc .fdc-menu { flex: none; }
+.fdc .fdc-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.fdc .fdc-mflag {
+  flex: none;
+  padding: 0 4px;
+  border: 1px solid currentColor;
+  border-radius: 3px;
+}
+.fdc .fdc-mflag[hidden] { display: none; }
+.fdc .fdc-clock { flex: none; font-variant-numeric: tabular-nums; }
+
+/* The LCD's lines take the height the keypad leaves under the site's nav, so the
+   whole computer fits one screen (UX review r1 F1): at least 3 lines, at most 7. */
+.fdc .fdc-rows {
+  height: clamp(132px, calc(100vh - var(--fdc-chrome)), 312px);
+  height: clamp(132px, calc(100svh - var(--fdc-chrome)), 312px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 3px 0;
+  scrollbar-width: none;
+}
+.fdc .fdc-rows::-webkit-scrollbar { display: none; }
+
+.fdc .fdc-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: var(--fdc-row-h);
+  margin: 0 4px;
+  padding: 0 8px;
+  border-radius: 6px;
+  color: var(--fdc-text);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.fdc .fdc-row.is-sel { background: var(--fdc-hi); color: var(--fdc-hi-text); --fdc-ink: var(--fdc-hi); }
+.fdc .fdc-row.is-header { min-height: 28px; cursor: default; }
+.fdc .fdc-row.is-calc { cursor: default; min-height: 34px; }
+.fdc .fdc-row.is-calc .fdc-label { font-size: 15px; color: var(--fdc-text); }
+.fdc .fdc-row.is-entry { min-height: 48px; }
+.fdc .fdc-row.is-entry .fdc-val { font-size: 22px; }
+
+.fdc .fdc-ico {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  font: 800 10px/1 var(--fdc-mono);
+  color: var(--fdc-lcd-bg);
+}
+.fdc .fdc-ico svg { display: block; }
+.fdc .fdc-ico-q { background: var(--fdc-missing); }
+.fdc .fdc-ico-eq { background: var(--fdc-good); }
+.fdc .fdc-ico-ok { color: var(--fdc-good); }
+.fdc .is-sel .fdc-ico-ok { color: var(--fdc-hi-text); }
+.fdc .fdc-ico-dot::before {
+  content: "";
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--fdc-global);
+}
+.fdc .fdc-ico-act { color: var(--fdc-dim); border-radius: 0; font-size: 10px; }
+.fdc .is-sel .fdc-ico-act { color: var(--fdc-hi-text); }
+.fdc .fdc-ico-none { width: 2px; }
+
+.fdc .fdc-lab {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.fdc .fdc-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: pre;
+  font: 500 15px/1.25 var(--fdc-mono);
+}
+.fdc .is-header .fdc-label { font-size: 12px; font-weight: 700; color: var(--fdc-dim); letter-spacing: 0.03em; }
+.fdc .is-sel.is-header .fdc-label { color: var(--fdc-hi-text); }
+.fdc .fdc-detail {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 400 11px/1.2 var(--fdc-mono);
+  color: var(--fdc-dim);
+}
+.fdc .is-sel .fdc-detail { color: var(--fdc-hi-text); }
+.fdc .fdc-val {
+  flex: none;
+  max-width: 58%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: clip;
+  font: 600 17px/1.2 var(--fdc-mono);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.fdc .fdc-val.is-editing { box-shadow: inset 0 -2px 0 currentColor; }
+.fdc .fdc-val.is-remembered { color: var(--fdc-dim); }
+.fdc .is-sel .fdc-val.is-remembered { color: var(--fdc-hi-text); opacity: 0.85; }
+.fdc .fdc-val.is-alert { color: var(--fdc-alert); }
+.fdc .fdc-unit {
+  flex: none;
+  width: 50px;
+  overflow: hidden;
+  white-space: nowrap;
+  font: 500 10.5px/1 var(--fdc-mono);
+  color: var(--fdc-dim);
+}
+.fdc .is-sel .fdc-unit { color: var(--fdc-hi-text); }
+.fdc .fdc-chev { flex: none; width: 12px; font: 700 16px/1 var(--fdc-mono); color: var(--fdc-dim); text-align: right; }
+.fdc .is-sel .fdc-chev { color: var(--fdc-hi-text); }
+
+.fdc .fdc-hint {
+  height: 44px;
+  padding: 5px 10px 0;
+  border-top: 1px solid rgba(158, 171, 191, 0.35);
+  color: var(--fdc-dim);
+}
+.fdc .fdc-hint.is-msg { color: var(--fdc-text); }
+.fdc .fdc-hint-text {
+  font: 500 12px/1.35 var(--fdc-mono);
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+/* ---- keypad */
+.fdc .fdc-keys {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 10px;
+}
+.fdc .fdc-key {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  height: var(--fdc-key-h);
+  min-height: 44px;
+  margin: 0;
+  padding: 0 2px;
+  border: 1px solid rgba(0, 0, 0, 0.25);
+  border-radius: 12px;
+  background: #334160;
+  color: #FFFFFF;
+  font-family: var(--fdc-keyfont);
+  font-weight: 700;
+  text-align: center;
+  line-height: 1.05;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: manipulation;
+  transition: transform 0.06s ease-out, filter 0.06s ease-out;
+}
+.fdc .fdc-key:focus { outline: none; }
+.fdc .fdc-key:focus-visible { outline: 2px solid #6EA8FA; outline-offset: 2px; }
+.fdc .fdc-key.is-pressed,
+.fdc .fdc-key:active { transform: scale(0.95); filter: brightness(1.25); }
+.fdc .fdc-k-menu { background: #465880; }
+.fdc .fdc-k-fn { background: #334160; }
+.fdc .fdc-k-digit { background: #1C2540; }
+.fdc .fdc-k-op {
+  background: linear-gradient(rgba(30, 195, 94, 0.16), rgba(30, 195, 94, 0.16)), #0F172A;
+  color: #1EC35E;
+}
+.fdc .fdc-k-enter { background: #15803D; }
+.fdc .fdc-s-big { font-size: 22px; font-weight: 600; }
+.fdc .fdc-s-mid { font-size: 19px; }
+.fdc .fdc-s-small { font-size: 13px; letter-spacing: 0.02em; }
+.fdc .fdc-s-tiny { font-size: 10px; letter-spacing: 0.03em; }
+
+@media (pointer: fine) {
+  .fdc { --fdc-row-h: 40px; --fdc-key-h: 46px; }
+  .fdc .fdc-key:hover { filter: brightness(1.12); }
+}
+@media (max-width: 359px) {
+  .fdc .fdc-keys { gap: 5px; }
+  .fdc .fdc-s-small { font-size: 12px; letter-spacing: 0; }
+  .fdc .fdc-s-tiny { font-size: 9px; letter-spacing: 0; }
+  .fdc .fdc-label { font-size: 14px; }
+  .fdc .fdc-val { font-size: 16px; }
+  .fdc .fdc-unit { width: 44px; }
+}
+/* A short screen (a phone with the browser's bars showing): 44 px keys, a
+   tighter status bar, hint and bezel, and shorter LCD lines, so 4 or 5 lines
+   show above the keypad (UX review r2 R2-2). */
+@media (max-height: 760px) {
+  .fdc {
+    --fdc-key-h: 44px;
+    --fdc-row-h: 36px;
+    --fdc-chrome: calc(60px + 26px + 34px + 8px + 8px + 7 * 44px + 30px + 14px);
+  }
+  .fdc .fdc-bezel { padding: 4px; }
+  .fdc .fdc-status { min-height: 26px; padding: 4px 10px; }
+  .fdc .fdc-hint { height: 34px; padding-top: 3px; }
+  .fdc .fdc-hint-text { font-size: 10.5px; line-height: 1.3; }
+  .fdc .fdc-keys { gap: 5px; margin-top: 8px; }
+}
+/* The smallest phones (320 x 568): two and a half LCD lines, so the whole
+   keypad, its bottom row too, stays on screen (UX review r2 R2-1). */
+@media (max-height: 600px) {
+  .fdc .fdc-keys { gap: 4px; margin-top: 6px; }
+  .fdc .fdc-rows { height: clamp(88px, calc(100vh - var(--fdc-chrome)), 312px); height: clamp(88px, calc(100svh - var(--fdc-chrome)), 312px); }
+}
+/* The face takes focus for the keyboard; show where it is. */
+.fdc:focus { outline: none; }
+@media (pointer: fine) { .fdc:focus-visible { outline: 2px solid #6EA8FA; outline-offset: 4px; border-radius: 18px; } }
+@media (prefers-reduced-motion: reduce) {
+  .fdc .fdc-key { transition: none; }
+  .fdc .fdc-key.is-pressed,
+  .fdc .fdc-key:active { transform: none; }
+}
+/* The ground school's calculation parts (src/school/page/calc.css): Practice, the app boxes, the E6-B dock and its
+   button, and the real charts (FIG.chart) with their full-screen viewer. build.py inlines it, after lesson.css and the
+   vendored Classic face (src/school/vendor/classic-e6b.css), only in a lesson with lesson.practice, lesson.app,
+   lesson.e6b or a chart figure (calc.needs_calc). Practice, the app boxes, the button and the charts sit inside .gs
+   and use its tokens; the dock sits on body, so it carries its own colours: the Classic's face is dark in every theme,
+   and its panel matches it. */
+
+/* ---------- Practice ---------- */
+.gs .practice{margin-top:8px}
+.gs .pq .pact{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+/* a phone: the three buttons (Use the E6-B, Show the steps, New numbers) in one row, a little smaller; on a phone too
+   narrow for that, a label takes two lines in its button rather than a button going to a row of its own */
+@media (max-width:420px){.gs .pq .pact{flex-wrap:nowrap;gap:6px}.gs .pq .pact .btn.small{flex:0 1 auto;min-width:0;padding-left:8px;padding-right:8px;font-size:calc(13px*var(--rs))}.gs .pq .pact .btn.ghost{padding-left:4px;padding-right:4px}}
+.gs .psteps{list-style:none;margin:14px 0 0;padding:0;counter-reset:ps}
+.gs .pstep{position:relative;margin:0 0 10px;padding:12px 14px 10px 46px;border:1px solid var(--border);border-radius:12px;background:var(--bg-card);counter-increment:ps}
+.gs .pstep::before{content:counter(ps);position:absolute;left:12px;top:12px;width:24px;height:24px;border-radius:50%;background:var(--green-tint);color:var(--green-ink);font-weight:800;font-size:13px;line-height:24px;text-align:center}
+.gs .pstep.new{border-color:var(--green-line)}
+.gs .psh{margin:0 0 4px;font-weight:700;font-size:calc(15px*var(--rs));line-height:calc(1.4*var(--ls))}
+.gs .pstep p{margin:0 0 6px;font-size:calc(15px*var(--rs));line-height:calc(1.55*var(--ls));overflow-wrap:anywhere}
+.gs .e6keys{margin:8px 0 4px;padding:10px 12px;border-radius:10px;background:var(--code-bg)}
+.gs .klist{margin:6px 0;padding-left:22px}
+.gs .klist li{margin:0 0 4px;font-size:calc(14px*var(--rs));line-height:calc(1.6*var(--ls))}
+.gs .klist .kl{display:inline-block;min-width:4.5em;font-family:var(--mono);font-size:.9em;color:var(--muted)}
+.gs kbd{display:inline-block;font-family:var(--mono);font-size:.86em;line-height:1.5;padding:0 6px;border-radius:6px;border:1px solid var(--border-bright);background:var(--bg-card);color:var(--text);white-space:nowrap}
+.gs .ksub{margin:4px 0;font-size:calc(14px*var(--rs));line-height:calc(1.5*var(--ls))}
+.gs .e6keys .btn{margin-top:8px}
+.gs .ppager{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0 0}
+.gs .ppager .pn{color:var(--muted);font-size:calc(14px*var(--rs));white-space:nowrap}
+.gs .pq .fx .cmk{transition:opacity .25s}
+.gs .pq .fx .cmk-off{opacity:0}
+.gs .pq .fx .cmk-on .cmk-ring{stroke-width:4}
+.gs .nb{white-space:nowrap}
+
+/* ---------- the app boxes ---------- */
+.gs .appbox{display:flex;gap:14px;align-items:flex-start;margin:18px 0;padding:14px;border-radius:var(--radius);border:1px solid var(--green-line);background:var(--green-tint)}
+.gs .appbox .ab-shot{flex:none;width:96px;height:auto;border-radius:12px;border:1px solid var(--border)}
+.gs .appbox .ab-text{min-width:0;flex:1 1 auto}
+.gs .appbox .ab-eb{margin:0 0 2px;font-size:calc(12px*var(--rs));font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--green-ink)}
+.gs .appbox .ab-t{margin:0 0 6px;font-size:calc(17px*var(--rs));line-height:calc(1.35*var(--ls))}
+.gs .appbox .ab-p{margin:0 0 6px;font-size:calc(15px*var(--rs));line-height:calc(1.5*var(--ls))}
+.gs .appbox .ab-where{margin:8px 0 0;font-size:calc(14px*var(--rs));font-weight:600;color:var(--muted)}
+.gs .appbox .ab-link{display:inline-flex;align-items:center;min-height:40px;margin-top:8px;padding:8px 14px;border-radius:10px;background:var(--green);color:var(--btn-ink);font-weight:700;font-size:calc(14px*var(--rs));text-decoration:none}
+.gs .appbox .ab-link:hover{filter:brightness(1.08)}
+@media (max-width:420px){.gs .appbox{gap:12px;padding:12px}.gs .appbox .ab-shot{width:72px}}
+
+/* ---------- the real charts (FIG.chart) ----------
+   The picture, with its credit and Enlarge line and its caption's first line, is never taller than the screen between
+   the page's bars: its width is capped from its ratio (--ar, width over height, set by FIG.chart), so a tall test
+   figure shows whole, centred, and a chart centred on the screen keeps its Enlarge button on it. --chart-room is what
+   the bars and the figure's own frame take: on the website the 60 px menu bar, the Practice strip and the App Store bar,
+   in the app only the frame. --chart-below is what the figure puts under the picture: the credit and Enlarge line (8 px
+   and the 44 px button), a sectional's "Not for navigation" and the caption's first line, at the reader's text size. */
+.gs{--chart-room:56px}
+.gs-web{--chart-room:210px}
+.gs figure.fx{--chart-nav:0px;--chart-cap:0px;--chart-below:calc(52px + var(--chart-nav) + var(--chart-cap))}
+.gs figure.fx:has(.chartnav){--chart-nav:calc(2px + 21px * var(--rs) * var(--ls))}
+.gs figure.fx:has(> figcaption){--chart-cap:calc(10px + 22px * var(--rs) * var(--ls))}
+.gs .chartbox{max-width:520px;margin:0 auto;cursor:zoom-in}
+.gs .chartbox .chartsvg{display:block;width:100%;height:auto;max-width:calc((100vh - var(--chart-room) - var(--chart-below, 52px)) * var(--ar, 1));margin:0 auto}
+@supports (height:100svh){.gs .chartbox .chartsvg{max-width:calc((100svh - var(--chart-room) - var(--chart-below, 52px)) * var(--ar, 1))}}
+/* under the picture: the credit and the edition (page text at the caption's size, never scaled with the picture), and
+   the Enlarge button beside it, so nothing sits over the chart's own print */
+.gs figure.fx .chartfoot{display:flex;align-items:center;justify-content:space-between;gap:10px;max-width:520px;margin:8px auto 0;padding:0 2px}
+.gs figure.fx .chartsrc,.gs figure.fx .chartnav{font-size:calc(14px*var(--rs));line-height:calc(1.5*var(--ls));color:var(--muted);margin:0;overflow-wrap:anywhere}
+.gs figure.fx .chartfoot .chartsrc{flex:1 1 auto;min-width:0}
+.gs figure.fx .chartnav{max-width:520px;margin:2px auto 0;padding:0 2px;font-weight:700;color:var(--amber-ink)}
+.gs .a-stage figure.fx .chartsrc,.gs .a-stage figure.fx .chartnav{font-size:calc(13px*var(--rs))}
+.gs .a-stage figure.fx .chartsrc{color:var(--app-muted)}
+.gs .chartzoom{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;margin:0;padding:0 14px;border:1px solid var(--border-bright);border-radius:999px;background:var(--bg-card);color:var(--text);font-family:inherit;font-size:calc(14px*var(--rs));font-weight:700;line-height:1;white-space:nowrap;cursor:pointer}
+.gs .chartzoom svg{width:16px;height:16px;flex:none}
+.gs .chartzoom:hover{filter:brightness(1.08)}
+.gs .chartzoom:focus-visible{outline:3px solid #FBBF24;outline-offset:2px}
+.gs .a-stage .chartzoom{border-color:var(--app-line);background:var(--app-card-2);color:var(--app-fg)}
+.gs .sheet .chartzoom{display:none}
+
+/* ---------- the chart viewer (lesson.js): a chart full screen, pinch-zoom and drag ---------- */
+.gs .zv{position:fixed;inset:0;z-index:9700;display:flex;flex-direction:column;background:#05080F;color:#F2F5FA;font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;touch-action:none;overscroll-behavior:contain;padding:env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px)}
+.gs .zv[hidden]{display:none !important}
+.gs .zv-bar{flex:none;display:flex;align-items:center;gap:8px;min-height:56px;padding:6px 10px 6px 16px;border-bottom:1px solid rgba(255,255,255,.12)}
+.gs .zv-t{flex:1 1 auto;min-width:0;margin:0;font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gs .zv-b{flex:none;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.10);color:#F2F5FA;font:700 24px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;cursor:pointer}
+.gs .zv-b svg{width:20px;height:20px}
+.gs .zv-x{background:rgba(255,255,255,.18)}
+.gs .zv-b:focus-visible{outline:3px solid #FBBF24;outline-offset:2px}
+.gs .zv-stage{position:relative;flex:1 1 auto;min-height:0;overflow:hidden;touch-action:none;cursor:grab}
+.gs .zv-stage:active{cursor:grabbing}
+.gs .zv-pic{position:absolute;inset:0}
+.gs .zv-svg{position:absolute;left:0;top:0;display:block;max-width:none}
+.gs .zv .cmk-off{opacity:0}
+.gs .zv .cmk-on .cmk-ring{stroke-width:4}
+.gs .zv-hint{flex:none;margin:0;padding:8px 16px;font-size:13px;line-height:1.4;color:#9EABBF;text-align:center}
+html.zv-open,html.zv-open body{overflow:hidden}
+
+/* ---------- the E6-B button: in the page, never floating over it ----------
+   On the phone page it is the middle of the pager row at the foot of every step (Back, E6-B, Next); on the web page it
+   sits in the Practice strip, which stays under the site's menu bar while the problems are on screen (dock.seat in
+   fig/_calc.js). While the dock is open the button that opened it (this one, or a problem's) is the dock's close
+   control, the x in its bar (.e6b-x below), and an empty box its size (.e6b-ph, sized inline by fig/_calc.js) keeps
+   its place, so nothing moves; while a problem's opener is the x, this button keeps its place, unseen. */
+.gs .e6b-fab{display:inline-flex;align-items:center;justify-content:center;flex:none;box-sizing:border-box;margin:0;border:0;cursor:pointer;white-space:nowrap;font-family:inherit;font-weight:800;letter-spacing:.02em;line-height:1}
+.gs .e6b-fab:hover{filter:brightness(1.08)}
+.gs .e6b-fab:focus-visible{outline:3px solid #FBBF24;outline-offset:3px}
+.gs .a-nav.has-e6b{grid-template-columns:minmax(0,1fr) auto minmax(0,1.6fr)}
+.gs .a-nav.has-e6b .a-big{padding:0 10px}
+.gs .a-nav .e6b-fab{height:54px;min-width:64px;padding:0 14px;border-radius:27px;background:var(--app-card-2);color:var(--app-fg);box-shadow:inset 0 0 0 2px var(--app-green);font-size:calc(16px*var(--rs))}
+.gs .e6b-strip{position:sticky;top:60px;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;margin:0 0 14px;padding:6px 0;box-sizing:border-box;background:var(--bg);border-bottom:1px solid var(--border);box-shadow:-20px 0 0 var(--bg), 20px 0 0 var(--bg)}
+.gs .e6b-strip .e6b-sl{margin:0;min-width:0;font-size:calc(15px*var(--rs));line-height:calc(1.3*var(--ls));color:var(--muted)}
+.gs .e6b-strip .e6b-sl b{color:var(--text)}
+.gs .e6b-slot{flex:none;display:flex}
+.gs .e6b-slot .e6b-fab{height:44px;min-width:76px;padding:0 18px;border-radius:999px;background:#15803D;color:#FFFFFF;font-size:15px}
+.gs .a-nav .e6b-fab[hidden],.gs .e6b-slot .e6b-fab[hidden]{display:inline-flex !important;visibility:hidden}
+.gs .a-nav .e6b-ph{height:54px;min-width:64px}
+.gs .e6b-slot .e6b-ph{height:44px;min-width:76px}
+html.e6b-sheet .gs .e6b-strip,html.e6b-side .gs .e6b-strip{visibility:hidden}
+
+/* ---------- the E6-B dock (on body) ---------- */
+.e6b-dock{position:fixed;z-index:61;left:0;right:0;bottom:0;height:min(72vh, 600px);display:flex;flex-direction:column;box-sizing:border-box;padding:0 10px calc(8px + env(safe-area-inset-bottom, 0px));background:#0B1220;color:#F2F5FA;border-top:1px solid rgba(255,255,255,.14);border-radius:18px 18px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.45);font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif}
+.e6b-dock[hidden]{display:none}
+.e6b-dock *,.e6b-dock *::before,.e6b-dock *::after{box-sizing:border-box}
+.e6b-bar{flex:none;display:flex;align-items:center;gap:10px;min-height:44px;padding:2px 2px 2px 6px}
+.e6b-t{margin:0;font-weight:800;font-size:15px;letter-spacing:.02em;white-space:nowrap}
+.e6b-for{flex:1 1 auto;min-width:0;margin:0;color:#9EABBF;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.e6b-x{flex:none;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.08);color:#F2F5FA;cursor:pointer}
+.e6b-x svg{display:block;width:18px;height:18px}
+.e6b-x:focus-visible{outline:3px solid #FBBF24;outline-offset:2px}
+.e6b-face{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.e6b-dock .fdc{--fdc-key-h:44px;--fdc-row-h:36px;max-width:420px}
+/* a phone's sheet, compact: 44 px keys (a finger's size), a slim status line and hint, and the LCD's lines in the
+   height left over (fit() in fig/_calc.js sets it to the room under the problem's answer choices) */
+.e6b-dock .fdc .fdc-key{min-height:44px}
+.e6b-dock .fdc .fdc-keys{gap:4px;margin-top:6px}
+.e6b-dock .fdc .fdc-bezel{padding:4px}
+.e6b-dock .fdc .fdc-status{min-height:24px;padding:3px 10px}
+.e6b-dock .fdc .fdc-rows{height:clamp(44px, calc(72vh - 450px), 186px)}
+.e6b-dock .fdc .fdc-row.is-entry{min-height:38px}
+.e6b-dock .fdc .fdc-hint{height:30px;padding-top:3px}
+.e6b-dock .fdc .fdc-hint-text{font-size:10.5px;line-height:1.3}
+@media (max-height:700px){html:not(.e6b-side) .e6b-bar{min-height:40px;padding:0 2px 0 6px}html:not(.e6b-side) .e6b-dock .fdc .fdc-hint{height:26px;padding-top:2px}html:not(.e6b-side) .e6b-dock .fdc .fdc-keys{gap:3px;margin-top:2px}}
+html.e6b-sheet body{padding-bottom:min(72vh, 600px) !important}   /* over the site's App Store bar's inline padding (learn-app-bar.js), only while the sheet is open */
+/* while the sheet is open the answer choices sit a little closer, so they and the question fit above it */
+html.e6b-sheet .gs .pq .opts{gap:6px}
+html.e6b-sheet .gs .pq .opt{min-height:44px;padding:8px 12px}
+/* wide screens: a panel on the right, the lesson beside it */
+html.e6b-side .e6b-dock{left:auto;top:0;width:392px;height:auto;padding:0 14px 14px;border-top:0;border-left:1px solid rgba(255,255,255,.14);border-radius:0;box-shadow:-10px 0 30px rgba(0,0,0,.35)}
+html.e6b-side .e6b-dock .fdc{--fdc-key-h:44px;--fdc-row-h:40px}
+html.e6b-side .e6b-dock .fdc .fdc-row.is-entry{min-height:48px}
+html.e6b-side .e6b-dock .fdc .fdc-hint{height:38px}
+html.e6b-side .e6b-dock .fdc .fdc-rows{height:clamp(132px, calc(100vh - 520px), 312px)}
+html.e6b-side body{padding-right:392px}
+@media (prefers-reduced-motion:no-preference){.e6b-dock{animation:e6b-in .18s ease-out}html.e6b-side .e6b-dock{animation:none}}
+@keyframes e6b-in{from{transform:translateY(24px);opacity:.6}to{transform:none;opacity:1}}
+/* the web page: the dock above the site's bars (the sticky menu bar is z 100, the App Store bar at the bottom z 9000,
+   an open site menu z 9500); a problem scrolled to clear the 60 px menu bar and the 56 px Practice strip under it */
+html.e6b-web .e6b-dock{z-index:9200}
+.pq .stem{scroll-margin-top:12px}
+html.e6b-web .pq .stem{scroll-margin-top:128px}
+/* the web page at phone width: while the sheet is open the site's sticky menu bar is moved up out of the way (and the
+   Practice strip with it), so the problem and its choices get the room above the sheet, and both are back the moment
+   the sheet closes. Only a transform and visibility, no transition (a frame that is not painting never runs one): the
+   nav stays first in <body>, where the site's iOS top-bar fill needs it. */
+html.e6b-web.e6b-sheet nav.site-nav{transform:translateY(calc(-100% - 2px));visibility:hidden}
+html.e6b-web.e6b-sheet .pq .stem{scroll-margin-top:8px}
+@media print{.e6b-fab,.e6b-dock,.e6b-strip,.chartzoom,.zv{display:none}}
 </style>
 <script type="application/ld+json">
 {
@@ -821,7 +1314,7 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
     <div class="gs gs-web">
       <div id="gs" data-mode="web">
 <div class="gs-ssr">
-<details class="contents"><summary>In this lesson</summary><ol class="olist"><li><a href="#p-why">Why it matters</a></li><li><a href="#p-objs">By the end you can</a></li><li><a href="#p-guess">Guess first</a></li><li><a href="#p-s0">Scale, legend, latitude and longitude</a></li><li><a href="#p-s1">Airport symbols and their data</a></li><li><a href="#p-s2">Airspace lines and figures</a></li><li><a href="#p-s3">Terrain: contours, shading and color tints</a></li><li><a href="#p-s4">Obstructions and maximum elevation figures</a></li><li><a href="#p-back">Back to your guess</a></li><li><a href="#p-trap">The trap</a></li><li><a href="#p-check">Check yourself</a></li><li><a href="#p-rv">Where this is tested</a></li><li><a href="#p-deeper">Go deeper</a></li><li><a href="#p-keys">Key points</a></li><li><a href="#p-sources">Sources</a></li></ol></details>
+<details class="contents"><summary>In this lesson</summary><ol class="olist"><li><a href="#p-why">Why it matters</a></li><li><a href="#p-objs">By the end you can</a></li><li><a href="#p-guess">Guess first</a></li><li><a href="#p-s0">Scale, legend, latitude and longitude</a></li><li><a href="#p-s1">Airport symbols and their data</a></li><li><a href="#p-s2">Airspace lines and figures</a></li><li><a href="#p-s3">Terrain: contours, shading and color tints</a></li><li><a href="#p-s4">Obstructions and maximum elevation figures</a></li><li><a href="#p-back">Back to your guess</a></li><li><a href="#p-practice">Read the sectional like the test</a></li><li><a href="#p-trap">The trap</a></li><li><a href="#p-check">Check yourself</a></li><li><a href="#p-rv">Where this is tested</a></li><li><a href="#p-deeper">Go deeper</a></li><li><a href="#p-keys">Key points</a></li><li><a href="#p-sources">Sources</a></li></ol></details>
 <section class="ls" id="p-why" aria-labelledby="h-why">
 <h2 class="eyebrow" id="h-why">Why it matters</h2>
 <div class="why2"><div class="card"><h3>The map you fly by</h3><p class="small">Sectional charts are the most common charts pilots use today. One sheet shows airports, navigation aids, airspace and terrain.</p></div><div class="card"><h3>Tested on paper and in the air</h3><p class="small">The knowledge test asks you to read chart symbols and topography. On the checkride you navigate by pilotage, matching the chart to the ground below.</p></div></div>
@@ -832,31 +1325,35 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
 </section>
 <section class="ls" id="p-guess" aria-labelledby="h-guess">
 <h2 class="eyebrow" id="h-guess">Guess first</h2>
-<p class="figcap">One quadrant of a sectional, simplified. A big blue number sits in the middle, with a peak and a tower nearby.</p><div class="q guessbox"><p class="stem">What does the big 35 in the middle of this quadrant tell you?</p><ol class="ssr-opts" type="A"><li>The highest terrain or obstacle here, rounded up, is 3,500 ft MSL.</li><li>You should fly at least 3,500 ft above the ground in this quadrant.</li><li>The highest airport in this quadrant sits at 3,500 ft above sea level.</li></ol><p class="note">Not scored. A guess before the lesson, even a wrong one, helps the answer stick.</p></div>
+<p class="figcap">The current Seattle sectional near Wenatchee. A big blue 72 sits in the lower left, among hills and obstructions.</p><div class="q guessbox"><p class="stem">What does the big 72 in the lower left of this sectional tell you?</p><ol class="ssr-opts" type="A"><li>The highest terrain or obstacle here, rounded up, is 7,200 ft MSL.</li><li>You should fly at least 7,200 ft above the ground in this quadrant.</li><li>The highest airport in this quadrant sits at 7,200 ft above sea level.</li></ol><p class="note">Not scored. A guess before the lesson, even a wrong one, helps the answer stick.</p></div>
 </section>
 <section class="ls" id="p-s0" aria-labelledby="h-s0">
 <div class="seghead"><span class="n" aria-hidden="true">1</span><h2 id="h-s0">Scale, legend, latitude and longitude</h2></div>
-<p class="figcap">Parallels run east and west, and meridians run north and south. Ticked lines every 30 minutes mark out the quadrants.</p><p>Each sectional is named after a major city inside the area it covers.</p><p>Its scale is 1:500,000. So one inch on the chart covers about 6.86 nautical miles, or about 8 statute miles.</p><p>Near Class B airspace, a VFR terminal area chart shows more detail at 1:250,000. There, one inch covers only about 3.43 nautical miles.</p><p>A quarter-inch masked line on the sectional shows where that terminal area chart takes over. A note near the line says the area is on the terminal area chart. Inside it, use that chart.</p><p>The legend explains most of what you see on the chart. Check it whenever a symbol is new to you.</p><p>Parallels of latitude run east and west. They measure degrees north or south of the equator.</p><p>Meridians of longitude run from pole to pole. They measure degrees east or west of the meridian through Greenwich, England.</p><p>Washington, D.C., for example, sits at about 39° N latitude and 77° W longitude. Ticked lines every 30 minutes of latitude and longitude divide the chart into quadrants.</p><div class="q"><p class="qlab">Quick check</p><p class="stem">Which lines on a sectional run from the North Pole to the South Pole?</p><ol class="ssr-opts" type="A"><li>Meridians of longitude</li><li>Parallels of latitude</li><li>Contour lines</li></ol><details class="ssr-ans"><summary>Show the answer</summary><p><b>The answer is A: Meridians of longitude</b></p><p>Meridians of longitude run from pole to pole, at right angles to the equator.</p></details></div>
+<p class="figcap">FAA test Figure 20 near Norfolk. The 37° parallel runs across the top, and a ticked line marks 36°30&#x27; below it.</p><p>Each sectional is named after a major city inside the area it covers.</p><p>Its scale is 1:500,000. So one inch on the chart covers about 6.86 nautical miles, or about 8 statute miles.</p><p>Near Class B airspace, a VFR terminal area chart shows more detail at 1:250,000. There, one inch covers only about 3.43 nautical miles.</p><p>A quarter-inch masked line on the sectional shows where that terminal area chart takes over. A note near the line says the area is on the terminal area chart. Inside it, use that chart.</p><p>The legend explains most of what you see on the chart. Check it whenever a symbol is new to you.</p><p>Parallels of latitude run east and west. They measure degrees north or south of the equator.</p><p>Meridians of longitude run from pole to pole. They measure degrees east or west of the meridian through Greenwich, England.</p><p>Washington, D.C., for example, sits at about 39° N latitude and 77° W longitude. Ticked lines every 30 minutes of latitude and longitude divide the chart into quadrants.</p><div class="q"><p class="qlab">Quick check</p><p class="stem">Which lines on a sectional run from the North Pole to the South Pole?</p><ol class="ssr-opts" type="A"><li>Meridians of longitude</li><li>Parallels of latitude</li><li>Contour lines</li></ol><details class="ssr-ans"><summary>Show the answer</summary><p><b>The answer is A: Meridians of longitude</b></p><p>Meridians of longitude run from pole to pole, at right angles to the equator.</p></details></div>
 </section>
 <section class="ls" id="p-s1" aria-labelledby="h-s1">
 <div class="seghead"><span class="n" aria-hidden="true">2</span><h2 id="h-s1">Airport symbols and their data</h2></div>
-<p class="figcap">Blue means the airport has a control tower, and magenta means it has none. The data line gives elevation, lights and runway length.</p><p>Airports with a control tower are printed in blue, along with their data. All other airports and their data are printed in magenta.</p><p>Tick marks around the airport symbol mean fuel is available. The Chart Supplement gives the details.</p><p>The airport elevation is the highest point on the usable part of its landing areas.</p><p>Runway length is the longest runway, in hundreds of feet. A runway of 8,070 ft is charted as 81, and one of 8,069 ft as 80.</p><p>The lighting code refers to runway edge lights. An L means the lights are on from dusk to dawn. An *L means lighting limits exist, so check the Chart Supplement. A dash in its place means the airport has no runway edge lights.</p><p>A star beside the tower frequency means the tower works part-time. The chart&#x27;s tower table lists its hours.</p><p>NO SVFR above an airport name means fixed wing special VFR flights are not allowed there.</p>
+<p class="figcap">Seattle-Tacoma on the current sectional. Blue means a tower, and 432 L 119 gives the elevation, the lights and the runway length.</p><p>Airports with a control tower are printed in blue, along with their data. All other airports and their data are printed in magenta.</p><p>Tick marks around the airport symbol mean fuel is available. The Chart Supplement gives the details.</p><p>The airport elevation is the highest point on the usable part of its landing areas.</p><p>Runway length is the longest runway, in hundreds of feet. A runway of 8,070 ft is charted as 81, and one of 8,069 ft as 80.</p><p>The lighting code refers to runway edge lights. An L means the lights are on from dusk to dawn. An *L means lighting limits exist, so check the Chart Supplement. A dash in its place means the airport has no runway edge lights.</p><p>A star beside the tower frequency means the tower works part-time. The chart&#x27;s tower table lists its hours. NO SVFR above an airport name means fixed wing special VFR flights are not allowed there.</p><p>A C in a circle after a frequency marks the CTAF, the common traffic advisory frequency. An AWOS or ASOS frequency gives automated weather where no full-time ATIS exists.</p><p>Radio aids to navigation, such as a VOR, are printed in boxes on the chart. A VOR&#x27;s compass rose is lined up with magnetic north.</p>
 </section>
 <section class="ls" id="p-s2" aria-labelledby="h-s2">
 <div class="seghead"><span class="n" aria-hidden="true">3</span><h2 id="h-s2">Airspace lines and figures</h2></div>
-<p class="figcap">Solid lines mark Class B and Class C. Dashed lines mark Class D and Class E down to the surface. Fading bands show where Class E begins.</p><p>Class B is outlined in solid blue, and Class C in solid magenta.</p><p>Each sector of Class B or Class C prints its ceiling and floor in feet MSL. The last two zeros are left off, so 40 means 4,000 ft.</p><p>A ceiling of T means up to, but not including, the floor of the Class B above.</p><p>Class D is a blue dashed line. A minus before its ceiling figure means it starts at the surface and stops just below that altitude.</p><p>Class E down to the surface is a magenta dashed line.</p><p>A magenta band, called a vignette, shows where Class E starts 700 ft above the ground. A blue vignette marks a floor other than 700 ft that borders Class G.</p><p>Elsewhere, Class E starts at 1,200 ft AGL unless the chart shows otherwise. Visual charts do not show Class A at all.</p><p>A solid magenta circle 30 NM around a Class B airport marks the area where Mode C is required.</p><div class="tw minw"><table><thead><tr><th scope="col">On the chart</th><th scope="col">What it marks</th></tr></thead><tbody><tr><td>Solid blue line</td><td class="n">Class B</td></tr><tr><td>Solid magenta line</td><td class="n">Class C</td></tr><tr><td>Blue dashed line</td><td class="n">Class D</td></tr><tr><td>Magenta dashed line</td><td class="n">Class E from the surface</td></tr><tr><td>Magenta vignette</td><td class="n">Class E from 700 ft AGL</td></tr><tr><td>Blue vignette</td><td class="n">Class E floor other than 700 ft, beside Class G</td></tr></tbody></table></div><p class="tnote">Class B and Class C figures are feet MSL with the last two zeros left off.</p>
+<p class="figcap">FAA test Figure 25 around Dallas-Fort Worth, printed with north to the left. Solid blue rings are Class B, and each pair of figures gives ceiling over floor.</p><p>Class B is outlined in solid blue, and Class C in solid magenta.</p><p>Each sector of Class B or Class C prints its ceiling and floor in feet MSL. The last two zeros are left off, so 40 means 4,000 ft.</p><p>A ceiling of T means up to, but not including, the floor of the Class B above.</p><p>Class D is a blue dashed line. A minus before its ceiling figure means it starts at the surface and stops just below that altitude.</p><p>Class E down to the surface is a magenta dashed line.</p><p>A magenta band, called a vignette, shows where Class E starts 700 ft above the ground. A blue vignette marks a floor other than 700 ft that borders Class G.</p><p>Elsewhere, Class E starts at 1,200 ft AGL unless the chart shows otherwise. Visual charts do not show Class A at all.</p><p>A solid magenta circle 30 NM around a Class B airport marks the area where Mode C is required.</p><div class="tw minw"><table><thead><tr><th scope="col">On the chart</th><th scope="col">What it marks</th></tr></thead><tbody><tr><td>Solid blue line</td><td class="n">Class B</td></tr><tr><td>Solid magenta line</td><td class="n">Class C</td></tr><tr><td>Blue dashed line</td><td class="n">Class D</td></tr><tr><td>Magenta dashed line</td><td class="n">Class E from the surface</td></tr><tr><td>Magenta vignette</td><td class="n">Class E from 700 ft AGL</td></tr><tr><td>Blue vignette</td><td class="n">Class E floor other than 700 ft, beside Class G</td></tr></tbody></table></div><p class="tnote">Class B and Class C figures are feet MSL with the last two zeros left off.</p>
 </section>
 <section class="ls" id="p-s3" aria-labelledby="h-s3">
 <div class="seghead"><span class="n" aria-hidden="true">4</span><h2 id="h-s3">Terrain: contours, shading and color tints</h2></div>
-<p class="figcap">Contour lines close together mean a steep slope. Lines far apart mean a gentle one.</p><p>The chart shows the ground in five ways: contour lines, shaded relief, color tints, obstruction symbols and maximum elevation figures.</p><p>Contour lines join points of equal elevation. On sectionals, the basic contours are 500 ft apart.</p><p>Contour lines close together mean steep slopes, and lines far apart mean gentle slopes.</p><p>Shaded relief shows how the terrain may look from the air. The shadows fall as if the light came from the northwest.</p><p>Color tints show bands of elevation above sea level. They run from light green for low ground to dark brown for high ground.</p><p>Water comes in two tones of blue. The lighter tone is open water, and the darker tone is inland water.</p><p>A mountain pass symbol is not a recommended route. Its elevation is not a recommended clearance altitude either.</p><div class="q"><p class="qlab">Quick check</p><p class="stem">Contour lines drawn close together on a sectional tell you what about the ground?</p><ol class="ssr-opts" type="A"><li>It rises or falls steeply.</li><li>It slopes gently.</li><li>It lies below 500 ft.</li></ol><details class="ssr-ans"><summary>Show the answer</summary><p><b>The answer is A: It rises or falls steeply.</b></p><p>Closely spaced contours mean steep slopes, and widely spaced contours mean gentle slopes.</p></details></div>
+<p class="figcap">FAA test Figure 22 near the Idaho and Montana line. Its key ties each color tint to a band of elevation, with contours every 500 ft.</p><p>The chart shows the ground in five ways: contour lines, shaded relief, color tints, obstruction symbols and maximum elevation figures.</p><p>Contour lines join points of equal elevation. On sectionals, the basic contours are 500 ft apart.</p><p>Contour lines close together mean steep slopes, and lines far apart mean gentle slopes.</p><p>Shaded relief shows how the terrain may look from the air. The shadows fall as if the light came from the northwest.</p><p>Color tints show bands of elevation above sea level. They run from light green for low ground to dark brown for high ground.</p><p>Water comes in two tones of blue. The lighter tone is open water, and the darker tone is inland water.</p><p>A mountain pass symbol is not a recommended route. Its elevation is not a recommended clearance altitude either.</p><div class="q"><p class="qlab">Quick check</p><p class="stem">Contour lines drawn close together on a sectional tell you what about the ground?</p><ol class="ssr-opts" type="A"><li>It rises or falls steeply.</li><li>It slopes gently.</li><li>It lies below 500 ft.</li></ol><details class="ssr-ans"><summary>Show the answer</summary><p><b>The answer is A: It rises or falls steeply.</b></p><p>Closely spaced contours mean steep slopes, and widely spaced contours mean gentle slopes.</p></details></div>
 </section>
 <section class="ls" id="p-s4" aria-labelledby="h-s4">
 <div class="seghead"><span class="n" aria-hidden="true">5</span><h2 id="h-s4">Obstructions and maximum elevation figures</h2></div>
-<p class="figcap">The upper number is the top of the tower above sea level. The number in parentheses is its height above the ground.</p><p>Obstruction symbols show man-made objects that could affect safe flight, such as towers, smokestacks and wind turbines.</p><p>Sectionals typically show obstacles more than 200 ft above the ground. In a yellow city area, they show only obstacles more than 299 ft tall.</p><p>The top of an obstacle is printed in feet MSL. Its height above the ground sits in parentheses below it.</p><p>In crowded areas, a group obstacle symbol shows only the highest obstacle of the group.</p><p>UC beside an obstacle means it is under construction or being reported. The FAA has not yet been able to verify its position or its height.</p><p>Wind turbine lights sit on top of the hub, but the blades and tips are not lighted.</p><p>The maximum elevation figure, or MEF, is the highest elevation in a quadrant, terrain and obstacles included. It is rounded up to the next 100 ft, with the last two digits left off.</p><p>The MEF uses the best data the FAA has, but no one checks it with a field survey.</p><div class="tw minw"><table><thead><tr><th scope="col">Step</th><th scope="col">Tower case</th><th scope="col">Terrain case</th></tr></thead><tbody><tr><td>Highest elevation, ft MSL</td><td class="n">2,649</td><td>13,161</td></tr><tr><td>Possible error</td><td class="n">+100</td><td>+100</td></tr><tr><td>Allowance for uncharted obstacles</td><td class="n">none</td><td>+200</td></tr><tr><td>Total</td><td class="n">2,749</td><td>13,461</td></tr><tr><td>Rounded up: the MEF</td><td class="n">2,800, printed 28</td><td>13,500, printed 135</td></tr></tbody></table></div><p class="tnote">These are the FAA&#x27;s own two examples. The tower case applies when a man-made obstacle stands more than 200 ft above the highest terrain.</p>
+<p class="figcap">The FAA chart key for obstructions. The upper number is the top in feet MSL, and the number in parentheses is the height above the ground.</p><p>Obstruction symbols show man-made objects that could affect safe flight, such as towers, smokestacks and wind turbines.</p><p>Sectionals typically show obstacles more than 200 ft above the ground. In a yellow city area, they show only obstacles more than 299 ft tall.</p><p>The top of an obstacle is printed in feet MSL. Its height above the ground sits in parentheses below it.</p><p>In crowded areas, a group obstacle symbol shows only the highest obstacle of the group.</p><p>UC beside an obstacle means it is under construction or being reported. The FAA has not yet been able to verify its position or its height.</p><p>Wind turbine lights sit on top of the hub, but the blades and tips are not lighted.</p><p>The maximum elevation figure, or MEF, is the highest elevation in a quadrant, terrain and obstacles included. It is rounded up to the next 100 ft, with the last two digits left off.</p><p>The MEF uses the best data the FAA has, but no one checks it with a field survey.</p><div class="tw minw"><table><thead><tr><th scope="col">Step</th><th scope="col">Tower case</th><th scope="col">Terrain case</th></tr></thead><tbody><tr><td>Highest elevation, ft MSL</td><td class="n">2,649</td><td>13,161</td></tr><tr><td>Possible error</td><td class="n">+100</td><td>+100</td></tr><tr><td>Allowance for uncharted obstacles</td><td class="n">none</td><td>+200</td></tr><tr><td>Total</td><td class="n">2,749</td><td>13,461</td></tr><tr><td>Rounded up: the MEF</td><td class="n">2,800, printed 28</td><td>13,500, printed 135</td></tr></tbody></table></div><p class="tnote">These are the FAA&#x27;s own two examples. The tower case applies when a man-made obstacle stands more than 200 ft above the highest terrain.</p>
 </section>
 <section class="ls" id="p-back" aria-labelledby="h-back">
 <h2 class="eyebrow" id="h-back">Back to your guess</h2>
-<p class="figcap">The 35 is this quadrant&#x27;s maximum elevation figure, 3,500 ft MSL.</p><p class="stem">What does the big 35 in the middle of this quadrant tell you?</p><p>The answer is “The highest terrain or obstacle here, rounded up, is 3,500 ft MSL.”.</p><p>The big number is the maximum elevation figure, or MEF. It gives the highest elevation in the quadrant, terrain and obstacles included, in hundreds of feet MSL. Here the peak at 3,165 ft is higher than the tower top at 2,894 ft. The FAA adds 100 ft for possible error and 200 ft for uncharted obstacles. Then it rounds 3,465 up to 3,500. <b>So the highest terrain and obstacles in this quadrant stay below 3,500 ft MSL.</b></p>
+<p class="figcap">The FAA&#x27;s own example. A peak of 13,161 ft gives a maximum elevation figure of 135, or 13,500 ft MSL.</p><p class="stem">What does the big 72 in the lower left of this sectional tell you?</p><p>The answer is “The highest terrain or obstacle here, rounded up, is 7,200 ft MSL.”.</p><p>The big number is the maximum elevation figure, or MEF. It gives the highest elevation in the quadrant, terrain and obstacles included, in hundreds of feet MSL. In the FAA&#x27;s example, the highest point is a peak at 13,161 ft. The FAA adds 100 ft for possible error and 200 ft for uncharted obstacles. Then it rounds 13,461 up to 13,500 and prints 135. <b>So the 72 near Wenatchee means the highest terrain and obstacles in its quadrant stay below 7,200 ft MSL.</b></p>
+</section>
+<section class="ls" id="p-practice" aria-labelledby="h-practice">
+<p class="eyebrow">Practice</p><h2 id="h-practice">Read the sectional like the test</h2>
+<p>Nine figure problems in the style of the knowledge test, on FAA test Figures 20, 22, 25 and 26. Find each answer on the chart first, then open the steps to see where it is printed.</p><div class="practice"><div class="q pq"><p class="qlab">Problem 1 of 9</p><p class="figcap">FAA test Figure 20 near Norfolk and Currituck. Parallels run across the figure, and ticked lines mark each 30 minutes.</p><p class="stem">On FAA test Figure 20, what is the approximate latitude and longitude of Currituck County Regional Airport (ONX)?</p><ol class="ssr-opts" type="A"><li>36°24&#x27; N, 76°01&#x27; W</li><li>36°36&#x27; N, 76°01&#x27; W</li><li>36°24&#x27; N, 75°59&#x27; W</li></ol><details class="ssr-ans"><summary>Show the answer and the steps</summary><p><b>The answer is A: 36°24&#x27; N, 76°01&#x27; W</b></p><p>The airport sits about six minutes south of the 36°30&#x27; line. It sits just west of the 76° meridian.</p><ol class="psteps"><li class="pstep"><p class="psh">Find the parallels</p><p>The 37° parallel is labeled near Virginia Beach, at the top of the view.</p><p>The next ticked line south of it is 36°30&#x27; N, thirty minutes lower.</p></li><li class="pstep"><p class="psh">Find the airport</p><p>Currituck County Regional sits below that line, with its name and data printed in magenta.</p></li><li class="pstep"><p class="psh">Count the minutes south</p><p>On the chart, the 37° line and the 36°30&#x27; line sit thirty minutes apart. The airport sits about a fifth of that gap below 36°30&#x27;, so about six minutes south. Latitude gets smaller going south, so it is about 36°24&#x27; N.</p></li><li class="pstep"><p class="psh">Count the minutes west</p><p>The 76° meridian runs just east of the airport. Longitude grows going west, so the airport sits near 76°01&#x27; W.</p></li><li class="pstep"><p class="psh">The traps</p><p>Adding the minutes north gives 36°36&#x27; N. Counting east of the meridian gives 75°59&#x27; W. Both go the wrong way.</p></li></ol></details></div><div class="q pq"><p class="qlab">Problem 2 of 9</p><p class="figcap">FAA test Figure 22 at Sandpoint. The airport&#x27;s data sits to its left in magenta, with an obstruction just to the northeast.</p><p class="stem">On FAA test Figure 22, what is the elevation of Sandpoint Airport (SZT), north of area 1?</p><ol class="ssr-opts" type="A"><li>2,131 feet MSL</li><li>5,500 feet MSL</li><li>2,334 feet MSL</li></ol><details class="ssr-ans"><summary>Show the answer and the steps</summary><p><b>The answer is A: 2,131 feet MSL</b></p><p>The first number of the data line, 2131, is the airport elevation in feet MSL.</p><ol class="psteps"><li class="pstep"><p class="psh">Find the data line</p><p>Under SANDPOINT (SZT) and its AWOS-3 frequency, the line reads 2131 *L 55 122.7.</p></li><li class="pstep"><p class="psh">Read it in order</p><p>Elevation comes first, then the lighting code, then the runway length in hundreds of feet.</p></li><li class="pstep"><p class="psh">The answer</p><p>So the field elevation is 2,131 feet MSL, the highest point of its usable landing areas.</p></li><li class="pstep"><p class="psh">The traps</p><p>Reading the 55 as elevation gives 5,500 feet. The 2334 beside the field is an obstruction top, with its height of 205 feet below it.</p></li></ol></details></div><div class="q pq"><p class="qlab">Problem 3 of 9</p><p class="figcap">FAA test Figure 22 at Coeur d&#x27;Alene. The airport&#x27;s data is in magenta, and a blue VOR-DME box sits just south of it.</p><p class="stem">On FAA test Figure 22, on which frequency can you get automated weather at Coeur d&#x27;Alene (COE), near area 2?</p><ol class="ssr-opts" type="A"><li>135.075</li><li>122.8</li><li>108.8</li></ol><details class="ssr-ans"><summary>Show the answer and the steps</summary><p><b>The answer is A: 135.075</b></p><p>AWOS-3 135.075 is the automated weather frequency. The chart shows it where no full-time ATIS exists.</p><ol class="psteps"><li class="pstep"><p class="psh">Find the airport data</p><p>COEUR D&#x27;ALENE-BOYINGTON (COE) is printed in magenta, with no tower frequency.</p></li><li class="pstep"><p class="psh">Find the weather line</p><p>The line under the name reads AWOS-3 135.075. AWOS is an automated weather station.</p></li><li class="pstep"><p class="psh">Tell the others apart</p><p>The 122.8 with a C in a circle is the CTAF. The 108.8 sits in the blue VOR-DME box, a radio aid.</p></li><li class="pstep"><p class="psh">The answer</p><p>Tune 135.075 for the automated weather at Coeur d&#x27;Alene.</p></li></ol></details></div><div class="q pq"><p class="qlab">Problem 4 of 9</p><p class="figcap">FAA test Figure 25 at Hicks, printed with north to the left. Turn your head to read the magenta data beside the airport.</p><p class="stem">On FAA test Figure 25, what is the CTAF at Hicks Airfield (T67), at area 4?</p><ol class="ssr-opts" type="A"><li>123.05</li><li>122.6</li><li>121.5</li></ol><details class="ssr-ans"><summary>Show the answer and the steps</summary><p><b>The answer is A: 123.05</b></p><p>A C in a circle follows 123.05, so 123.05 is the CTAF at Hicks.</p><ol class="psteps"><li class="pstep"><p class="psh">Turn the figure</p><p>North is to the left on Figure 25, so the words run up the page.</p></li><li class="pstep"><p class="psh">Find the airport data</p><p>HICKS (T67) is in magenta beside area 4, with 855 L 37 and 123.05 under the name.</p></li><li class="pstep"><p class="psh">Look for the C</p><p>A C in a circle follows 123.05. That marks the common traffic advisory frequency.</p></li><li class="pstep"><p class="psh">The traps</p><p>The 121.5 and 122.6 sit in the blue FT WORTH box nearby. They are not part of the airport&#x27;s data.</p></li></ol></details></div><div class="q pq"><p class="qlab">Problem 5 of 9</p><p class="figcap">FAA test Figure 20 at Chesapeake Regional, near area 2. The airport and its data are printed in magenta.</p><p class="stem">On FAA test Figure 20, the data line for Chesapeake Regional (CPK) reads 19 *L 55 123.075. What does the 55 tell you?</p><ol class="ssr-opts" type="A"><li>The longest runway is about 5,500 feet long.</li><li>Runway edge lights cover 5,500 feet of runway.</li><li>The airport elevation is 5,500 feet MSL.</li></ol><details class="ssr-ans"><summary>Show the answer and the steps</summary><p><b>The answer is A: The longest runway is about 5,500 feet long.</b></p><p>The number after the lighting code is the longest runway in hundreds of feet. So 55 means about 5,500 feet.</p><ol class="psteps"><li class="pstep"><p class="psh">Find the data line</p><p>Under CHESAPEAKE RGNL (CPK) and its AWOS-3 frequency, the line reads 19 *L 55 123.075.</p></li><li class="pstep"><p class="psh">Read it in order</p><p>The 19 is the elevation. The *L means lights with limits, listed in the Chart Supplement.</p></li><li class="pstep"><p class="psh">Add the zeros</p><p>The 55 is the longest runway in hundreds of feet. That makes about 5,500 feet, and the usable length may be less.</p></li><li class="pstep"><p class="psh">The traps</p><p>The lighting code says nothing about how far the lights run. The elevation is the first number, not the 55.</p></li></ol></details></div><div class="q pq"><p class="qlab">Problem 6 of 9</p><p class="figcap">FAA test Figure 26 north of Jamestown. A magenta band rings Jamestown, well south of Courtenay.</p><p class="stem">On FAA test Figure 26, where does Class E airspace begin above Courtenay, at area 3?</p><ol class="ssr-opts" type="A"><li>1,200 feet AGL</li><li>700 feet AGL</li><li>At the surface</li></ol><details class="ssr-ans"><summary>Show the answer and the steps</summary><p><b>The answer is A: 1,200 feet AGL</b></p><p>No magenta band or dashed line covers Courtenay. So Class E starts at 1,200 feet AGL, its usual floor.</p><ol class="psteps"><li class="pstep"><p class="psh">Find area 3</p><p>Area 3 sits beside the town of Courtenay, north of Jamestown.</p></li><li class="pstep"><p class="psh">Look for a band</p><p>A magenta band marks a 700 foot floor. The nearest one rings Jamestown, well south of area 3.</p></li><li class="pstep"><p class="psh">Look for a dashed line</p><p>No magenta or blue dashed line circles Courtenay, so no surface area covers it.</p></li><li class="pstep"><p class="psh">The answer</p><p>With no band and no dashed line, Class E starts at 1,200 feet AGL over Courtenay.</p></li></ol></details></div><div class="q pq"><p class="qlab">Problem 7 of 9</p><p class="figcap">FAA test Figure 22 east of Coeur d&#x27;Alene. Ticked lines frame each quadrant, and a large blue number sits inside it.</p><p class="stem">On FAA test Figure 22, what is the maximum elevation figure for the quadrant that holds area 3?</p><ol class="ssr-opts" type="A"><li>6,600 feet MSL</li><li>6,600 feet AGL</li><li>6,209 feet MSL</li></ol><details class="ssr-ans"><summary>Show the answer and the steps</summary><p><b>The answer is A: 6,600 feet MSL</b></p><p>The large 66 in the quadrant is its MEF, printed in hundreds of feet MSL. So it means 6,600 feet MSL.</p><ol class="psteps"><li class="pstep"><p class="psh">Find the quadrant</p><p>Area 3 sits inside a quadrant framed by ticked lines, east of Coeur d&#x27;Alene.</p></li><li class="pstep"><p class="psh">Find the big number</p><p>The large blue 66 near the top of that quadrant is its maximum elevation figure.</p></li><li class="pstep"><p class="psh">Add the zeros</p><p>The last two digits are left off. So 66 means 6,600 feet MSL.</p></li><li class="pstep"><p class="psh">The traps</p><p>The MEF is above sea level, not above the ground. A spot elevation such as 6209 is one point, before any allowance.</p></li></ol></details></div><div class="q pq"><p class="qlab">Problem 8 of 9</p><p class="figcap">FAA test Figure 22 near area 3. Each obstruction label shows two numbers, one above the other.</p><p class="stem">On FAA test Figure 22, an obstruction just east of area 3 is labeled 4251 with (247) below it. How tall is it above the ground?</p><ol class="ssr-opts" type="A"><li>247 feet</li><li>4,251 feet</li><li>4,004 feet</li></ol><details class="ssr-ans"><summary>Show the answer and the steps</summary><p><b>The answer is A: 247 feet</b></p><p>The number in parentheses is the height above the ground. So the obstruction stands 247 feet tall.</p><ol class="psteps"><li class="pstep"><p class="psh">Find the obstruction</p><p>Just east of area 3, the symbol carries 4251 with (247) below it.</p></li><li class="pstep"><p class="psh">Read the top</p><p>The upper number is the top of the obstruction, 4,251 feet MSL.</p></li><li class="pstep"><p class="psh">Read the height</p><p>The number in parentheses is the height above the ground, 247 feet AGL.</p></li><li class="pstep"><p class="psh">The traps</p><p>Taking the top as the height gives 4,251 feet. Subtracting gives the ground at its base, 4,004 feet MSL.</p></li></ol></details></div><div class="q pq"><p class="qlab">Problem 9 of 9</p><p class="figcap">FAA test Figure 26 at Eckelson, east of Jamestown. The obstruction label sits just south of area 5.</p><p class="stem">On FAA test Figure 26, an obstruction near Eckelson, at area 5, is labeled 1912 with (387) UC below it. About how high is the ground at its base?</p><ol class="ssr-opts" type="A"><li>1,525 feet MSL</li><li>387 feet MSL</li><li>2,299 feet MSL</li></ol><details class="ssr-ans"><summary>Show the answer and the steps</summary><p><b>The answer is A: 1,525 feet MSL</b></p><p>The top is 1,912 feet MSL and the height is 387 feet. So the ground sits at about 1,912 less 387, or 1,525 feet MSL.</p><ol class="psteps"><li class="pstep"><p class="psh">Find the label</p><p>Just south of area 5, by Eckelson, the obstruction label reads 1912 with (387) UC below it.</p></li><li class="pstep"><p class="psh">Read both numbers</p><p>1912 is the top in feet MSL. The 387 in parentheses is the height above the ground.</p></li><li class="pstep"><p class="psh">Subtract</p><p>1,912 minus 387 is 1,525. So the ground at its base sits at about 1,525 feet MSL.</p></li><li class="pstep"><p class="psh">Mind the UC</p><p>UC means under construction or reported. Its position and height are not yet verified.</p></li><li class="pstep"><p class="psh">The traps</p><p>Taking 387 as the ground mixes up height and elevation. Adding the numbers goes the wrong way.</p></li></ol></details></div></div>
 </section>
 <section class="ls" id="p-trap" aria-labelledby="h-trap">
 <p class="eyebrow">The trap</p><h2 id="h-trap">Read the top, not the height</h2>
@@ -962,7 +1459,7 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
     <!-- social-links:end -->
     <p class="footer-copy">2026 FlightDecide. All rights reserved.</p>
   </footer>
-<script type="application/json" id="fd-lesson">{"acs":{"PA.I.E.K2":"Chart symbols.","PA.I.E.S2":"Correctly identify airspace and operate in accordance with associated communication and equipment requirements.","PA.VI.A.K3":"Topography.","PA.VI.A.S2":"Navigate by pilotage.","PA.VI.A.S5":"Verify position within three nautical miles of the flight-planned route."},"free":true,"id":"reading-the-sectional-chart","lesson":{"back":{"cap":"The 35 is this quadrant's maximum elevation figure, 3,500 ft MSL.","fig":{"kind":"sc_chart","mode":"solved"},"nos":["","The MEF is an elevation above sea level, not a height above the ground.","The MEF counts terrain and obstacles, not airports. Each airport's elevation is printed in its own data line."],"p":"The big number is the maximum elevation figure, or MEF. It gives the highest elevation in the quadrant, terrain and obstacles included, in hundreds of feet MSL. Here the peak at 3,165 ft is higher than the tower top at 2,894 ft. The FAA adds 100 ft for possible error and 200 ft for uncharted obstacles. Then it rounds 3,465 up to 3,500. \u003cb>So the highest terrain and obstacles in this quadrant stay below 3,500 ft MSL.\u003c/b>"},"check":{"h":"Seven questions, FAA style","p":"Tap an answer, then lock it in as Sure or Guess. Wrong answers you were sure of come back first."},"cites":[{"cite":"FAA Aeronautical Chart Users' Guide, pages 10 to 17","link":"https://aeronav.faa.gov/user_guide/cug-complete_20260709.pdf#page=10"},{"cite":"Pilot's Handbook of Aeronautical Knowledge, chapter 16","link":"https://www.faa.gov/sites/faa.gov/files/18_phak_ch16.pdf#page=2"}],"deeper":[{"hint":"Opens at p. 10, through p. 22","label":"Chart Users' Guide · Explanation of VFR Terms and Symbols","url":"https://aeronav.faa.gov/user_guide/cug-complete_20260709.pdf#page=10","what":"Terrain, obstructions, the MEF, airports and airspace on the sectional."},{"hint":"Opens at p. 16","label":"Chart Users' Guide · Class D Airspace","url":"https://aeronav.faa.gov/user_guide/cug-complete_20260709.pdf#page=16","what":"How Class B, C and D are drawn, and what T and the minus sign mean."},{"hint":"Opens at p. 17","label":"Chart Users' Guide · Class E Surface (SFC) Airspace","url":"https://aeronav.faa.gov/user_guide/cug-complete_20260709.pdf#page=17","what":"Class E lines and vignettes, the Mode C circle and NO SVFR."},{"hint":"Opens at p. 23, through p. 42","label":"Chart Users' Guide · VFR Sectional and Terminal Area Charts","url":"https://aeronav.faa.gov/user_guide/cug-complete_20260709.pdf#page=23","what":"Every symbol of the sectional legend, one by one."},{"hint":"Opens at p. 16-2, through p. 16-3","label":"PHAK ch. 16 · Aeronautical Charts","url":"https://www.faa.gov/sites/faa.gov/files/18_phak_ch16.pdf#page=2","what":"Sectional and terminal area charts, their scales and the legend."},{"hint":"Opens at p. 16-3","label":"PHAK ch. 16 · Latitude and Longitude","url":"https://www.faa.gov/sites/faa.gov/files/18_phak_ch16.pdf#page=3","what":"Meridians and parallels, and how to find a place with them."},{"hint":"","label":"VFR raster charts (Sectional and Terminal Area Charts)","url":"https://www.faa.gov/air_traffic/flight_info/aeronav/digital_products/vfr/","what":"The current sectionals, free to download from the FAA."}],"guess":{"ask":"What does the big 35 in the middle of this quadrant tell you?","cap":"One quadrant of a sectional, simplified. A big blue number sits in the middle, with a peak and a tower nearby.","fig":{"kind":"sc_chart","mode":"ask"},"ok":0,"opts":["The highest terrain or obstacle here, rounded up, is 3,500 ft MSL.","You should fly at least 3,500 ft above the ground in this quadrant.","The highest airport in this quadrant sits at 3,500 ft above sea level."]},"key":"reading-the-sectional-chart","keys":["A sectional is drawn at 1:500,000, so one inch covers about 6.86 NM.","Find a place by latitude and longitude, and use the legend for any symbol you don't know.","Airports with a control tower are blue, and all other airports are magenta.","Class B and C airspace lines are solid, while Class D and Class E to the surface are dashed.","Close contour lines mean steep terrain, and color tints show bands of elevation.","Obstruction labels give the top in MSL, and the MEF is the highest elevation in its quadrant."],"mins":8,"objs":[["Read","airport symbols and airspace lines on a sectional chart.",["PA.I.E.K2"]],["Find","a place by latitude and longitude, and judge distance from the scale.",["PA.I.E.K2"]],["Interpret","terrain from contour lines, shaded relief and color tints.",["PA.VI.A.K3"]],["Use","obstruction labels and maximum elevation figures to see what you must clear.",["PA.VI.A.K3","PA.I.E.K2"]]],"oral":{"ask":"You plan a VFR cross-country over hilly ground. How will you use the sectional to choose a safe cruise altitude?","el":["PA.VI.A.K3","PA.I.E.K2"],"find":{"nos":["","The Chart Supplement holds airport details, such as fuel and lighting, not the chart's symbol key.","The AIM explains airport lighting aids and much more, but not the symbol key of the chart."],"ok":0,"opts":["The chart legend","The Chart Supplement","The Aeronautical Information Manual"],"stem":"Where do you look first when a symbol on a sectional is new to you?","yes":"The legend explains most of what you see on the chart, right on the sheet."},"follow":["A tower near your route reads 2349, with (849) below it. How high is the ground there?","The top is 2,349 ft MSL and the tower is 849 ft tall. So the ground at its base sits at about 1,500 ft MSL."],"strong":"I'd read the maximum elevation figure in every quadrant along the route, the highest terrain or obstacle in each. Near the line I'd find each tower and read its top in MSL, not the height in parentheses. Close contours and darker tints show where the ground rises fast. So I'd pick a cruise altitude well above the highest MEF anywhere on my route, with room to spare.","where":"The FAA Chart Users' Guide on pages 10 to 13 and chapter 16 of the PHAK."},"qs":[{"at":"s0","el":["PA.I.E.K2"],"id":"q-5f7f23dee9","no":["","That is the scale of a VFR terminal area chart, drawn at 1:250,000 for more detail.","That is the scale of a world aeronautical chart, drawn at 1:1,000,000."],"ok":0,"opts":["About 6.86 nautical miles","About 3.43 nautical miles","About 13.7 nautical miles"],"stem":"On a sectional chart, one inch on paper covers about how far on the ground?","why":"A sectional is drawn at 1:500,000, so one inch covers about 6.86 NM, or about 8 statute miles."},{"at":"s0","el":["PA.I.E.K2"],"id":"q-8de9a1ca2e","no":["","Parallels of latitude run east and west, parallel to the equator.","Contour lines join points of equal elevation, so they follow the shape of the ground."],"ok":0,"opts":["Meridians of longitude","Parallels of latitude","Contour lines"],"quick":true,"stem":"Which lines on a sectional run from the North Pole to the South Pole?","why":"Meridians of longitude run from pole to pole, at right angles to the equator."},{"at":"s1","el":["PA.I.E.K2"],"id":"q-bfb2ac5b6c","no":["","Fuel is shown by tick marks around the airport symbol, not by its color.","Lighting is shown by the lighting code in the data line, not by the color."],"ok":0,"opts":["The airport has no control tower.","The airport has fuel available.","The airport's runways are lit all night."],"stem":"On a sectional, an airport symbol and its data are printed in magenta. What does the color tell you?","why":"Airports with a control tower are printed in blue. All other airports are printed in magenta."},{"at":"s1","el":["PA.I.E.K2"],"id":"q-41b10cb6e3","no":["","Elevation is not taken at the middle of a runway. It is the highest point of the usable landing areas.","The tower plays no part in the charted elevation, and many airports have no tower."],"ok":0,"opts":["The highest point on the usable landing areas","The middle of the longest runway","The base of the control tower"],"stem":"The elevation printed beside an airport on a sectional is taken from which point?","why":"Airport elevation is the highest point on the usable part of the landing areas."},{"at":"s2","el":["PA.I.E.K2"],"id":"q-54befe79fe","no":["","Class D is marked with a blue dashed line.","Class C is outlined in solid magenta, not dashed."],"ok":0,"opts":["Class E that starts at the surface","Class D","Class C"],"stem":"On a sectional, a magenta dashed line surrounds an airport. Which airspace does it mark?","why":"A magenta dashed line marks Class E airspace that reaches down to the surface."},{"at":"s2","el":["PA.I.E.K2"],"id":"q-0f0a25f831","no":["","That is what a ceiling of T means, used where Class B sits on top.","Part-time airspace is shown by a note on the chart, not by a minus sign."],"ok":0,"opts":["From the surface up to that altitude, without including it","Up to the floor of the Class B above","The Class D is active only part of the day"],"stem":"What does a minus sign in front of a Class D ceiling figure mean on a sectional?","why":"A minus before the figure means the Class D starts at the surface and stops just below that altitude."},{"at":"s3","el":["PA.VI.A.K3"],"id":"q-a3169a3c16","no":["","Gentle slopes show as contour lines spaced far apart.","Spacing shows slope, not height. Color tints show bands of elevation."],"ok":0,"opts":["It rises or falls steeply.","It slopes gently.","It lies below 500 ft."],"quick":true,"stem":"Contour lines drawn close together on a sectional tell you what about the ground?","why":"Closely spaced contours mean steep slopes, and widely spaced contours mean gentle slopes."},{"at":"s4","el":["PA.I.E.K2","PA.VI.A.K3"],"id":"q-ef5d01ea18","no":["","The height above the ground is the number in parentheses, 1,049 ft.","The ground elevation is the difference between the two, about 500 ft MSL."],"ok":0,"opts":["The top of the tower, in feet MSL","The tower's height above the ground","The ground elevation at the tower's base"],"stem":"A tower on a sectional is labeled 1549, with (1049) below it. What is the 1549?","why":"The upper number is the top of the obstacle above sea level. Its height above the ground sits in parentheses below."},{"at":"s4","el":["PA.VI.A.K3"],"id":"q-5b809e36ea","no":["","The FAA warns that MEFs are not verified by field surveys.","The MEF is an elevation above sea level, and it counts terrain as well as towers."],"ok":0,"opts":["It covers terrain and obstacles, rounded up to the next 100 ft.","It is a clearance altitude checked by a field survey.","It gives the tallest tower's height above the ground."],"stem":"Which statement about the maximum elevation figure on a sectional is true?","why":"The MEF is the highest elevation in a quadrant, terrain and obstacles included, rounded up to the next 100 ft."}],"segs":[{"cap":"Parallels run east and west, and meridians run north and south. Ticked lines every 30 minutes mark out the quadrants.","fig":{"kind":"sc_chart","mode":"grid"},"h":"Scale, legend, latitude and longitude","p":["Each sectional is named after a major city inside the area it covers.","Its scale is 1:500,000. So one inch on the chart covers about 6.86 nautical miles, or about 8 statute miles.","Near Class B airspace, a VFR terminal area chart shows more detail at 1:250,000. There, one inch covers only about 3.43 nautical miles.","A quarter-inch masked line on the sectional shows where that terminal area chart takes over. A note near the line says the area is on the terminal area chart. Inside it, use that chart.","The legend explains most of what you see on the chart. Check it whenever a symbol is new to you.","Parallels of latitude run east and west. They measure degrees north or south of the equator.","Meridians of longitude run from pole to pole. They measure degrees east or west of the meridian through Greenwich, England.","Washington, D.C., for example, sits at about 39° N latitude and 77° W longitude. Ticked lines every 30 minutes of latitude and longitude divide the chart into quadrants."],"quick":"q-8de9a1ca2e"},{"cap":"Blue means the airport has a control tower, and magenta means it has none. The data line gives elevation, lights and runway length.","fig":{"kind":"sc_chart","mode":"airports"},"h":"Airport symbols and their data","p":["Airports with a control tower are printed in blue, along with their data. All other airports and their data are printed in magenta.","Tick marks around the airport symbol mean fuel is available. The Chart Supplement gives the details.","The airport elevation is the highest point on the usable part of its landing areas.","Runway length is the longest runway, in hundreds of feet. A runway of 8,070 ft is charted as 81, and one of 8,069 ft as 80.","The lighting code refers to runway edge lights. An L means the lights are on from dusk to dawn. An *L means lighting limits exist, so check the Chart Supplement. A dash in its place means the airport has no runway edge lights.","A star beside the tower frequency means the tower works part-time. The chart's tower table lists its hours.","NO SVFR above an airport name means fixed wing special VFR flights are not allowed there."]},{"cap":"Solid lines mark Class B and Class C. Dashed lines mark Class D and Class E down to the surface. Fading bands show where Class E begins.","fig":{"kind":"sc_chart","mode":"airspace"},"h":"Airspace lines and figures","p":["Class B is outlined in solid blue, and Class C in solid magenta.","Each sector of Class B or Class C prints its ceiling and floor in feet MSL. The last two zeros are left off, so 40 means 4,000 ft.","A ceiling of T means up to, but not including, the floor of the Class B above.","Class D is a blue dashed line. A minus before its ceiling figure means it starts at the surface and stops just below that altitude.","Class E down to the surface is a magenta dashed line.","A magenta band, called a vignette, shows where Class E starts 700 ft above the ground. A blue vignette marks a floor other than 700 ft that borders Class G.","Elsewhere, Class E starts at 1,200 ft AGL unless the chart shows otherwise. Visual charts do not show Class A at all.","A solid magenta circle 30 NM around a Class B airport marks the area where Mode C is required."],"table":{"head":["On the chart","What it marks"],"note":"Class B and Class C figures are feet MSL with the last two zeros left off.","rows":[["Solid blue line","Class B"],["Solid magenta line","Class C"],["Blue dashed line","Class D"],["Magenta dashed line","Class E from the surface"],["Magenta vignette","Class E from 700 ft AGL"],["Blue vignette","Class E floor other than 700 ft, beside Class G"]]}},{"cap":"Contour lines close together mean a steep slope. Lines far apart mean a gentle one.","fig":{"kind":"sc_chart","mode":"terrain"},"h":"Terrain: contours, shading and color tints","p":["The chart shows the ground in five ways: contour lines, shaded relief, color tints, obstruction symbols and maximum elevation figures.","Contour lines join points of equal elevation. On sectionals, the basic contours are 500 ft apart.","Contour lines close together mean steep slopes, and lines far apart mean gentle slopes.","Shaded relief shows how the terrain may look from the air. The shadows fall as if the light came from the northwest.","Color tints show bands of elevation above sea level. They run from light green for low ground to dark brown for high ground.","Water comes in two tones of blue. The lighter tone is open water, and the darker tone is inland water.","A mountain pass symbol is not a recommended route. Its elevation is not a recommended clearance altitude either."],"quick":"q-a3169a3c16"},{"cap":"The upper number is the top of the tower above sea level. The number in parentheses is its height above the ground.","fig":{"kind":"sc_chart","mode":"obst","tall":true},"h":"Obstructions and maximum elevation figures","p":["Obstruction symbols show man-made objects that could affect safe flight, such as towers, smokestacks and wind turbines.","Sectionals typically show obstacles more than 200 ft above the ground. In a yellow city area, they show only obstacles more than 299 ft tall.","The top of an obstacle is printed in feet MSL. Its height above the ground sits in parentheses below it.","In crowded areas, a group obstacle symbol shows only the highest obstacle of the group.","UC beside an obstacle means it is under construction or being reported. The FAA has not yet been able to verify its position or its height.","Wind turbine lights sit on top of the hub, but the blades and tips are not lighted.","The maximum elevation figure, or MEF, is the highest elevation in a quadrant, terrain and obstacles included. It is rounded up to the next 100 ft, with the last two digits left off.","The MEF uses the best data the FAA has, but no one checks it with a field survey."],"table":{"head":["Step","Tower case","Terrain case"],"note":"These are the FAA's own two examples. The tower case applies when a man-made obstacle stands more than 200 ft above the highest terrain.","rows":[["Highest elevation, ft MSL","2,649","13,161"],["Possible error","+100","+100"],["Allowance for uncharted obstacles","none","+200"],["Total","2,749","13,461"],["Rounded up: the MEF","2,800, printed 28","13,500, printed 135"]]}}],"task":["PA.I.E","National Airspace System"],"title":"Reading the sectional chart","trap":{"h":"Read the top, not the height","kind":"readouts","p":"On an obstruction, the upper number is its top in feet MSL. The number in parentheses is only its height above the ground. Take the smaller number as the top and you think the tower ends 500 ft lower than it does.","rows":[["Upper number: the top of the tower","1,549 ft MSL"],["In parentheses: its height above the ground","1,049 ft AGL"],["So the ground at its base is","500 ft MSL"],["The top you must clear","1,549 ft MSL"]]},"why":[["The map you fly by","Sectional charts are the most common charts pilots use today. One sheet shows airports, navigation aids, airspace and terrain."],["Tested on paper and in the air","The knowledge test asks you to read chart symbols and topography. On the checkride you navigate by pilotage, matching the chart to the ground below."]]},"lesson_count":10,"lesson_num":1,"mins":8,"mod_title":"Navigation and cross-country planning","module":{"id":"m11-navigation-and-cross-country","num":12,"slug":"navigation-and-cross-country","title":"Navigation and cross-country planning"},"num":"12.1","r1":null,"rules":{"flight":{"r":[["Private Pilot ACS · Appendix 1: Practical Test Roles, Responsibilities, and Outcomes","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=75","Opens at p. 67","Private Pilot ACS p. 67"]],"s":"The examiner tests each skill element by watching you perform it."},"oral":{"r":[["Private Pilot ACS · Use of the ACS During a Practical Test","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=74","Opens at p. 66","Private Pilot ACS p. 66"]],"s":"The examiner tests every code you missed, plus at least one knowledge and one risk element per Task."},"test":{"r":[["Private Pilot ACS · Appendix 1: Practical Test Roles, Responsibilities, and Outcomes","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=75","Opens at p. 67","Private Pilot ACS p. 67"],["Private Pilot ACS · Use of the ACS During a Practical Test","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=74","Opens at p. 66","Private Pilot ACS p. 66"]],"s":"The knowledge test covers the knowledge (K) and risk (R) elements, and its report lists any codes you miss."}},"rv":{"c":["PA.I.E.K2","PA.VI.A.K3"],"f":{"g":"scpilot","h":null,"w":[{"c":"PA.I.E.S2","m":"always","r":[["Private Pilot ACS · Area of Operation I. Preflight Preparation","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=14","Opens at p. 6","Private Pilot ACS p. 6"]],"s":"The examiner watches you name each airspace from its chart lines before you reach it.","w":""},{"c":"PA.VI.A.S2","m":"always","r":[["Private Pilot ACS · Task A. Pilotage and Dead Reckoning","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=46","Opens at p. 38","Private Pilot ACS p. 38"]],"s":"You navigate by pilotage, matching towns, lakes and terrain on the chart to the ground below.","w":""},{"c":"PA.VI.A.S5","m":"always","r":[["Private Pilot ACS · Task A. Pilotage and Dead Reckoning","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=46","Opens at p. 38","Private Pilot ACS p. 38"]],"s":"You show your position on the chart, within three nautical miles of the planned route.","w":""}],"x":null},"k":"reading-the-sectional-chart","o":{"a":false,"g":"scobst2","k":{"r":[["Chart Users' Guide · Land Features (Terrain) and Obstructions","https://aeronav.faa.gov/user_guide/cug-complete_20260709.pdf#page=11","Opens at p. 11","Chart Users' Guide p. 11"]],"s":"The upper figure is the top in feet MSL, and the one in parentheses is its height above the ground."},"m":false,"q":[{"a":"What does a magenta airport with a dash in place of its lighting code tell you about it?","c":["PA.I.E.K2"],"r":[["Chart Users' Guide · Airports","https://aeronav.faa.gov/user_guide/cug-complete_20260709.pdf#page=15","Opens at p. 15","Chart Users' Guide p. 15"]],"s":"Magenta means the airport has no control tower, unlike the airports printed in blue. The dash means it has no runway edge lights, so I would not plan to land there at night."},{"a":"Your route crosses a quadrant with an MEF of 45. Is that figure a safe altitude to fly at, and why?","c":["PA.VI.A.K3"],"r":[["Chart Users' Guide · Land Features (Terrain) and Obstructions","https://aeronav.faa.gov/user_guide/cug-complete_20260709.pdf#page=12","Opens at p. 12","Chart Users' Guide p. 12"],["Chart Users' Guide · Raise to the following 100’ level 13500","https://aeronav.faa.gov/user_guide/cug-complete_20260709.pdf#page=13","Opens at p. 13","Chart Users' Guide p. 13"]],"s":"It means the highest terrain or obstacle there, rounded up, is 4,500 ft MSL. The FAA does not verify it by field survey, so I plan to fly well above it."},{"a":"Looking at a sectional, how can you tell where the ground rises steeply ahead of you?","c":["PA.VI.A.K3"],"r":[["Chart Users' Guide · Land Features (Terrain) and Obstructions","https://aeronav.faa.gov/user_guide/cug-complete_20260709.pdf#page=10","Opens at p. 10","Chart Users' Guide p. 10"]],"s":"Contour lines packed close together mean steep slopes, and lines spread far apart mean gentle ones. Darker brown tints mean higher ground, and shaded relief shows how the terrain looks from the air."}]},"p":[{"f":[],"n":"Airport colors and data","o":["PA.I.E.K2"],"r":[["Chart Users' Guide · Airports","https://aeronav.faa.gov/user_guide/cug-complete_20260709.pdf#page=15","Opens at p. 15","Chart Users' Guide p. 15"]],"s":"Towered airports are blue and other airports are magenta, each with a data line of elevation, lights and runway length.","t":["PA.I.E.K2"]},{"f":[["PA.I.E.S2","always",""]],"n":"Airspace lines","o":["PA.I.E.K2"],"r":[["Chart Users' Guide · Class D Airspace","https://aeronav.faa.gov/user_guide/cug-complete_20260709.pdf#page=16","Opens at p. 16","Chart Users' Guide p. 16"],["Chart Users' Guide · Class E Surface (SFC) Airspace","https://aeronav.faa.gov/user_guide/cug-complete_20260709.pdf#page=17","Opens at p. 17","Chart Users' Guide p. 17"]],"s":"Solid blue marks Class B and solid magenta Class C, while dashed lines mark Class D and surface Class E.","t":["PA.I.E.K2"]},{"f":[["PA.VI.A.S2","always",""]],"n":"The shape of terrain","o":["PA.VI.A.K3"],"r":[["Chart Users' Guide · Land Features (Terrain) and Obstructions","https://aeronav.faa.gov/user_guide/cug-complete_20260709.pdf#page=10","Opens at p. 10","Chart Users' Guide p. 10"]],"s":"Contour lines, shaded relief and color tints show how high the ground is and how steeply it rises.","t":["PA.VI.A.K3"]},{"f":[],"n":"Obstacles and MEFs","o":["PA.VI.A.K3"],"r":[["Chart Users' Guide · Land Features (Terrain) and Obstructions","https://aeronav.faa.gov/user_guide/cug-complete_20260709.pdf#page=11","Opens at p. 11","Chart Users' Guide p. 11"]],"s":"Obstacle tops are printed in feet MSL, and each quadrant's MEF covers its highest terrain and obstacles.","t":["PA.VI.A.K3","PA.I.E.K2"]},{"f":[["PA.VI.A.S5","always",""]],"n":"Latitude, longitude, scale","o":["PA.I.E.K2"],"r":[["PHAK ch. 16 · Latitude and Longitude (Meridians and Parallels)","https://www.faa.gov/sites/faa.gov/files/18_phak_ch16.pdf#page=3","Opens at p. 16-3","PHAK p. 16-3"],["PHAK ch. 16 · Sectional Charts","https://www.faa.gov/sites/faa.gov/files/18_phak_ch16.pdf#page=2","Opens at p. 16-2","PHAK p. 16-2"]],"s":"Latitude and longitude locate any point, and on a sectional one inch covers about 6.86 NM.","t":["PA.I.E.K2"]}],"t":{"a":{"r":[["Private Pilot ACS · Area of Operation I. Preflight Preparation","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=14","Opens at p. 6","Private Pilot ACS p. 6"],["Private Pilot ACS · Task A. Pilotage and Dead Reckoning","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=46","Opens at p. 38","Private Pilot ACS p. 38"]],"s":"Expect questions on chart symbols, airspace lines, terrain, obstruction labels and maximum elevation figures."},"c":["PA.I.E.K2","PA.VI.A.K3"],"q":{"k":0,"o":["A ceiling of 7,000 ft MSL and a floor of 4,000 ft MSL","A ceiling of 7,000 ft AGL and a floor of 4,000 ft AGL","A ceiling of 700 ft MSL and a floor of 400 ft MSL"],"r":[["Chart Users' Guide · Class B Airspace","https://aeronav.faa.gov/user_guide/cug-complete_20260709.pdf#page=16","Opens at p. 16","Chart Users' Guide p. 16"]],"s":"What do the blue figures 70 and 40 mean in a Class B sector on a sectional?","w":"Class B figures give each sector's ceiling and floor in feet MSL, with the last two zeros left off."}}},"schema":1,"title":"Reading the sectional chart","ui":{"card_eb":"Try one, test style","card_tag":"Not scored","flight_fig_cap":"Each numbered mark is a moment the examiner watches. Hollow ones count only if your route meets them.","flight_fig_eb":"What the examiner watches","flight_fig_route":"Your route","flight_stand":"Your instructor signs off the flying.","mx_cols":["Point","Test","Oral","Flight"],"mx_legend":["Tested there","Flight: only if your route meets it","Not tested there"],"mx_vals":{"always":"Every flight","no":"No","route":"If your route meets it","yes":"Yes"},"oral_asks":"The examiner asks:","oral_fig_eb":"Be ready to sketch","oral_fig_note":"Draw it the way you would for the examiner","oral_hide":"Hide the strong answer","oral_main_eb":"The examiner's question","oral_more_eb":"More oral questions","oral_rate":["Nailed it","Partly","Missed it"],"oral_rate_eb":"How did you do?","oral_say_first":"Say your answer out loud first. Then compare.","oral_show":"Show a strong answer","rv_each_h":"Each place on its own","rv_eyebrow":"Test, oral and checkride","rv_h":"Where this is tested","rv_intro":"Points asked in more than one place come first, then each place on its own.","rv_mx_h":"Asked in more than one place","rv_tabs":["Knowledge test","Oral","Checkride flight"],"stand_eb":"Where you stand","stand_oral":"Add the codes from your test report on the Readiness tab. Any from this lesson show here.","stand_test_note":"From your answers in this lesson and in Practice.","test_asks_eb":"What the test asks","test_fig_cap":"A code you miss on the test comes back on the oral.","test_fig_eb":"From the test to the oral","test_more":"The questions in Check yourself are test style too, and they count in your readiness.","test_more_btn":"Go to Check yourself"},"where":"public"}</script>
+<script type="application/json" id="fd-lesson">{"acs":{"PA.I.E.K2":"Chart symbols.","PA.I.E.S2":"Correctly identify airspace and operate in accordance with associated communication and equipment requirements.","PA.VI.A.K3":"Topography.","PA.VI.A.S2":"Navigate by pilotage.","PA.VI.A.S5":"Verify position within three nautical miles of the flight-planned route."},"free":true,"id":"reading-the-sectional-chart","lesson":{"back":{"cap":"The FAA's own example. A peak of 13,161 ft gives a maximum elevation figure of 135, or 13,500 ft MSL.","fig":{"id":"cug-mef-how","kind":"chart","marks":[{"label":"13161","r":40,"x":925,"y":1112},{"label":"135","r":50,"x":1212,"y":785}]},"nos":["","The MEF is an elevation above sea level, not a height above the ground.","The MEF counts terrain and obstacles, not airports. Pangborn's elevation, 1,249 ft, is printed in its own data line."],"p":"The big number is the maximum elevation figure, or MEF. It gives the highest elevation in the quadrant, terrain and obstacles included, in hundreds of feet MSL. In the FAA's example, the highest point is a peak at 13,161 ft. The FAA adds 100 ft for possible error and 200 ft for uncharted obstacles. Then it rounds 13,461 up to 13,500 and prints 135. \u003cb>So the 72 near Wenatchee means the highest terrain and obstacles in its quadrant stay below 7,200 ft MSL.\u003c/b>"},"chart_meta":{"cug-mef-how":{"credit":"FAA Aeronautical Chart Users' Guide (Jul 2026)","edition":"Aeronautical Chart Users' Guide, complete, July 9 2026 edition","h":1147,"nav":false,"title":"Chart Users' Guide: how the Maximum Elevation Figure is worked out","w":1600},"cug-obstacles-mef":{"credit":"FAA Aeronautical Chart Users' Guide (Jul 2026)","edition":"Aeronautical Chart Users' Guide, complete, July 9 2026 edition","h":1600,"nav":false,"title":"Chart Users' Guide: obstructions, group obstruction and Maximum Elevation Figure","w":1180},"sec-seattle-airport-sea":{"credit":"FAA Seattle Sectional Aeronautical Chart (Oct 29 2026)","edition":"Seattle Sectional, 99th Edition, effective Oct 29 2026","h":1180,"nav":true,"title":"Seattle-Tacoma airport data block","w":1576},"sec-seattle-vor-rose":{"credit":"FAA Seattle Sectional Aeronautical Chart (Oct 29 2026)","edition":"Seattle Sectional, 99th Edition, effective Oct 29 2026","h":1199,"nav":true,"title":"Wenatchee VOR-DME compass rose","w":1600},"t8080-fig20":{"credit":"FAA-CT-8080-2H, Figure 20","edition":"FAA-CT-8080-2H (2018)","h":1600,"nav":true,"title":"Sectional chart excerpt, Norfolk VA (Figure 20)","w":1150},"t8080-fig22":{"credit":"FAA-CT-8080-2H, Figure 22","edition":"FAA-CT-8080-2H (2018)","h":1600,"nav":true,"title":"Sectional chart excerpt, northern Idaho: Coeur d'Alene (Figure 22)","w":1146},"t8080-fig25":{"credit":"FAA-CT-8080-2H, Figure 25","edition":"FAA-CT-8080-2H (2018)","h":1600,"nav":true,"title":"Sectional chart excerpt, Dallas-Fort Worth Class B (Figure 25)","w":1147},"t8080-fig26":{"credit":"FAA-CT-8080-2H, Figure 26","edition":"FAA-CT-8080-2H (2018)","h":1600,"nav":true,"title":"Sectional chart excerpt, North Dakota: Jamestown, restricted areas, Class E and G (Figure 26)","w":1146}},"check":{"h":"Seven questions, FAA style","p":"Tap an answer, then lock it in as Sure or Guess. Wrong answers you were sure of come back first."},"cites":[{"cite":"FAA Aeronautical Chart Users' Guide, pages 10 to 17","link":"https://aeronav.faa.gov/user_guide/cug-complete_20260709.pdf#page=10"},{"cite":"Pilot's Handbook of Aeronautical Knowledge, chapter 16","link":"https://www.faa.gov/sites/faa.gov/files/18_phak_ch16.pdf#page=2"}],"deeper":[{"hint":"Opens at p. 10, through p. 22","label":"Chart Users' Guide · Explanation of VFR Terms and Symbols","url":"https://aeronav.faa.gov/user_guide/cug-complete_20260709.pdf#page=10","what":"Terrain, obstructions, the MEF, airports and airspace on the sectional."},{"hint":"Opens at p. 16","label":"Chart Users' Guide · Class D Airspace","url":"https://aeronav.faa.gov/user_guide/cug-complete_20260709.pdf#page=16","what":"How Class B, C and D are drawn, and what T and the minus sign mean."},{"hint":"Opens at p. 17","label":"Chart Users' Guide · Class E Surface (SFC) Airspace","url":"https://aeronav.faa.gov/user_guide/cug-complete_20260709.pdf#page=17","what":"Class E lines and vignettes, the Mode C circle and NO SVFR."},{"hint":"Opens at p. 23, through p. 42","label":"Chart Users' Guide · VFR Sectional and Terminal Area Charts","url":"https://aeronav.faa.gov/user_guide/cug-complete_20260709.pdf#page=23","what":"Every symbol of the sectional legend, one by one."},{"hint":"Opens at p. 16-2, through p. 16-3","label":"PHAK ch. 16 · Aeronautical Charts","url":"https://www.faa.gov/sites/faa.gov/files/18_phak_ch16.pdf#page=2","what":"Sectional and terminal area charts, their scales and the legend."},{"hint":"Opens at p. 16-3","label":"PHAK ch. 16 · Latitude and Longitude","url":"https://www.faa.gov/sites/faa.gov/files/18_phak_ch16.pdf#page=3","what":"Meridians and parallels, and how to find a place with them."},{"hint":"","label":"VFR raster charts (Sectional and Terminal Area Charts)","url":"https://www.faa.gov/air_traffic/flight_info/aeronav/digital_products/vfr/","what":"The current sectionals, free to download from the FAA."}],"guess":{"ask":"What does the big 72 in the lower left of this sectional tell you?","cap":"The current Seattle sectional near Wenatchee. A big blue 72 sits in the lower left, among hills and obstructions.","fig":{"id":"sec-seattle-vor-rose","kind":"chart","marks":[{"r":70,"x":390,"y":1010}]},"ok":0,"opts":["The highest terrain or obstacle here, rounded up, is 7,200 ft MSL.","You should fly at least 7,200 ft above the ground in this quadrant.","The highest airport in this quadrant sits at 7,200 ft above sea level."]},"key":"reading-the-sectional-chart","keys":["A sectional is drawn at 1:500,000, so one inch covers about 6.86 NM.","Find a place by latitude and longitude, and use the legend for any symbol you don't know.","Airports with a control tower are blue, and all other airports are magenta.","Class B and C airspace lines are solid, while Class D and Class E to the surface are dashed.","Close contour lines mean steep terrain, and color tints show bands of elevation.","Obstruction labels give the top in MSL, and the MEF is the highest elevation in its quadrant."],"mins":8,"objs":[["Read","airport symbols and airspace lines on a sectional chart.",["PA.I.E.K2"]],["Find","a place by latitude and longitude, and judge distance from the scale.",["PA.I.E.K2"]],["Interpret","terrain from contour lines, shaded relief and color tints.",["PA.VI.A.K3"]],["Use","obstruction labels and maximum elevation figures to see what you must clear.",["PA.VI.A.K3","PA.I.E.K2"]]],"oral":{"ask":"You plan a VFR cross-country over hilly ground. How will you use the sectional to choose a safe cruise altitude?","el":["PA.VI.A.K3","PA.I.E.K2"],"find":{"nos":["","The Chart Supplement holds airport details, such as fuel and lighting, not the chart's symbol key.","The AIM explains airport lighting aids and much more, but not the symbol key of the chart."],"ok":0,"opts":["The chart legend","The Chart Supplement","The Aeronautical Information Manual"],"stem":"Where do you look first when a symbol on a sectional is new to you?","yes":"The legend explains most of what you see on the chart, right on the sheet."},"follow":["A tower near your route reads 2349, with (849) below it. How high is the ground there?","The top is 2,349 ft MSL and the tower is 849 ft tall. So the ground at its base sits at about 1,500 ft MSL."],"strong":"I'd read the maximum elevation figure in every quadrant along the route, the highest terrain or obstacle in each. Near the line I'd find each tower and read its top in MSL, not the height in parentheses. Close contours and darker tints show where the ground rises fast. So I'd pick a cruise altitude well above the highest MEF anywhere on my route, with room to spare.","where":"The FAA Chart Users' Guide on pages 10 to 13 and chapter 16 of the PHAK."},"practice":{"h":"Read the sectional like the test","items":[{"at":"s0","calc":{"find":"Latitude and longitude of Currituck County Regional","fn":"none","given":{},"read":"figure","steps":[{"h":"Find the parallels","marks":[0,1],"p":["The 37° parallel is labeled near Virginia Beach, at the top of the view.","The next ticked line south of it is 36°30' N, thirty minutes lower."]},{"h":"Find the airport","marks":[2],"p":["Currituck County Regional sits below that line, with its name and data printed in magenta."]},{"h":"Count the minutes south","p":["On the chart, the 37° line and the 36°30' line sit thirty minutes apart. The airport sits about a fifth of that gap below 36°30', so about six minutes south. Latitude gets smaller going south, so it is about 36°24' N."]},{"h":"Count the minutes west","marks":[3],"p":["The 76° meridian runs just east of the airport. Longitude grows going west, so the airport sits near 76°01' W."]},{"h":"The traps","p":["Adding the minutes north gives 36°36' N. Counting east of the meridian gives 75°59' W. Both go the wrong way."]}]},"cap":"FAA test Figure 20 near Norfolk and Currituck. Parallels run across the figure, and ticked lines mark each 30 minutes.","el":["PA.I.E.K2"],"fig":{"id":"t8080-fig20","kind":"chart","marks":[{"label":"37° N","r":30,"x":668,"y":515},{"label":"36°30' N","r":30,"x":554,"y":1001},{"label":"ONX","r":30,"x":547,"y":1108},{"label":"76° W","r":20,"x":556,"y":1165}],"zoom":[380,440,1150,1180]},"id":"c-777cf323b8","no":["","That counts six minutes north of the 36°30' line. The airport lies south of it, so its latitude is smaller.","That counts the minute east of the 76° meridian. West of it, the longitude gets bigger."],"ok":0,"opts":["36°24' N, 76°01' W","36°36' N, 76°01' W","36°24' N, 75°59' W"],"stem":"On FAA test Figure 20, what is the approximate latitude and longitude of Currituck County Regional Airport (ONX)?","why":"The airport sits about six minutes south of the 36°30' line. It sits just west of the 76° meridian."},{"at":"s1","calc":{"find":"Elevation of Sandpoint Airport","fn":"none","given":{},"read":"figure","steps":[{"h":"Find the data line","marks":[0],"p":["Under SANDPOINT (SZT) and its AWOS-3 frequency, the line reads 2131 *L 55 122.7."]},{"h":"Read it in order","p":["Elevation comes first, then the lighting code, then the runway length in hundreds of feet."]},{"h":"The answer","p":["So the field elevation is 2,131 feet MSL, the highest point of its usable landing areas."]},{"h":"The traps","marks":[1],"p":["Reading the 55 as elevation gives 5,500 feet. The 2334 beside the field is an obstruction top, with its height of 205 feet below it."]}]},"cap":"FAA test Figure 22 at Sandpoint. The airport's data sits to its left in magenta, with an obstruction just to the northeast.","el":["PA.I.E.K2"],"fig":{"id":"t8080-fig22","kind":"chart","marks":[{"label":"2131","r":24,"x":312,"y":243},{"label":"2334 (205)","r":26,"x":490,"y":188}],"zoom":[250,60,1146,520]},"id":"c-19866b92e4","no":["","The 55 is the longest runway in hundreds of feet. It means 5,500 feet of runway, not the elevation.","The 2334 northeast of the field is the top of an obstruction, not the airport."],"ok":0,"opts":["2,131 feet MSL","5,500 feet MSL","2,334 feet MSL"],"stem":"On FAA test Figure 22, what is the elevation of Sandpoint Airport (SZT), north of area 1?","why":"The first number of the data line, 2131, is the airport elevation in feet MSL."},{"at":"s1","calc":{"find":"Automated weather frequency at Coeur d'Alene","fn":"none","given":{},"read":"figure","steps":[{"h":"Find the airport data","marks":[0],"p":["COEUR D'ALENE-BOYINGTON (COE) is printed in magenta, with no tower frequency."]},{"h":"Find the weather line","p":["The line under the name reads AWOS-3 135.075. AWOS is an automated weather station."]},{"h":"Tell the others apart","marks":[1],"p":["The 122.8 with a C in a circle is the CTAF. The 108.8 sits in the blue VOR-DME box, a radio aid."]},{"h":"The answer","p":["Tune 135.075 for the automated weather at Coeur d'Alene."]}]},"cap":"FAA test Figure 22 at Coeur d'Alene. The airport's data is in magenta, and a blue VOR-DME box sits just south of it.","el":["PA.I.E.K2"],"fig":{"id":"t8080-fig22","kind":"chart","marks":[{"label":"AWOS-3","r":26,"x":330,"y":894},{"label":"VOR-DME","r":26,"x":285,"y":978}],"zoom":[140,760,1146,1100]},"id":"c-8637e15152","no":["","122.8 has a C in a circle after it, so it is the CTAF for traffic calls.","108.8 is the VOR-DME frequency, printed in the blue box of a radio aid."],"ok":0,"opts":["135.075","122.8","108.8"],"stem":"On FAA test Figure 22, on which frequency can you get automated weather at Coeur d'Alene (COE), near area 2?","why":"AWOS-3 135.075 is the automated weather frequency. The chart shows it where no full-time ATIS exists."},{"at":"s1","calc":{"find":"CTAF at Hicks Airfield","fn":"none","given":{},"read":"figure","steps":[{"h":"Turn the figure","p":["North is to the left on Figure 25, so the words run up the page."]},{"h":"Find the airport data","marks":[0],"p":["HICKS (T67) is in magenta beside area 4, with 855 L 37 and 123.05 under the name."]},{"h":"Look for the C","p":["A C in a circle follows 123.05. That marks the common traffic advisory frequency."]},{"h":"The traps","marks":[1],"p":["The 121.5 and 122.6 sit in the blue FT WORTH box nearby. They are not part of the airport's data."]}]},"cap":"FAA test Figure 25 at Hicks, printed with north to the left. Turn your head to read the magenta data beside the airport.","el":["PA.I.E.K2"],"fig":{"id":"t8080-fig25","kind":"chart","marks":[{"label":"123.05 C","r":20,"x":555,"y":1131},{"label":"121.5 122.6","r":26,"x":563,"y":1080}],"zoom":[430,960,1147,1300]},"id":"c-c9ac387897","no":["","122.6 is printed in the blue FT WORTH box beside Hicks, not in the airport's data.","121.5 sits in that same blue box, apart from the airport's data."],"ok":0,"opts":["123.05","122.6","121.5"],"stem":"On FAA test Figure 25, what is the CTAF at Hicks Airfield (T67), at area 4?","why":"A C in a circle follows 123.05, so 123.05 is the CTAF at Hicks."},{"at":"s1","calc":{"find":"Meaning of the 55 at Chesapeake Regional","fn":"none","given":{},"read":"figure","steps":[{"h":"Find the data line","marks":[1],"p":["Under CHESAPEAKE RGNL (CPK) and its AWOS-3 frequency, the line reads 19 *L 55 123.075."]},{"h":"Read it in order","p":["The 19 is the elevation. The *L means lights with limits, listed in the Chart Supplement."]},{"h":"Add the zeros","marks":[0],"p":["The 55 is the longest runway in hundreds of feet. That makes about 5,500 feet, and the usable length may be less."]},{"h":"The traps","p":["The lighting code says nothing about how far the lights run. The elevation is the first number, not the 55."]}]},"cap":"FAA test Figure 20 at Chesapeake Regional, near area 2. The airport and its data are printed in magenta.","el":["PA.I.E.K2"],"fig":{"id":"t8080-fig20","kind":"chart","marks":[{"label":"55","r":20,"x":294,"y":885},{"r":20,"x":258,"y":885}],"zoom":[180,720,1150,1000]},"id":"c-21dee89c8f","no":["","The *L only says lighting limits exist. The lighting code does not tell how much runway is lit.","Elevation comes first in the line. Chesapeake Regional sits at 19 feet MSL."],"ok":0,"opts":["The longest runway is about 5,500 feet long.","Runway edge lights cover 5,500 feet of runway.","The airport elevation is 5,500 feet MSL."],"stem":"On FAA test Figure 20, the data line for Chesapeake Regional (CPK) reads 19 *L 55 123.075. What does the 55 tell you?","why":"The number after the lighting code is the longest runway in hundreds of feet. So 55 means about 5,500 feet."},{"at":"s2","calc":{"find":"Floor of Class E over Courtenay","fn":"none","given":{},"read":"figure","steps":[{"h":"Find area 3","marks":[0],"p":["Area 3 sits beside the town of Courtenay, north of Jamestown."]},{"h":"Look for a band","marks":[1],"p":["A magenta band marks a 700 foot floor. The nearest one rings Jamestown, well south of area 3."]},{"h":"Look for a dashed line","p":["No magenta or blue dashed line circles Courtenay, so no surface area covers it."]},{"h":"The answer","p":["With no band and no dashed line, Class E starts at 1,200 feet AGL over Courtenay."]}]},"cap":"FAA test Figure 26 north of Jamestown. A magenta band rings Jamestown, well south of Courtenay.","el":["PA.I.E.K2"],"fig":{"id":"t8080-fig26","kind":"chart","marks":[{"label":"Area 3","r":28,"x":560,"y":745},{"label":"Magenta band","r":40,"x":486,"y":885}],"zoom":[300,560,1146,1060]},"id":"c-9b94275654","no":["","A 700 foot floor needs a magenta band, and the nearest one rings Jamestown to the south.","A surface floor needs a magenta dashed line around an airport, and Courtenay has none."],"ok":0,"opts":["1,200 feet AGL","700 feet AGL","At the surface"],"stem":"On FAA test Figure 26, where does Class E airspace begin above Courtenay, at area 3?","why":"No magenta band or dashed line covers Courtenay. So Class E starts at 1,200 feet AGL, its usual floor."},{"at":"s4","calc":{"find":"Maximum elevation figure for the area 3 quadrant","fn":"none","given":{},"read":"figure","steps":[{"h":"Find the quadrant","marks":[2],"p":["Area 3 sits inside a quadrant framed by ticked lines, east of Coeur d'Alene."]},{"h":"Find the big number","marks":[0],"p":["The large blue 66 near the top of that quadrant is its maximum elevation figure."]},{"h":"Add the zeros","p":["The last two digits are left off. So 66 means 6,600 feet MSL."]},{"h":"The traps","marks":[1],"p":["The MEF is above sea level, not above the ground. A spot elevation such as 6209 is one point, before any allowance."]}]},"cap":"FAA test Figure 22 east of Coeur d'Alene. Ticked lines frame each quadrant, and a large blue number sits inside it.","el":["PA.VI.A.K3"],"fig":{"id":"t8080-fig22","kind":"chart","marks":[{"label":"66","r":34,"x":694,"y":940},{"label":"6209","r":22,"x":870,"y":857},{"label":"Area 3","r":26,"x":704,"y":1071}],"zoom":[460,620,1146,1180]},"id":"c-f07f93a2f5","no":["","The MEF is an elevation above sea level, not a height above the ground.","6209 is one peak's spot elevation. The MEF adds error and obstacle allowances, then rounds up."],"ok":0,"opts":["6,600 feet MSL","6,600 feet AGL","6,209 feet MSL"],"stem":"On FAA test Figure 22, what is the maximum elevation figure for the quadrant that holds area 3?","why":"The large 66 in the quadrant is its MEF, printed in hundreds of feet MSL. So it means 6,600 feet MSL."},{"at":"s4","calc":{"find":"Height of the obstruction east of area 3","fn":"none","given":{},"read":"figure","steps":[{"h":"Find the obstruction","marks":[0,1],"p":["Just east of area 3, the symbol carries 4251 with (247) below it."]},{"h":"Read the top","p":["The upper number is the top of the obstruction, 4,251 feet MSL."]},{"h":"Read the height","p":["The number in parentheses is the height above the ground, 247 feet AGL."]},{"h":"The traps","p":["Taking the top as the height gives 4,251 feet. Subtracting gives the ground at its base, 4,004 feet MSL."]}]},"cap":"FAA test Figure 22 near area 3. Each obstruction label shows two numbers, one above the other.","el":["PA.VI.A.K3","PA.I.E.K2"],"fig":{"id":"t8080-fig22","kind":"chart","marks":[{"label":"4251 (247)","r":26,"x":852,"y":1050},{"label":"Area 3","r":24,"x":704,"y":1071}],"zoom":[640,920,1146,1150]},"id":"c-fbab62ad0b","no":["","4251 is the top of the obstruction in feet MSL, not its height.","4,004 feet is the ground elevation at its base, 4,251 less 247."],"ok":0,"opts":["247 feet","4,251 feet","4,004 feet"],"stem":"On FAA test Figure 22, an obstruction just east of area 3 is labeled 4251 with (247) below it. How tall is it above the ground?","why":"The number in parentheses is the height above the ground. So the obstruction stands 247 feet tall."},{"at":"s4","calc":{"find":"Ground elevation at the Eckelson obstruction","fn":"none","given":{},"read":"figure","steps":[{"h":"Find the label","marks":[0,1],"p":["Just south of area 5, by Eckelson, the obstruction label reads 1912 with (387) UC below it."]},{"h":"Read both numbers","p":["1912 is the top in feet MSL. The 387 in parentheses is the height above the ground."]},{"h":"Subtract","p":["1,912 minus 387 is 1,525. So the ground at its base sits at about 1,525 feet MSL."]},{"h":"Mind the UC","p":["UC means under construction or reported. Its position and height are not yet verified."]},{"h":"The traps","p":["Taking 387 as the ground mixes up height and elevation. Adding the numbers goes the wrong way."]}]},"cap":"FAA test Figure 26 at Eckelson, east of Jamestown. The obstruction label sits just south of area 5.","el":["PA.VI.A.K3","PA.I.E.K2"],"fig":{"id":"t8080-fig26","kind":"chart","marks":[{"label":"1912 (387) UC","r":30,"x":735,"y":1058},{"label":"Area 5","r":26,"x":730,"y":1008}],"zoom":[600,900,1146,1120]},"id":"c-bbbb3f9a73","no":["","387 is the obstruction's height above the ground, not the elevation of the ground.","Adding the two numbers puts the ground above the top. The height must be taken away."],"ok":0,"opts":["1,525 feet MSL","387 feet MSL","2,299 feet MSL"],"stem":"On FAA test Figure 26, an obstruction near Eckelson, at area 5, is labeled 1912 with (387) UC below it. About how high is the ground at its base?","why":"The top is 1,912 feet MSL and the height is 387 feet. So the ground sits at about 1,912 less 387, or 1,525 feet MSL."}],"p":"Nine figure problems in the style of the knowledge test, on FAA test Figures 20, 22, 25 and 26. Find each answer on the chart first, then open the steps to see where it is printed."},"qs":[{"at":"s0","el":["PA.I.E.K2"],"id":"q-5f7f23dee9","no":["","That is the scale of a VFR terminal area chart, drawn at 1:250,000 for more detail.","That is the scale of a world aeronautical chart, drawn at 1:1,000,000."],"ok":0,"opts":["About 6.86 nautical miles","About 3.43 nautical miles","About 13.7 nautical miles"],"stem":"On a sectional chart, one inch on paper covers about how far on the ground?","why":"A sectional is drawn at 1:500,000, so one inch covers about 6.86 NM, or about 8 statute miles."},{"at":"s0","el":["PA.I.E.K2"],"id":"q-8de9a1ca2e","no":["","Parallels of latitude run east and west, parallel to the equator.","Contour lines join points of equal elevation, so they follow the shape of the ground."],"ok":0,"opts":["Meridians of longitude","Parallels of latitude","Contour lines"],"quick":true,"stem":"Which lines on a sectional run from the North Pole to the South Pole?","why":"Meridians of longitude run from pole to pole, at right angles to the equator."},{"at":"s1","el":["PA.I.E.K2"],"id":"q-bfb2ac5b6c","no":["","Fuel is shown by tick marks around the airport symbol, not by its color.","Lighting is shown by the lighting code in the data line, not by the color."],"ok":0,"opts":["The airport has no control tower.","The airport has fuel available.","The airport's runways are lit all night."],"stem":"On a sectional, an airport symbol and its data are printed in magenta. What does the color tell you?","why":"Airports with a control tower are printed in blue. All other airports are printed in magenta."},{"at":"s1","el":["PA.I.E.K2"],"id":"q-41b10cb6e3","no":["","Elevation is not taken at the middle of a runway. It is the highest point of the usable landing areas.","The tower plays no part in the charted elevation, and many airports have no tower."],"ok":0,"opts":["The highest point on the usable landing areas","The middle of the longest runway","The base of the control tower"],"stem":"The elevation printed beside an airport on a sectional is taken from which point?","why":"Airport elevation is the highest point on the usable part of the landing areas."},{"at":"s2","el":["PA.I.E.K2"],"id":"q-54befe79fe","no":["","Class D is marked with a blue dashed line.","Class C is outlined in solid magenta, not dashed."],"ok":0,"opts":["Class E that starts at the surface","Class D","Class C"],"stem":"On a sectional, a magenta dashed line surrounds an airport. Which airspace does it mark?","why":"A magenta dashed line marks Class E airspace that reaches down to the surface."},{"at":"s2","el":["PA.I.E.K2"],"id":"q-0f0a25f831","no":["","That is what a ceiling of T means, used where Class B sits on top.","Part-time airspace is shown by a note on the chart, not by a minus sign."],"ok":0,"opts":["From the surface up to that altitude, without including it","Up to the floor of the Class B above","The Class D is active only part of the day"],"stem":"What does a minus sign in front of a Class D ceiling figure mean on a sectional?","why":"A minus before the figure means the Class D starts at the surface and stops just below that altitude."},{"at":"s3","el":["PA.VI.A.K3"],"id":"q-a3169a3c16","no":["","Gentle slopes show as contour lines spaced far apart.","Spacing shows slope, not height. Color tints show bands of elevation."],"ok":0,"opts":["It rises or falls steeply.","It slopes gently.","It lies below 500 ft."],"quick":true,"stem":"Contour lines drawn close together on a sectional tell you what about the ground?","why":"Closely spaced contours mean steep slopes, and widely spaced contours mean gentle slopes."},{"at":"s4","el":["PA.I.E.K2","PA.VI.A.K3"],"id":"q-ef5d01ea18","no":["","The height above the ground is the number in parentheses, 1,049 ft.","The ground elevation is the difference between the two, about 500 ft MSL."],"ok":0,"opts":["The top of the tower, in feet MSL","The tower's height above the ground","The ground elevation at the tower's base"],"stem":"A tower on a sectional is labeled 1549, with (1049) below it. What is the 1549?","why":"The upper number is the top of the obstacle above sea level. Its height above the ground sits in parentheses below."},{"at":"s4","el":["PA.VI.A.K3"],"id":"q-5b809e36ea","no":["","The FAA warns that MEFs are not verified by field surveys.","The MEF is an elevation above sea level, and it counts terrain as well as towers."],"ok":0,"opts":["It covers terrain and obstacles, rounded up to the next 100 ft.","It is a clearance altitude checked by a field survey.","It gives the tallest tower's height above the ground."],"stem":"Which statement about the maximum elevation figure on a sectional is true?","why":"The MEF is the highest elevation in a quadrant, terrain and obstacles included, rounded up to the next 100 ft."}],"segs":[{"cap":"FAA test Figure 20 near Norfolk. The 37° parallel runs across the top, and a ticked line marks 36°30' below it.","fig":{"id":"t8080-fig20","kind":"chart","marks":[{"label":"37° N","r":30,"x":668,"y":515},{"label":"36°30' N","r":30,"x":554,"y":1001}],"zoom":[300,380,1150,1150]},"h":"Scale, legend, latitude and longitude","p":["Each sectional is named after a major city inside the area it covers.","Its scale is 1:500,000. So one inch on the chart covers about 6.86 nautical miles, or about 8 statute miles.","Near Class B airspace, a VFR terminal area chart shows more detail at 1:250,000. There, one inch covers only about 3.43 nautical miles.","A quarter-inch masked line on the sectional shows where that terminal area chart takes over. A note near the line says the area is on the terminal area chart. Inside it, use that chart.","The legend explains most of what you see on the chart. Check it whenever a symbol is new to you.","Parallels of latitude run east and west. They measure degrees north or south of the equator.","Meridians of longitude run from pole to pole. They measure degrees east or west of the meridian through Greenwich, England.","Washington, D.C., for example, sits at about 39° N latitude and 77° W longitude. Ticked lines every 30 minutes of latitude and longitude divide the chart into quadrants."],"quick":"q-8de9a1ca2e"},{"cap":"Seattle-Tacoma on the current sectional. Blue means a tower, and 432 L 119 gives the elevation, the lights and the runway length.","fig":{"id":"sec-seattle-airport-sea","kind":"chart","marks":[{"label":"NO SVFR","r":34,"x":550,"y":328},{"label":"Tower 119.9","r":34,"x":470,"y":562},{"label":"432 L 119","r":34,"x":548,"y":676}],"zoom":[380,250,1576,830]},"h":"Airport symbols and their data","p":["Airports with a control tower are printed in blue, along with their data. All other airports and their data are printed in magenta.","Tick marks around the airport symbol mean fuel is available. The Chart Supplement gives the details.","The airport elevation is the highest point on the usable part of its landing areas.","Runway length is the longest runway, in hundreds of feet. A runway of 8,070 ft is charted as 81, and one of 8,069 ft as 80.","The lighting code refers to runway edge lights. An L means the lights are on from dusk to dawn. An *L means lighting limits exist, so check the Chart Supplement. A dash in its place means the airport has no runway edge lights.","A star beside the tower frequency means the tower works part-time. The chart's tower table lists its hours. NO SVFR above an airport name means fixed wing special VFR flights are not allowed there.","A C in a circle after a frequency marks the CTAF, the common traffic advisory frequency. An AWOS or ASOS frequency gives automated weather where no full-time ATIS exists.","Radio aids to navigation, such as a VOR, are printed in boxes on the chart. A VOR's compass rose is lined up with magnetic north."]},{"cap":"FAA test Figure 25 around Dallas-Fort Worth, printed with north to the left. Solid blue rings are Class B, and each pair of figures gives ceiling over floor.","fig":{"id":"t8080-fig25","kind":"chart","marks":[{"label":"110 over SFC","r":30,"x":550,"y":713},{"label":"110 over 20","r":30,"x":513,"y":640}],"zoom":[380,480,1147,1000]},"h":"Airspace lines and figures","p":["Class B is outlined in solid blue, and Class C in solid magenta.","Each sector of Class B or Class C prints its ceiling and floor in feet MSL. The last two zeros are left off, so 40 means 4,000 ft.","A ceiling of T means up to, but not including, the floor of the Class B above.","Class D is a blue dashed line. A minus before its ceiling figure means it starts at the surface and stops just below that altitude.","Class E down to the surface is a magenta dashed line.","A magenta band, called a vignette, shows where Class E starts 700 ft above the ground. A blue vignette marks a floor other than 700 ft that borders Class G.","Elsewhere, Class E starts at 1,200 ft AGL unless the chart shows otherwise. Visual charts do not show Class A at all.","A solid magenta circle 30 NM around a Class B airport marks the area where Mode C is required."],"table":{"head":["On the chart","What it marks"],"note":"Class B and Class C figures are feet MSL with the last two zeros left off.","rows":[["Solid blue line","Class B"],["Solid magenta line","Class C"],["Blue dashed line","Class D"],["Magenta dashed line","Class E from the surface"],["Magenta vignette","Class E from 700 ft AGL"],["Blue vignette","Class E floor other than 700 ft, beside Class G"]]}},{"cap":"FAA test Figure 22 near the Idaho and Montana line. Its key ties each color tint to a band of elevation, with contours every 500 ft.","fig":{"id":"t8080-fig22","kind":"chart","marks":[{"label":"Contour interval","r":34,"x":906,"y":108},{"label":"Tints","r":40,"x":1082,"y":330}],"zoom":[600,60,1146,880]},"h":"Terrain: contours, shading and color tints","p":["The chart shows the ground in five ways: contour lines, shaded relief, color tints, obstruction symbols and maximum elevation figures.","Contour lines join points of equal elevation. On sectionals, the basic contours are 500 ft apart.","Contour lines close together mean steep slopes, and lines far apart mean gentle slopes.","Shaded relief shows how the terrain may look from the air. The shadows fall as if the light came from the northwest.","Color tints show bands of elevation above sea level. They run from light green for low ground to dark brown for high ground.","Water comes in two tones of blue. The lighter tone is open water, and the darker tone is inland water.","A mountain pass symbol is not a recommended route. Its elevation is not a recommended clearance altitude either."],"quick":"q-a3169a3c16"},{"cap":"The FAA chart key for obstructions. The upper number is the top in feet MSL, and the number in parentheses is the height above the ground.","fig":{"id":"cug-obstacles-mef","kind":"chart","marks":[{"label":"1473 (394)","r":36,"x":478,"y":836},{"label":"MEF 135","r":44,"x":1108,"y":1532}],"zoom":[0,760,1180,1600]},"h":"Obstructions and maximum elevation figures","p":["Obstruction symbols show man-made objects that could affect safe flight, such as towers, smokestacks and wind turbines.","Sectionals typically show obstacles more than 200 ft above the ground. In a yellow city area, they show only obstacles more than 299 ft tall.","The top of an obstacle is printed in feet MSL. Its height above the ground sits in parentheses below it.","In crowded areas, a group obstacle symbol shows only the highest obstacle of the group.","UC beside an obstacle means it is under construction or being reported. The FAA has not yet been able to verify its position or its height.","Wind turbine lights sit on top of the hub, but the blades and tips are not lighted.","The maximum elevation figure, or MEF, is the highest elevation in a quadrant, terrain and obstacles included. It is rounded up to the next 100 ft, with the last two digits left off.","The MEF uses the best data the FAA has, but no one checks it with a field survey."],"table":{"head":["Step","Tower case","Terrain case"],"note":"These are the FAA's own two examples. The tower case applies when a man-made obstacle stands more than 200 ft above the highest terrain.","rows":[["Highest elevation, ft MSL","2,649","13,161"],["Possible error","+100","+100"],["Allowance for uncharted obstacles","none","+200"],["Total","2,749","13,461"],["Rounded up: the MEF","2,800, printed 28","13,500, printed 135"]]}}],"task":["PA.I.E","National Airspace System"],"title":"Reading the sectional chart","trap":{"h":"Read the top, not the height","kind":"readouts","p":"On an obstruction, the upper number is its top in feet MSL. The number in parentheses is only its height above the ground. Take the smaller number as the top and you think the tower ends 500 ft lower than it does.","rows":[["Upper number: the top of the tower","1,549 ft MSL"],["In parentheses: its height above the ground","1,049 ft AGL"],["So the ground at its base is","500 ft MSL"],["The top you must clear","1,549 ft MSL"]]},"why":[["The map you fly by","Sectional charts are the most common charts pilots use today. One sheet shows airports, navigation aids, airspace and terrain."],["Tested on paper and in the air","The knowledge test asks you to read chart symbols and topography. On the checkride you navigate by pilotage, matching the chart to the ground below."]]},"lesson_count":10,"lesson_num":1,"mins":8,"mod_title":"Navigation and cross-country planning","module":{"id":"m11-navigation-and-cross-country","num":12,"slug":"navigation-and-cross-country","title":"Navigation and cross-country planning"},"num":"12.1","r1":null,"rules":{"flight":{"r":[["Private Pilot ACS · Appendix 1: Practical Test Roles, Responsibilities, and Outcomes","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=75","Opens at p. 67","Private Pilot ACS p. 67"]],"s":"The examiner tests each skill element by watching you perform it."},"oral":{"r":[["Private Pilot ACS · Use of the ACS During a Practical Test","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=74","Opens at p. 66","Private Pilot ACS p. 66"]],"s":"The examiner tests every code you missed, plus at least one knowledge and one risk element per Task."},"test":{"r":[["Private Pilot ACS · Appendix 1: Practical Test Roles, Responsibilities, and Outcomes","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=75","Opens at p. 67","Private Pilot ACS p. 67"],["Private Pilot ACS · Use of the ACS During a Practical Test","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=74","Opens at p. 66","Private Pilot ACS p. 66"]],"s":"The knowledge test covers the knowledge (K) and risk (R) elements, and its report lists any codes you miss."}},"rv":{"c":["PA.I.E.K2","PA.VI.A.K3"],"f":{"g":"scpilot","h":null,"w":[{"c":"PA.I.E.S2","m":"always","r":[["Private Pilot ACS · Area of Operation I. Preflight Preparation","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=14","Opens at p. 6","Private Pilot ACS p. 6"]],"s":"The examiner watches you name each airspace from its chart lines before you reach it.","w":""},{"c":"PA.VI.A.S2","m":"always","r":[["Private Pilot ACS · Task A. Pilotage and Dead Reckoning","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=46","Opens at p. 38","Private Pilot ACS p. 38"]],"s":"You navigate by pilotage, matching towns, lakes and terrain on the chart to the ground below.","w":""},{"c":"PA.VI.A.S5","m":"always","r":[["Private Pilot ACS · Task A. Pilotage and Dead Reckoning","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=46","Opens at p. 38","Private Pilot ACS p. 38"]],"s":"You show your position on the chart, within three nautical miles of the planned route.","w":""}],"x":null},"k":"reading-the-sectional-chart","o":{"a":false,"g":"scobst2","k":{"r":[["Chart Users' Guide · Land Features (Terrain) and Obstructions","https://aeronav.faa.gov/user_guide/cug-complete_20260709.pdf#page=11","Opens at p. 11","Chart Users' Guide p. 11"]],"s":"The upper figure is the top in feet MSL, and the one in parentheses is its height above the ground."},"m":false,"q":[{"a":"What does a magenta airport with a dash in place of its lighting code tell you about it?","c":["PA.I.E.K2"],"r":[["Chart Users' Guide · Airports","https://aeronav.faa.gov/user_guide/cug-complete_20260709.pdf#page=15","Opens at p. 15","Chart Users' Guide p. 15"]],"s":"Magenta means the airport has no control tower, unlike the airports printed in blue. The dash means it has no runway edge lights, so I would not plan to land there at night."},{"a":"Your route crosses a quadrant with an MEF of 45. Is that figure a safe altitude to fly at, and why?","c":["PA.VI.A.K3"],"r":[["Chart Users' Guide · Land Features (Terrain) and Obstructions","https://aeronav.faa.gov/user_guide/cug-complete_20260709.pdf#page=12","Opens at p. 12","Chart Users' Guide p. 12"],["Chart Users' Guide · Raise to the following 100’ level 13500","https://aeronav.faa.gov/user_guide/cug-complete_20260709.pdf#page=13","Opens at p. 13","Chart Users' Guide p. 13"]],"s":"It means the highest terrain or obstacle there, rounded up, is 4,500 ft MSL. The FAA does not verify it by field survey, so I plan to fly well above it."},{"a":"Looking at a sectional, how can you tell where the ground rises steeply ahead of you?","c":["PA.VI.A.K3"],"r":[["Chart Users' Guide · Land Features (Terrain) and Obstructions","https://aeronav.faa.gov/user_guide/cug-complete_20260709.pdf#page=10","Opens at p. 10","Chart Users' Guide p. 10"]],"s":"Contour lines packed close together mean steep slopes, and lines spread far apart mean gentle ones. Darker brown tints mean higher ground, and shaded relief shows how the terrain looks from the air."}]},"p":[{"f":[],"n":"Airport colors and data","o":["PA.I.E.K2"],"r":[["Chart Users' Guide · Airports","https://aeronav.faa.gov/user_guide/cug-complete_20260709.pdf#page=15","Opens at p. 15","Chart Users' Guide p. 15"]],"s":"Towered airports are blue and other airports are magenta, each with a data line of elevation, lights and runway length.","t":["PA.I.E.K2"]},{"f":[["PA.I.E.S2","always",""]],"n":"Airspace lines","o":["PA.I.E.K2"],"r":[["Chart Users' Guide · Class D Airspace","https://aeronav.faa.gov/user_guide/cug-complete_20260709.pdf#page=16","Opens at p. 16","Chart Users' Guide p. 16"],["Chart Users' Guide · Class E Surface (SFC) Airspace","https://aeronav.faa.gov/user_guide/cug-complete_20260709.pdf#page=17","Opens at p. 17","Chart Users' Guide p. 17"]],"s":"Solid blue marks Class B and solid magenta Class C, while dashed lines mark Class D and surface Class E.","t":["PA.I.E.K2"]},{"f":[["PA.VI.A.S2","always",""]],"n":"The shape of terrain","o":["PA.VI.A.K3"],"r":[["Chart Users' Guide · Land Features (Terrain) and Obstructions","https://aeronav.faa.gov/user_guide/cug-complete_20260709.pdf#page=10","Opens at p. 10","Chart Users' Guide p. 10"]],"s":"Contour lines, shaded relief and color tints show how high the ground is and how steeply it rises.","t":["PA.VI.A.K3"]},{"f":[],"n":"Obstacles and MEFs","o":["PA.VI.A.K3"],"r":[["Chart Users' Guide · Land Features (Terrain) and Obstructions","https://aeronav.faa.gov/user_guide/cug-complete_20260709.pdf#page=11","Opens at p. 11","Chart Users' Guide p. 11"]],"s":"Obstacle tops are printed in feet MSL, and each quadrant's MEF covers its highest terrain and obstacles.","t":["PA.VI.A.K3","PA.I.E.K2"]},{"f":[["PA.VI.A.S5","always",""]],"n":"Latitude, longitude, scale","o":["PA.I.E.K2"],"r":[["PHAK ch. 16 · Latitude and Longitude (Meridians and Parallels)","https://www.faa.gov/sites/faa.gov/files/18_phak_ch16.pdf#page=3","Opens at p. 16-3","PHAK p. 16-3"],["PHAK ch. 16 · Sectional Charts","https://www.faa.gov/sites/faa.gov/files/18_phak_ch16.pdf#page=2","Opens at p. 16-2","PHAK p. 16-2"]],"s":"Latitude and longitude locate any point, and on a sectional one inch covers about 6.86 NM.","t":["PA.I.E.K2"]}],"t":{"a":{"r":[["Private Pilot ACS · Area of Operation I. Preflight Preparation","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=14","Opens at p. 6","Private Pilot ACS p. 6"],["Private Pilot ACS · Task A. Pilotage and Dead Reckoning","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=46","Opens at p. 38","Private Pilot ACS p. 38"]],"s":"Expect questions on chart symbols, airspace lines, terrain, obstruction labels and maximum elevation figures."},"c":["PA.I.E.K2","PA.VI.A.K3"],"q":{"k":0,"o":["A ceiling of 7,000 ft MSL and a floor of 4,000 ft MSL","A ceiling of 7,000 ft AGL and a floor of 4,000 ft AGL","A ceiling of 700 ft MSL and a floor of 400 ft MSL"],"r":[["Chart Users' Guide · Class B Airspace","https://aeronav.faa.gov/user_guide/cug-complete_20260709.pdf#page=16","Opens at p. 16","Chart Users' Guide p. 16"]],"s":"What do the blue figures 70 and 40 mean in a Class B sector on a sectional?","w":"Class B figures give each sector's ceiling and floor in feet MSL, with the last two zeros left off."}}},"schema":1,"title":"Reading the sectional chart","ui":{"card_eb":"Try one, test style","card_tag":"Not scored","flight_fig_cap":"Each numbered mark is a moment the examiner watches. Hollow ones count only if your route meets them.","flight_fig_eb":"What the examiner watches","flight_fig_route":"Your route","flight_stand":"Your instructor signs off the flying.","mx_cols":["Point","Test","Oral","Flight"],"mx_legend":["Tested there","Flight: only if your route meets it","Not tested there"],"mx_vals":{"always":"Every flight","no":"No","route":"If your route meets it","yes":"Yes"},"oral_asks":"The examiner asks:","oral_fig_eb":"Be ready to sketch","oral_fig_note":"Draw it the way you would for the examiner","oral_hide":"Hide the strong answer","oral_main_eb":"The examiner's question","oral_more_eb":"More oral questions","oral_rate":["Nailed it","Partly","Missed it"],"oral_rate_eb":"How did you do?","oral_say_first":"Say your answer out loud first. Then compare.","oral_show":"Show a strong answer","rv_each_h":"Each place on its own","rv_eyebrow":"Test, oral and checkride","rv_h":"Where this is tested","rv_intro":"Points asked in more than one place come first, then each place on its own.","rv_mx_h":"Asked in more than one place","rv_tabs":["Knowledge test","Oral","Checkride flight"],"stand_eb":"Where you stand","stand_oral":"Add the codes from your test report on the Readiness tab. Any from this lesson show here.","stand_test_note":"From your answers in this lesson and in Practice.","test_asks_eb":"What the test asks","test_fig_cap":"A code you miss on the test comes back on the oral.","test_fig_eb":"From the test to the oral","test_more":"The questions in Check yourself are test style too, and they count in your readiness.","test_more_btn":"Go to Check yourself"},"where":"public"}</script>
 <script src="/assets/ground-school/v1/fig.js"></script>
 <script>
 /* The ground school's lesson page (src/school/page/lesson.js), inlined into every lesson page by src/school/build.py.
@@ -983,7 +1480,9 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
        "paper" | "dark" | "night", spacing: 1..3}) restyles the page (defaults 4, system, auto, 1);
      - "#step=N" (and size=, font=, theme=, spacing=) in the address opens the page there;
      - with the bridge it keeps no state of its own; without it, the step is kept in localStorage, inside try/catch.
-   Figures come from fig.js (window.FDFig), loaded beside the page by relative path. */
+   Figures come from fig.js (window.FDFig), loaded beside the page by relative path. So do Practice (lesson.practice,
+   a step after "Back to your guess"), the app boxes (lesson.app) and the E6-B dock: window.FDCalc, src/school/fig/_calc.js.
+   A chart figure (FIG.chart) opens full screen on a tap, in the chart viewer below; "E6-B" never breaks at its hyphen. */
 (function () {
   'use strict';
   const root = document.getElementById('gs');
@@ -992,6 +1491,9 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
   const D = JSON.parse(dataEl.textContent);
   const L = D.lesson, U = D.ui || {}, RV = D.rv || null, KEY = D.id;
   const F = window.FDFig || null;
+  const C = window.FDCalc && window.FDCalc.ready ? window.FDCalc : null;   // Practice, the app boxes, the E6-B dock (fig.js)
+  const PR = !!(C && L.practice && (L.practice.items || []).length);
+  const appBox = at => C ? C.appHTML(at) : '';
   const HP = {};
   String(location.hash || '').replace(/^#/, '').split('&').forEach(kv => {
     if (!kv) return;
@@ -1070,7 +1572,9 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
   const STEPS = (() => {
     const s = [['why', 'Why it matters'], ['objs', 'By the end you can'], ['guess', 'Guess first']];
     (L.segs || []).forEach((g, i) => s.push(['s' + i, g.h]));
-    s.push(['back', 'Back to your guess'], ['trap', 'The trap']);
+    s.push(['back', 'Back to your guess']);
+    if (PR) s.push(['practice', L.practice.h]);
+    s.push(['trap', 'The trap']);
     s.push(RV ? ['rv', 'Where this is tested'] : ['oral', 'The examiner’s question']);
     s.push(['keys', 'Key points']);
     return s;
@@ -1081,10 +1585,13 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
   };
 
   /* ---------- figures ---------- */
+  // what this page can do with a figure: it has the chart viewer (ZV below), so a chart comes with its Enlarge button
+  // and opens on a tap (a page built before the viewer passes nothing, and the shared fig.js leaves both out there)
+  const FOPT = Object.freeze({ zoom: true });
   function figHTML(spec, cap, fl) {
     if (!spec || !F || !F.has(spec.kind)) return '';
     let r;
-    try { r = F.fig(spec, L, U); } catch (e) { later(e); return ''; }
+    try { r = F.fig(spec, L, U, FOPT); } catch (e) { later(e); return ''; }
     if (!r) return '';
     const capH = cap ? `<figcaption>${rich(cap)}</figcaption>` : '', lab = fl ? ` data-fl="${fl}"` : '';
     if (r.html) return `<figure class="fx" data-kind="${esc(spec.kind)}"${lab}>${r.html}${capH}</figure>`;
@@ -1313,8 +1820,9 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
     if (m) {
       const i = +m[1], s = L.segs[i];
       return `<h2 class="a-h2">${esc(s.h)}</h2>${figHTML(s.fig, s.cap, figNum(i))}${s.p.map(t => `<p class="a-p">${rich(t)}</p>`).join('')}${s.table ? tableHTML(s.table) : ''}`
-        + calloutHTML(s) + (s.quick && QBY[s.quick] ? `<div style="margin-top:16px">${qHTML(QBY[s.quick], 'Quick check')}</div>` : '');
+        + calloutHTML(s) + (s.quick && QBY[s.quick] ? `<div style="margin-top:16px">${qHTML(QBY[s.quick], 'Quick check')}</div>` : '') + appBox(id);
     }
+    if (id === 'practice' && PR) return C.practiceHTML('phone') + appBox('practice');
     if (id === 'back') return `<h2 class="a-h2">Back to your guess</h2>${figHTML(L.back.fig, L.back.cap, 'F' + (nSegs() + 2))}<p class="a-p"><b>${esc(L.guess.ask)}</b></p><div data-backbox></div><p class="a-p" style="margin-top:12px">${rich(L.back.p)}</p>`;
     if (id === 'trap') return `<p class="a-eyebrow">The trap</p><h2 class="a-h2">${esc(L.trap.h)}</h2><p class="a-p">${rich(L.trap.p)}</p>${figHTML(L.trap, '', 'F' + (nSegs() + 3))}${trapExtra()}`;
     if (id === 'rv') return `<p class="a-eyebrow">${esc(U.rv_eyebrow)}</p><h2 class="a-h2">${esc(U.rv_h)}</h2>${rvBlock('phone')}`;
@@ -1374,6 +1882,7 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
     (L.segs || []).forEach((s, i) => add(figNum(i), s.h, figHTML(s.fig, s.cap, figNum(i)), 'a-body'));
     add('F' + (n + 2), 'Back to your guess', figHTML(L.back.fig, L.back.cap, 'F' + (n + 2)), 'a-body');
     add('F' + (n + 3), 'The trap', figHTML(L.trap, '', 'F' + (n + 3)), 'a-body');
+    if (PR) L.practice.items.forEach((it, i) => { if (it.fig) add('P' + (i + 1), 'Practice ' + (i + 1), figHTML(it.fig, it.cap || '', 'P' + (i + 1)), 'a-body'); });
     if (RV) {
       add('R1', U.rv_mx_h, `<div class="rv">${rvMx()}</div>`, 'a-body');
       add('R2', U.test_fig_eb, `<div class="rv">${rvFig(testFig(), U.test_fig_cap, '', 'rv_test', 'R2')}</div>`, 'a-body');
@@ -1391,7 +1900,9 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
   function webHTML() {
     const parts = [['why', 'Why it matters'], ['objs', 'By the end you can'], ['guess', 'Guess first']];
     (L.segs || []).forEach((s, i) => parts.push(['s' + i, s.h]));
-    parts.push(['back', 'Back to your guess'], ['trap', 'The trap'], ['check', 'Check yourself'], RV ? ['rv', 'Where this is tested'] : ['oral', 'The examiner’s question'], ['deeper', 'Go deeper']);
+    parts.push(['back', 'Back to your guess']);
+    if (PR) parts.push(['practice', L.practice.h]);
+    parts.push(['trap', 'The trap'], ['check', 'Check yourself'], RV ? ['rv', 'Where this is tested'] : ['oral', 'The examiner’s question'], ['deeper', 'Go deeper']);
     if (CARDS.length) parts.push(['cards', 'Flashcards']);
     parts.push(['keys', 'Key points']);
     if ((L.cites || []).length) parts.push(['sources', 'Sources']);
@@ -1399,9 +1910,10 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
     h += whySec() + objsSec();
     h += sec('guess', `<h2 class="eyebrow" id="h-guess">Guess first</h2>${figHTML(L.guess.fig, L.guess.cap, 'F1')}<div style="height:14px"></div>${guessHTML()}`);
     (L.segs || []).forEach((s, i) => {
-      h += sec('s' + i, `<div class="seghead"><span class="n" aria-hidden="true">${i + 1}</span><h2 id="h-s${i}">${esc(s.h)}</h2></div>${figHTML(s.fig, s.cap, figNum(i))}${s.p.map(t => `<p>${rich(t)}</p>`).join('')}${s.table ? tableHTML(s.table) : ''}${calloutHTML(s)}${s.quick && QBY[s.quick] ? qHTML(QBY[s.quick], 'Quick check') : ''}`);
+      h += sec('s' + i, `<div class="seghead"><span class="n" aria-hidden="true">${i + 1}</span><h2 id="h-s${i}">${esc(s.h)}</h2></div>${figHTML(s.fig, s.cap, figNum(i))}${s.p.map(t => `<p>${rich(t)}</p>`).join('')}${s.table ? tableHTML(s.table) : ''}${calloutHTML(s)}${s.quick && QBY[s.quick] ? qHTML(QBY[s.quick], 'Quick check') : ''}${appBox('s' + i)}`);
     });
     h += sec('back', `<h2 class="eyebrow" id="h-back">Back to your guess</h2>${figHTML(L.back.fig, L.back.cap, 'F' + (nSegs() + 2))}<p class="stem" style="margin-top:16px">${esc(L.guess.ask)}</p><div data-backbox></div><p style="margin-top:14px">${rich(L.back.p)}</p>`);
+    if (PR) h += sec('practice', C.practiceHTML('web') + appBox('practice'));
     h += sec('trap', `<p class="eyebrow">The trap</p><h2 id="h-trap">${esc(L.trap.h)}</h2><p>${rich(L.trap.p)}</p>${figHTML(L.trap, '', 'F' + (nSegs() + 3))}${trapExtra()}`);
     const cq = checkOf(), ch = L.check || {};
     h += sec('check', `<p class="eyebrow">Check yourself</p><h2 id="h-check">${esc(ch.h || `${NUMW[cq.length] || cq.length} questions, FAA style`)}</h2>${ch.p ? `<p class="small">${esc(ch.p)}</p>` : ''}${cq.map((q, i) => qHTML(q, `Question ${i + 1} of ${cq.length}`)).join('')}<p class="score" data-score aria-live="polite"></p>`);
@@ -1422,6 +1934,236 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
   }
   const previewHTML = () => whySec() + objsSec() + rvSec('preview');
 
+  /* ---------- "E6-B" never breaks at its hyphen ----------
+     (12-21, lesson 73 at 390 px: "then on the E6-" with "B." on the next line.) Every "E6-B" the page draws is
+     put in a <span class="nb"> that does not wrap, by a MutationObserver on the root, so it holds for every way a part
+     is drawn (render, a repainted question, Practice's steps). The words stay the lesson's own: textContent is
+     unchanged, and G1, search and the review read the same "E6-B". */
+  const NB = 'E6-B';
+  function nbText(t) {
+    const p = t.parentNode;
+    if (!p || p.nodeType !== 1 || t.nodeValue.indexOf(NB) < 0 || p.closest('svg, script, style, textarea, .nb')) return;
+    // one wrapper for the whole run of text: in a flex or grid parent (a button) the run stays one item, its spaces kept
+    const w = p.classList.contains('nbw') ? document.createDocumentFragment() : document.createElement('span');
+    if (w.nodeType === 1) w.className = 'nbw';
+    t.nodeValue.split(NB).forEach((s, i) => {
+      if (i) { const sp = document.createElement('span'); sp.className = 'nb'; sp.style.whiteSpace = 'nowrap'; sp.textContent = NB; w.appendChild(sp); }
+      if (s) w.appendChild(document.createTextNode(s));
+    });
+    p.replaceChild(w, t);
+  }
+  function nobr(n) {
+    if (!n) return;
+    if (n.nodeType === 3) { nbText(n); return; }
+    if (n.nodeType !== 1 || (n.textContent || '').indexOf(NB) < 0) return;
+    const w = document.createTreeWalker(n, NodeFilter.SHOW_TEXT), list = [];
+    for (let x = w.nextNode(); x; x = w.nextNode()) if (x.nodeValue.indexOf(NB) >= 0) list.push(x);
+    list.forEach(nbText);
+  }
+  if (window.MutationObserver) {
+    new MutationObserver(ms => ms.forEach(m => { if (m.type === 'characterData') nobr(m.target); else m.addedNodes.forEach(n => { nobr(n); armZoom(n); }); }))
+      .observe(root, { childList: true, subtree: true, characterData: true });
+  }
+
+  /* ---------- the chart viewer ----------
+     A chart (FIG.chart's .chartbox: tap it, or the Enlarge button under it) opens full screen, so a student can read a
+     chart's small print as on paper: a copy of the picture with its marks as they stand, on a dark layer above everything; on a
+     phone pinch to zoom and drag to move, on a computer the wheel, + and - (the buttons or the keys) and the arrow keys;
+     a double tap zooms in, and back out. It opens at least 1.25 times the area the page draws the chart at (open() below).
+     The close button and Escape close it. The Enlarge button is one toggle, as a disclosure is (aria-expanded,
+     aria-controls zv): while the viewer is open it is the viewer's close button, the x in its bar ("Close the chart"),
+     an empty box its size keeping its place under the chart, and a second tap on it closes the viewer and puts it back
+     (12-22: left open by a tap, the viewer stayed over the page, the site's WebKit check found). The picture is resized, not scaled, so
+     it is drawn sharp at every zoom (the crop's own pixels at about 4x on a phone). It sends no bridge event, keeps
+     nothing, and adds no history entry; while it is open the page's own navigation (FDSchool.go and tab(), the step and
+     tab buttons, which it covers) does nothing. It is built on the first tap, inside the page's .gs (its tokens and the
+     figures' styles: calc.css). */
+  const ZV = (() => {
+    let el = null, stage = null, pic = null, svg = null, back = null, ar = 1, vw = 0, vh = 0, fw = 0, fh = 0, s = 1, x = 0, y = 0;
+    let g = null, tap = null;
+    const MAX = 8, pts = new Map();
+    const isOpen = () => !!el && !el.hidden;
+    const IX = '<svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M5 5l10 10M15 5 5 15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
+    function build() {
+      if (el) return;
+      el = document.createElement('div');
+      el.className = 'zv'; el.id = 'zv'; el.hidden = true;
+      el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'zv-t');
+      el.innerHTML = '<div class="zv-bar"><p class="zv-t" id="zv-t"></p>'
+        + '<button type="button" class="zv-b" data-zv="out" aria-label="Zoom out">\u2212</button>'
+        + '<button type="button" class="zv-b" data-zv="in" aria-label="Zoom in">+</button>'
+        + `<button type="button" class="zv-b zv-x" data-zv="close" aria-label="Close the chart">${IX}</button></div>`
+        + '<div class="zv-stage"><div class="zv-pic fx"></div></div>'
+        + '<p class="zv-hint">Pinch or use + and \u2212 to zoom. Drag to move. Double-tap to zoom in or out.</p>';
+      stage = el.querySelector('.zv-stage'); pic = el.querySelector('.zv-pic');
+      (root.parentElement || document.body).appendChild(el);
+      el.addEventListener('click', e => {
+        const b = e.target.closest ? e.target.closest('[data-zv]') : null;
+        if (!b) return;
+        const a = b.getAttribute('data-zv');
+        if (a === 'close') { e.stopPropagation(); close(); }   // the Enlarge button, home again, is not tapped by it
+        else zoomAt(a === 'in' ? 1.6 : 1 / 1.6, vw / 2, vh / 2);
+      });
+      stage.addEventListener('pointerdown', down);
+      stage.addEventListener('pointermove', move);
+      stage.addEventListener('pointerup', up);
+      stage.addEventListener('pointercancel', up);
+      stage.addEventListener('wheel', e => { e.preventDefault(); const p = at(e); zoomAt(Math.exp(-e.deltaY * 0.0015), p.x, p.y); }, { passive: false });
+      el.addEventListener('touchmove', e => { e.preventDefault(); }, { passive: false });   // no page scroll or swipe under it
+      window.addEventListener('resize', () => { if (isOpen()) { fit(); clamp(); draw(); } });
+    }
+    const at = e => { const r = stage.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+    function fit() {
+      vw = stage.clientWidth; vh = stage.clientHeight;
+      fw = Math.max(1, Math.min(vw, vh * ar)); fh = fw / ar;
+    }
+    function clamp() {
+      const cw = fw * s, ch = fh * s;
+      x = cw <= vw ? (vw - cw) / 2 : Math.min(0, Math.max(vw - cw, x));
+      y = ch <= vh ? (vh - ch) / 2 : Math.min(0, Math.max(vh - ch, y));
+    }
+    function draw() {
+      if (!svg) return;
+      svg.style.width = (fw * s) + 'px'; svg.style.height = (fh * s) + 'px';
+      svg.style.left = x + 'px'; svg.style.top = y + 'px';
+      el.setAttribute('data-zoom', String(Math.round(s * 100) / 100));
+    }
+    function zoomAt(f, cx, cy) {
+      const ns = Math.max(1, Math.min(MAX, s * f)), k = ns / s;
+      x = cx - (cx - x) * k; y = cy - (cy - y) * k; s = ns;
+      clamp(); draw();
+    }
+    function two() { const v = Array.from(pts.values()); return { d: Math.hypot(v[0].x - v[1].x, v[0].y - v[1].y) || 1, m: { x: (v[0].x + v[1].x) / 2, y: (v[0].y + v[1].y) / 2 } }; }
+    function start() {
+      if (pts.size >= 2) { const t2 = two(); g = { k: 'pinch', d0: t2.d, m0: t2.m, s0: s, x0: x, y0: y }; }
+      else if (pts.size === 1) { const p = pts.values().next().value; g = { k: 'pan', p0: p, x0: x, y0: y, moved: false, t0: Date.now() }; }
+      else g = null;
+    }
+    function down(e) {
+      try { stage.setPointerCapture(e.pointerId); } catch (err) { /* capture is a nicety */ }
+      pts.set(e.pointerId, at(e));
+      if (pts.size > 1) tap = null;
+      start();
+      e.preventDefault();
+    }
+    function move(e) {
+      if (!pts.has(e.pointerId) || !g) return;
+      pts.set(e.pointerId, at(e));
+      if (g.k === 'pinch' && pts.size >= 2) {
+        const t2 = two(), ns = Math.max(1, Math.min(MAX, g.s0 * t2.d / g.d0)), k = ns / g.s0;
+        s = ns; x = t2.m.x - (g.m0.x - g.x0) * k; y = t2.m.y - (g.m0.y - g.y0) * k;
+      } else if (g.k === 'pan') {
+        const p = pts.get(e.pointerId), dx = p.x - g.p0.x, dy = p.y - g.p0.y;
+        if (Math.abs(dx) + Math.abs(dy) > 6) g.moved = true;
+        x = g.x0 + dx; y = g.y0 + dy;
+      }
+      clamp(); draw();
+    }
+    function up(e) {
+      if (!pts.has(e.pointerId)) return;
+      const p = pts.get(e.pointerId), was = g;
+      pts.delete(e.pointerId);
+      if (was && was.k === 'pan' && !was.moved && pts.size === 0 && Date.now() - was.t0 < 400) {
+        const now = Date.now();
+        if (tap && now - tap.t < 350 && Math.abs(p.x - tap.x) + Math.abs(p.y - tap.y) < 30) {   // a double tap
+          tap = null;
+          if (s > 1.01) { s = 1; clamp(); draw(); } else zoomAt(2.5, p.x, p.y);
+        } else tap = { t: now, x: p.x, y: p.y };
+      }
+      start();
+    }
+    function keys(e) {
+      if (!isOpen()) return;
+      const k = e.key;
+      if (k === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); return; }
+      if (k === 'Tab') {                                 // the focus stays in the viewer
+        const bs = Array.from(el.querySelectorAll('button')), i = bs.indexOf(document.activeElement);
+        e.preventDefault(); e.stopPropagation();
+        bs[(i + (e.shiftKey ? bs.length - 1 : 1) + bs.length) % bs.length].focus();
+        return;
+      }
+      const pan = { ArrowLeft: [60, 0], ArrowRight: [-60, 0], ArrowUp: [0, 60], ArrowDown: [0, -60] }[k];
+      if (k === '+' || k === '=') zoomAt(1.6, vw / 2, vh / 2);
+      else if (k === '-' || k === '_') zoomAt(1 / 1.6, vw / 2, vh / 2);
+      else if (k === '0') { s = 1; clamp(); draw(); }
+      else if (pan) { x += pan[0]; y += pan[1]; clamp(); draw(); }
+      else return;                                       // any other key (Enter on a button) as usual
+      e.preventDefault(); e.stopPropagation();
+    }
+    function open(fig, from) {
+      const src = fig && fig.querySelector('.chartbox svg.chartsvg');
+      if (!src || isOpen()) return;
+      const pw = src.getBoundingClientRect().width;   // the width the page draws it at, read before the page is covered
+      build();
+      svg = src.cloneNode(true);
+      svg.setAttribute('class', 'zv-svg');
+      pic.innerHTML = ''; pic.appendChild(svg);
+      const vb = String(src.getAttribute('viewBox') || '0 0 1 1').split(/[\s,]+/).map(Number);
+      ar = vb[2] > 0 && vb[3] > 0 ? vb[2] / vb[3] : 1;
+      const cap = fig.querySelector('figcaption'), cs = fig.querySelector('.chartsrc');
+      el.querySelector('.zv-t').textContent = ((cap && cap.textContent) || (cs && cs.textContent) || 'Chart').trim();
+      back = fig.querySelector('.chartzoom') || from || null;
+      if (back && back.classList.contains('chartzoom')) lend(back);
+      el.hidden = false;
+      document.documentElement.classList.add('zv-open');
+      document.addEventListener('keydown', keys, true);
+      // it opens larger than the page draws it, never about the same size: fitted to the screen (1x, the whole chart)
+      // when that is at least 1.25 times the page's picture by area, as on a phone; otherwise, where the page already
+      // draws a tall chart nearly the screen's height (the app on a computer or a tablet), zoomed in to 1.25 times the
+      // page's width and height, centred, ready to drag. 0, a pinch out or a double tap show it whole, as before.
+      s = 1; fit();
+      const k = pw > 0 ? fw / pw : 2;
+      if (k * k < 1.25) s = Math.min(MAX, 1.25 / k);
+      x = (vw - fw * s) / 2; y = (vh - fh * s) / 2;
+      clamp(); draw();
+      try { el.querySelector('.zv-x').focus({ preventScroll: true }); } catch (err) { /* focus is a nicety */ }
+    }
+    /* the Enlarge button as the viewer's x: its words and class lent, the bar's own x out meanwhile, a place-holder of
+       its size under the chart (sized inline); home again on close, as it was (if its chart was drawn again meanwhile,
+       the new chart has its own) */
+    let lent = null;
+    function lend(b) {
+      const r = b.getBoundingClientRect(), ph = document.createElement('span'), x0 = el.querySelector('.zv-bar > .zv-x');
+      ph.className = 'zv-ph'; ph.setAttribute('aria-hidden', 'true');
+      ph.style.display = 'inline-block'; ph.style.flex = 'none'; ph.style.visibility = 'hidden'; ph.style.pointerEvents = 'none';
+      if (r.width > 0) { ph.style.width = r.width + 'px'; ph.style.height = r.height + 'px'; }
+      lent = { b: b, ph: ph, x0: x0, cls: b.className, html: b.innerHTML, label: b.getAttribute('aria-label') };
+      if (b.parentNode) b.parentNode.replaceChild(ph, b);
+      b.className = 'zv-b zv-x'; b.innerHTML = IX; b.removeAttribute('data-act'); b.setAttribute('data-zv', 'close');
+      b.setAttribute('aria-label', 'Close the chart'); b.setAttribute('aria-expanded', 'true');
+      x0.parentNode.replaceChild(b, x0);
+    }
+    function giveBack() {
+      const t = lent;
+      if (!t) return;
+      lent = null;
+      const b = t.b;
+      b.className = t.cls; b.innerHTML = t.html; b.removeAttribute('data-zv'); b.setAttribute('data-act', 'zoom');
+      if (t.label == null) b.removeAttribute('aria-label'); else b.setAttribute('aria-label', t.label);
+      b.setAttribute('aria-expanded', 'false');
+      if (b.parentNode) b.parentNode.replaceChild(t.x0, b);
+      if (t.ph.parentNode && document.contains(t.ph)) t.ph.parentNode.replaceChild(b, t.ph);
+      else if (t.ph.parentNode) t.ph.parentNode.removeChild(t.ph);
+    }
+    function close() {
+      if (!isOpen()) return;
+      el.hidden = true; pic.innerHTML = ''; svg = null; pts.clear(); g = null; tap = null;
+      giveBack();
+      document.documentElement.classList.remove('zv-open');
+      document.removeEventListener('keydown', keys, true);
+      if (back && document.contains(back)) { try { back.focus({ preventScroll: true }); } catch (err) { /* nicety */ } }
+      back = null;
+    }
+    return { open: open, close: close, isOpen: isOpen, zoom: f => zoomAt(f, vw / 2, vh / 2), scale: () => s };
+  })();
+  /* every Enlarge button is that toggle from the start, the viewer shut: armZoom on each one the page draws */
+  function armZoom(n) {
+    if (!n || n.nodeType !== 1) return;
+    (n.matches('.chartzoom') ? [n] : Array.from(n.querySelectorAll('.chartzoom'))).forEach(b => {
+      if (!b.hasAttribute('aria-expanded')) { b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-controls', 'zv'); }
+    });
+  }
+
   /* ---------- painting ---------- */
   function paintBlocks(r) {
     $$('.q[data-q]', r).forEach(paintHost);
@@ -1435,6 +2177,7 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
   function render() {
     root.innerHTML = MODE === 'phone' ? phoneHTML() : MODE === 'web' ? webHTML() : MODE === 'preview' ? previewHTML() : sheetHTML();
     refresh();
+    if (C) C.paint(root);
   }
   function repaintDeck() {
     if (MODE === 'web') { const d = $('[data-deck]', root); if (d) d.innerHTML = deckWeb(); } else render();
@@ -1442,6 +2185,7 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
   const focusEl = el => { if (!el) return; if (!el.matches('button, a, [tabindex]')) el.setAttribute('tabindex', '-1'); try { el.focus({ preventScroll: true }); } catch (e) { /* focus is a nicety */ } };
   const topOf = el => el.getBoundingClientRect().top + window.scrollY;
   function goStep(n) {
+    if (ZV.isOpen()) return;                           // the chart viewer is open: the page stays where it is
     if (!Number.isInteger(n) || n < 0 || n >= STEPS.length || n === S.step) return;   // FDSchool.go("x") is NaN: ignored
     S.step = n; S.tab = 'lesson'; keepStep(); render();
     const st = $('#a-steps', root);
@@ -1450,6 +2194,7 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
     post('step');
   }
   function goTab(v) {
+    if (ZV.isOpen()) return;
     if (MODE !== 'phone') { const el = document.getElementById('p-' + v); if (el) el.scrollIntoView(); return; }
     if (!['lesson', 'check', 'cards'].includes(v)) return;
     S.tab = v; if (v === 'check') S.aq = null; render();
@@ -1489,7 +2234,8 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
     dreset: () => { S.known = {}; S.deck = CARDS.map(c => c.id); S.flip = false; repaintDeck(); focusEl($('[data-act="dflip"]', root)); },
     rvtab: t => { S.rv.tab = t.dataset.v; repaintRv(); focusEl($(`#rv-tab-${t.dataset.v}`, root)); },
     rvcard: t => { if (S.rv.card != null) return; S.rv.card = +t.dataset.j; rvPaint(); focusEl($('#rv-card .fb', root)); },
-    rvshow: t => { const i = t.dataset.i; S.rv.open[i] = !S.rv.open[i]; repaintRv(); focusEl($(`[data-act="rvshow"][data-i="${i}"]`, root)); }
+    rvshow: t => { const i = t.dataset.i; S.rv.open[i] = !S.rv.open[i]; repaintRv(); focusEl($(`[data-act="rvshow"][data-i="${i}"]`, root)); },
+    zoom: t => ZV.open(t.closest('figure'), t)
   };
   root.addEventListener('click', e => {
     const t = e.target.closest('[data-act]');
@@ -1506,7 +2252,9 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
     const want = HP.step != null ? parseInt(HP.step, 10) : keptStep();
     if (want != null && want >= 0 && want < STEPS.length) S.step = want;
   }
+  if (C) C.init({ root: root, D: D, L: L, esc: esc, rich: rich, figHTML: figHTML, mode: MODE, bridge: bridge });
   render();
+  armZoom(root);
   window.FDSchool = Object.freeze({
     version: 1, lesson: KEY, mode: MODE,
     setReader: setReader,

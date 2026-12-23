@@ -559,11 +559,504 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
 .gs-web .gs-meta{color:var(--muted);font-size:calc(15px*var(--rs));margin:0 0 20px}
 .gs-web .gs-noscript{border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px 16px;color:var(--muted)}
 .gs-cta{margin:40px 0 0}
+
+/* Vendored for the ground school's E6-B dock (src/school/vendor/VENDOR.md): the website's
+   website/assets/classic-e6b.css, upstream sha256 a53b9d4044014e223d8d810a32562abf7a496877a47e3235491244206bb79b6e,
+   last changed upstream in cefe3614e6d74dc8f1b75b1de37a358c7f5179b0 (2026-12-04, FD-1094). No local change:
+   page/calc.css sizes the face inside the dock. Inlined only in pages that carry the dock. */
+/* FlightDecide Classic E6-B face (assets/classic-e6b.js). Everything is scoped under .fdc, the container
+   FDClassic.mount() renders into. Colours are the app's ClassicPalette (three LCD themes) and its dark keypad. */
+
+.fdc {
+  --fdc-lcd-bg: #0A0F14;
+  --fdc-text: #F2F5FA;
+  --fdc-dim: #9EABBF;
+  --fdc-hi: #14803D;
+  --fdc-hi-text: #FFFFFF;
+  --fdc-status-bg: #212B3D;
+  --fdc-status-text: #F2F5FA;
+  --fdc-good: #21C45E;
+  --fdc-missing: #F59E0A;
+  --fdc-global: #61A6FA;
+  --fdc-alert: #F77070;
+  --fdc-ink: var(--fdc-lcd-bg);
+  --fdc-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  --fdc-keyfont: ui-rounded, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --fdc-key-h: 48px;
+  --fdc-row-h: 44px;
+  /* Everything on screen but the LCD's lines: the nav (60), the status bar and
+     hint (76), the bezel (12), the keypad (7 keys and 6 gaps, 10 above), margins. */
+  --fdc-chrome: calc(60px + 76px + 12px + 10px + 7 * var(--fdc-key-h) + 36px + 24px);
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  max-width: 440px;
+  margin: 0 auto;
+  color: var(--fdc-text);
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: manipulation;
+  outline: none;
+}
+.fdc *, .fdc *::before, .fdc *::after { box-sizing: border-box; }
+@media (pointer: fine) { .fdc:focus-visible { outline: 2px solid #6EA8FA; outline-offset: 4px; border-radius: 18px; } }
+
+.fdc[data-theme="night"] {
+  --fdc-lcd-bg: #030805;
+  --fdc-text: #4ADE80;
+  --fdc-dim: #29944F;
+  --fdc-hi: #14542E;
+  --fdc-hi-text: #BAF7D1;
+  --fdc-status-bg: #0A1F12;
+  --fdc-status-text: #4ADE80;
+  --fdc-good: #4ADE80;
+  --fdc-missing: #EBB333;
+  --fdc-global: #73B3F2;
+  --fdc-alert: #F77070;
+}
+.fdc[data-theme="daylight"] {
+  --fdc-lcd-bg: #F5F7F0;
+  --fdc-text: #0F1729;
+  --fdc-dim: #475469;
+  --fdc-hi: #14803D;
+  --fdc-hi-text: #FFFFFF;
+  --fdc-status-bg: #0F1729;
+  --fdc-status-text: #FFFFFF;
+  --fdc-good: #14803D;
+  --fdc-missing: #B5540A;
+  --fdc-global: #1C4FD9;
+  --fdc-alert: #DB2626;
+}
+
+/* ---- LCD */
+.fdc .fdc-bezel {
+  background: #050505;
+  border-radius: 16px;
+  padding: 6px;
+}
+.fdc .fdc-lcd {
+  display: flex;
+  flex-direction: column;
+  background: var(--fdc-lcd-bg);
+  border-radius: 12px;
+  overflow: hidden;
+  font-family: var(--fdc-mono);
+}
+.fdc .fdc-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 30px;
+  padding: 6px 10px;
+  background: var(--fdc-status-bg);
+  color: var(--fdc-status-text);
+  border-bottom: 1px solid rgba(158, 171, 191, 0.35);
+  font: 700 11px/1.2 var(--fdc-mono);
+  letter-spacing: 0.02em;
+}
+.fdc .fdc-menu { flex: none; }
+.fdc .fdc-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.fdc .fdc-mflag {
+  flex: none;
+  padding: 0 4px;
+  border: 1px solid currentColor;
+  border-radius: 3px;
+}
+.fdc .fdc-mflag[hidden] { display: none; }
+.fdc .fdc-clock { flex: none; font-variant-numeric: tabular-nums; }
+
+/* The LCD's lines take the height the keypad leaves under the site's nav, so the
+   whole computer fits one screen (UX review r1 F1): at least 3 lines, at most 7. */
+.fdc .fdc-rows {
+  height: clamp(132px, calc(100vh - var(--fdc-chrome)), 312px);
+  height: clamp(132px, calc(100svh - var(--fdc-chrome)), 312px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 3px 0;
+  scrollbar-width: none;
+}
+.fdc .fdc-rows::-webkit-scrollbar { display: none; }
+
+.fdc .fdc-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: var(--fdc-row-h);
+  margin: 0 4px;
+  padding: 0 8px;
+  border-radius: 6px;
+  color: var(--fdc-text);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.fdc .fdc-row.is-sel { background: var(--fdc-hi); color: var(--fdc-hi-text); --fdc-ink: var(--fdc-hi); }
+.fdc .fdc-row.is-header { min-height: 28px; cursor: default; }
+.fdc .fdc-row.is-calc { cursor: default; min-height: 34px; }
+.fdc .fdc-row.is-calc .fdc-label { font-size: 15px; color: var(--fdc-text); }
+.fdc .fdc-row.is-entry { min-height: 48px; }
+.fdc .fdc-row.is-entry .fdc-val { font-size: 22px; }
+
+.fdc .fdc-ico {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  font: 800 10px/1 var(--fdc-mono);
+  color: var(--fdc-lcd-bg);
+}
+.fdc .fdc-ico svg { display: block; }
+.fdc .fdc-ico-q { background: var(--fdc-missing); }
+.fdc .fdc-ico-eq { background: var(--fdc-good); }
+.fdc .fdc-ico-ok { color: var(--fdc-good); }
+.fdc .is-sel .fdc-ico-ok { color: var(--fdc-hi-text); }
+.fdc .fdc-ico-dot::before {
+  content: "";
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--fdc-global);
+}
+.fdc .fdc-ico-act { color: var(--fdc-dim); border-radius: 0; font-size: 10px; }
+.fdc .is-sel .fdc-ico-act { color: var(--fdc-hi-text); }
+.fdc .fdc-ico-none { width: 2px; }
+
+.fdc .fdc-lab {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.fdc .fdc-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: pre;
+  font: 500 15px/1.25 var(--fdc-mono);
+}
+.fdc .is-header .fdc-label { font-size: 12px; font-weight: 700; color: var(--fdc-dim); letter-spacing: 0.03em; }
+.fdc .is-sel.is-header .fdc-label { color: var(--fdc-hi-text); }
+.fdc .fdc-detail {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 400 11px/1.2 var(--fdc-mono);
+  color: var(--fdc-dim);
+}
+.fdc .is-sel .fdc-detail { color: var(--fdc-hi-text); }
+.fdc .fdc-val {
+  flex: none;
+  max-width: 58%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: clip;
+  font: 600 17px/1.2 var(--fdc-mono);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.fdc .fdc-val.is-editing { box-shadow: inset 0 -2px 0 currentColor; }
+.fdc .fdc-val.is-remembered { color: var(--fdc-dim); }
+.fdc .is-sel .fdc-val.is-remembered { color: var(--fdc-hi-text); opacity: 0.85; }
+.fdc .fdc-val.is-alert { color: var(--fdc-alert); }
+.fdc .fdc-unit {
+  flex: none;
+  width: 50px;
+  overflow: hidden;
+  white-space: nowrap;
+  font: 500 10.5px/1 var(--fdc-mono);
+  color: var(--fdc-dim);
+}
+.fdc .is-sel .fdc-unit { color: var(--fdc-hi-text); }
+.fdc .fdc-chev { flex: none; width: 12px; font: 700 16px/1 var(--fdc-mono); color: var(--fdc-dim); text-align: right; }
+.fdc .is-sel .fdc-chev { color: var(--fdc-hi-text); }
+
+.fdc .fdc-hint {
+  height: 44px;
+  padding: 5px 10px 0;
+  border-top: 1px solid rgba(158, 171, 191, 0.35);
+  color: var(--fdc-dim);
+}
+.fdc .fdc-hint.is-msg { color: var(--fdc-text); }
+.fdc .fdc-hint-text {
+  font: 500 12px/1.35 var(--fdc-mono);
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+/* ---- keypad */
+.fdc .fdc-keys {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 10px;
+}
+.fdc .fdc-key {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  height: var(--fdc-key-h);
+  min-height: 44px;
+  margin: 0;
+  padding: 0 2px;
+  border: 1px solid rgba(0, 0, 0, 0.25);
+  border-radius: 12px;
+  background: #334160;
+  color: #FFFFFF;
+  font-family: var(--fdc-keyfont);
+  font-weight: 700;
+  text-align: center;
+  line-height: 1.05;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: manipulation;
+  transition: transform 0.06s ease-out, filter 0.06s ease-out;
+}
+.fdc .fdc-key:focus { outline: none; }
+.fdc .fdc-key:focus-visible { outline: 2px solid #6EA8FA; outline-offset: 2px; }
+.fdc .fdc-key.is-pressed,
+.fdc .fdc-key:active { transform: scale(0.95); filter: brightness(1.25); }
+.fdc .fdc-k-menu { background: #465880; }
+.fdc .fdc-k-fn { background: #334160; }
+.fdc .fdc-k-digit { background: #1C2540; }
+.fdc .fdc-k-op {
+  background: linear-gradient(rgba(30, 195, 94, 0.16), rgba(30, 195, 94, 0.16)), #0F172A;
+  color: #1EC35E;
+}
+.fdc .fdc-k-enter { background: #15803D; }
+.fdc .fdc-s-big { font-size: 22px; font-weight: 600; }
+.fdc .fdc-s-mid { font-size: 19px; }
+.fdc .fdc-s-small { font-size: 13px; letter-spacing: 0.02em; }
+.fdc .fdc-s-tiny { font-size: 10px; letter-spacing: 0.03em; }
+
+@media (pointer: fine) {
+  .fdc { --fdc-row-h: 40px; --fdc-key-h: 46px; }
+  .fdc .fdc-key:hover { filter: brightness(1.12); }
+}
+@media (max-width: 359px) {
+  .fdc .fdc-keys { gap: 5px; }
+  .fdc .fdc-s-small { font-size: 12px; letter-spacing: 0; }
+  .fdc .fdc-s-tiny { font-size: 9px; letter-spacing: 0; }
+  .fdc .fdc-label { font-size: 14px; }
+  .fdc .fdc-val { font-size: 16px; }
+  .fdc .fdc-unit { width: 44px; }
+}
+/* A short screen (a phone with the browser's bars showing): 44 px keys, a
+   tighter status bar, hint and bezel, and shorter LCD lines, so 4 or 5 lines
+   show above the keypad (UX review r2 R2-2). */
+@media (max-height: 760px) {
+  .fdc {
+    --fdc-key-h: 44px;
+    --fdc-row-h: 36px;
+    --fdc-chrome: calc(60px + 26px + 34px + 8px + 8px + 7 * 44px + 30px + 14px);
+  }
+  .fdc .fdc-bezel { padding: 4px; }
+  .fdc .fdc-status { min-height: 26px; padding: 4px 10px; }
+  .fdc .fdc-hint { height: 34px; padding-top: 3px; }
+  .fdc .fdc-hint-text { font-size: 10.5px; line-height: 1.3; }
+  .fdc .fdc-keys { gap: 5px; margin-top: 8px; }
+}
+/* The smallest phones (320 x 568): two and a half LCD lines, so the whole
+   keypad, its bottom row too, stays on screen (UX review r2 R2-1). */
+@media (max-height: 600px) {
+  .fdc .fdc-keys { gap: 4px; margin-top: 6px; }
+  .fdc .fdc-rows { height: clamp(88px, calc(100vh - var(--fdc-chrome)), 312px); height: clamp(88px, calc(100svh - var(--fdc-chrome)), 312px); }
+}
+/* The face takes focus for the keyboard; show where it is. */
+.fdc:focus { outline: none; }
+@media (pointer: fine) { .fdc:focus-visible { outline: 2px solid #6EA8FA; outline-offset: 4px; border-radius: 18px; } }
+@media (prefers-reduced-motion: reduce) {
+  .fdc .fdc-key { transition: none; }
+  .fdc .fdc-key.is-pressed,
+  .fdc .fdc-key:active { transform: none; }
+}
+/* The ground school's calculation parts (src/school/page/calc.css): Practice, the app boxes, the E6-B dock and its
+   button, and the real charts (FIG.chart) with their full-screen viewer. build.py inlines it, after lesson.css and the
+   vendored Classic face (src/school/vendor/classic-e6b.css), only in a lesson with lesson.practice, lesson.app,
+   lesson.e6b or a chart figure (calc.needs_calc). Practice, the app boxes, the button and the charts sit inside .gs
+   and use its tokens; the dock sits on body, so it carries its own colours: the Classic's face is dark in every theme,
+   and its panel matches it. */
+
+/* ---------- Practice ---------- */
+.gs .practice{margin-top:8px}
+.gs .pq .pact{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+/* a phone: the three buttons (Use the E6-B, Show the steps, New numbers) in one row, a little smaller; on a phone too
+   narrow for that, a label takes two lines in its button rather than a button going to a row of its own */
+@media (max-width:420px){.gs .pq .pact{flex-wrap:nowrap;gap:6px}.gs .pq .pact .btn.small{flex:0 1 auto;min-width:0;padding-left:8px;padding-right:8px;font-size:calc(13px*var(--rs))}.gs .pq .pact .btn.ghost{padding-left:4px;padding-right:4px}}
+.gs .psteps{list-style:none;margin:14px 0 0;padding:0;counter-reset:ps}
+.gs .pstep{position:relative;margin:0 0 10px;padding:12px 14px 10px 46px;border:1px solid var(--border);border-radius:12px;background:var(--bg-card);counter-increment:ps}
+.gs .pstep::before{content:counter(ps);position:absolute;left:12px;top:12px;width:24px;height:24px;border-radius:50%;background:var(--green-tint);color:var(--green-ink);font-weight:800;font-size:13px;line-height:24px;text-align:center}
+.gs .pstep.new{border-color:var(--green-line)}
+.gs .psh{margin:0 0 4px;font-weight:700;font-size:calc(15px*var(--rs));line-height:calc(1.4*var(--ls))}
+.gs .pstep p{margin:0 0 6px;font-size:calc(15px*var(--rs));line-height:calc(1.55*var(--ls));overflow-wrap:anywhere}
+.gs .e6keys{margin:8px 0 4px;padding:10px 12px;border-radius:10px;background:var(--code-bg)}
+.gs .klist{margin:6px 0;padding-left:22px}
+.gs .klist li{margin:0 0 4px;font-size:calc(14px*var(--rs));line-height:calc(1.6*var(--ls))}
+.gs .klist .kl{display:inline-block;min-width:4.5em;font-family:var(--mono);font-size:.9em;color:var(--muted)}
+.gs kbd{display:inline-block;font-family:var(--mono);font-size:.86em;line-height:1.5;padding:0 6px;border-radius:6px;border:1px solid var(--border-bright);background:var(--bg-card);color:var(--text);white-space:nowrap}
+.gs .ksub{margin:4px 0;font-size:calc(14px*var(--rs));line-height:calc(1.5*var(--ls))}
+.gs .e6keys .btn{margin-top:8px}
+.gs .ppager{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0 0}
+.gs .ppager .pn{color:var(--muted);font-size:calc(14px*var(--rs));white-space:nowrap}
+.gs .pq .fx .cmk{transition:opacity .25s}
+.gs .pq .fx .cmk-off{opacity:0}
+.gs .pq .fx .cmk-on .cmk-ring{stroke-width:4}
+.gs .nb{white-space:nowrap}
+
+/* ---------- the app boxes ---------- */
+.gs .appbox{display:flex;gap:14px;align-items:flex-start;margin:18px 0;padding:14px;border-radius:var(--radius);border:1px solid var(--green-line);background:var(--green-tint)}
+.gs .appbox .ab-shot{flex:none;width:96px;height:auto;border-radius:12px;border:1px solid var(--border)}
+.gs .appbox .ab-text{min-width:0;flex:1 1 auto}
+.gs .appbox .ab-eb{margin:0 0 2px;font-size:calc(12px*var(--rs));font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--green-ink)}
+.gs .appbox .ab-t{margin:0 0 6px;font-size:calc(17px*var(--rs));line-height:calc(1.35*var(--ls))}
+.gs .appbox .ab-p{margin:0 0 6px;font-size:calc(15px*var(--rs));line-height:calc(1.5*var(--ls))}
+.gs .appbox .ab-where{margin:8px 0 0;font-size:calc(14px*var(--rs));font-weight:600;color:var(--muted)}
+.gs .appbox .ab-link{display:inline-flex;align-items:center;min-height:40px;margin-top:8px;padding:8px 14px;border-radius:10px;background:var(--green);color:var(--btn-ink);font-weight:700;font-size:calc(14px*var(--rs));text-decoration:none}
+.gs .appbox .ab-link:hover{filter:brightness(1.08)}
+@media (max-width:420px){.gs .appbox{gap:12px;padding:12px}.gs .appbox .ab-shot{width:72px}}
+
+/* ---------- the real charts (FIG.chart) ----------
+   The picture, with its credit and Enlarge line and its caption's first line, is never taller than the screen between
+   the page's bars: its width is capped from its ratio (--ar, width over height, set by FIG.chart), so a tall test
+   figure shows whole, centred, and a chart centred on the screen keeps its Enlarge button on it. --chart-room is what
+   the bars and the figure's own frame take: on the website the 60 px menu bar, the Practice strip and the App Store bar,
+   in the app only the frame. --chart-below is what the figure puts under the picture: the credit and Enlarge line (8 px
+   and the 44 px button), a sectional's "Not for navigation" and the caption's first line, at the reader's text size. */
+.gs{--chart-room:56px}
+.gs-web{--chart-room:210px}
+.gs figure.fx{--chart-nav:0px;--chart-cap:0px;--chart-below:calc(52px + var(--chart-nav) + var(--chart-cap))}
+.gs figure.fx:has(.chartnav){--chart-nav:calc(2px + 21px * var(--rs) * var(--ls))}
+.gs figure.fx:has(> figcaption){--chart-cap:calc(10px + 22px * var(--rs) * var(--ls))}
+.gs .chartbox{max-width:520px;margin:0 auto;cursor:zoom-in}
+.gs .chartbox .chartsvg{display:block;width:100%;height:auto;max-width:calc((100vh - var(--chart-room) - var(--chart-below, 52px)) * var(--ar, 1));margin:0 auto}
+@supports (height:100svh){.gs .chartbox .chartsvg{max-width:calc((100svh - var(--chart-room) - var(--chart-below, 52px)) * var(--ar, 1))}}
+/* under the picture: the credit and the edition (page text at the caption's size, never scaled with the picture), and
+   the Enlarge button beside it, so nothing sits over the chart's own print */
+.gs figure.fx .chartfoot{display:flex;align-items:center;justify-content:space-between;gap:10px;max-width:520px;margin:8px auto 0;padding:0 2px}
+.gs figure.fx .chartsrc,.gs figure.fx .chartnav{font-size:calc(14px*var(--rs));line-height:calc(1.5*var(--ls));color:var(--muted);margin:0;overflow-wrap:anywhere}
+.gs figure.fx .chartfoot .chartsrc{flex:1 1 auto;min-width:0}
+.gs figure.fx .chartnav{max-width:520px;margin:2px auto 0;padding:0 2px;font-weight:700;color:var(--amber-ink)}
+.gs .a-stage figure.fx .chartsrc,.gs .a-stage figure.fx .chartnav{font-size:calc(13px*var(--rs))}
+.gs .a-stage figure.fx .chartsrc{color:var(--app-muted)}
+.gs .chartzoom{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;margin:0;padding:0 14px;border:1px solid var(--border-bright);border-radius:999px;background:var(--bg-card);color:var(--text);font-family:inherit;font-size:calc(14px*var(--rs));font-weight:700;line-height:1;white-space:nowrap;cursor:pointer}
+.gs .chartzoom svg{width:16px;height:16px;flex:none}
+.gs .chartzoom:hover{filter:brightness(1.08)}
+.gs .chartzoom:focus-visible{outline:3px solid #FBBF24;outline-offset:2px}
+.gs .a-stage .chartzoom{border-color:var(--app-line);background:var(--app-card-2);color:var(--app-fg)}
+.gs .sheet .chartzoom{display:none}
+
+/* ---------- the chart viewer (lesson.js): a chart full screen, pinch-zoom and drag ---------- */
+.gs .zv{position:fixed;inset:0;z-index:9700;display:flex;flex-direction:column;background:#05080F;color:#F2F5FA;font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;touch-action:none;overscroll-behavior:contain;padding:env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px)}
+.gs .zv[hidden]{display:none !important}
+.gs .zv-bar{flex:none;display:flex;align-items:center;gap:8px;min-height:56px;padding:6px 10px 6px 16px;border-bottom:1px solid rgba(255,255,255,.12)}
+.gs .zv-t{flex:1 1 auto;min-width:0;margin:0;font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gs .zv-b{flex:none;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.10);color:#F2F5FA;font:700 24px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;cursor:pointer}
+.gs .zv-b svg{width:20px;height:20px}
+.gs .zv-x{background:rgba(255,255,255,.18)}
+.gs .zv-b:focus-visible{outline:3px solid #FBBF24;outline-offset:2px}
+.gs .zv-stage{position:relative;flex:1 1 auto;min-height:0;overflow:hidden;touch-action:none;cursor:grab}
+.gs .zv-stage:active{cursor:grabbing}
+.gs .zv-pic{position:absolute;inset:0}
+.gs .zv-svg{position:absolute;left:0;top:0;display:block;max-width:none}
+.gs .zv .cmk-off{opacity:0}
+.gs .zv .cmk-on .cmk-ring{stroke-width:4}
+.gs .zv-hint{flex:none;margin:0;padding:8px 16px;font-size:13px;line-height:1.4;color:#9EABBF;text-align:center}
+html.zv-open,html.zv-open body{overflow:hidden}
+
+/* ---------- the E6-B button: in the page, never floating over it ----------
+   On the phone page it is the middle of the pager row at the foot of every step (Back, E6-B, Next); on the web page it
+   sits in the Practice strip, which stays under the site's menu bar while the problems are on screen (dock.seat in
+   fig/_calc.js). While the dock is open the button that opened it (this one, or a problem's) is the dock's close
+   control, the x in its bar (.e6b-x below), and an empty box its size (.e6b-ph, sized inline by fig/_calc.js) keeps
+   its place, so nothing moves; while a problem's opener is the x, this button keeps its place, unseen. */
+.gs .e6b-fab{display:inline-flex;align-items:center;justify-content:center;flex:none;box-sizing:border-box;margin:0;border:0;cursor:pointer;white-space:nowrap;font-family:inherit;font-weight:800;letter-spacing:.02em;line-height:1}
+.gs .e6b-fab:hover{filter:brightness(1.08)}
+.gs .e6b-fab:focus-visible{outline:3px solid #FBBF24;outline-offset:3px}
+.gs .a-nav.has-e6b{grid-template-columns:minmax(0,1fr) auto minmax(0,1.6fr)}
+.gs .a-nav.has-e6b .a-big{padding:0 10px}
+.gs .a-nav .e6b-fab{height:54px;min-width:64px;padding:0 14px;border-radius:27px;background:var(--app-card-2);color:var(--app-fg);box-shadow:inset 0 0 0 2px var(--app-green);font-size:calc(16px*var(--rs))}
+.gs .e6b-strip{position:sticky;top:60px;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;margin:0 0 14px;padding:6px 0;box-sizing:border-box;background:var(--bg);border-bottom:1px solid var(--border);box-shadow:-20px 0 0 var(--bg), 20px 0 0 var(--bg)}
+.gs .e6b-strip .e6b-sl{margin:0;min-width:0;font-size:calc(15px*var(--rs));line-height:calc(1.3*var(--ls));color:var(--muted)}
+.gs .e6b-strip .e6b-sl b{color:var(--text)}
+.gs .e6b-slot{flex:none;display:flex}
+.gs .e6b-slot .e6b-fab{height:44px;min-width:76px;padding:0 18px;border-radius:999px;background:#15803D;color:#FFFFFF;font-size:15px}
+.gs .a-nav .e6b-fab[hidden],.gs .e6b-slot .e6b-fab[hidden]{display:inline-flex !important;visibility:hidden}
+.gs .a-nav .e6b-ph{height:54px;min-width:64px}
+.gs .e6b-slot .e6b-ph{height:44px;min-width:76px}
+html.e6b-sheet .gs .e6b-strip,html.e6b-side .gs .e6b-strip{visibility:hidden}
+
+/* ---------- the E6-B dock (on body) ---------- */
+.e6b-dock{position:fixed;z-index:61;left:0;right:0;bottom:0;height:min(72vh, 600px);display:flex;flex-direction:column;box-sizing:border-box;padding:0 10px calc(8px + env(safe-area-inset-bottom, 0px));background:#0B1220;color:#F2F5FA;border-top:1px solid rgba(255,255,255,.14);border-radius:18px 18px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.45);font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif}
+.e6b-dock[hidden]{display:none}
+.e6b-dock *,.e6b-dock *::before,.e6b-dock *::after{box-sizing:border-box}
+.e6b-bar{flex:none;display:flex;align-items:center;gap:10px;min-height:44px;padding:2px 2px 2px 6px}
+.e6b-t{margin:0;font-weight:800;font-size:15px;letter-spacing:.02em;white-space:nowrap}
+.e6b-for{flex:1 1 auto;min-width:0;margin:0;color:#9EABBF;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.e6b-x{flex:none;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.08);color:#F2F5FA;cursor:pointer}
+.e6b-x svg{display:block;width:18px;height:18px}
+.e6b-x:focus-visible{outline:3px solid #FBBF24;outline-offset:2px}
+.e6b-face{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.e6b-dock .fdc{--fdc-key-h:44px;--fdc-row-h:36px;max-width:420px}
+/* a phone's sheet, compact: 44 px keys (a finger's size), a slim status line and hint, and the LCD's lines in the
+   height left over (fit() in fig/_calc.js sets it to the room under the problem's answer choices) */
+.e6b-dock .fdc .fdc-key{min-height:44px}
+.e6b-dock .fdc .fdc-keys{gap:4px;margin-top:6px}
+.e6b-dock .fdc .fdc-bezel{padding:4px}
+.e6b-dock .fdc .fdc-status{min-height:24px;padding:3px 10px}
+.e6b-dock .fdc .fdc-rows{height:clamp(44px, calc(72vh - 450px), 186px)}
+.e6b-dock .fdc .fdc-row.is-entry{min-height:38px}
+.e6b-dock .fdc .fdc-hint{height:30px;padding-top:3px}
+.e6b-dock .fdc .fdc-hint-text{font-size:10.5px;line-height:1.3}
+@media (max-height:700px){html:not(.e6b-side) .e6b-bar{min-height:40px;padding:0 2px 0 6px}html:not(.e6b-side) .e6b-dock .fdc .fdc-hint{height:26px;padding-top:2px}html:not(.e6b-side) .e6b-dock .fdc .fdc-keys{gap:3px;margin-top:2px}}
+html.e6b-sheet body{padding-bottom:min(72vh, 600px) !important}   /* over the site's App Store bar's inline padding (learn-app-bar.js), only while the sheet is open */
+/* while the sheet is open the answer choices sit a little closer, so they and the question fit above it */
+html.e6b-sheet .gs .pq .opts{gap:6px}
+html.e6b-sheet .gs .pq .opt{min-height:44px;padding:8px 12px}
+/* wide screens: a panel on the right, the lesson beside it */
+html.e6b-side .e6b-dock{left:auto;top:0;width:392px;height:auto;padding:0 14px 14px;border-top:0;border-left:1px solid rgba(255,255,255,.14);border-radius:0;box-shadow:-10px 0 30px rgba(0,0,0,.35)}
+html.e6b-side .e6b-dock .fdc{--fdc-key-h:44px;--fdc-row-h:40px}
+html.e6b-side .e6b-dock .fdc .fdc-row.is-entry{min-height:48px}
+html.e6b-side .e6b-dock .fdc .fdc-hint{height:38px}
+html.e6b-side .e6b-dock .fdc .fdc-rows{height:clamp(132px, calc(100vh - 520px), 312px)}
+html.e6b-side body{padding-right:392px}
+@media (prefers-reduced-motion:no-preference){.e6b-dock{animation:e6b-in .18s ease-out}html.e6b-side .e6b-dock{animation:none}}
+@keyframes e6b-in{from{transform:translateY(24px);opacity:.6}to{transform:none;opacity:1}}
+/* the web page: the dock above the site's bars (the sticky menu bar is z 100, the App Store bar at the bottom z 9000,
+   an open site menu z 9500); a problem scrolled to clear the 60 px menu bar and the 56 px Practice strip under it */
+html.e6b-web .e6b-dock{z-index:9200}
+.pq .stem{scroll-margin-top:12px}
+html.e6b-web .pq .stem{scroll-margin-top:128px}
+/* the web page at phone width: while the sheet is open the site's sticky menu bar is moved up out of the way (and the
+   Practice strip with it), so the problem and its choices get the room above the sheet, and both are back the moment
+   the sheet closes. Only a transform and visibility, no transition (a frame that is not painting never runs one): the
+   nav stays first in <body>, where the site's iOS top-bar fill needs it. */
+html.e6b-web.e6b-sheet nav.site-nav{transform:translateY(calc(-100% - 2px));visibility:hidden}
+html.e6b-web.e6b-sheet .pq .stem{scroll-margin-top:8px}
+@media print{.e6b-fab,.e6b-dock,.e6b-strip,.chartzoom,.zv{display:none}}
 </style>
 </head>
 <body class="gs gs-phone">
 <main id="gs" data-mode="phone"></main>
-<script type="application/json" id="fd-lesson">{"acs":{"PA.II.D.K3":"Airport markings, signs, and lights.","PA.II.D.S7":"Comply with airport/taxiway markings, signals, and air traffic control (ATC) clearances and instructions.","PA.II.D.S8":"Position the airplane properly relative to hold lines."},"free":false,"id":"airport-markings-and-signs","lesson":{"back":{"cap":"Stop at A, before the two solid yellow lines. At a towered airport, cross only with a clearance.","fig":{"kind":"ms_air","mode":"solved"},"nos":["","B is inside the marking, so part of the airplane is already past the solid lines.","C is past the whole marking, at the edge of the runway, with no clearance."],"p":"The solid lines of a runway holding position marking always face you as you come up to the runway. Stop before them, so that no part of the airplane crosses. \u003cb>At a towered airport, you need an ATC clearance to cross the marking.\u003c/b>"},"check":{"h":"Five questions, FAA style","p":"Tap an answer, then lock it in as Sure or Guess. Wrong answers you were sure of come back first."},"cites":[{"cite":"AIM 2-3-3","link":"https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap2_section_3.html#2-3-3"},{"cite":"AIM 2-3-4","link":"https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap2_section_3.html#2-3-4"},{"cite":"AIM 2-3-5","link":"https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap2_section_3.html#2-3-5"},{"cite":"AIM 2-3-7","link":"https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap2_section_3.html#2-3-7"},{"cite":"AIM 2-3-8","link":"https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap2_section_3.html#2-3-8"},{"cite":"PHAK chapter 14","link":"https://www.faa.gov/sites/faa.gov/files/16_phak_ch14_0.pdf#page=5"}],"deeper":[{"hint":"Opens at the paragraph","label":"AIM 2-3-5 · Holding position markings","url":"https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap2_section_3.html#2-3-5","what":"Where you must stop before a runway, and when you are clear of one."},{"hint":"Opens at the cited lines","label":"AIM 2-3-5 · Four yellow lines","url":"https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap2_section_3.html#2-3-5:~:text=They%20consist%20of%20four,the%20taxiway%20or%20runway","what":"Two solid and two dashed lines, with the solid ones on the side where you hold."},{"hint":"Opens at the paragraph","label":"AIM 2-3-2 · Airport pavement markings","url":"https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap2_section_3.html#2-3-2","what":"Runway markings are white, and taxiway and holding markings are yellow."},{"hint":"Opens at the paragraph","label":"AIM 2-3-3 · Runway markings","url":"https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap2_section_3.html#2-3-3","what":"Numbers, centerline, threshold, aiming point and touchdown zone."},{"hint":"Opens at the cited lines","label":"AIM 2-3-3 · Displaced threshold","url":"https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap2_section_3.html#2-3-3:~:text=direction.-,A%20ten%20feet%20wide,at%20the%20displaced%20threshold","what":"The white threshold bar, the arrows and the arrowheads."},{"hint":"Opens at the paragraph","label":"AIM 2-3-4 · Taxiway markings","url":"https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap2_section_3.html#2-3-4","what":"Centerlines, edge lines and painted signs on taxiways."},{"hint":"Opens at the cited lines","label":"AIM 2-3-4 · The enhanced taxiway centerline","url":"https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap2_section_3.html#2-3-4:~:text=The%20enhanced%20taxiway%20centerline,the%20normal%20taxiway%20centerline","what":"Yellow dashes beside the centerline before a runway holding position marking."},{"hint":"Opens at the paragraph","label":"AIM 2-3-7 · Airport signs","url":"https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap2_section_3.html#2-3-7","what":"The six types of signs found on airports."},{"hint":"Opens at the paragraph","label":"AIM 2-3-8 · Mandatory instruction signs","url":"https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap2_section_3.html#2-3-8","what":"Red signs with white words, such as runway holding position signs."},{"hint":"Opens at the cited lines","label":"AIM 2-3-9 · Location signs","url":"https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap2_section_3.html#2-3-9:~:text=This%20sign%20has%20a,inscription%20and%20yellow%20border","what":"Black with a yellow inscription and a yellow border."},{"hint":"Opens at the cited lines","label":"AIM 2-3-10 · Direction signs","url":"https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap2_section_3.html#2-3-10:~:text=Each%20designation%20is%20accompanied,direction%20of%20the%20turn","what":"Yellow with black words, and an arrow for each turn."},{"hint":"Opens at page 14-5","label":"PHAK chapter 14 · Runway markings and signs","url":"https://www.faa.gov/sites/faa.gov/files/16_phak_ch14_0.pdf#page=5","what":"Thresholds, holding position signs and markings, and distance remaining signs."},{"hint":"Opens at page C-1","label":"PHAK appendix C · Airport signs and markings","url":"https://www.faa.gov/sites/faa.gov/files/20_phak_appendices.pdf#page=21","what":"Sample signs, with what each one means and what to do."}],"guess":{"ask":"Where do you stop?","cap":"You taxi toward runway 15-33 at a towered airport, and the tower has not cleared you to cross.","fig":{"kind":"ms_air","mode":"ask"},"ok":0,"opts":["A, before the solid lines","B, between the solid and dashed lines","C, past the dashed lines"]},"key":"airport-markings-and-signs","keys":["Runway markings are white. Taxiway, holding position and closed area markings are yellow.","Land past a displaced threshold bar, and never use pavement marked with yellow chevrons.","Enhanced centerline dashes warn you that a runway holding position marking is at most 150 feet ahead.","Stop before the solid lines, and at a towered airport cross only with an ATC clearance.","Leaving a runway, you are clear only when the whole airplane is past the dashed and solid lines.","Red signs mean stop, yellow on black shows where you are, and black on yellow shows the way."],"mins":7,"objs":[["Read","runway markings, including displaced thresholds, chevrons and closed runways.",["PA.II.D.K3"]],["Follow","taxiway markings, and know what the enhanced centerline warns you of.",["PA.II.D.K3"]],["Stop","at holding position markings, and know when you may cross them.",["PA.II.D.K3"]],["Name","the six types of airport signs and what each one tells you.",["PA.II.D.K3"]]],"oral":{"ask":"You are taxiing at a towered airport and see a red sign reading 15-33. What does it tell you, and what do you do?","el":["PA.II.D.K3"],"find":{"el":["PA.II.D.K3"],"nos":["2-3-3 covers runway markings, such as numbers, centerlines and thresholds.","","2-3-9 covers location signs, such as taxiway and runway location signs."],"ok":1,"opts":["AIM 2-3-3","AIM 2-3-5","AIM 2-3-9"],"stem":"Which AIM paragraph explains runway holding position markings?","yes":"2-3-5 covers holding position markings, where you must stop before a runway."},"follow":["You just landed, and the tower asks you to report clear of the runway. When are you clear?","I am clear when every part of the airplane has crossed both the dashed and the solid lines. I need no clearance to cross them on the way out."],"strong":"It is a runway holding position sign for runway 15-33. The runway 15 threshold is to my left and 33 is to my right. I stop before the solid yellow lines of the marking beside it. I cross only after ATC clears me. At a nontowered airport, I cross only when the runway is clear and no aircraft is on final.","where":"AIM 2-3-5 and 2-3-8, PHAK chapter 14 and the ACS, Task II.D."},"qs":[{"at":"s0","el":["PA.II.D.K3"],"id":"q-ff927d3a14","no":["","The number 28.4 rounds down to 28, not up to 29.","Runway 10 is the other end, seen from the opposite direction."],"ok":0,"opts":["Runway 28","Runway 29","Runway 10"],"quick":true,"stem":"As you approach a runway, its centerline points 284 degrees magnetic. What number is painted on it?","why":"One tenth of 284 is 28.4, and the nearest whole number is 28."},{"at":"s1","el":["PA.II.D.K3"],"id":"q-59feb7d843","no":["","That describes a relocated threshold, where the part behind it is closed for takeoff and landing.","Landing toward the threshold, you touch down past the bar, not on the arrows."],"ok":0,"opts":["Take off in either direction, or land from the opposite direction","Taxi only, since that part is closed to takeoffs and landings","Land from either direction, but never take off from it"],"quick":true,"stem":"On a runway with a displaced threshold, how may you use the part marked with white arrows?","why":"The part behind a displaced threshold is open for takeoff both ways, and for landing from the opposite end."},{"at":"s2","el":["PA.II.D.K3"],"id":"q-dbc5874483","no":["","A shoulder that is not for aircraft is set off by a continuous double yellow line.","A closed taxiway is shown with barricades or yellow crosses, not dashed edge lines."],"ok":0,"opts":["Pavement meant for aircraft, such as an apron","A shoulder that may not hold the weight of an airplane","A closed taxiway that you must not enter"],"quick":true,"stem":"A taxiway edge is marked with a dashed double yellow line. What lies beyond it?","why":"Dashed edge lines are used where the pavement beside the taxiway is meant for aircraft, such as an apron."},{"at":"s3","el":["PA.II.D.K3"],"id":"q-5d7fe2cfa0","no":["","Two solid and two dashed lines mark a runway holding position.","A single dashed line marks a hold short point for an intersecting taxiway."],"ok":0,"opts":["A yellow ladder across the taxiway","Two solid and two dashed yellow lines","A single dashed yellow line"],"quick":true,"stem":"ATC tells you to hold short of the ILS critical area. What marking shows you where to stop?","why":"The ILS holding position marking is a yellow ladder, two solid lines joined by pairs of solid lines."},{"at":"s4","el":["PA.II.D.K3"],"id":"q-d1e3fb6730","no":["","A taxiway location sign has a yellow inscription and a yellow border, not a white number.","A sign at a runway holding position is white on red, not white on black."],"ok":0,"opts":["About 3,000 feet of runway remain","You are crossing taxiway 3","Runway 3 begins ahead of you"],"quick":true,"stem":"Beside the runway you pass a sign with a white number 3 on a black background. What does it tell you?","why":"Runway distance remaining signs show the landing runway left, in thousands of feet, white on black."},{"at":"s3","el":["PA.II.D.K3"],"id":"q-430c346382","no":["","The nose would already be over the marking, and no part of the airplane may cross it.","The runway edge is too far, since the holding position marking is where you must stop."],"ok":0,"opts":["With no part of it past the runway holding position marking","With the nose gear on the first solid line","Anywhere before the white runway edge stripe"],"stem":"At a towered airport, ATC tells you to hold short of runway 27. Where must the airplane stop?","why":"When told to hold short, stop so that no part of the airplane extends past the runway holding position marking."},{"at":"s4","el":["PA.II.D.K3"],"id":"q-db6c5c9bc6","no":["","A runway location sign is yellow on black, and a 9 on the left means its threshold is left.","A red mandatory sign means you stop, and at a towered airport you cross only when cleared."],"ok":0,"opts":["Hold here for runway 9-27, with the runway 9 threshold to your left","You are now on runway 9-27, with the runway 9 threshold to your right","Runway 9-27 lies ahead, and you may cross it without stopping"],"stem":"Beside a taxiway you see a red sign with the white numbers 9-27. What does it mean?","why":"A red sign with white numbers is a runway holding position sign. Its numbers follow the thresholds, so 9 is to your left."},{"at":"s1","el":["PA.II.D.K3"],"id":"q-48ce5f4dc0","no":["","That fits the closed part behind a relocated threshold, not chevrons.","Chevrons rule out takeoff too, and arrows belong to a displaced threshold."],"ok":0,"opts":["Not at all, since it is unusable for landing, takeoff and taxi","For taxi only, never for takeoff or landing","For takeoff only, in the direction of the chevrons"],"stem":"You see yellow chevrons on pavement in line with the runway. How may you use that pavement?","why":"Yellow chevrons mark pavement in line with the runway that is unusable for landing, takeoff and taxiing."},{"at":"s2","el":["PA.II.D.K3"],"id":"q-01e3a86e2a","no":["","A painted direction marking for a turn has a yellow background with a black letter.","A painted holding position sign has a red background with white characters."],"ok":0,"opts":["You are on taxiway G","Taxiway G turns off ahead","Hold short of taxiway G"],"stem":"Right of the taxiway centerline, a yellow letter G is painted on a black square. What does it tell you?","why":"A painted black square with a yellow letter is a location marking. It confirms the taxiway you are on."},{"at":"s3","el":["PA.II.D.K3"],"id":"q-5842dd8c14","no":["","The rest of the airplane is still over the marking until it all crosses the solid lines.","You need no ATC clearance to cross the marking when you exit the runway."],"ok":0,"opts":["When every part of it has crossed both the dashed and solid lines","When the nose has crossed the dashed lines","When the tower clears you to cross the marking"],"stem":"After landing, you turn off onto a taxiway. When is your airplane clear of the runway?","why":"The whole airplane must cross both the dashed and the solid lines before it is clear. No clearance is needed to exit."}],"segs":[{"cap":"Runway markings are white. From the threshold, look for the number, the aiming point and the touchdown zone bars.","fig":{"kind":"ms_air","mode":"runway"},"h":"Runway markings: numbers, centerline and threshold","p":["All runway markings are white, while taxiway, closed area and holding position markings are yellow.","A basic VFR runway may have only a centerline and runway numbers. Instrument runways carry more markings.","The number is one tenth of the magnetic direction, seen from the approach end and rounded to a whole number.","Parallel runways add a letter: L and R for two runways, and L, C and R for three.","The centerline is a row of evenly spaced white stripes and gaps that guides you on takeoff and landing.","Threshold stripes mark the start of the runway that is available for landing.","On instrument runways, two broad aiming point stripes sit about 1,000 feet past the landing threshold.","A precision instrument runway adds touchdown zone bars in groups of one, two and three. Each group marks distance down the runway in 500 foot steps."],"quick":"q-ff927d3a14","table":{"head":["Marking","What it tells you"],"note":"Every runway marking is white. Yellow paint means a taxiway, a holding position or an area not for aircraft.","rows":[["Threshold stripes","Where the landing runway begins"],["Runway number","One tenth of the magnetic direction"],["Aiming point","A broad stripe each side, about 1,000 ft in"],["Touchdown zone bars","Distance in 500 ft steps"],["Side stripes","The edges of the runway"]]}},{"cap":"Land past the white threshold bar. Yellow chevrons mark pavement you may not use at all.","fig":{"kind":"ms_air","mode":"threshold"},"h":"Displaced thresholds, chevrons and closed runways","p":["A displaced threshold sits somewhere other than the start of the runway, so less runway is left for landing.","White arrows along the centerline lead to white arrowheads, then a white threshold bar 10 feet wide.","You may use the arrowed part to take off in either direction, and to land from the opposite direction.","A relocated threshold closes the part behind it for takeoff and landing. It also shortens the runway from the other end.","A runway with a displaced threshold may have a yellow demarcation bar, 3 feet wide. It divides the runway from the blast pad, stopway or taxiway before it.","Yellow chevrons mark pavement in line with the runway that you may not use to land, take off or taxi.","A permanently closed runway has yellow crosses at each end and every 1,000 feet. A temporary closure has crosses at each end only.","Some closures show no crosses at all, so always check NOTAMs and the ATIS before you taxi."],"quick":"q-59feb7d843"},{"cap":"The dashes beside the centerline warn you that a runway holding position marking is coming.","fig":{"kind":"ms_air","mode":"taxiway"},"h":"Taxiway markings and the enhanced centerline","p":["Every taxiway should have a centerline, and holding position markings wherever it meets a runway.","The centerline is one continuous yellow line, 6 to 12 inches wide, and you keep the airplane centered over it.","Staying on the centerline does not promise wingtip clearance from other aircraft or objects.","At some airports, mostly the larger ones, yellow dashes run along both sides of the centerline.","These dashes begin at most 150 feet ahead of a runway holding position marking. Prepare to stop unless ATC has cleared you onto or across the runway.","A continuous double yellow edge line means the pavement beyond it is not for aircraft.","A dashed double yellow edge line means the pavement beyond is meant for aircraft, such as an apron.","A painted black square with a yellow letter, right of the centerline, confirms the taxiway you are on."],"quick":"q-dbc5874483"},{"cap":"The solid lines are always on the side where you hold. Stop before them until you are cleared.","fig":{"kind":"ms_air","mode":"hold"},"h":"Holding position markings: where you stop","p":["A runway holding position marking is four yellow lines across the taxiway, two solid and two dashed.","The solid pair is always on the side where you hold, so you meet it first on the way in.","At a towered airport, stop before the solid lines and cross only with an ATC clearance.","Told to hold short, you stop so that no part of the airplane is past the marking.","With no operating tower, cross only when the runway is clear and no aircraft is on final approach.","Leaving a runway, you need no clearance. You are clear only when the whole airplane is past both pairs of lines.","The instrument landing system (ILS) sends signals that guide instrument arrivals to the runway. Its critical area marking is a yellow ladder, and you stop there only when ATC tells you to.","A single dashed yellow line marks where ATC may hold you short of another taxiway."],"quick":"q-5d7fe2cfa0"},{"cap":"Red means stop until cleared. Yellow letters on black show where you are. Black on yellow points the way.","fig":{"kind":"ms_air","mode":"signs"},"h":"The six types of airport signs","p":["Airports use six types of signs: mandatory instruction, location, direction, destination, information and runway distance remaining.","Mandatory signs are white on red, and mark an entrance to a runway, critical area or prohibited area.","A runway holding position sign stands beside the holding position marking, like an airport stop sign.","The sign 15-33 means the threshold of runway 15 lies to your left and runway 33 to your right.","Location signs are black with a yellow inscription and a yellow border, and they never carry arrows.","Direction signs are black on yellow, and each taxiway name comes with an arrow for the turn.","Destination signs are black on yellow too, with an arrow toward a runway, an apron or an FBO.","Runway distance remaining signs show a white number on black: the runway left, in thousands of feet."],"quick":"q-d1e3fb6730","table":{"head":["Sign","Colors","Tells you"],"note":"The last distance sign, a 1, stands at least 950 feet from the runway end.","rows":[["Mandatory","White on red","An entrance to a runway or a no-entry area"],["Location","Yellow on black, yellow border","Where you are now"],["Direction","Black on yellow, with arrows","Which way a taxiway turns off"],["Destination","Black on yellow, with an arrow","The way to a place on the airport"],["Distance remaining","White on black","Runway left, in thousands of feet"],["Information","Black on yellow","Areas the tower cannot see, frequencies, noise rules"]]}}],"task":["PA.II.D","Taxiing"],"title":"Airport markings and signs","trap":{"h":"Leaving the runway: clear means past both pairs of lines","kind":"ms_air","mode":"trap","p":"When you turn off after landing, you meet the dashed lines first. No clearance is needed to cross them. You are clear only when the whole airplane is past the solid lines. Some exits also have a yellow runway boundary sign beside the marking, facing you as one more cue.","rows":[["Not clear yet","The tail still sits over the marking, so the airplane is inside the runway area."],["Clear of the runway","Every part of the airplane has crossed both the dashed and the solid lines."],["Clearance to cross","Not needed on the way out. At a towered airport you need one to enter or cross."]],"src":"Source: AIM 2-3-5."},"why":[["On the checkride","The examiner watches you follow the markings and stop at the hold lines on every taxi."],["On the ground","Cross a runway holding position marking without a clearance, and the FAA may file a Pilot Deviation against you."]]},"lesson_count":6,"lesson_num":3,"mins":7,"mod_title":"Airports and ground operations","module":{"id":"m05-airports-and-ground-operations","num":6,"slug":"airports-and-ground-operations","title":"Airports and ground operations"},"num":"6.3","r1":null,"rules":{"flight":{"r":[["Private Pilot ACS · Appendix 1: Practical Test Roles, Responsibilities, and Outcomes","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=75","Opens at p. 67","Private Pilot ACS p. 67"]],"s":"The examiner tests each skill element by watching you perform it."},"oral":{"r":[["Private Pilot ACS · Use of the ACS During a Practical Test","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=74","Opens at p. 66","Private Pilot ACS p. 66"]],"s":"The examiner tests every code you missed, plus at least one knowledge and one risk element per Task."},"test":{"r":[["Private Pilot ACS · Appendix 1: Practical Test Roles, Responsibilities, and Outcomes","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=75","Opens at p. 67","Private Pilot ACS p. 67"],["Private Pilot ACS · Use of the ACS During a Practical Test","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=74","Opens at p. 66","Private Pilot ACS p. 66"]],"s":"The knowledge test covers the knowledge (K) and risk (R) elements, and its report lists any codes you miss."}},"rv":{"c":["PA.II.D.K3"],"f":{"g":"msground","h":null,"w":[{"c":"PA.II.D.S7","m":"always","r":[["Private Pilot ACS · Task D. Taxiing (ASEL, AMEL)","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=21","Opens at p. 13","Private Pilot ACS p. 13"]],"s":"The examiner watches you follow the markings and signs, and every clearance and instruction from ATC.","w":""},{"c":"PA.II.D.S8","m":"always","r":[["Private Pilot ACS · Task D. Taxiing (ASEL, AMEL)","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=21","Opens at p. 13","Private Pilot ACS p. 13"],["AIM 2-3-5 · Holding Position Markings","https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap2_section_3.html#2-3-5:~:text=the%20pilot%20MUST%20STOP,runway%20holding%20position%20marking","Opens at the cited lines in 2-3-5","AIM 2-3-5"]],"s":"You stop with no part of the airplane past the hold lines until you are cleared to cross.","w":""}],"x":null},"k":"airport-markings-and-signs","o":{"a":false,"g":"mshold","k":{"r":[["AIM 2-3-5 · Holding Position Markings","https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap2_section_3.html#2-3-5:~:text=They%20consist%20of%20four,solid%20and%20two%20dashed","Opens at the cited lines in 2-3-5","AIM 2-3-5"]],"s":"Draw the taxiway meeting the runway, then the four hold lines with the solid pair on your side."},"m":false,"q":[{"a":"A runway has white arrows on the centerline leading to a displaced threshold, so how may you use that part?","c":["PA.II.D.K3"],"r":[["AIM 2-3-3 · Runway Markings","https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap2_section_3.html#2-3-3:~:text=The%20portion%20of%20runway,from%20the%20opposite%20direction","Opens at the cited lines in 2-3-3","AIM 2-3-3"]],"s":"I may take off on that part in either direction. I may land on it only when landing from the opposite direction."},{"a":"Taxiing out, what does a yellow B on black mean, and a black C on yellow with an arrow?","c":["PA.II.D.K3"],"r":[["AIM 2-3-9 · Location Signs","https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap2_section_3.html#2-3-9:~:text=This%20sign%20has%20a,inscription%20and%20yellow%20border","Opens at the cited lines in 2-3-9","AIM 2-3-9"],["AIM 2-3-10 · Direction Signs","https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap2_section_3.html#2-3-10","Opens at paragraph 2-3-10","AIM 2-3-10"]],"s":"The yellow on black sign is a location sign, so I am on taxiway B. The black on yellow sign is a direction sign, and its arrow shows which way taxiway C turns off."}]},"p":[{"f":[],"n":"White runways, yellow taxiways","o":["PA.II.D.K3"],"r":[["AIM 2-3-2 · Airport Pavement Markings","https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap2_section_3.html#2-3-2:~:text=Markings%20for%20runways%20are%20white","Opens at the cited lines in 2-3-2","AIM 2-3-2"]],"s":"Runway markings are white, and taxiway, holding and closed area markings are yellow.","t":["PA.II.D.K3"]},{"f":[["PA.II.D.S8","always",""]],"n":"Stop before solid lines","o":["PA.II.D.K3"],"r":[["AIM 2-3-5 · Holding Position Markings","https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap2_section_3.html#2-3-5:~:text=The%20solid%20lines%20are,the%20aircraft%20must%20hold","Opens at the cited lines in 2-3-5","AIM 2-3-5"]],"s":"At a towered airport, stop before the solid lines and cross only with a clearance.","t":["PA.II.D.K3"]},{"f":[],"n":"Clear means both lines","o":["PA.II.D.K3"],"r":[["PHAK ch. 14 · Runway Holding Position Marking","https://www.faa.gov/sites/faa.gov/files/16_phak_ch14_0.pdf#page=8","Opens at p. 14-8","PHAK p. 14-8"]],"s":"Leaving a runway, you are clear only when the whole airplane is past both pairs of lines.","t":["PA.II.D.K3"]},{"f":[["PA.II.D.S7","always",""]],"n":"Read the sign colors","o":["PA.II.D.K3"],"r":[["AIM 2-3-8 · Mandatory Instruction Signs","https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap2_section_3.html#2-3-8:~:text=These%20signs%20have%20a,with%20a%20white%20inscription","Opens at the cited lines in 2-3-8","AIM 2-3-8"],["AIM 2-3-9 · Location Signs","https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap2_section_3.html#2-3-9:~:text=This%20sign%20has%20a,inscription%20and%20yellow%20border","Opens at the cited lines in 2-3-9","AIM 2-3-9"],["AIM 2-3-10 · Direction Signs","https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap2_section_3.html#2-3-10","Opens at paragraph 2-3-10","AIM 2-3-10"]],"s":"Red signs mean stop, yellow on black shows where you are, and black on yellow points the way.","t":["PA.II.D.K3"]}],"t":{"a":{"r":[["Private Pilot ACS · Task D. Taxiing (ASEL, AMEL)","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=21","Opens at p. 13","Private Pilot ACS p. 13"]],"s":"Expect questions on runway and taxiway markings, the hold lines and what each sign color means."},"c":["PA.II.D.K3"],"q":{"k":0,"o":["Before the two solid lines, with no part of the airplane past them","Between the solid and dashed lines, short of the runway edge","Just past the dashed lines, at the edge of the runway"],"r":[["AIM 2-3-5 · Holding Position Markings","https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap2_section_3.html#2-3-5:~:text=The%20solid%20lines%20are,the%20aircraft%20must%20hold","Opens at the cited lines in 2-3-5","AIM 2-3-5"]],"s":"You reach a runway holding position marking at a towered airport without a clearance, so where do you stop?","w":"The solid lines are always on your side of the marking, and you need a clearance to cross it."}}},"schema":1,"title":"Airport markings and signs","ui":{"card_eb":"Try one, test style","card_tag":"Not scored","flight_fig_cap":"Each numbered mark is a moment the examiner watches. Hollow ones count only if your route meets them.","flight_fig_eb":"What the examiner watches","flight_fig_route":"Your route","flight_stand":"Your instructor signs off the flying.","mx_cols":["Point","Test","Oral","Flight"],"mx_legend":["Tested there","Flight: only if your route meets it","Not tested there"],"mx_vals":{"always":"Every flight","no":"No","route":"If your route meets it","yes":"Yes"},"oral_asks":"The examiner asks:","oral_fig_eb":"Be ready to sketch","oral_fig_note":"Draw it the way you would for the examiner","oral_hide":"Hide the strong answer","oral_main_eb":"The examiner's question","oral_more_eb":"More oral questions","oral_rate":["Nailed it","Partly","Missed it"],"oral_rate_eb":"How did you do?","oral_say_first":"Say your answer out loud first. Then compare.","oral_show":"Show a strong answer","rv_each_h":"Each place on its own","rv_eyebrow":"Test, oral and checkride","rv_h":"Where this is tested","rv_intro":"Points asked in more than one place come first, then each place on its own.","rv_mx_h":"Asked in more than one place","rv_tabs":["Knowledge test","Oral","Checkride flight"],"stand_eb":"Where you stand","stand_oral":"Add the codes from your test report on the Readiness tab. Any from this lesson show here.","stand_test_note":"From your answers in this lesson and in Practice.","test_asks_eb":"What the test asks","test_fig_cap":"A code you miss on the test comes back on the oral.","test_fig_eb":"From the test to the oral","test_more":"The questions in Check yourself are test style too, and they count in your readiness.","test_more_btn":"Go to Check yourself"},"where":"members"}</script>
+<script type="application/json" id="fd-lesson">{"acs":{"PA.II.D.K3":"Airport markings, signs, and lights.","PA.II.D.S7":"Comply with airport/taxiway markings, signals, and air traffic control (ATC) clearances and instructions.","PA.II.D.S8":"Position the airplane properly relative to hold lines."},"free":false,"id":"airport-markings-and-signs","lesson":{"back":{"cap":"Stop at A, before the two solid yellow lines. At a towered airport, cross only with a clearance.","fig":{"kind":"ms_air","mode":"solved"},"nos":["","B is inside the marking, so part of the airplane is already past the solid lines.","C is past the whole marking, at the edge of the runway, with no clearance."],"p":"The solid lines of a runway holding position marking always face you as you come up to the runway. Stop before them, so that no part of the airplane crosses. \u003cb>At a towered airport, you need an ATC clearance to cross the marking.\u003c/b>"},"chart_meta":{"t8080-fig48":{"credit":"FAA-CT-8080-2H, Figure 48","edition":"FAA-CT-8080-2H (2018)","h":1600,"nav":false,"title":"Airport Diagram","w":1412},"t8080-fig64":{"credit":"FAA-CT-8080-2H, Figure 64","edition":"FAA-CT-8080-2H (2018)","h":1600,"nav":false,"title":"Airport Markings","w":1519},"t8080-fig65":{"credit":"FAA-CT-8080-2H, Figure 65","edition":"FAA-CT-8080-2H (2018)","h":1600,"nav":false,"title":"U.S. Airport Signs","w":1174}},"check":{"h":"Five questions, FAA style","p":"Tap an answer, then lock it in as Sure or Guess. Wrong answers you were sure of come back first."},"cites":[{"cite":"AIM 2-3-3","link":"https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap2_section_3.html#2-3-3"},{"cite":"AIM 2-3-4","link":"https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap2_section_3.html#2-3-4"},{"cite":"AIM 2-3-5","link":"https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap2_section_3.html#2-3-5"},{"cite":"AIM 2-3-7","link":"https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap2_section_3.html#2-3-7"},{"cite":"AIM 2-3-8","link":"https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap2_section_3.html#2-3-8"},{"cite":"PHAK chapter 14","link":"https://www.faa.gov/sites/faa.gov/files/16_phak_ch14_0.pdf#page=5"}],"deeper":[{"hint":"Opens at the paragraph","label":"AIM 2-3-5 · Holding position markings","url":"https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap2_section_3.html#2-3-5","what":"Where you must stop before a runway, and when you are clear of one."},{"hint":"Opens at the cited lines","label":"AIM 2-3-5 · Four yellow lines","url":"https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap2_section_3.html#2-3-5:~:text=They%20consist%20of%20four,the%20taxiway%20or%20runway","what":"Two solid and two dashed lines, with the solid ones on the side where you hold."},{"hint":"Opens at the paragraph","label":"AIM 2-3-2 · Airport pavement markings","url":"https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap2_section_3.html#2-3-2","what":"Runway markings are white, and taxiway and holding markings are yellow."},{"hint":"Opens at the paragraph","label":"AIM 2-3-3 · Runway markings","url":"https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap2_section_3.html#2-3-3","what":"Numbers, centerline, threshold, aiming point and touchdown zone."},{"hint":"Opens at the cited lines","label":"AIM 2-3-3 · Displaced threshold","url":"https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap2_section_3.html#2-3-3:~:text=direction.-,A%20ten%20feet%20wide,at%20the%20displaced%20threshold","what":"The white threshold bar, the arrows and the arrowheads."},{"hint":"Opens at the paragraph","label":"AIM 2-3-4 · Taxiway markings","url":"https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap2_section_3.html#2-3-4","what":"Centerlines, edge lines and painted signs on taxiways."},{"hint":"Opens at the cited lines","label":"AIM 2-3-4 · The enhanced taxiway centerline","url":"https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap2_section_3.html#2-3-4:~:text=The%20enhanced%20taxiway%20centerline,the%20normal%20taxiway%20centerline","what":"Yellow dashes beside the centerline before a runway holding position marking."},{"hint":"Opens at the paragraph","label":"AIM 2-3-7 · Airport signs","url":"https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap2_section_3.html#2-3-7","what":"The six types of signs found on airports."},{"hint":"Opens at the paragraph","label":"AIM 2-3-8 · Mandatory instruction signs","url":"https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap2_section_3.html#2-3-8","what":"Red signs with white words, such as runway holding position signs."},{"hint":"Opens at the cited lines","label":"AIM 2-3-9 · Location signs","url":"https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap2_section_3.html#2-3-9:~:text=This%20sign%20has%20a,inscription%20and%20yellow%20border","what":"Black with a yellow inscription and a yellow border."},{"hint":"Opens at the cited lines","label":"AIM 2-3-10 · Direction signs","url":"https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap2_section_3.html#2-3-10:~:text=Each%20designation%20is%20accompanied,direction%20of%20the%20turn","what":"Yellow with black words, and an arrow for each turn."},{"hint":"Opens at page 14-5","label":"PHAK chapter 14 · Runway markings and signs","url":"https://www.faa.gov/sites/faa.gov/files/16_phak_ch14_0.pdf#page=5","what":"Thresholds, holding position signs and markings, and distance remaining signs."},{"hint":"Opens at page C-1","label":"PHAK appendix C · Airport signs and markings","url":"https://www.faa.gov/sites/faa.gov/files/20_phak_appendices.pdf#page=21","what":"Sample signs, with what each one means and what to do."}],"guess":{"ask":"Where do you stop?","cap":"You taxi toward runway 15-33 at a towered airport, and the tower has not cleared you to cross.","fig":{"kind":"ms_air","mode":"ask"},"ok":0,"opts":["A, before the solid lines","B, between the solid and dashed lines","C, past the dashed lines"]},"key":"airport-markings-and-signs","keys":["Runway markings are white. Taxiway, holding position and closed area markings are yellow.","Land past a displaced threshold bar, and never use pavement marked with yellow chevrons.","Enhanced centerline dashes warn you that a runway holding position marking is at most 150 feet ahead.","Stop before the solid lines, and at a towered airport cross only with an ATC clearance.","Leaving a runway, you are clear only when the whole airplane is past the dashed and solid lines.","Red signs mean stop, yellow on black shows where you are, and black on yellow shows the way."],"mins":7,"objs":[["Read","runway markings, including displaced thresholds, chevrons and closed runways.",["PA.II.D.K3"]],["Follow","taxiway markings, and know what the enhanced centerline warns you of.",["PA.II.D.K3"]],["Stop","at holding position markings, and know when you may cross them.",["PA.II.D.K3"]],["Name","the six types of airport signs and what each one tells you.",["PA.II.D.K3"]]],"oral":{"ask":"You are taxiing at a towered airport and see a red sign reading 15-33. What does it tell you, and what do you do?","el":["PA.II.D.K3"],"find":{"el":["PA.II.D.K3"],"nos":["2-3-3 covers runway markings, such as numbers, centerlines and thresholds.","","2-3-9 covers location signs, such as taxiway and runway location signs."],"ok":1,"opts":["AIM 2-3-3","AIM 2-3-5","AIM 2-3-9"],"stem":"Which AIM paragraph explains runway holding position markings?","yes":"2-3-5 covers holding position markings, where you must stop before a runway."},"follow":["You just landed, and the tower asks you to report clear of the runway. When are you clear?","I am clear when every part of the airplane has crossed both the dashed and the solid lines. I need no clearance to cross them on the way out."],"strong":"It is a runway holding position sign for runway 15-33. The runway 15 threshold is to my left and 33 is to my right. I stop before the solid yellow lines of the marking beside it. I cross only after ATC clears me. At a nontowered airport, I cross only when the runway is clear and no aircraft is on final.","where":"AIM 2-3-5 and 2-3-8, PHAK chapter 14 and the ACS, Task II.D."},"practice":{"h":"Read the FAA test figures","items":[{"at":"s1","calc":{"find":"How the pavement at A may be used","fn":"none","given":{},"read":"figure","steps":[{"h":"Find the arrows","marks":[0],"p":["At A, arrows point along the runway 12 centerline toward the threshold."]},{"h":"Find the threshold","marks":[1],"p":["At B, a row of arrowheads sits just before the threshold. That is where the landing runway for runway 12 begins."]},{"h":"Apply the rule","p":["Pavement behind a displaced threshold is open for takeoffs in either direction and for landings from the opposite direction."]},{"h":"The answer","p":["Take off over A either way, or land on it from the runway 30 end. Calling it closed or unusable is the trap."]}]},"cap":"FAA test Figure 48 is an airport diagram from the knowledge test, with letters A to E for its questions.","el":["PA.II.D.K3"],"fig":{"id":"t8080-fig48","kind":"chart","marks":[{"label":"Arrows","r":40,"x":160,"y":155},{"r":34,"x":205,"y":215}],"zoom":[0,40,1412,700]},"id":"c-6f04ca2fa0","no":["","That is the part behind a relocated threshold, which is open for taxi only. Arrows along the centerline mark a displaced threshold.","Pavement that no aircraft may use carries yellow chevrons, like those at E. The arrows at A mark usable runway."],"ok":0,"opts":["For takeoff either way, and for landing from the runway 30 end","For taxi only, since it is closed to takeoff and landing","Not at all, since it cannot be used by aircraft"],"stem":"On FAA test Figure 48, arrows run along the runway 12 centerline at A. How may that pavement be used?","why":"The arrows mark the pavement behind a displaced threshold. It serves takeoffs in either direction and landings from the opposite direction."},{"at":"s1","calc":{"find":"Where the landing runway for runway 12 begins","fn":"none","given":{},"read":"figure","steps":[{"h":"Find your end","marks":[0],"p":["Runway numbers are read from the approach direction. Landing on runway 12, you come in over the end with the painted 12."]},{"h":"Find the arrows","marks":[1],"p":["At A, arrows on the centerline mark pavement behind a displaced threshold. It is not for landing from this side."]},{"h":"Find the threshold","marks":[0],"p":["At B, arrowheads across the runway sit just before the threshold. The runway available for landing begins there."]},{"h":"The answer","marks":[2],"p":["Your landing runway begins at B. Landing on the arrows at A, or picking the runway 30 end at D, are the traps."]}]},"cap":"FAA test Figure 48 is an airport diagram from the knowledge test, with letters A to E for its questions.","el":["PA.II.D.K3"],"fig":{"id":"t8080-fig48","kind":"chart","marks":[{"label":"B","r":34,"x":205,"y":215},{"label":"A","r":40,"x":160,"y":155},{"label":"30","r":40,"x":832,"y":815}],"zoom":[0,40,1412,1000]},"id":"c-41469f7f44","no":["","The arrows mark pavement behind a displaced threshold. You may not land on it from the runway 12 side.","D is the runway 30 end. Runway numbers come from the approach direction, so runway 12 starts at the painted 12."],"ok":0,"opts":["At B, where the arrowheads meet the threshold","At A, where the arrows start","At D, by the painted 30"],"stem":"On FAA test Figure 48, you land on runway 12. Where does the runway available for your landing begin?","why":"A displaced threshold shortens the runway left for landing. Landing on runway 12, you touch down past the threshold at B."},{"at":"s1","calc":{"find":"What the crosses on runway C mean","fn":"none","given":{},"read":"figure","steps":[{"h":"Find the crosses","marks":[0,1,2],"p":["Along the runway at C, crosses sit at its southwest end and at points along its length."]},{"h":"Look for numbers","p":["No runway numbers are painted at either end. A permanent closure removes the numbers and the threshold markings."]},{"h":"Count the crosses","p":["A temporary closure has crosses at each end only. Crosses along the runway as well mean a permanent closure."]},{"h":"The answer","p":["Runway C is closed for good. Reading it as a short closure, or as open for taxi, are the traps."]}]},"cap":"FAA test Figure 48 is an airport diagram from the knowledge test, with letters A to E for its questions.","el":["PA.II.D.K3"],"fig":{"id":"t8080-fig48","kind":"chart","marks":[{"label":"Crosses","r":32,"x":200,"y":715},{"r":32,"x":328,"y":595},{"r":32,"x":378,"y":550}],"zoom":[0,380,1412,900]},"id":"c-e4c172d911","no":["","A temporary closure has crosses at each end only. Here they also run along the runway, and the numbers are gone.","Only a relocated threshold leaves pavement open for taxi. Yellow crosses mark a closed area that is not for aircraft."],"ok":0,"opts":["It is closed for good, with crosses along it and its numbers removed","It is closed for a short time, with crosses at its ends only","It is still open for taxi, like the part behind a relocated threshold"],"stem":"On FAA test Figure 48, the short runway at C carries crosses and no numbers. What does that tell you?","why":"A permanently closed runway loses its numbers, and yellow crosses sit at each end and every 1,000 feet along it."},{"at":"s1","calc":{"find":"How the pavement at E may be used","fn":"none","given":{},"read":"figure","steps":[{"h":"Find the chevrons","marks":[0],"p":["At E, chevrons point back toward runway 30 and fill the pavement past its end."]},{"h":"Know the color","p":["The test figure draws the chevrons in grey. On real pavement they are yellow. Yellow marks areas not intended for aircraft, while runway markings are white. So E is not runway."]},{"h":"Apply the rule","p":["Chevrons mark pavement in line with a runway that is unusable for landing, takeoff and taxi."]},{"h":"The answer","p":["You may not use E at all. Treating it as takeoff or taxi pavement is the trap."]}]},"cap":"FAA test Figure 48 is an airport diagram from the knowledge test, with letters A to E for its questions.","el":["PA.II.D.K3"],"fig":{"id":"t8080-fig48","kind":"chart","marks":[{"label":"Chevrons","r":48,"x":880,"y":862}],"zoom":[400,560,1412,1100]},"id":"c-4b019ca03f","no":["","Takeoff over pavement before a threshold is marked with arrows on the centerline. Chevrons rule out takeoff.","Taxi is allowed behind a relocated threshold. Chevrons rule out taxi as well."],"ok":0,"opts":["Not at all, not even to taxi","For takeoff only, toward runway 30","For taxi only, as behind a relocated threshold"],"stem":"On FAA test Figure 48, chevrons fill the pavement at E, beyond the runway 30 end. How may you use it?","why":"Yellow chevrons mark pavement in line with the runway that is unusable for landing, takeoff and taxi."},{"at":"s0","calc":{"find":"The eastern runway's name landing southbound","fn":"none","given":{},"read":"figure","steps":[{"h":"Pick your end","marks":[0,1],"p":["Landing southbound, you come in from the north. So you read the numbers painted at the north ends."]},{"h":"Find left and right","p":["Facing south, east is on your left. Letters are read from the approach direction, so the eastern runway is the left one."]},{"h":"Read the label","marks":[0],"p":["The north end of the eastern runway is painted 17 L. The western one is 17 R."]},{"h":"The answer","marks":[2],"p":["You land on 17L. Picking R because the runway sits on the right of the diagram, or the 35R end, are the traps."]}]},"cap":"FAA test Figure 48 is an airport diagram from the knowledge test, with letters A to E for its questions.","el":["PA.II.D.K3"],"fig":{"id":"t8080-fig48","kind":"chart","marks":[{"label":"17L","r":45,"x":1290,"y":280},{"label":"17R","r":45,"x":600,"y":210},{"label":"35R","r":45,"x":1295,"y":1415}],"zoom":[500,100,1412,1560]},"id":"c-1f042716e3","no":["","17R is the western runway. Facing south from the north end, it sits on your right.","35R is the same pavement seen from the south end. You would use it landing northbound."],"ok":0,"opts":["Runway 17L","Runway 17R","Runway 35R"],"stem":"On FAA test Figure 48, you land southbound on the eastern runway of the parallel pair. Which runway is it?","why":"Numbers and letters are read from the approach direction. Flying south, east is on your left, so the eastern runway is 17L."},{"at":"s3","calc":{"find":"What the marking at B shows","fn":"none","given":{},"read":"figure","steps":[{"h":"Find B","marks":[0],"p":["At B, two solid yellow lines cross the taxiway, joined by short lines like the rungs of a ladder."]},{"h":"Compare the hold lines","marks":[1],"p":["By the red sign at A, four lines cross the taxiway instead, two solid and two dashed. That is a runway hold."]},{"h":"Name it","p":["The ladder is the holding position marking for the ILS critical area."]},{"h":"The answer","p":["B marks the ILS critical area hold. Mixing it up with the runway hold or a single dashed line are the traps."]}]},"cap":"FAA test Figure 64 shows airport markings from the knowledge test, with letters A to F for its questions.","el":["PA.II.D.K3"],"fig":{"id":"t8080-fig64","kind":"chart","marks":[{"label":"Ladder","r":46,"x":775,"y":482},{"label":"Four lines","r":42,"x":568,"y":295}],"zoom":[340,180,1519,620]},"id":"c-df23714f6e","no":["","A runway holding position is four lines, two solid and two dashed. One sits by the red sign at A.","An intersecting taxiway hold is a single dashed line, like the one at E."],"ok":0,"opts":["The ILS critical area holding position","A runway holding position","A hold short point for an intersecting taxiway"],"stem":"On FAA test Figure 64, B points to a yellow ladder across the taxiway. What does that marking show?","why":"Two solid lines joined by pairs of short solid lines form a ladder. That is the ILS critical area holding position marking."},{"at":"s3","calc":{"find":"What the marking at E tells you","fn":"none","given":{},"read":"figure","steps":[{"h":"Find E","marks":[0],"p":["At E, a single dashed yellow line crosses the taxiway, short of where taxiway A joins."]},{"h":"Count the lines","p":["One dashed line is not a runway hold, which has four lines. It is not a ladder either."]},{"h":"Apply the rule","p":["Told to hold short of a taxiway, you stop so that no part of the airplane is past this line."]},{"h":"The answer","p":["E is a hold short point for an intersecting taxiway. Calling it a runway hold or the ILS hold are the traps."]}]},"cap":"FAA test Figure 64 shows airport markings from the knowledge test, with letters A to F for its questions.","el":["PA.II.D.K3"],"fig":{"id":"t8080-fig64","kind":"chart","marks":[{"label":"E","r":46,"x":775,"y":1110}],"zoom":[500,860,1519,1300]},"id":"c-60b588b88b","no":["","A runway holding position is four lines, two solid and two dashed, not one dashed line.","The ILS critical area hold is a yellow ladder, like the one at B."],"ok":0,"opts":["Where ATC may hold you short of an intersecting taxiway","Where you must stop before every runway","Where the ILS critical area begins"],"stem":"On FAA test Figure 64, what does the single dashed yellow line across the taxiway at E tell you?","why":"One dashed yellow line across a taxiway is the holding position for an intersecting taxiway. ATC uses it to hold you short there."},{"at":"s2","calc":{"find":"Which letter marks a vehicle roadway","fn":"none","given":{},"read":"figure","steps":[{"h":"Look for white","marks":[0],"p":["Taxiway and hold markings are yellow. On the apron by the terminal, the lines at C are white."]},{"h":"Read the lines","p":["One roadway at C has solid white edges, and the other has zipper edges. A dashed white line splits each into lanes."]},{"h":"Rule out the yellow","marks":[1,2],"p":["F is a solid double yellow taxiway edge, and E is a dashed yellow hold line."]},{"h":"The answer","p":["C marks a vehicle roadway. Picking a yellow taxiway marking is the trap."]}]},"cap":"FAA test Figure 64 shows airport markings from the knowledge test, with letters A to F for its questions.","el":["PA.II.D.K3"],"fig":{"id":"t8080-fig64","kind":"chart","marks":[{"label":"C","r":90,"x":1090,"y":680},{"label":"F","r":40,"x":900,"y":1025},{"label":"E","r":40,"x":775,"y":1110}],"zoom":[600,380,1519,1160]},"id":"c-a3ee3a5881","no":["","F is a continuous double yellow taxiway edge. The pavement beyond it is not for aircraft.","E is a yellow hold short line for an intersecting taxiway."],"ok":0,"opts":["C, the white lines on the apron by the terminal","F, the double yellow line","E, the dashed yellow line"],"stem":"On FAA test Figure 64, which letter points to a vehicle roadway?","why":"Vehicle roadways are white, with solid or zipper edge lines and a dashed line between the lanes. Both arrows at C point to one."},{"at":"s4","calc":{"find":"Which side the runway 4 threshold is on","fn":"none","given":{},"read":"figure","steps":[{"h":"Name the sign","marks":[0],"p":["Sign A is white on red, a mandatory sign. With runway numbers on it, it is a runway holding position sign."]},{"h":"Read the order","p":["The numbers are arranged to match the runway thresholds as you face the runway."]},{"h":"Apply it","p":["The 4 is on the left of the sign, so the runway 4 threshold is to your left. The 22 threshold is to your right."]},{"h":"The answer","p":["The runway 4 threshold is to your left. Swapping the sides is the trap."]}]},"cap":"FAA test Figure 65 shows fourteen airport signs from the knowledge test, lettered A to N.","el":["PA.II.D.K3"],"fig":{"id":"t8080-fig65","kind":"chart","marks":[{"r":70,"x":323,"y":131}],"zoom":[0,20,1174,240]},"id":"c-3cc84df764","no":["","That swaps the sides. The number on the right, 22, is the threshold to your right.","The sign stands at a taxiway that meets the runway from the side. One threshold lies left of you and one right."],"ok":0,"opts":["To your left","To your right","Straight ahead, across the runway"],"stem":"On FAA test Figure 65, you hold short at sign A, which reads 4-22. Where is the runway 4 threshold?","why":"The numbers on a holding position sign follow the thresholds. The 4 sits on the left, so the runway 4 threshold is to your left."},{"at":"s4","calc":{"find":"Which sign says you are on taxiway B","fn":"none","given":{},"read":"figure","steps":[{"h":"Sort by color","marks":[0,2],"p":["Yellow letters on black with a yellow border mark a location sign. Signs E and F look like that."]},{"h":"Check the arrow","marks":[1],"p":["Sign K is black on yellow with an arrow. That is a direction sign for a turn, not your location."]},{"h":"Read the name","p":["Sign E reads B, a taxiway. Sign F reads 22, a runway."]},{"h":"The answer","p":["Sign E says you are on taxiway B. Picking the direction sign K, or the runway sign F, are the traps."]}]},"cap":"FAA test Figure 65 shows fourteen airport signs from the knowledge test, lettered A to N.","el":["PA.II.D.K3"],"fig":{"id":"t8080-fig65","kind":"chart","marks":[{"r":70,"x":323,"y":985},{"r":70,"x":845,"y":775},{"r":70,"x":323,"y":1200}],"zoom":[0,660,1174,1300]},"id":"c-010e1fa925","no":["","Sign K is a direction sign. It shows that taxiway B turns off to the right.","Sign F is also a location sign. It reads 22, so it says you are on runway 22."],"ok":0,"opts":["Sign E, a yellow B on black","Sign K, a black B on yellow with an arrow","Sign F, a yellow 22 on black"],"stem":"On FAA test Figure 65, which sign tells you that you are on taxiway B?","why":"A location sign is black with a yellow inscription and border, and has no arrow. Sign E names the taxiway you are on."},{"at":"s4","calc":{"find":"What sign B tells you","fn":"none","given":{},"read":"figure","steps":[{"h":"Name the color","marks":[0],"p":["Sign B is white on red, so it is a mandatory instruction sign."]},{"h":"Read the words","p":["The 4 is the runway, and APCH means its approach area. The taxiway here sits in that area."]},{"h":"Apply it","p":["Told to hold short of the runway 4 approach, you stop at the marking beside this sign."]},{"h":"The answer","p":["Hold here, clear of the runway 4 approach area. Reading it as a location or destination sign is the trap."]}]},"cap":"FAA test Figure 65 shows fourteen airport signs from the knowledge test, lettered A to N.","el":["PA.II.D.K3"],"fig":{"id":"t8080-fig65","kind":"chart","marks":[{"r":80,"x":358,"y":345}],"zoom":[0,240,1174,450]},"id":"c-59a26cc203","no":["","A runway location sign is yellow on black. Red with white letters is a mandatory sign.","A destination sign is black on yellow with an arrow. Sign B is red and has none."],"ok":0,"opts":["Hold here to stay out of the runway 4 approach area","You are on runway 4, at its approach end","Turn here to reach runway 4 for takeoff"],"stem":"On FAA test Figure 65, what does sign B, reading 4-APCH in white on red, tell you?","why":"White on red is a mandatory sign. A runway number with APCH marks a hold that keeps you out of that runway's approach area."},{"at":"s3","calc":{"find":"What sign G tells you","fn":"none","given":{},"read":"figure","steps":[{"h":"Name the sign","marks":[0],"p":["Sign G is black on yellow, with a picture of the hold lines. It is a runway boundary sign."]},{"h":"Who sees it","p":["It faces the runway, so you see it only as you exit. It stands beside the holding position marking."]},{"h":"Apply it","p":["You are clear of the runway once the whole airplane passes the sign and its painted marking. No clearance is needed."]},{"h":"The answer","p":["Past sign G you are clear of the runway. Stopping for a clearance, or reading it as the ILS sign H, are the traps."]}]},"cap":"FAA test Figure 65 shows fourteen airport signs from the knowledge test, lettered A to N.","el":["PA.II.D.K3"],"fig":{"id":"t8080-fig65","kind":"chart","marks":[{"r":80,"x":323,"y":1393}],"zoom":[0,1090,1174,1510]},"id":"c-2577c1c52b","no":["","On the way out you need no clearance. Red signs, like A, are where you stop on the way in.","The ILS critical area boundary sign shows a ladder, like sign H."],"ok":0,"opts":["Once the whole airplane passes it, you are clear of the runway","Stop here and wait for a clearance to cross","You are about to leave the ILS critical area"],"stem":"On FAA test Figure 65, you turn off the runway and pass sign G, which shows hold lines on yellow. What does it tell you?","why":"Sign G is a runway boundary sign. It faces the runway, and its picture shows the holding position marking you must clear."}],"p":"Twelve problems like the knowledge test, on FAA test Figures 48, 64 and 65. Read each answer off the figure, then open the steps to see where it sits."},"qs":[{"at":"s0","el":["PA.II.D.K3"],"id":"q-ff927d3a14","no":["","The number 28.4 rounds down to 28, not up to 29.","Runway 10 is the other end, seen from the opposite direction."],"ok":0,"opts":["Runway 28","Runway 29","Runway 10"],"quick":true,"stem":"As you approach a runway, its centerline points 284 degrees magnetic. What number is painted on it?","why":"One tenth of 284 is 28.4, and the nearest whole number is 28."},{"at":"s1","el":["PA.II.D.K3"],"id":"q-59feb7d843","no":["","That describes a relocated threshold, where the part behind it is closed for takeoff and landing.","Landing toward the threshold, you touch down past the bar, not on the arrows."],"ok":0,"opts":["Take off in either direction, or land from the opposite direction","Taxi only, since that part is closed to takeoffs and landings","Land from either direction, but never take off from it"],"quick":true,"stem":"On a runway with a displaced threshold, how may you use the part marked with white arrows?","why":"The part behind a displaced threshold is open for takeoff both ways, and for landing from the opposite end."},{"at":"s2","el":["PA.II.D.K3"],"id":"q-dbc5874483","no":["","A shoulder that is not for aircraft is set off by a continuous double yellow line.","A closed taxiway is shown with barricades or yellow crosses, not dashed edge lines."],"ok":0,"opts":["Pavement meant for aircraft, such as an apron","A shoulder that may not hold the weight of an airplane","A closed taxiway that you must not enter"],"quick":true,"stem":"A taxiway edge is marked with a dashed double yellow line. What lies beyond it?","why":"Dashed edge lines are used where the pavement beside the taxiway is meant for aircraft, such as an apron."},{"at":"s3","el":["PA.II.D.K3"],"id":"q-5d7fe2cfa0","no":["","Two solid and two dashed lines mark a runway holding position.","A single dashed line marks a hold short point for an intersecting taxiway."],"ok":0,"opts":["A yellow ladder across the taxiway","Two solid and two dashed yellow lines","A single dashed yellow line"],"quick":true,"stem":"ATC tells you to hold short of the ILS critical area. What marking shows you where to stop?","why":"The ILS holding position marking is a yellow ladder, two solid lines joined by pairs of solid lines."},{"at":"s4","el":["PA.II.D.K3"],"id":"q-d1e3fb6730","no":["","A taxiway location sign has a yellow inscription and a yellow border, not a white number.","A sign at a runway holding position is white on red, not white on black."],"ok":0,"opts":["About 3,000 feet of runway remain","You are crossing taxiway 3","Runway 3 begins ahead of you"],"quick":true,"stem":"Beside the runway you pass a sign with a white number 3 on a black background. What does it tell you?","why":"Runway distance remaining signs show the landing runway left, in thousands of feet, white on black."},{"at":"s3","el":["PA.II.D.K3"],"id":"q-430c346382","no":["","The nose would already be over the marking, and no part of the airplane may cross it.","The runway edge is too far, since the holding position marking is where you must stop."],"ok":0,"opts":["With no part of it past the runway holding position marking","With the nose gear on the first solid line","Anywhere before the white runway edge stripe"],"stem":"At a towered airport, ATC tells you to hold short of runway 27. Where must the airplane stop?","why":"When told to hold short, stop so that no part of the airplane extends past the runway holding position marking."},{"at":"s4","el":["PA.II.D.K3"],"id":"q-db6c5c9bc6","no":["","A runway location sign is yellow on black, and a 9 on the left means its threshold is left.","A red mandatory sign means you stop, and at a towered airport you cross only when cleared."],"ok":0,"opts":["Hold here for runway 9-27, with the runway 9 threshold to your left","You are now on runway 9-27, with the runway 9 threshold to your right","Runway 9-27 lies ahead, and you may cross it without stopping"],"stem":"Beside a taxiway you see a red sign with the white numbers 9-27. What does it mean?","why":"A red sign with white numbers is a runway holding position sign. Its numbers follow the thresholds, so 9 is to your left."},{"at":"s1","el":["PA.II.D.K3"],"id":"q-48ce5f4dc0","no":["","That fits the closed part behind a relocated threshold, not chevrons.","Chevrons rule out takeoff too, and arrows belong to a displaced threshold."],"ok":0,"opts":["Not at all, since it is unusable for landing, takeoff and taxi","For taxi only, never for takeoff or landing","For takeoff only, in the direction of the chevrons"],"stem":"You see yellow chevrons on pavement in line with the runway. How may you use that pavement?","why":"Yellow chevrons mark pavement in line with the runway that is unusable for landing, takeoff and taxiing."},{"at":"s2","el":["PA.II.D.K3"],"id":"q-01e3a86e2a","no":["","A painted direction marking for a turn has a yellow background with a black letter.","A painted holding position sign has a red background with white characters."],"ok":0,"opts":["You are on taxiway G","Taxiway G turns off ahead","Hold short of taxiway G"],"stem":"Right of the taxiway centerline, a yellow letter G is painted on a black square. What does it tell you?","why":"A painted black square with a yellow letter is a location marking. It confirms the taxiway you are on."},{"at":"s3","el":["PA.II.D.K3"],"id":"q-5842dd8c14","no":["","The rest of the airplane is still over the marking until it all crosses the solid lines.","You need no ATC clearance to cross the marking when you exit the runway."],"ok":0,"opts":["When every part of it has crossed both the dashed and solid lines","When the nose has crossed the dashed lines","When the tower clears you to cross the marking"],"stem":"After landing, you turn off onto a taxiway. When is your airplane clear of the runway?","why":"The whole airplane must cross both the dashed and the solid lines before it is clear. No clearance is needed to exit."}],"segs":[{"cap":"Runway markings are white. From the threshold, look for the number, the aiming point and the touchdown zone bars.","fig":{"kind":"ms_air","mode":"runway"},"h":"Runway markings: numbers, centerline and threshold","p":["All runway markings are white, while taxiway, closed area and holding position markings are yellow.","A basic VFR runway may have only a centerline and runway numbers. Instrument runways carry more markings.","The number is one tenth of the magnetic direction, seen from the approach end and rounded to a whole number.","Parallel runways add a letter: L and R for two runways, and L, C and R for three.","The centerline is a row of evenly spaced white stripes and gaps that guides you on takeoff and landing.","Threshold stripes mark the start of the runway that is available for landing.","On instrument runways, two broad aiming point stripes sit about 1,000 feet past the landing threshold.","A precision instrument runway adds touchdown zone bars in groups of one, two and three. Each group marks distance down the runway in 500 foot steps."],"quick":"q-ff927d3a14","table":{"head":["Marking","What it tells you"],"note":"Every runway marking is white. Yellow paint means a taxiway, a holding position or an area not for aircraft.","rows":[["Threshold stripes","Where the landing runway begins"],["Runway number","One tenth of the magnetic direction"],["Aiming point","A broad stripe each side, about 1,000 ft in"],["Touchdown zone bars","Distance in 500 ft steps"],["Side stripes","The edges of the runway"]]}},{"cap":"FAA test Figure 48 shows arrows before the runway 12 threshold, a closed runway with crosses, and chevrons.","fig":{"id":"t8080-fig48","kind":"chart","marks":[{"label":"Arrows","r":40,"x":160,"y":155},{"label":"Threshold","r":34,"x":205,"y":215},{"label":"Crosses","r":40,"x":328,"y":595},{"label":"Chevrons","r":48,"x":880,"y":862}],"zoom":[0,40,1412,1000]},"h":"Displaced thresholds, chevrons and closed runways","p":["A displaced threshold sits somewhere other than the start of the runway, so less runway is left for landing.","White arrows along the centerline lead to white arrowheads, then a white threshold bar 10 feet wide.","You may use the arrowed part to take off in either direction, and to land from the opposite direction.","A relocated threshold closes the part behind it for takeoff and landing, but you may still taxi on it. It also shortens the runway from the other end.","A runway with a displaced threshold may have a yellow demarcation bar, 3 feet wide. It divides the runway from the blast pad, stopway or taxiway before it.","Yellow chevrons mark pavement in line with the runway that you may not use to land, take off or taxi.","A permanently closed runway has yellow crosses at each end and every 1,000 feet. A temporary closure has crosses at each end only.","Some closures show no crosses at all, so always check NOTAMs and the ATIS before you taxi."],"quick":"q-59feb7d843"},{"cap":"The dashes beside the centerline warn you that a runway holding position marking is coming.","fig":{"kind":"ms_air","mode":"taxiway"},"h":"Taxiway markings and the enhanced centerline","p":["Every taxiway should have a centerline, and holding position markings wherever it meets a runway.","The centerline is one continuous yellow line, 6 to 12 inches wide, and you keep the airplane centered over it.","Staying on the centerline does not promise wingtip clearance from other aircraft or objects.","At some airports, mostly the larger ones, yellow dashes run along both sides of the centerline.","These dashes begin at most 150 feet ahead of a runway holding position marking. Prepare to stop unless ATC has cleared you onto or across the runway.","A continuous double yellow edge line means the pavement beyond it is not for aircraft.","A dashed double yellow edge line means the pavement beyond is meant for aircraft, such as an apron. Vehicle roadways on pavement meant for aircraft are white. Solid or zipper lines mark their edges, and a dashed line splits the lanes.","A painted black square with a yellow letter, right of the centerline, confirms the taxiway you are on."],"quick":"q-dbc5874483"},{"cap":"FAA test Figure 64 shows a runway hold with its solid lines on the taxiway side. The ladder at B is the ILS hold.","fig":{"id":"t8080-fig64","kind":"chart","marks":[{"label":"Hold lines","r":42,"x":568,"y":295},{"label":"ILS ladder","r":46,"x":775,"y":482}],"zoom":[340,180,1519,620]},"h":"Holding position markings: where you stop","p":["A runway holding position marking is four yellow lines across the taxiway, two solid and two dashed.","The solid pair is always on the side where you hold, so you meet it first on the way in.","At a towered airport, stop before the solid lines and cross only with an ATC clearance.","Told to hold short, you stop so that no part of the airplane is past the marking.","With no operating tower, cross only when the runway is clear and no aircraft is on final approach.","Leaving a runway, you need no clearance. You are clear only when the whole airplane is past both pairs of lines.","The instrument landing system (ILS) sends signals that guide instrument arrivals to the runway. Its critical area marking is a yellow ladder, and you stop there only when ATC tells you to.","A single dashed yellow line marks where ATC may hold you short of another taxiway."],"quick":"q-5d7fe2cfa0"},{"cap":"FAA test Figure 65 shows real airport signs. Red means stop until cleared, and yellow on black shows where you are.","fig":{"id":"t8080-fig65","kind":"chart","marks":[{"r":60,"x":323,"y":131},{"r":60,"x":323,"y":985},{"r":60,"x":845,"y":775},{"r":60,"x":845,"y":985}]},"h":"The six types of airport signs","p":["Airports use six types of signs: mandatory instruction, location, direction, destination, information and runway distance remaining.","Mandatory signs are white on red, and mark an entrance to a runway, critical area or prohibited area. A sign such as 15-APCH holds you on a taxiway, clear of a runway's approach area.","A runway holding position sign stands beside the holding position marking, like an airport stop sign.","The sign 15-33 means the threshold of runway 15 lies to your left and runway 33 to your right.","Taxiway and runway location signs are black with a yellow inscription and a yellow border, and never carry arrows. Boundary signs are location signs too: black on yellow, seen as you leave a runway or ILS critical area.","Direction signs are black on yellow, and each taxiway name comes with an arrow for the turn.","Destination signs are black on yellow too, with an arrow toward a runway, an apron or an FBO.","Runway distance remaining signs show a white number on black: the runway left, in thousands of feet."],"quick":"q-d1e3fb6730","table":{"head":["Sign","Colors","Tells you"],"note":"The last distance sign, a 1, stands at least 950 feet from the runway end.","rows":[["Mandatory","White on red","An entrance to a runway or a no-entry area"],["Location","Yellow on black, yellow border","Where you are now"],["Direction","Black on yellow, with arrows","Which way a taxiway turns off"],["Destination","Black on yellow, with an arrow","The way to a place on the airport"],["Distance remaining","White on black","Runway left, in thousands of feet"],["Information","Black on yellow","Areas the tower cannot see, frequencies, noise rules"]]}}],"task":["PA.II.D","Taxiing"],"title":"Airport markings and signs","trap":{"h":"Leaving the runway: clear means past both pairs of lines","kind":"ms_air","mode":"trap","p":"When you turn off after landing, you meet the dashed lines first. No clearance is needed to cross them. You are clear only when the whole airplane is past the solid lines. Some exits also have a yellow runway boundary sign beside the marking, facing you as one more cue.","rows":[["Not clear yet","The tail still sits over the marking, so the airplane is inside the runway area."],["Clear of the runway","Every part of the airplane has crossed both the dashed and the solid lines."],["Clearance to cross","Not needed on the way out. At a towered airport you need one to enter or cross."]],"src":"Source: AIM 2-3-5."},"why":[["On the checkride","The examiner watches you follow the markings and stop at the hold lines on every taxi."],["On the ground","Cross a runway holding position marking without a clearance, and the FAA may file a Pilot Deviation against you."]]},"lesson_count":6,"lesson_num":3,"mins":7,"mod_title":"Airports and ground operations","module":{"id":"m05-airports-and-ground-operations","num":6,"slug":"airports-and-ground-operations","title":"Airports and ground operations"},"num":"6.3","r1":null,"rules":{"flight":{"r":[["Private Pilot ACS · Appendix 1: Practical Test Roles, Responsibilities, and Outcomes","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=75","Opens at p. 67","Private Pilot ACS p. 67"]],"s":"The examiner tests each skill element by watching you perform it."},"oral":{"r":[["Private Pilot ACS · Use of the ACS During a Practical Test","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=74","Opens at p. 66","Private Pilot ACS p. 66"]],"s":"The examiner tests every code you missed, plus at least one knowledge and one risk element per Task."},"test":{"r":[["Private Pilot ACS · Appendix 1: Practical Test Roles, Responsibilities, and Outcomes","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=75","Opens at p. 67","Private Pilot ACS p. 67"],["Private Pilot ACS · Use of the ACS During a Practical Test","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=74","Opens at p. 66","Private Pilot ACS p. 66"]],"s":"The knowledge test covers the knowledge (K) and risk (R) elements, and its report lists any codes you miss."}},"rv":{"c":["PA.II.D.K3"],"f":{"g":"msground","h":null,"w":[{"c":"PA.II.D.S7","m":"always","r":[["Private Pilot ACS · Task D. Taxiing (ASEL, AMEL)","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=21","Opens at p. 13","Private Pilot ACS p. 13"]],"s":"The examiner watches you follow the markings and signs, and every clearance and instruction from ATC.","w":""},{"c":"PA.II.D.S8","m":"always","r":[["Private Pilot ACS · Task D. Taxiing (ASEL, AMEL)","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=21","Opens at p. 13","Private Pilot ACS p. 13"],["AIM 2-3-5 · Holding Position Markings","https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap2_section_3.html#2-3-5:~:text=the%20pilot%20MUST%20STOP,runway%20holding%20position%20marking","Opens at the cited lines in 2-3-5","AIM 2-3-5"]],"s":"You stop with no part of the airplane past the hold lines until you are cleared to cross.","w":""}],"x":null},"k":"airport-markings-and-signs","o":{"a":false,"g":"mshold","k":{"r":[["AIM 2-3-5 · Holding Position Markings","https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap2_section_3.html#2-3-5:~:text=They%20consist%20of%20four,solid%20and%20two%20dashed","Opens at the cited lines in 2-3-5","AIM 2-3-5"]],"s":"Draw the taxiway meeting the runway, then the four hold lines with the solid pair on your side."},"m":false,"q":[{"a":"A runway has white arrows on the centerline leading to a displaced threshold, so how may you use that part?","c":["PA.II.D.K3"],"r":[["AIM 2-3-3 · Runway Markings","https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap2_section_3.html#2-3-3:~:text=The%20portion%20of%20runway,from%20the%20opposite%20direction","Opens at the cited lines in 2-3-3","AIM 2-3-3"]],"s":"I may take off on that part in either direction. I may land on it only when landing from the opposite direction."},{"a":"Taxiing out, what does a yellow B on black mean, and a black C on yellow with an arrow?","c":["PA.II.D.K3"],"r":[["AIM 2-3-9 · Location Signs","https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap2_section_3.html#2-3-9:~:text=This%20sign%20has%20a,inscription%20and%20yellow%20border","Opens at the cited lines in 2-3-9","AIM 2-3-9"],["AIM 2-3-10 · Direction Signs","https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap2_section_3.html#2-3-10","Opens at paragraph 2-3-10","AIM 2-3-10"]],"s":"The yellow on black sign is a location sign, so I am on taxiway B. The black on yellow sign is a direction sign, and its arrow shows which way taxiway C turns off."}]},"p":[{"f":[],"n":"White runways, yellow taxiways","o":["PA.II.D.K3"],"r":[["AIM 2-3-2 · Airport Pavement Markings","https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap2_section_3.html#2-3-2:~:text=Markings%20for%20runways%20are%20white","Opens at the cited lines in 2-3-2","AIM 2-3-2"]],"s":"Runway markings are white, and taxiway, holding and closed area markings are yellow.","t":["PA.II.D.K3"]},{"f":[["PA.II.D.S8","always",""]],"n":"Stop before solid lines","o":["PA.II.D.K3"],"r":[["AIM 2-3-5 · Holding Position Markings","https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap2_section_3.html#2-3-5:~:text=The%20solid%20lines%20are,the%20aircraft%20must%20hold","Opens at the cited lines in 2-3-5","AIM 2-3-5"]],"s":"At a towered airport, stop before the solid lines and cross only with a clearance.","t":["PA.II.D.K3"]},{"f":[],"n":"Clear means both lines","o":["PA.II.D.K3"],"r":[["PHAK ch. 14 · Runway Holding Position Marking","https://www.faa.gov/sites/faa.gov/files/16_phak_ch14_0.pdf#page=8","Opens at p. 14-8","PHAK p. 14-8"]],"s":"Leaving a runway, you are clear only when the whole airplane is past both pairs of lines.","t":["PA.II.D.K3"]},{"f":[["PA.II.D.S7","always",""]],"n":"Read the sign colors","o":["PA.II.D.K3"],"r":[["AIM 2-3-8 · Mandatory Instruction Signs","https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap2_section_3.html#2-3-8:~:text=These%20signs%20have%20a,with%20a%20white%20inscription","Opens at the cited lines in 2-3-8","AIM 2-3-8"],["AIM 2-3-9 · Location Signs","https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap2_section_3.html#2-3-9:~:text=This%20sign%20has%20a,inscription%20and%20yellow%20border","Opens at the cited lines in 2-3-9","AIM 2-3-9"],["AIM 2-3-10 · Direction Signs","https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap2_section_3.html#2-3-10","Opens at paragraph 2-3-10","AIM 2-3-10"]],"s":"Red signs mean stop, yellow on black shows where you are, and black on yellow points the way.","t":["PA.II.D.K3"]}],"t":{"a":{"r":[["Private Pilot ACS · Task D. Taxiing (ASEL, AMEL)","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=21","Opens at p. 13","Private Pilot ACS p. 13"]],"s":"Expect questions on runway and taxiway markings, the hold lines and what each sign color means."},"c":["PA.II.D.K3"],"q":{"k":0,"o":["Before the two solid lines, with no part of the airplane past them","Between the solid and dashed lines, short of the runway edge","Just past the dashed lines, at the edge of the runway"],"r":[["AIM 2-3-5 · Holding Position Markings","https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap2_section_3.html#2-3-5:~:text=The%20solid%20lines%20are,the%20aircraft%20must%20hold","Opens at the cited lines in 2-3-5","AIM 2-3-5"]],"s":"You reach a runway holding position marking at a towered airport without a clearance, so where do you stop?","w":"The solid lines are always on your side of the marking, and you need a clearance to cross it."}}},"schema":1,"title":"Airport markings and signs","ui":{"card_eb":"Try one, test style","card_tag":"Not scored","flight_fig_cap":"Each numbered mark is a moment the examiner watches. Hollow ones count only if your route meets them.","flight_fig_eb":"What the examiner watches","flight_fig_route":"Your route","flight_stand":"Your instructor signs off the flying.","mx_cols":["Point","Test","Oral","Flight"],"mx_legend":["Tested there","Flight: only if your route meets it","Not tested there"],"mx_vals":{"always":"Every flight","no":"No","route":"If your route meets it","yes":"Yes"},"oral_asks":"The examiner asks:","oral_fig_eb":"Be ready to sketch","oral_fig_note":"Draw it the way you would for the examiner","oral_hide":"Hide the strong answer","oral_main_eb":"The examiner's question","oral_more_eb":"More oral questions","oral_rate":["Nailed it","Partly","Missed it"],"oral_rate_eb":"How did you do?","oral_say_first":"Say your answer out loud first. Then compare.","oral_show":"Show a strong answer","rv_each_h":"Each place on its own","rv_eyebrow":"Test, oral and checkride","rv_h":"Where this is tested","rv_intro":"Points asked in more than one place come first, then each place on its own.","rv_mx_h":"Asked in more than one place","rv_tabs":["Knowledge test","Oral","Checkride flight"],"stand_eb":"Where you stand","stand_oral":"Add the codes from your test report on the Readiness tab. Any from this lesson show here.","stand_test_note":"From your answers in this lesson and in Practice.","test_asks_eb":"What the test asks","test_fig_cap":"A code you miss on the test comes back on the oral.","test_fig_eb":"From the test to the oral","test_more":"The questions in Check yourself are test style too, and they count in your readiness.","test_more_btn":"Go to Check yourself"},"where":"members"}</script>
 <script src="../fig.js"></script>
 <script>
 /* The ground school's lesson page (src/school/page/lesson.js), inlined into every lesson page by src/school/build.py.
@@ -584,7 +1077,9 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
        "paper" | "dark" | "night", spacing: 1..3}) restyles the page (defaults 4, system, auto, 1);
      - "#step=N" (and size=, font=, theme=, spacing=) in the address opens the page there;
      - with the bridge it keeps no state of its own; without it, the step is kept in localStorage, inside try/catch.
-   Figures come from fig.js (window.FDFig), loaded beside the page by relative path. */
+   Figures come from fig.js (window.FDFig), loaded beside the page by relative path. So do Practice (lesson.practice,
+   a step after "Back to your guess"), the app boxes (lesson.app) and the E6-B dock: window.FDCalc, src/school/fig/_calc.js.
+   A chart figure (FIG.chart) opens full screen on a tap, in the chart viewer below; "E6-B" never breaks at its hyphen. */
 (function () {
   'use strict';
   const root = document.getElementById('gs');
@@ -593,6 +1088,9 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
   const D = JSON.parse(dataEl.textContent);
   const L = D.lesson, U = D.ui || {}, RV = D.rv || null, KEY = D.id;
   const F = window.FDFig || null;
+  const C = window.FDCalc && window.FDCalc.ready ? window.FDCalc : null;   // Practice, the app boxes, the E6-B dock (fig.js)
+  const PR = !!(C && L.practice && (L.practice.items || []).length);
+  const appBox = at => C ? C.appHTML(at) : '';
   const HP = {};
   String(location.hash || '').replace(/^#/, '').split('&').forEach(kv => {
     if (!kv) return;
@@ -671,7 +1169,9 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
   const STEPS = (() => {
     const s = [['why', 'Why it matters'], ['objs', 'By the end you can'], ['guess', 'Guess first']];
     (L.segs || []).forEach((g, i) => s.push(['s' + i, g.h]));
-    s.push(['back', 'Back to your guess'], ['trap', 'The trap']);
+    s.push(['back', 'Back to your guess']);
+    if (PR) s.push(['practice', L.practice.h]);
+    s.push(['trap', 'The trap']);
     s.push(RV ? ['rv', 'Where this is tested'] : ['oral', 'The examiner’s question']);
     s.push(['keys', 'Key points']);
     return s;
@@ -682,10 +1182,13 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
   };
 
   /* ---------- figures ---------- */
+  // what this page can do with a figure: it has the chart viewer (ZV below), so a chart comes with its Enlarge button
+  // and opens on a tap (a page built before the viewer passes nothing, and the shared fig.js leaves both out there)
+  const FOPT = Object.freeze({ zoom: true });
   function figHTML(spec, cap, fl) {
     if (!spec || !F || !F.has(spec.kind)) return '';
     let r;
-    try { r = F.fig(spec, L, U); } catch (e) { later(e); return ''; }
+    try { r = F.fig(spec, L, U, FOPT); } catch (e) { later(e); return ''; }
     if (!r) return '';
     const capH = cap ? `<figcaption>${rich(cap)}</figcaption>` : '', lab = fl ? ` data-fl="${fl}"` : '';
     if (r.html) return `<figure class="fx" data-kind="${esc(spec.kind)}"${lab}>${r.html}${capH}</figure>`;
@@ -914,8 +1417,9 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
     if (m) {
       const i = +m[1], s = L.segs[i];
       return `<h2 class="a-h2">${esc(s.h)}</h2>${figHTML(s.fig, s.cap, figNum(i))}${s.p.map(t => `<p class="a-p">${rich(t)}</p>`).join('')}${s.table ? tableHTML(s.table) : ''}`
-        + calloutHTML(s) + (s.quick && QBY[s.quick] ? `<div style="margin-top:16px">${qHTML(QBY[s.quick], 'Quick check')}</div>` : '');
+        + calloutHTML(s) + (s.quick && QBY[s.quick] ? `<div style="margin-top:16px">${qHTML(QBY[s.quick], 'Quick check')}</div>` : '') + appBox(id);
     }
+    if (id === 'practice' && PR) return C.practiceHTML('phone') + appBox('practice');
     if (id === 'back') return `<h2 class="a-h2">Back to your guess</h2>${figHTML(L.back.fig, L.back.cap, 'F' + (nSegs() + 2))}<p class="a-p"><b>${esc(L.guess.ask)}</b></p><div data-backbox></div><p class="a-p" style="margin-top:12px">${rich(L.back.p)}</p>`;
     if (id === 'trap') return `<p class="a-eyebrow">The trap</p><h2 class="a-h2">${esc(L.trap.h)}</h2><p class="a-p">${rich(L.trap.p)}</p>${figHTML(L.trap, '', 'F' + (nSegs() + 3))}${trapExtra()}`;
     if (id === 'rv') return `<p class="a-eyebrow">${esc(U.rv_eyebrow)}</p><h2 class="a-h2">${esc(U.rv_h)}</h2>${rvBlock('phone')}`;
@@ -975,6 +1479,7 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
     (L.segs || []).forEach((s, i) => add(figNum(i), s.h, figHTML(s.fig, s.cap, figNum(i)), 'a-body'));
     add('F' + (n + 2), 'Back to your guess', figHTML(L.back.fig, L.back.cap, 'F' + (n + 2)), 'a-body');
     add('F' + (n + 3), 'The trap', figHTML(L.trap, '', 'F' + (n + 3)), 'a-body');
+    if (PR) L.practice.items.forEach((it, i) => { if (it.fig) add('P' + (i + 1), 'Practice ' + (i + 1), figHTML(it.fig, it.cap || '', 'P' + (i + 1)), 'a-body'); });
     if (RV) {
       add('R1', U.rv_mx_h, `<div class="rv">${rvMx()}</div>`, 'a-body');
       add('R2', U.test_fig_eb, `<div class="rv">${rvFig(testFig(), U.test_fig_cap, '', 'rv_test', 'R2')}</div>`, 'a-body');
@@ -992,7 +1497,9 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
   function webHTML() {
     const parts = [['why', 'Why it matters'], ['objs', 'By the end you can'], ['guess', 'Guess first']];
     (L.segs || []).forEach((s, i) => parts.push(['s' + i, s.h]));
-    parts.push(['back', 'Back to your guess'], ['trap', 'The trap'], ['check', 'Check yourself'], RV ? ['rv', 'Where this is tested'] : ['oral', 'The examiner’s question'], ['deeper', 'Go deeper']);
+    parts.push(['back', 'Back to your guess']);
+    if (PR) parts.push(['practice', L.practice.h]);
+    parts.push(['trap', 'The trap'], ['check', 'Check yourself'], RV ? ['rv', 'Where this is tested'] : ['oral', 'The examiner’s question'], ['deeper', 'Go deeper']);
     if (CARDS.length) parts.push(['cards', 'Flashcards']);
     parts.push(['keys', 'Key points']);
     if ((L.cites || []).length) parts.push(['sources', 'Sources']);
@@ -1000,9 +1507,10 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
     h += whySec() + objsSec();
     h += sec('guess', `<h2 class="eyebrow" id="h-guess">Guess first</h2>${figHTML(L.guess.fig, L.guess.cap, 'F1')}<div style="height:14px"></div>${guessHTML()}`);
     (L.segs || []).forEach((s, i) => {
-      h += sec('s' + i, `<div class="seghead"><span class="n" aria-hidden="true">${i + 1}</span><h2 id="h-s${i}">${esc(s.h)}</h2></div>${figHTML(s.fig, s.cap, figNum(i))}${s.p.map(t => `<p>${rich(t)}</p>`).join('')}${s.table ? tableHTML(s.table) : ''}${calloutHTML(s)}${s.quick && QBY[s.quick] ? qHTML(QBY[s.quick], 'Quick check') : ''}`);
+      h += sec('s' + i, `<div class="seghead"><span class="n" aria-hidden="true">${i + 1}</span><h2 id="h-s${i}">${esc(s.h)}</h2></div>${figHTML(s.fig, s.cap, figNum(i))}${s.p.map(t => `<p>${rich(t)}</p>`).join('')}${s.table ? tableHTML(s.table) : ''}${calloutHTML(s)}${s.quick && QBY[s.quick] ? qHTML(QBY[s.quick], 'Quick check') : ''}${appBox('s' + i)}`);
     });
     h += sec('back', `<h2 class="eyebrow" id="h-back">Back to your guess</h2>${figHTML(L.back.fig, L.back.cap, 'F' + (nSegs() + 2))}<p class="stem" style="margin-top:16px">${esc(L.guess.ask)}</p><div data-backbox></div><p style="margin-top:14px">${rich(L.back.p)}</p>`);
+    if (PR) h += sec('practice', C.practiceHTML('web') + appBox('practice'));
     h += sec('trap', `<p class="eyebrow">The trap</p><h2 id="h-trap">${esc(L.trap.h)}</h2><p>${rich(L.trap.p)}</p>${figHTML(L.trap, '', 'F' + (nSegs() + 3))}${trapExtra()}`);
     const cq = checkOf(), ch = L.check || {};
     h += sec('check', `<p class="eyebrow">Check yourself</p><h2 id="h-check">${esc(ch.h || `${NUMW[cq.length] || cq.length} questions, FAA style`)}</h2>${ch.p ? `<p class="small">${esc(ch.p)}</p>` : ''}${cq.map((q, i) => qHTML(q, `Question ${i + 1} of ${cq.length}`)).join('')}<p class="score" data-score aria-live="polite"></p>`);
@@ -1023,6 +1531,236 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
   }
   const previewHTML = () => whySec() + objsSec() + rvSec('preview');
 
+  /* ---------- "E6-B" never breaks at its hyphen ----------
+     (12-21, lesson 73 at 390 px: "then on the E6-" with "B." on the next line.) Every "E6-B" the page draws is
+     put in a <span class="nb"> that does not wrap, by a MutationObserver on the root, so it holds for every way a part
+     is drawn (render, a repainted question, Practice's steps). The words stay the lesson's own: textContent is
+     unchanged, and G1, search and the review read the same "E6-B". */
+  const NB = 'E6-B';
+  function nbText(t) {
+    const p = t.parentNode;
+    if (!p || p.nodeType !== 1 || t.nodeValue.indexOf(NB) < 0 || p.closest('svg, script, style, textarea, .nb')) return;
+    // one wrapper for the whole run of text: in a flex or grid parent (a button) the run stays one item, its spaces kept
+    const w = p.classList.contains('nbw') ? document.createDocumentFragment() : document.createElement('span');
+    if (w.nodeType === 1) w.className = 'nbw';
+    t.nodeValue.split(NB).forEach((s, i) => {
+      if (i) { const sp = document.createElement('span'); sp.className = 'nb'; sp.style.whiteSpace = 'nowrap'; sp.textContent = NB; w.appendChild(sp); }
+      if (s) w.appendChild(document.createTextNode(s));
+    });
+    p.replaceChild(w, t);
+  }
+  function nobr(n) {
+    if (!n) return;
+    if (n.nodeType === 3) { nbText(n); return; }
+    if (n.nodeType !== 1 || (n.textContent || '').indexOf(NB) < 0) return;
+    const w = document.createTreeWalker(n, NodeFilter.SHOW_TEXT), list = [];
+    for (let x = w.nextNode(); x; x = w.nextNode()) if (x.nodeValue.indexOf(NB) >= 0) list.push(x);
+    list.forEach(nbText);
+  }
+  if (window.MutationObserver) {
+    new MutationObserver(ms => ms.forEach(m => { if (m.type === 'characterData') nobr(m.target); else m.addedNodes.forEach(n => { nobr(n); armZoom(n); }); }))
+      .observe(root, { childList: true, subtree: true, characterData: true });
+  }
+
+  /* ---------- the chart viewer ----------
+     A chart (FIG.chart's .chartbox: tap it, or the Enlarge button under it) opens full screen, so a student can read a
+     chart's small print as on paper: a copy of the picture with its marks as they stand, on a dark layer above everything; on a
+     phone pinch to zoom and drag to move, on a computer the wheel, + and - (the buttons or the keys) and the arrow keys;
+     a double tap zooms in, and back out. It opens at least 1.25 times the area the page draws the chart at (open() below).
+     The close button and Escape close it. The Enlarge button is one toggle, as a disclosure is (aria-expanded,
+     aria-controls zv): while the viewer is open it is the viewer's close button, the x in its bar ("Close the chart"),
+     an empty box its size keeping its place under the chart, and a second tap on it closes the viewer and puts it back
+     (12-22: left open by a tap, the viewer stayed over the page, the site's WebKit check found). The picture is resized, not scaled, so
+     it is drawn sharp at every zoom (the crop's own pixels at about 4x on a phone). It sends no bridge event, keeps
+     nothing, and adds no history entry; while it is open the page's own navigation (FDSchool.go and tab(), the step and
+     tab buttons, which it covers) does nothing. It is built on the first tap, inside the page's .gs (its tokens and the
+     figures' styles: calc.css). */
+  const ZV = (() => {
+    let el = null, stage = null, pic = null, svg = null, back = null, ar = 1, vw = 0, vh = 0, fw = 0, fh = 0, s = 1, x = 0, y = 0;
+    let g = null, tap = null;
+    const MAX = 8, pts = new Map();
+    const isOpen = () => !!el && !el.hidden;
+    const IX = '<svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M5 5l10 10M15 5 5 15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
+    function build() {
+      if (el) return;
+      el = document.createElement('div');
+      el.className = 'zv'; el.id = 'zv'; el.hidden = true;
+      el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'zv-t');
+      el.innerHTML = '<div class="zv-bar"><p class="zv-t" id="zv-t"></p>'
+        + '<button type="button" class="zv-b" data-zv="out" aria-label="Zoom out">\u2212</button>'
+        + '<button type="button" class="zv-b" data-zv="in" aria-label="Zoom in">+</button>'
+        + `<button type="button" class="zv-b zv-x" data-zv="close" aria-label="Close the chart">${IX}</button></div>`
+        + '<div class="zv-stage"><div class="zv-pic fx"></div></div>'
+        + '<p class="zv-hint">Pinch or use + and \u2212 to zoom. Drag to move. Double-tap to zoom in or out.</p>';
+      stage = el.querySelector('.zv-stage'); pic = el.querySelector('.zv-pic');
+      (root.parentElement || document.body).appendChild(el);
+      el.addEventListener('click', e => {
+        const b = e.target.closest ? e.target.closest('[data-zv]') : null;
+        if (!b) return;
+        const a = b.getAttribute('data-zv');
+        if (a === 'close') { e.stopPropagation(); close(); }   // the Enlarge button, home again, is not tapped by it
+        else zoomAt(a === 'in' ? 1.6 : 1 / 1.6, vw / 2, vh / 2);
+      });
+      stage.addEventListener('pointerdown', down);
+      stage.addEventListener('pointermove', move);
+      stage.addEventListener('pointerup', up);
+      stage.addEventListener('pointercancel', up);
+      stage.addEventListener('wheel', e => { e.preventDefault(); const p = at(e); zoomAt(Math.exp(-e.deltaY * 0.0015), p.x, p.y); }, { passive: false });
+      el.addEventListener('touchmove', e => { e.preventDefault(); }, { passive: false });   // no page scroll or swipe under it
+      window.addEventListener('resize', () => { if (isOpen()) { fit(); clamp(); draw(); } });
+    }
+    const at = e => { const r = stage.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+    function fit() {
+      vw = stage.clientWidth; vh = stage.clientHeight;
+      fw = Math.max(1, Math.min(vw, vh * ar)); fh = fw / ar;
+    }
+    function clamp() {
+      const cw = fw * s, ch = fh * s;
+      x = cw <= vw ? (vw - cw) / 2 : Math.min(0, Math.max(vw - cw, x));
+      y = ch <= vh ? (vh - ch) / 2 : Math.min(0, Math.max(vh - ch, y));
+    }
+    function draw() {
+      if (!svg) return;
+      svg.style.width = (fw * s) + 'px'; svg.style.height = (fh * s) + 'px';
+      svg.style.left = x + 'px'; svg.style.top = y + 'px';
+      el.setAttribute('data-zoom', String(Math.round(s * 100) / 100));
+    }
+    function zoomAt(f, cx, cy) {
+      const ns = Math.max(1, Math.min(MAX, s * f)), k = ns / s;
+      x = cx - (cx - x) * k; y = cy - (cy - y) * k; s = ns;
+      clamp(); draw();
+    }
+    function two() { const v = Array.from(pts.values()); return { d: Math.hypot(v[0].x - v[1].x, v[0].y - v[1].y) || 1, m: { x: (v[0].x + v[1].x) / 2, y: (v[0].y + v[1].y) / 2 } }; }
+    function start() {
+      if (pts.size >= 2) { const t2 = two(); g = { k: 'pinch', d0: t2.d, m0: t2.m, s0: s, x0: x, y0: y }; }
+      else if (pts.size === 1) { const p = pts.values().next().value; g = { k: 'pan', p0: p, x0: x, y0: y, moved: false, t0: Date.now() }; }
+      else g = null;
+    }
+    function down(e) {
+      try { stage.setPointerCapture(e.pointerId); } catch (err) { /* capture is a nicety */ }
+      pts.set(e.pointerId, at(e));
+      if (pts.size > 1) tap = null;
+      start();
+      e.preventDefault();
+    }
+    function move(e) {
+      if (!pts.has(e.pointerId) || !g) return;
+      pts.set(e.pointerId, at(e));
+      if (g.k === 'pinch' && pts.size >= 2) {
+        const t2 = two(), ns = Math.max(1, Math.min(MAX, g.s0 * t2.d / g.d0)), k = ns / g.s0;
+        s = ns; x = t2.m.x - (g.m0.x - g.x0) * k; y = t2.m.y - (g.m0.y - g.y0) * k;
+      } else if (g.k === 'pan') {
+        const p = pts.get(e.pointerId), dx = p.x - g.p0.x, dy = p.y - g.p0.y;
+        if (Math.abs(dx) + Math.abs(dy) > 6) g.moved = true;
+        x = g.x0 + dx; y = g.y0 + dy;
+      }
+      clamp(); draw();
+    }
+    function up(e) {
+      if (!pts.has(e.pointerId)) return;
+      const p = pts.get(e.pointerId), was = g;
+      pts.delete(e.pointerId);
+      if (was && was.k === 'pan' && !was.moved && pts.size === 0 && Date.now() - was.t0 < 400) {
+        const now = Date.now();
+        if (tap && now - tap.t < 350 && Math.abs(p.x - tap.x) + Math.abs(p.y - tap.y) < 30) {   // a double tap
+          tap = null;
+          if (s > 1.01) { s = 1; clamp(); draw(); } else zoomAt(2.5, p.x, p.y);
+        } else tap = { t: now, x: p.x, y: p.y };
+      }
+      start();
+    }
+    function keys(e) {
+      if (!isOpen()) return;
+      const k = e.key;
+      if (k === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); return; }
+      if (k === 'Tab') {                                 // the focus stays in the viewer
+        const bs = Array.from(el.querySelectorAll('button')), i = bs.indexOf(document.activeElement);
+        e.preventDefault(); e.stopPropagation();
+        bs[(i + (e.shiftKey ? bs.length - 1 : 1) + bs.length) % bs.length].focus();
+        return;
+      }
+      const pan = { ArrowLeft: [60, 0], ArrowRight: [-60, 0], ArrowUp: [0, 60], ArrowDown: [0, -60] }[k];
+      if (k === '+' || k === '=') zoomAt(1.6, vw / 2, vh / 2);
+      else if (k === '-' || k === '_') zoomAt(1 / 1.6, vw / 2, vh / 2);
+      else if (k === '0') { s = 1; clamp(); draw(); }
+      else if (pan) { x += pan[0]; y += pan[1]; clamp(); draw(); }
+      else return;                                       // any other key (Enter on a button) as usual
+      e.preventDefault(); e.stopPropagation();
+    }
+    function open(fig, from) {
+      const src = fig && fig.querySelector('.chartbox svg.chartsvg');
+      if (!src || isOpen()) return;
+      const pw = src.getBoundingClientRect().width;   // the width the page draws it at, read before the page is covered
+      build();
+      svg = src.cloneNode(true);
+      svg.setAttribute('class', 'zv-svg');
+      pic.innerHTML = ''; pic.appendChild(svg);
+      const vb = String(src.getAttribute('viewBox') || '0 0 1 1').split(/[\s,]+/).map(Number);
+      ar = vb[2] > 0 && vb[3] > 0 ? vb[2] / vb[3] : 1;
+      const cap = fig.querySelector('figcaption'), cs = fig.querySelector('.chartsrc');
+      el.querySelector('.zv-t').textContent = ((cap && cap.textContent) || (cs && cs.textContent) || 'Chart').trim();
+      back = fig.querySelector('.chartzoom') || from || null;
+      if (back && back.classList.contains('chartzoom')) lend(back);
+      el.hidden = false;
+      document.documentElement.classList.add('zv-open');
+      document.addEventListener('keydown', keys, true);
+      // it opens larger than the page draws it, never about the same size: fitted to the screen (1x, the whole chart)
+      // when that is at least 1.25 times the page's picture by area, as on a phone; otherwise, where the page already
+      // draws a tall chart nearly the screen's height (the app on a computer or a tablet), zoomed in to 1.25 times the
+      // page's width and height, centred, ready to drag. 0, a pinch out or a double tap show it whole, as before.
+      s = 1; fit();
+      const k = pw > 0 ? fw / pw : 2;
+      if (k * k < 1.25) s = Math.min(MAX, 1.25 / k);
+      x = (vw - fw * s) / 2; y = (vh - fh * s) / 2;
+      clamp(); draw();
+      try { el.querySelector('.zv-x').focus({ preventScroll: true }); } catch (err) { /* focus is a nicety */ }
+    }
+    /* the Enlarge button as the viewer's x: its words and class lent, the bar's own x out meanwhile, a place-holder of
+       its size under the chart (sized inline); home again on close, as it was (if its chart was drawn again meanwhile,
+       the new chart has its own) */
+    let lent = null;
+    function lend(b) {
+      const r = b.getBoundingClientRect(), ph = document.createElement('span'), x0 = el.querySelector('.zv-bar > .zv-x');
+      ph.className = 'zv-ph'; ph.setAttribute('aria-hidden', 'true');
+      ph.style.display = 'inline-block'; ph.style.flex = 'none'; ph.style.visibility = 'hidden'; ph.style.pointerEvents = 'none';
+      if (r.width > 0) { ph.style.width = r.width + 'px'; ph.style.height = r.height + 'px'; }
+      lent = { b: b, ph: ph, x0: x0, cls: b.className, html: b.innerHTML, label: b.getAttribute('aria-label') };
+      if (b.parentNode) b.parentNode.replaceChild(ph, b);
+      b.className = 'zv-b zv-x'; b.innerHTML = IX; b.removeAttribute('data-act'); b.setAttribute('data-zv', 'close');
+      b.setAttribute('aria-label', 'Close the chart'); b.setAttribute('aria-expanded', 'true');
+      x0.parentNode.replaceChild(b, x0);
+    }
+    function giveBack() {
+      const t = lent;
+      if (!t) return;
+      lent = null;
+      const b = t.b;
+      b.className = t.cls; b.innerHTML = t.html; b.removeAttribute('data-zv'); b.setAttribute('data-act', 'zoom');
+      if (t.label == null) b.removeAttribute('aria-label'); else b.setAttribute('aria-label', t.label);
+      b.setAttribute('aria-expanded', 'false');
+      if (b.parentNode) b.parentNode.replaceChild(t.x0, b);
+      if (t.ph.parentNode && document.contains(t.ph)) t.ph.parentNode.replaceChild(b, t.ph);
+      else if (t.ph.parentNode) t.ph.parentNode.removeChild(t.ph);
+    }
+    function close() {
+      if (!isOpen()) return;
+      el.hidden = true; pic.innerHTML = ''; svg = null; pts.clear(); g = null; tap = null;
+      giveBack();
+      document.documentElement.classList.remove('zv-open');
+      document.removeEventListener('keydown', keys, true);
+      if (back && document.contains(back)) { try { back.focus({ preventScroll: true }); } catch (err) { /* nicety */ } }
+      back = null;
+    }
+    return { open: open, close: close, isOpen: isOpen, zoom: f => zoomAt(f, vw / 2, vh / 2), scale: () => s };
+  })();
+  /* every Enlarge button is that toggle from the start, the viewer shut: armZoom on each one the page draws */
+  function armZoom(n) {
+    if (!n || n.nodeType !== 1) return;
+    (n.matches('.chartzoom') ? [n] : Array.from(n.querySelectorAll('.chartzoom'))).forEach(b => {
+      if (!b.hasAttribute('aria-expanded')) { b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-controls', 'zv'); }
+    });
+  }
+
   /* ---------- painting ---------- */
   function paintBlocks(r) {
     $$('.q[data-q]', r).forEach(paintHost);
@@ -1036,6 +1774,7 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
   function render() {
     root.innerHTML = MODE === 'phone' ? phoneHTML() : MODE === 'web' ? webHTML() : MODE === 'preview' ? previewHTML() : sheetHTML();
     refresh();
+    if (C) C.paint(root);
   }
   function repaintDeck() {
     if (MODE === 'web') { const d = $('[data-deck]', root); if (d) d.innerHTML = deckWeb(); } else render();
@@ -1043,6 +1782,7 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
   const focusEl = el => { if (!el) return; if (!el.matches('button, a, [tabindex]')) el.setAttribute('tabindex', '-1'); try { el.focus({ preventScroll: true }); } catch (e) { /* focus is a nicety */ } };
   const topOf = el => el.getBoundingClientRect().top + window.scrollY;
   function goStep(n) {
+    if (ZV.isOpen()) return;                           // the chart viewer is open: the page stays where it is
     if (!Number.isInteger(n) || n < 0 || n >= STEPS.length || n === S.step) return;   // FDSchool.go("x") is NaN: ignored
     S.step = n; S.tab = 'lesson'; keepStep(); render();
     const st = $('#a-steps', root);
@@ -1051,6 +1791,7 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
     post('step');
   }
   function goTab(v) {
+    if (ZV.isOpen()) return;
     if (MODE !== 'phone') { const el = document.getElementById('p-' + v); if (el) el.scrollIntoView(); return; }
     if (!['lesson', 'check', 'cards'].includes(v)) return;
     S.tab = v; if (v === 'check') S.aq = null; render();
@@ -1090,7 +1831,8 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
     dreset: () => { S.known = {}; S.deck = CARDS.map(c => c.id); S.flip = false; repaintDeck(); focusEl($('[data-act="dflip"]', root)); },
     rvtab: t => { S.rv.tab = t.dataset.v; repaintRv(); focusEl($(`#rv-tab-${t.dataset.v}`, root)); },
     rvcard: t => { if (S.rv.card != null) return; S.rv.card = +t.dataset.j; rvPaint(); focusEl($('#rv-card .fb', root)); },
-    rvshow: t => { const i = t.dataset.i; S.rv.open[i] = !S.rv.open[i]; repaintRv(); focusEl($(`[data-act="rvshow"][data-i="${i}"]`, root)); }
+    rvshow: t => { const i = t.dataset.i; S.rv.open[i] = !S.rv.open[i]; repaintRv(); focusEl($(`[data-act="rvshow"][data-i="${i}"]`, root)); },
+    zoom: t => ZV.open(t.closest('figure'), t)
   };
   root.addEventListener('click', e => {
     const t = e.target.closest('[data-act]');
@@ -1107,7 +1849,9 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
     const want = HP.step != null ? parseInt(HP.step, 10) : keptStep();
     if (want != null && want >= 0 && want < STEPS.length) S.step = want;
   }
+  if (C) C.init({ root: root, D: D, L: L, esc: esc, rich: rich, figHTML: figHTML, mode: MODE, bridge: bridge });
   render();
+  armZoom(root);
   window.FDSchool = Object.freeze({
     version: 1, lesson: KEY, mode: MODE,
     setReader: setReader,

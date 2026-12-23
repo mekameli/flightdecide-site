@@ -15632,6 +15632,18 @@ ROUTE.ssflight = (ms, ui) => rvSvg(196, "The checkride's view of this lesson. St
     + [['C.S3', 'Coordinated'], ['C.S7', 'Cues, then recover']].map(([c, t], i) => `<text class="k-ink" x="184" y="${136 + 18 * i}" style="font-size:11.5px"><tspan class="k-acc mono">${c}</tspan> ${t}</text>`).join('')
     + rvT(246, 184, 'No spin is flown', { c: 'k-muted', s: 11, a: 'middle' }));
 }
+/* ---- content/school/_fig/route_suflight.js ---- */
+{
+/* ROUTE.suflight: the checkride flight's figure ("What the examiner watches") for lesson
+   special-use-and-other-airspace. Mark 1 sits on the route below R-1234, the restricted area planned around before
+   you go; mark 2 sits inside the special flight rules area, the moment its rules apply if your route enters one. */
+ROUTE.suflight = (ms, ui) => rvSvg(166, 'Chart-style map. A restricted area north of the route is planned around on the ground, and mark 1 sits on the route below it. The route then crosses into a special flight rules area, drawn as a line with square blocks, and mark 2 is inside it.',
+    '<rect class="k-land" x="0" y="0" width="320" height="166" rx="10"/>'
+    + rvHatch(24, 12, 112, 58, 'blue') + rvT(80, 38, 'R-1234', { c: 'k-sblue', b: 1, a: 'middle' }) + rvT(80, 56, 'planned around', { s: 12.5, a: 'middle' })
+    + '<rect class="k-none s-sblue" x="172" y="20" width="136" height="136" stroke-width="2.4"/><rect class="k-none s-sblue" x="175" y="23" width="130" height="130" stroke-width="6" stroke-dasharray="7 12"/>'
+    + rvT(240, 70, 'SFRA', { c: 'k-sblue', b: 1, s: 14, a: 'middle' }) + rvT(240, 88, 'part 93 rules', { s: 12.5, a: 'middle' })
+    + rvLine('M8 118H312') + rvMarks([[80, 118], [240, 118]], ms) + sprite('c172s-top', 138, 118, 30, 90) + rvT(8, 146, ui.flight_fig_route, { s: 12.5 }));
+}
 /* ---- content/school/_fig/route_swground.js ---- */
 {
 /* ROUTE.swground: the checkride flight's figure ("What the examiner watches") for lesson

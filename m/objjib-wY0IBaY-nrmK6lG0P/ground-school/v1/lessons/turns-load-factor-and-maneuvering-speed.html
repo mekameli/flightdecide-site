@@ -559,11 +559,504 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
 .gs-web .gs-meta{color:var(--muted);font-size:calc(15px*var(--rs));margin:0 0 20px}
 .gs-web .gs-noscript{border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px 16px;color:var(--muted)}
 .gs-cta{margin:40px 0 0}
+
+/* Vendored for the ground school's E6-B dock (src/school/vendor/VENDOR.md): the website's
+   website/assets/classic-e6b.css, upstream sha256 a53b9d4044014e223d8d810a32562abf7a496877a47e3235491244206bb79b6e,
+   last changed upstream in cefe3614e6d74dc8f1b75b1de37a358c7f5179b0 (2026-12-04, FD-1094). No local change:
+   page/calc.css sizes the face inside the dock. Inlined only in pages that carry the dock. */
+/* FlightDecide Classic E6-B face (assets/classic-e6b.js). Everything is scoped under .fdc, the container
+   FDClassic.mount() renders into. Colours are the app's ClassicPalette (three LCD themes) and its dark keypad. */
+
+.fdc {
+  --fdc-lcd-bg: #0A0F14;
+  --fdc-text: #F2F5FA;
+  --fdc-dim: #9EABBF;
+  --fdc-hi: #14803D;
+  --fdc-hi-text: #FFFFFF;
+  --fdc-status-bg: #212B3D;
+  --fdc-status-text: #F2F5FA;
+  --fdc-good: #21C45E;
+  --fdc-missing: #F59E0A;
+  --fdc-global: #61A6FA;
+  --fdc-alert: #F77070;
+  --fdc-ink: var(--fdc-lcd-bg);
+  --fdc-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  --fdc-keyfont: ui-rounded, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --fdc-key-h: 48px;
+  --fdc-row-h: 44px;
+  /* Everything on screen but the LCD's lines: the nav (60), the status bar and
+     hint (76), the bezel (12), the keypad (7 keys and 6 gaps, 10 above), margins. */
+  --fdc-chrome: calc(60px + 76px + 12px + 10px + 7 * var(--fdc-key-h) + 36px + 24px);
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  max-width: 440px;
+  margin: 0 auto;
+  color: var(--fdc-text);
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: manipulation;
+  outline: none;
+}
+.fdc *, .fdc *::before, .fdc *::after { box-sizing: border-box; }
+@media (pointer: fine) { .fdc:focus-visible { outline: 2px solid #6EA8FA; outline-offset: 4px; border-radius: 18px; } }
+
+.fdc[data-theme="night"] {
+  --fdc-lcd-bg: #030805;
+  --fdc-text: #4ADE80;
+  --fdc-dim: #29944F;
+  --fdc-hi: #14542E;
+  --fdc-hi-text: #BAF7D1;
+  --fdc-status-bg: #0A1F12;
+  --fdc-status-text: #4ADE80;
+  --fdc-good: #4ADE80;
+  --fdc-missing: #EBB333;
+  --fdc-global: #73B3F2;
+  --fdc-alert: #F77070;
+}
+.fdc[data-theme="daylight"] {
+  --fdc-lcd-bg: #F5F7F0;
+  --fdc-text: #0F1729;
+  --fdc-dim: #475469;
+  --fdc-hi: #14803D;
+  --fdc-hi-text: #FFFFFF;
+  --fdc-status-bg: #0F1729;
+  --fdc-status-text: #FFFFFF;
+  --fdc-good: #14803D;
+  --fdc-missing: #B5540A;
+  --fdc-global: #1C4FD9;
+  --fdc-alert: #DB2626;
+}
+
+/* ---- LCD */
+.fdc .fdc-bezel {
+  background: #050505;
+  border-radius: 16px;
+  padding: 6px;
+}
+.fdc .fdc-lcd {
+  display: flex;
+  flex-direction: column;
+  background: var(--fdc-lcd-bg);
+  border-radius: 12px;
+  overflow: hidden;
+  font-family: var(--fdc-mono);
+}
+.fdc .fdc-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 30px;
+  padding: 6px 10px;
+  background: var(--fdc-status-bg);
+  color: var(--fdc-status-text);
+  border-bottom: 1px solid rgba(158, 171, 191, 0.35);
+  font: 700 11px/1.2 var(--fdc-mono);
+  letter-spacing: 0.02em;
+}
+.fdc .fdc-menu { flex: none; }
+.fdc .fdc-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.fdc .fdc-mflag {
+  flex: none;
+  padding: 0 4px;
+  border: 1px solid currentColor;
+  border-radius: 3px;
+}
+.fdc .fdc-mflag[hidden] { display: none; }
+.fdc .fdc-clock { flex: none; font-variant-numeric: tabular-nums; }
+
+/* The LCD's lines take the height the keypad leaves under the site's nav, so the
+   whole computer fits one screen (UX review r1 F1): at least 3 lines, at most 7. */
+.fdc .fdc-rows {
+  height: clamp(132px, calc(100vh - var(--fdc-chrome)), 312px);
+  height: clamp(132px, calc(100svh - var(--fdc-chrome)), 312px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 3px 0;
+  scrollbar-width: none;
+}
+.fdc .fdc-rows::-webkit-scrollbar { display: none; }
+
+.fdc .fdc-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: var(--fdc-row-h);
+  margin: 0 4px;
+  padding: 0 8px;
+  border-radius: 6px;
+  color: var(--fdc-text);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.fdc .fdc-row.is-sel { background: var(--fdc-hi); color: var(--fdc-hi-text); --fdc-ink: var(--fdc-hi); }
+.fdc .fdc-row.is-header { min-height: 28px; cursor: default; }
+.fdc .fdc-row.is-calc { cursor: default; min-height: 34px; }
+.fdc .fdc-row.is-calc .fdc-label { font-size: 15px; color: var(--fdc-text); }
+.fdc .fdc-row.is-entry { min-height: 48px; }
+.fdc .fdc-row.is-entry .fdc-val { font-size: 22px; }
+
+.fdc .fdc-ico {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  font: 800 10px/1 var(--fdc-mono);
+  color: var(--fdc-lcd-bg);
+}
+.fdc .fdc-ico svg { display: block; }
+.fdc .fdc-ico-q { background: var(--fdc-missing); }
+.fdc .fdc-ico-eq { background: var(--fdc-good); }
+.fdc .fdc-ico-ok { color: var(--fdc-good); }
+.fdc .is-sel .fdc-ico-ok { color: var(--fdc-hi-text); }
+.fdc .fdc-ico-dot::before {
+  content: "";
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--fdc-global);
+}
+.fdc .fdc-ico-act { color: var(--fdc-dim); border-radius: 0; font-size: 10px; }
+.fdc .is-sel .fdc-ico-act { color: var(--fdc-hi-text); }
+.fdc .fdc-ico-none { width: 2px; }
+
+.fdc .fdc-lab {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.fdc .fdc-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: pre;
+  font: 500 15px/1.25 var(--fdc-mono);
+}
+.fdc .is-header .fdc-label { font-size: 12px; font-weight: 700; color: var(--fdc-dim); letter-spacing: 0.03em; }
+.fdc .is-sel.is-header .fdc-label { color: var(--fdc-hi-text); }
+.fdc .fdc-detail {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 400 11px/1.2 var(--fdc-mono);
+  color: var(--fdc-dim);
+}
+.fdc .is-sel .fdc-detail { color: var(--fdc-hi-text); }
+.fdc .fdc-val {
+  flex: none;
+  max-width: 58%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: clip;
+  font: 600 17px/1.2 var(--fdc-mono);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.fdc .fdc-val.is-editing { box-shadow: inset 0 -2px 0 currentColor; }
+.fdc .fdc-val.is-remembered { color: var(--fdc-dim); }
+.fdc .is-sel .fdc-val.is-remembered { color: var(--fdc-hi-text); opacity: 0.85; }
+.fdc .fdc-val.is-alert { color: var(--fdc-alert); }
+.fdc .fdc-unit {
+  flex: none;
+  width: 50px;
+  overflow: hidden;
+  white-space: nowrap;
+  font: 500 10.5px/1 var(--fdc-mono);
+  color: var(--fdc-dim);
+}
+.fdc .is-sel .fdc-unit { color: var(--fdc-hi-text); }
+.fdc .fdc-chev { flex: none; width: 12px; font: 700 16px/1 var(--fdc-mono); color: var(--fdc-dim); text-align: right; }
+.fdc .is-sel .fdc-chev { color: var(--fdc-hi-text); }
+
+.fdc .fdc-hint {
+  height: 44px;
+  padding: 5px 10px 0;
+  border-top: 1px solid rgba(158, 171, 191, 0.35);
+  color: var(--fdc-dim);
+}
+.fdc .fdc-hint.is-msg { color: var(--fdc-text); }
+.fdc .fdc-hint-text {
+  font: 500 12px/1.35 var(--fdc-mono);
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+/* ---- keypad */
+.fdc .fdc-keys {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 10px;
+}
+.fdc .fdc-key {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  height: var(--fdc-key-h);
+  min-height: 44px;
+  margin: 0;
+  padding: 0 2px;
+  border: 1px solid rgba(0, 0, 0, 0.25);
+  border-radius: 12px;
+  background: #334160;
+  color: #FFFFFF;
+  font-family: var(--fdc-keyfont);
+  font-weight: 700;
+  text-align: center;
+  line-height: 1.05;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: manipulation;
+  transition: transform 0.06s ease-out, filter 0.06s ease-out;
+}
+.fdc .fdc-key:focus { outline: none; }
+.fdc .fdc-key:focus-visible { outline: 2px solid #6EA8FA; outline-offset: 2px; }
+.fdc .fdc-key.is-pressed,
+.fdc .fdc-key:active { transform: scale(0.95); filter: brightness(1.25); }
+.fdc .fdc-k-menu { background: #465880; }
+.fdc .fdc-k-fn { background: #334160; }
+.fdc .fdc-k-digit { background: #1C2540; }
+.fdc .fdc-k-op {
+  background: linear-gradient(rgba(30, 195, 94, 0.16), rgba(30, 195, 94, 0.16)), #0F172A;
+  color: #1EC35E;
+}
+.fdc .fdc-k-enter { background: #15803D; }
+.fdc .fdc-s-big { font-size: 22px; font-weight: 600; }
+.fdc .fdc-s-mid { font-size: 19px; }
+.fdc .fdc-s-small { font-size: 13px; letter-spacing: 0.02em; }
+.fdc .fdc-s-tiny { font-size: 10px; letter-spacing: 0.03em; }
+
+@media (pointer: fine) {
+  .fdc { --fdc-row-h: 40px; --fdc-key-h: 46px; }
+  .fdc .fdc-key:hover { filter: brightness(1.12); }
+}
+@media (max-width: 359px) {
+  .fdc .fdc-keys { gap: 5px; }
+  .fdc .fdc-s-small { font-size: 12px; letter-spacing: 0; }
+  .fdc .fdc-s-tiny { font-size: 9px; letter-spacing: 0; }
+  .fdc .fdc-label { font-size: 14px; }
+  .fdc .fdc-val { font-size: 16px; }
+  .fdc .fdc-unit { width: 44px; }
+}
+/* A short screen (a phone with the browser's bars showing): 44 px keys, a
+   tighter status bar, hint and bezel, and shorter LCD lines, so 4 or 5 lines
+   show above the keypad (UX review r2 R2-2). */
+@media (max-height: 760px) {
+  .fdc {
+    --fdc-key-h: 44px;
+    --fdc-row-h: 36px;
+    --fdc-chrome: calc(60px + 26px + 34px + 8px + 8px + 7 * 44px + 30px + 14px);
+  }
+  .fdc .fdc-bezel { padding: 4px; }
+  .fdc .fdc-status { min-height: 26px; padding: 4px 10px; }
+  .fdc .fdc-hint { height: 34px; padding-top: 3px; }
+  .fdc .fdc-hint-text { font-size: 10.5px; line-height: 1.3; }
+  .fdc .fdc-keys { gap: 5px; margin-top: 8px; }
+}
+/* The smallest phones (320 x 568): two and a half LCD lines, so the whole
+   keypad, its bottom row too, stays on screen (UX review r2 R2-1). */
+@media (max-height: 600px) {
+  .fdc .fdc-keys { gap: 4px; margin-top: 6px; }
+  .fdc .fdc-rows { height: clamp(88px, calc(100vh - var(--fdc-chrome)), 312px); height: clamp(88px, calc(100svh - var(--fdc-chrome)), 312px); }
+}
+/* The face takes focus for the keyboard; show where it is. */
+.fdc:focus { outline: none; }
+@media (pointer: fine) { .fdc:focus-visible { outline: 2px solid #6EA8FA; outline-offset: 4px; border-radius: 18px; } }
+@media (prefers-reduced-motion: reduce) {
+  .fdc .fdc-key { transition: none; }
+  .fdc .fdc-key.is-pressed,
+  .fdc .fdc-key:active { transform: none; }
+}
+/* The ground school's calculation parts (src/school/page/calc.css): Practice, the app boxes, the E6-B dock and its
+   button, and the real charts (FIG.chart) with their full-screen viewer. build.py inlines it, after lesson.css and the
+   vendored Classic face (src/school/vendor/classic-e6b.css), only in a lesson with lesson.practice, lesson.app,
+   lesson.e6b or a chart figure (calc.needs_calc). Practice, the app boxes, the button and the charts sit inside .gs
+   and use its tokens; the dock sits on body, so it carries its own colours: the Classic's face is dark in every theme,
+   and its panel matches it. */
+
+/* ---------- Practice ---------- */
+.gs .practice{margin-top:8px}
+.gs .pq .pact{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+/* a phone: the three buttons (Use the E6-B, Show the steps, New numbers) in one row, a little smaller; on a phone too
+   narrow for that, a label takes two lines in its button rather than a button going to a row of its own */
+@media (max-width:420px){.gs .pq .pact{flex-wrap:nowrap;gap:6px}.gs .pq .pact .btn.small{flex:0 1 auto;min-width:0;padding-left:8px;padding-right:8px;font-size:calc(13px*var(--rs))}.gs .pq .pact .btn.ghost{padding-left:4px;padding-right:4px}}
+.gs .psteps{list-style:none;margin:14px 0 0;padding:0;counter-reset:ps}
+.gs .pstep{position:relative;margin:0 0 10px;padding:12px 14px 10px 46px;border:1px solid var(--border);border-radius:12px;background:var(--bg-card);counter-increment:ps}
+.gs .pstep::before{content:counter(ps);position:absolute;left:12px;top:12px;width:24px;height:24px;border-radius:50%;background:var(--green-tint);color:var(--green-ink);font-weight:800;font-size:13px;line-height:24px;text-align:center}
+.gs .pstep.new{border-color:var(--green-line)}
+.gs .psh{margin:0 0 4px;font-weight:700;font-size:calc(15px*var(--rs));line-height:calc(1.4*var(--ls))}
+.gs .pstep p{margin:0 0 6px;font-size:calc(15px*var(--rs));line-height:calc(1.55*var(--ls));overflow-wrap:anywhere}
+.gs .e6keys{margin:8px 0 4px;padding:10px 12px;border-radius:10px;background:var(--code-bg)}
+.gs .klist{margin:6px 0;padding-left:22px}
+.gs .klist li{margin:0 0 4px;font-size:calc(14px*var(--rs));line-height:calc(1.6*var(--ls))}
+.gs .klist .kl{display:inline-block;min-width:4.5em;font-family:var(--mono);font-size:.9em;color:var(--muted)}
+.gs kbd{display:inline-block;font-family:var(--mono);font-size:.86em;line-height:1.5;padding:0 6px;border-radius:6px;border:1px solid var(--border-bright);background:var(--bg-card);color:var(--text);white-space:nowrap}
+.gs .ksub{margin:4px 0;font-size:calc(14px*var(--rs));line-height:calc(1.5*var(--ls))}
+.gs .e6keys .btn{margin-top:8px}
+.gs .ppager{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0 0}
+.gs .ppager .pn{color:var(--muted);font-size:calc(14px*var(--rs));white-space:nowrap}
+.gs .pq .fx .cmk{transition:opacity .25s}
+.gs .pq .fx .cmk-off{opacity:0}
+.gs .pq .fx .cmk-on .cmk-ring{stroke-width:4}
+.gs .nb{white-space:nowrap}
+
+/* ---------- the app boxes ---------- */
+.gs .appbox{display:flex;gap:14px;align-items:flex-start;margin:18px 0;padding:14px;border-radius:var(--radius);border:1px solid var(--green-line);background:var(--green-tint)}
+.gs .appbox .ab-shot{flex:none;width:96px;height:auto;border-radius:12px;border:1px solid var(--border)}
+.gs .appbox .ab-text{min-width:0;flex:1 1 auto}
+.gs .appbox .ab-eb{margin:0 0 2px;font-size:calc(12px*var(--rs));font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--green-ink)}
+.gs .appbox .ab-t{margin:0 0 6px;font-size:calc(17px*var(--rs));line-height:calc(1.35*var(--ls))}
+.gs .appbox .ab-p{margin:0 0 6px;font-size:calc(15px*var(--rs));line-height:calc(1.5*var(--ls))}
+.gs .appbox .ab-where{margin:8px 0 0;font-size:calc(14px*var(--rs));font-weight:600;color:var(--muted)}
+.gs .appbox .ab-link{display:inline-flex;align-items:center;min-height:40px;margin-top:8px;padding:8px 14px;border-radius:10px;background:var(--green);color:var(--btn-ink);font-weight:700;font-size:calc(14px*var(--rs));text-decoration:none}
+.gs .appbox .ab-link:hover{filter:brightness(1.08)}
+@media (max-width:420px){.gs .appbox{gap:12px;padding:12px}.gs .appbox .ab-shot{width:72px}}
+
+/* ---------- the real charts (FIG.chart) ----------
+   The picture, with its credit and Enlarge line and its caption's first line, is never taller than the screen between
+   the page's bars: its width is capped from its ratio (--ar, width over height, set by FIG.chart), so a tall test
+   figure shows whole, centred, and a chart centred on the screen keeps its Enlarge button on it. --chart-room is what
+   the bars and the figure's own frame take: on the website the 60 px menu bar, the Practice strip and the App Store bar,
+   in the app only the frame. --chart-below is what the figure puts under the picture: the credit and Enlarge line (8 px
+   and the 44 px button), a sectional's "Not for navigation" and the caption's first line, at the reader's text size. */
+.gs{--chart-room:56px}
+.gs-web{--chart-room:210px}
+.gs figure.fx{--chart-nav:0px;--chart-cap:0px;--chart-below:calc(52px + var(--chart-nav) + var(--chart-cap))}
+.gs figure.fx:has(.chartnav){--chart-nav:calc(2px + 21px * var(--rs) * var(--ls))}
+.gs figure.fx:has(> figcaption){--chart-cap:calc(10px + 22px * var(--rs) * var(--ls))}
+.gs .chartbox{max-width:520px;margin:0 auto;cursor:zoom-in}
+.gs .chartbox .chartsvg{display:block;width:100%;height:auto;max-width:calc((100vh - var(--chart-room) - var(--chart-below, 52px)) * var(--ar, 1));margin:0 auto}
+@supports (height:100svh){.gs .chartbox .chartsvg{max-width:calc((100svh - var(--chart-room) - var(--chart-below, 52px)) * var(--ar, 1))}}
+/* under the picture: the credit and the edition (page text at the caption's size, never scaled with the picture), and
+   the Enlarge button beside it, so nothing sits over the chart's own print */
+.gs figure.fx .chartfoot{display:flex;align-items:center;justify-content:space-between;gap:10px;max-width:520px;margin:8px auto 0;padding:0 2px}
+.gs figure.fx .chartsrc,.gs figure.fx .chartnav{font-size:calc(14px*var(--rs));line-height:calc(1.5*var(--ls));color:var(--muted);margin:0;overflow-wrap:anywhere}
+.gs figure.fx .chartfoot .chartsrc{flex:1 1 auto;min-width:0}
+.gs figure.fx .chartnav{max-width:520px;margin:2px auto 0;padding:0 2px;font-weight:700;color:var(--amber-ink)}
+.gs .a-stage figure.fx .chartsrc,.gs .a-stage figure.fx .chartnav{font-size:calc(13px*var(--rs))}
+.gs .a-stage figure.fx .chartsrc{color:var(--app-muted)}
+.gs .chartzoom{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;margin:0;padding:0 14px;border:1px solid var(--border-bright);border-radius:999px;background:var(--bg-card);color:var(--text);font-family:inherit;font-size:calc(14px*var(--rs));font-weight:700;line-height:1;white-space:nowrap;cursor:pointer}
+.gs .chartzoom svg{width:16px;height:16px;flex:none}
+.gs .chartzoom:hover{filter:brightness(1.08)}
+.gs .chartzoom:focus-visible{outline:3px solid #FBBF24;outline-offset:2px}
+.gs .a-stage .chartzoom{border-color:var(--app-line);background:var(--app-card-2);color:var(--app-fg)}
+.gs .sheet .chartzoom{display:none}
+
+/* ---------- the chart viewer (lesson.js): a chart full screen, pinch-zoom and drag ---------- */
+.gs .zv{position:fixed;inset:0;z-index:9700;display:flex;flex-direction:column;background:#05080F;color:#F2F5FA;font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;touch-action:none;overscroll-behavior:contain;padding:env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px)}
+.gs .zv[hidden]{display:none !important}
+.gs .zv-bar{flex:none;display:flex;align-items:center;gap:8px;min-height:56px;padding:6px 10px 6px 16px;border-bottom:1px solid rgba(255,255,255,.12)}
+.gs .zv-t{flex:1 1 auto;min-width:0;margin:0;font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gs .zv-b{flex:none;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.10);color:#F2F5FA;font:700 24px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;cursor:pointer}
+.gs .zv-b svg{width:20px;height:20px}
+.gs .zv-x{background:rgba(255,255,255,.18)}
+.gs .zv-b:focus-visible{outline:3px solid #FBBF24;outline-offset:2px}
+.gs .zv-stage{position:relative;flex:1 1 auto;min-height:0;overflow:hidden;touch-action:none;cursor:grab}
+.gs .zv-stage:active{cursor:grabbing}
+.gs .zv-pic{position:absolute;inset:0}
+.gs .zv-svg{position:absolute;left:0;top:0;display:block;max-width:none}
+.gs .zv .cmk-off{opacity:0}
+.gs .zv .cmk-on .cmk-ring{stroke-width:4}
+.gs .zv-hint{flex:none;margin:0;padding:8px 16px;font-size:13px;line-height:1.4;color:#9EABBF;text-align:center}
+html.zv-open,html.zv-open body{overflow:hidden}
+
+/* ---------- the E6-B button: in the page, never floating over it ----------
+   On the phone page it is the middle of the pager row at the foot of every step (Back, E6-B, Next); on the web page it
+   sits in the Practice strip, which stays under the site's menu bar while the problems are on screen (dock.seat in
+   fig/_calc.js). While the dock is open the button that opened it (this one, or a problem's) is the dock's close
+   control, the x in its bar (.e6b-x below), and an empty box its size (.e6b-ph, sized inline by fig/_calc.js) keeps
+   its place, so nothing moves; while a problem's opener is the x, this button keeps its place, unseen. */
+.gs .e6b-fab{display:inline-flex;align-items:center;justify-content:center;flex:none;box-sizing:border-box;margin:0;border:0;cursor:pointer;white-space:nowrap;font-family:inherit;font-weight:800;letter-spacing:.02em;line-height:1}
+.gs .e6b-fab:hover{filter:brightness(1.08)}
+.gs .e6b-fab:focus-visible{outline:3px solid #FBBF24;outline-offset:3px}
+.gs .a-nav.has-e6b{grid-template-columns:minmax(0,1fr) auto minmax(0,1.6fr)}
+.gs .a-nav.has-e6b .a-big{padding:0 10px}
+.gs .a-nav .e6b-fab{height:54px;min-width:64px;padding:0 14px;border-radius:27px;background:var(--app-card-2);color:var(--app-fg);box-shadow:inset 0 0 0 2px var(--app-green);font-size:calc(16px*var(--rs))}
+.gs .e6b-strip{position:sticky;top:60px;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;margin:0 0 14px;padding:6px 0;box-sizing:border-box;background:var(--bg);border-bottom:1px solid var(--border);box-shadow:-20px 0 0 var(--bg), 20px 0 0 var(--bg)}
+.gs .e6b-strip .e6b-sl{margin:0;min-width:0;font-size:calc(15px*var(--rs));line-height:calc(1.3*var(--ls));color:var(--muted)}
+.gs .e6b-strip .e6b-sl b{color:var(--text)}
+.gs .e6b-slot{flex:none;display:flex}
+.gs .e6b-slot .e6b-fab{height:44px;min-width:76px;padding:0 18px;border-radius:999px;background:#15803D;color:#FFFFFF;font-size:15px}
+.gs .a-nav .e6b-fab[hidden],.gs .e6b-slot .e6b-fab[hidden]{display:inline-flex !important;visibility:hidden}
+.gs .a-nav .e6b-ph{height:54px;min-width:64px}
+.gs .e6b-slot .e6b-ph{height:44px;min-width:76px}
+html.e6b-sheet .gs .e6b-strip,html.e6b-side .gs .e6b-strip{visibility:hidden}
+
+/* ---------- the E6-B dock (on body) ---------- */
+.e6b-dock{position:fixed;z-index:61;left:0;right:0;bottom:0;height:min(72vh, 600px);display:flex;flex-direction:column;box-sizing:border-box;padding:0 10px calc(8px + env(safe-area-inset-bottom, 0px));background:#0B1220;color:#F2F5FA;border-top:1px solid rgba(255,255,255,.14);border-radius:18px 18px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.45);font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif}
+.e6b-dock[hidden]{display:none}
+.e6b-dock *,.e6b-dock *::before,.e6b-dock *::after{box-sizing:border-box}
+.e6b-bar{flex:none;display:flex;align-items:center;gap:10px;min-height:44px;padding:2px 2px 2px 6px}
+.e6b-t{margin:0;font-weight:800;font-size:15px;letter-spacing:.02em;white-space:nowrap}
+.e6b-for{flex:1 1 auto;min-width:0;margin:0;color:#9EABBF;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.e6b-x{flex:none;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.08);color:#F2F5FA;cursor:pointer}
+.e6b-x svg{display:block;width:18px;height:18px}
+.e6b-x:focus-visible{outline:3px solid #FBBF24;outline-offset:2px}
+.e6b-face{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.e6b-dock .fdc{--fdc-key-h:44px;--fdc-row-h:36px;max-width:420px}
+/* a phone's sheet, compact: 44 px keys (a finger's size), a slim status line and hint, and the LCD's lines in the
+   height left over (fit() in fig/_calc.js sets it to the room under the problem's answer choices) */
+.e6b-dock .fdc .fdc-key{min-height:44px}
+.e6b-dock .fdc .fdc-keys{gap:4px;margin-top:6px}
+.e6b-dock .fdc .fdc-bezel{padding:4px}
+.e6b-dock .fdc .fdc-status{min-height:24px;padding:3px 10px}
+.e6b-dock .fdc .fdc-rows{height:clamp(44px, calc(72vh - 450px), 186px)}
+.e6b-dock .fdc .fdc-row.is-entry{min-height:38px}
+.e6b-dock .fdc .fdc-hint{height:30px;padding-top:3px}
+.e6b-dock .fdc .fdc-hint-text{font-size:10.5px;line-height:1.3}
+@media (max-height:700px){html:not(.e6b-side) .e6b-bar{min-height:40px;padding:0 2px 0 6px}html:not(.e6b-side) .e6b-dock .fdc .fdc-hint{height:26px;padding-top:2px}html:not(.e6b-side) .e6b-dock .fdc .fdc-keys{gap:3px;margin-top:2px}}
+html.e6b-sheet body{padding-bottom:min(72vh, 600px) !important}   /* over the site's App Store bar's inline padding (learn-app-bar.js), only while the sheet is open */
+/* while the sheet is open the answer choices sit a little closer, so they and the question fit above it */
+html.e6b-sheet .gs .pq .opts{gap:6px}
+html.e6b-sheet .gs .pq .opt{min-height:44px;padding:8px 12px}
+/* wide screens: a panel on the right, the lesson beside it */
+html.e6b-side .e6b-dock{left:auto;top:0;width:392px;height:auto;padding:0 14px 14px;border-top:0;border-left:1px solid rgba(255,255,255,.14);border-radius:0;box-shadow:-10px 0 30px rgba(0,0,0,.35)}
+html.e6b-side .e6b-dock .fdc{--fdc-key-h:44px;--fdc-row-h:40px}
+html.e6b-side .e6b-dock .fdc .fdc-row.is-entry{min-height:48px}
+html.e6b-side .e6b-dock .fdc .fdc-hint{height:38px}
+html.e6b-side .e6b-dock .fdc .fdc-rows{height:clamp(132px, calc(100vh - 520px), 312px)}
+html.e6b-side body{padding-right:392px}
+@media (prefers-reduced-motion:no-preference){.e6b-dock{animation:e6b-in .18s ease-out}html.e6b-side .e6b-dock{animation:none}}
+@keyframes e6b-in{from{transform:translateY(24px);opacity:.6}to{transform:none;opacity:1}}
+/* the web page: the dock above the site's bars (the sticky menu bar is z 100, the App Store bar at the bottom z 9000,
+   an open site menu z 9500); a problem scrolled to clear the 60 px menu bar and the 56 px Practice strip under it */
+html.e6b-web .e6b-dock{z-index:9200}
+.pq .stem{scroll-margin-top:12px}
+html.e6b-web .pq .stem{scroll-margin-top:128px}
+/* the web page at phone width: while the sheet is open the site's sticky menu bar is moved up out of the way (and the
+   Practice strip with it), so the problem and its choices get the room above the sheet, and both are back the moment
+   the sheet closes. Only a transform and visibility, no transition (a frame that is not painting never runs one): the
+   nav stays first in <body>, where the site's iOS top-bar fill needs it. */
+html.e6b-web.e6b-sheet nav.site-nav{transform:translateY(calc(-100% - 2px));visibility:hidden}
+html.e6b-web.e6b-sheet .pq .stem{scroll-margin-top:8px}
+@media print{.e6b-fab,.e6b-dock,.e6b-strip,.chartzoom,.zv{display:none}}
 </style>
 </head>
 <body class="gs gs-phone">
 <main id="gs" data-mode="phone"></main>
-<script type="application/json" id="fd-lesson">{"acs":{"PA.V.A.K2":"Aerodynamics associated with steep turns, including:","PA.V.A.K2a":"Maintaining coordinated flight","PA.V.A.K2b":"Overbanking tendencies","PA.V.A.K2c":"Maneuvering speed, including the impact of weight changes","PA.V.A.K2d":"Load factor and accelerated stalls","PA.V.A.K2e":"Rate and radius of turn","PA.V.A.S2":"Establish the manufacturer's recommended airspeed; or if one is not available, an airspeed not to exceed the maneuvering speed (VA).","PA.V.A.S3":"Roll into a coordinated 360° steep turn with approximately a 45° bank.","PA.V.A.S5":"Maintain the entry altitude ±100 feet, airspeed ±10 knots, bank ±5°, and roll out on the entry heading ±10°.","PA.V.B.K3":"Effects of bank angle and groundspeed on rate and radius of turn.","PA.V.B.S4":"Apply adequate wind-drift correction during straight and turning flight to maintain a constant ground track around a rectangular reference area, or to maintain a constant radius turn on each side of a selected reference line or point."},"free":false,"id":"turns-load-factor-and-maneuvering-speed","lesson":{"back":{"cap":"To hold altitude at 60° of bank, the wing must make lift equal to twice the weight.","fig":{"hold":"top","kind":"tl_air","mode":"solved"},"nos":["The 50-knot stall speed holds only in level flight, and this turn raises it to about 70 knots.","","A stall comes from the angle of attack, and it can happen at any pitch attitude."],"p":"In a level 60° turn the load factor is 2 G, in any airplane. Stall speed grows with the square root of load factor, so it rises about 41 percent. \u003cb>This airplane now stalls at about 70 knots, so 65 knots is already too slow.\u003c/b>"},"check":{"h":"Five questions, FAA style","p":"Tap an answer, then lock it in as Sure or Guess. Wrong answers you were sure of come back first."},"cites":[{"cite":"PHAK chapter 5","link":"https://www.faa.gov/sites/faa.gov/files/07_phak_ch5_0.pdf#page=22"},{"cite":"PHAK chapter 8","link":"https://www.faa.gov/sites/faa.gov/files/10_phak_ch8.pdf#page=10"},{"cite":"AFH chapter 3","link":"https://www.faa.gov/sites/faa.gov/files/regulations_policies/handbooks_manuals/aviation/airplane_handbook/04_afh_ch3.pdf#page=11"},{"cite":"AFH chapter 5","link":"https://www.faa.gov/sites/faa.gov/files/regulations_policies/handbooks_manuals/aviation/airplane_handbook/06_afh_ch5.pdf#page=9"},{"cite":"AFH chapter 10","link":"https://www.faa.gov/sites/faa.gov/files/regulations_policies/handbooks_manuals/aviation/airplane_handbook/11_afh_ch10.pdf#page=2"}],"deeper":[{"hint":"Opens at p. 5-22","label":"PHAK chapter 5 · Forces in Turns","url":"https://www.faa.gov/sites/faa.gov/files/07_phak_ch5_0.pdf#page=22","what":"How lift splits into vertical and horizontal parts in a bank."},{"hint":"Opens at p. 5-33, through p. 5-39","label":"PHAK chapter 5 · Load Factors","url":"https://www.faa.gov/sites/faa.gov/files/07_phak_ch5_0.pdf#page=33","what":"Load factor, the limit load factors of each category, and steep turns."},{"hint":"Opens at p. 5-34","label":"PHAK chapter 5 · Load Factors and Stalling Speeds","url":"https://www.faa.gov/sites/faa.gov/files/07_phak_ch5_0.pdf#page=34","what":"Why the stall speed grows with the square root of the load factor."},{"hint":"Opens at p. 5-36","label":"PHAK chapter 5 · Load Factors and Flight Maneuvers","url":"https://www.faa.gov/sites/faa.gov/files/07_phak_ch5_0.pdf#page=36","what":"What maneuvering speed does not protect against, and steep turns near the ground."},{"hint":"Opens at p. 5-37","label":"PHAK chapter 5 · Vg Diagram","url":"https://www.faa.gov/sites/faa.gov/files/07_phak_ch5_0.pdf#page=37","what":"The flight envelope, maneuvering speed and the rate and radius of turn."},{"hint":"Opens at p. 8-10","label":"PHAK chapter 8 · Other Airspeed Limitations","url":"https://www.faa.gov/sites/faa.gov/files/10_phak_ch8.pdf#page=10","what":"Design maneuvering speed and how it changes with weight."},{"hint":"Opens at p. 10-2","label":"AFH chapter 10 · Steep Turns","url":"https://www.faa.gov/sites/faa.gov/files/regulations_policies/handbooks_manuals/aviation/airplane_handbook/11_afh_ch10.pdf#page=2","what":"Flying a steep turn, the overbanking tendency and recovering lost altitude."},{"hint":"Opens at p. 3-11","label":"AFH chapter 3 · Level Turns","url":"https://www.faa.gov/sites/faa.gov/files/regulations_policies/handbooks_manuals/aviation/airplane_handbook/04_afh_ch3.pdf#page=11","what":"What each control does in a turn, and why the rudder does not turn the airplane."},{"hint":"Opens at p. 5-9","label":"AFH chapter 5 · Angle of Attack","url":"https://www.faa.gov/sites/faa.gov/files/regulations_policies/handbooks_manuals/aviation/airplane_handbook/06_afh_ch5.pdf#page=9","what":"Why a 60° level turn raises the stall speed by 41 percent."}],"guess":{"ask":"Can the wing stall in this turn, even though 65 knots is above 50?","cap":"This airplane stalls at 50 knots in straight and level flight. Now it flies a level 60° turn at 65 knots, close to the ground.","fig":{"kind":"tl_air","mode":"ask"},"ok":1,"opts":["No, 65 knots is well above the 50-knot stall speed","Yes, in a level 60° turn it stalls at about 70 knots","Only if the nose drops below the horizon"]},"key":"turns-load-factor-and-maneuvering-speed","keys":["In a bank, the horizontal part of lift turns the airplane, and the rudder only keeps the turn coordinated.","Hold altitude in a turn with back pressure, because a steeper bank needs more total lift.","In a level turn, load factor is 1.41 at 45° and 2 at 60°, in any airplane.","Stall speed grows with the square root of load factor, 41 percent higher in a 60° turn.","Steep banks have an overbanking tendency, so hold opposite aileron and keep the turn coordinated.","Maneuvering speed drops as weight drops, and more bank or less speed makes a faster, tighter turn."],"mins":12,"objs":[["Explain","how lift turns the airplane, and why a steeper bank takes more back pressure and coordinated rudder.",["PA.V.A.K2","PA.V.A.K2a"]],["Find","the load factor and the stall speed for a given bank angle in a level turn.",["PA.V.A.K2d"]],["Explain","the overbanking tendency and how you hold a steep bank.",["PA.V.A.K2b"]],["Explain","maneuvering speed and how weight changes it, and how bank and speed set the rate and radius of turn.",["PA.V.A.K2c","PA.V.A.K2e","PA.V.B.K3"]]],"oral":{"ask":"Why does the stall speed rise in a steep level turn, and why does that matter close to the ground?","el":["PA.V.A.K2d"],"find":{"el":["PA.V.A.K2d"],"nos":["","Chapter 8 covers the flight instruments and lists VA among the airspeed limits, but chapter 5 explains load factors.","The glossary defines terms, but chapter 5 explains how load factor raises the stall speed."],"ok":0,"opts":["Chapter 5","Chapter 8","The glossary"],"stem":"Which chapter of the FAA's Pilot's Handbook of Aeronautical Knowledge explains load factors and stalling speeds?","yes":"Chapter 5 explains load factors and stalling speeds, and also the rate and radius of turn."},"follow":["Does the wing stall at a different angle of attack in a steep turn?","No. The critical angle of attack stays the same at any bank angle, and only the stall speed rises."],"strong":"To hold altitude in a bank, the wing must make more total lift, so the load factor rises. Stall speed grows with the square root of the load factor. At 60° of bank the load factor is 2 and the stall speed is 41 percent higher. A steep, slow turn near the ground can stall at a speed that seems safe.","where":"PHAK chapter 5, Load Factors and Stalling Speeds."},"qs":[{"at":"s0","el":["PA.V.A.K2"],"id":"q-9fa8af008a","no":["The rudder keeps the turn coordinated, but it does not turn the airplane.","","Centrifugal force acts outward, opposite to the horizontal part of lift."],"ok":1,"opts":["The rudder's sideways force on the tail","The horizontal part of lift","Centrifugal force"],"quick":true,"stem":"In a coordinated level turn, which force pulls the airplane around the turn?","why":"The horizontal part of lift pulls the airplane from a straight path toward the center of the turn."},{"at":"s0","el":["PA.V.A.K2","PA.V.A.K2a"],"id":"q-623c236827","no":["","The rudder only keeps the turn coordinated, and it does not lower the nose.","The critical angle of attack does not change with bank angle."],"ok":0,"opts":["Part of the lift now acts sideways, so the wing needs more total lift","The rudder pushes the nose down as the turn begins","The bank lowers the critical angle of attack"],"stem":"You roll into a level turn at a constant airspeed. Why must you add back pressure to hold altitude?","why":"Lift tilts with the bank, so more angle of attack is needed for the vertical part to match the weight."},{"at":"s1","el":["PA.V.A.K2d"],"id":"q-172db63e24","no":["A load factor of 1 belongs to straight and level flight, with no bank at all.","","A load factor of 2 comes at 60° of bank, not 45°."],"ok":1,"opts":["1.0","1.41","2.0"],"quick":true,"stem":"What is the load factor in a coordinated level turn at 45° of bank?","why":"A level turn at 45° of bank produces a load factor of 1.41, in any airplane."},{"at":"s1","el":["PA.V.A.K2d"],"id":"q-80ecb6292f","no":["Airspeed changes the rate of turn, not the load factor at a given bank.","","The slower airplane turns at a faster rate, but its load factor is still 2."],"ok":1,"opts":["The faster airplane pulls twice the load factor","Both pull a load factor of 2","The slower airplane pulls more, because it turns faster"],"stem":"Two airplanes fly level turns at 60° of bank, one at 90 knots and one at 180 knots. How do their load factors compare?","why":"For a given bank in a level turn, the load factor is the same whatever the airspeed or airplane."},{"at":"s1","el":["PA.V.A.K2d"],"id":"q-edac4cccb2","no":["The stall speed rises in a turn, because the load factor rises.","","About 70 knots is the stall speed in a 60° turn, not 45°."],"ok":1,"opts":["50 knots","60 knots","70 knots"],"stem":"An airplane stalls at 50 knots in level flight. At about what speed does it stall in a level 45° turn?","why":"The load factor of 1.41 raises the stall speed by its square root, from 50 to about 60 knots."},{"at":"s2","el":["PA.V.A.K2b"],"id":"q-20ed378b04","no":["Adverse yaw comes from the wings' differential lift, and you offset it with rudder, not aileron.","","P-factor is a left-turning tendency of the propeller, not a roll into the bank."],"ok":1,"opts":["Adverse yaw","The overbanking tendency","P-factor"],"quick":true,"stem":"In a steep turn, the airplane keeps rolling into a steeper bank on its own. What is this called?","why":"As the bank steepens, the airplane keeps rolling in the direction of the bank unless you hold opposite aileron."},{"at":"s2","el":["PA.V.A.K2a","PA.V.A.K2b"],"id":"q-d54b1b26c8","no":["Elevator alone steepens the bank and puts needless stress on the airplane.","","Power alone does not stop a nose-low, steep bank from steepening."],"ok":1,"opts":["Pull back on the elevator to raise the nose","Shallow the bank with coordinated opposite aileron and rudder","Add full power and hold the bank"],"stem":"In a steep turn, the nose drops well below the horizon and you lose altitude. What should you do first?","why":"Shallow the bank first with coordinated aileron and rudder, then raise the nose with back pressure."},{"at":"s3","el":["PA.V.A.K2c"],"id":"q-b30079d270","no":["","VA depends on weight, so it does not stay the same at a light load.","A lighter airplane has a lower VA, not a higher one."],"ok":0,"opts":["It drops, to about 90 knots","It stays at 100 knots","It rises above 100 knots"],"quick":true,"stem":"Your airplane's VA is 100 knots at maximum weight. How does VA change when you fly it lightly loaded?","why":"VA goes down as weight goes down. The FAA's example is 100 knots heavy and 90 knots light."},{"at":"s3","el":["PA.V.A.K2c"],"id":"q-9701d3831d","no":["","The controls still move fully below VA, which is why one full input is the limit.","A steep turn below VA still pulls well over 1 G, 2 G at 60° of bank."],"ok":0,"opts":["The wing stalls before the load can pass the limit","The controls cannot reach full travel below VA","The load factor cannot go above 1 G below VA"],"stem":"Why does flying at or below maneuvering speed protect the airplane in a steep turn?","why":"At or below VA, the wing stalls before the airplane can exceed its design load limit."},{"at":"s4","el":["PA.V.A.K2e","PA.V.B.K3"],"id":"q-3fe5cb6382","no":["The radius grows with the square of the speed, so it more than doubles.","A higher speed at the same bank always gives a wider circle.",""],"ok":2,"opts":["It doubles","It stays the same","It becomes four times as large"],"quick":true,"stem":"You hold the same bank and double your true airspeed. What happens to the radius of the turn?","why":"The radius grows with the square of the speed, so doubling the speed gives four times the radius."}],"segs":[{"cap":"In a level turn, the vertical part of lift holds the weight and the horizontal part turns you.","fig":{"kind":"tl_air","mode":"forces"},"h":"How lift turns the airplane, and the back pressure it takes","p":["Once you bank, lift no longer acts straight against the weight. It tilts in the direction of the bank.","Lift now acts inward toward the center of the turn, as well as upward.","Its vertical part opposes the weight, and its horizontal part pulls you toward the center of the turn.","Centrifugal force acts outward, equal and opposite to that horizontal part of lift.","The rudder keeps the turn coordinated, with the tail following the nose, but it does not turn the airplane.","Bank alone leaves less lift pointing up, so the airplane would start to lose altitude.","To hold altitude, add back pressure and raise the angle of attack until the vertical part matches the weight.","A higher angle of attack also adds drag, so you add power to keep your airspeed."],"quick":"q-9fa8af008a"},{"cap":"In a level turn, load factor climbs slowly at first, then very fast past 45° or 50° of bank.","fig":{"kind":"tl_air","mode":"load"},"h":"Load factor and the accelerated stall","p":["Load factor compares the total load on the airplane's structure with its weight, and it is measured in G.","A load factor of 3 means the structure carries three times the airplane's weight.","In a level turn, a given bank angle gives the same load factor in any airplane, at any airspeed.","The load factor is 1.41 at 45° of bank and 2 at 60° of bank.","Past 45° or 50° it climbs at a terrific rate, reaching 5.76 at 80° of bank.","Stall speed grows with the square root of the load factor, so it climbs as the bank steepens.","An airplane that stalls at 50 knots level stalls at 60 knots at 45° and 70 knots at 60°.","This accelerated stall comes at a speed that seems safe, and near the ground it has caused many accidents."],"quick":"q-172db63e24","table":{"head":["Category","Limit load factor"],"note":"A limit load factor is the most load the airplane is built to carry without damage. A level turn at 75° of bank already goes past the normal category limit of 3.8.","rows":[["Normal","3.8 to -1.52"],["Utility, mild acrobatics and spins","4.4 to -1.76"],["Acrobatic","6.0 to -3.00"]]}},{"cap":"A steep bank keeps rolling into the turn unless you hold opposite aileron.","fig":{"kind":"tl_air","mode":"over"},"h":"The overbanking tendency in a steep turn","p":["In most maneuvers the bank is shallow, and the airplane is stable or neutral about its longitudinal axis.","In a steep bank, the outside wing travels faster than the inside wing, so it makes more lift. That extra lift keeps rolling the airplane in the direction of the bank on its own.","This is the overbanking tendency, so you hold deliberate opposite aileron pressure to keep the bank steady.","Left-turning tendencies such as P-factor call for rudder and aileron used together to stay coordinated.","Watch both the nose and the wings against the horizon, not the nose alone, to hold your altitude.","Altitude is the main error in steep turns, and a low nose can lose a lot of it very quickly.","To recover, first shallow the bank with coordinated opposite aileron and rudder, then add back pressure.","Pulling back on the elevator alone steepens the bank and puts needless stress on the airplane."],"quick":"q-20ed378b04"},{"cap":"Below maneuvering speed, the wing stalls before the load can reach the limit.","fig":{"kind":"tl_air","mode":"va"},"h":"Maneuvering speed and how weight changes it","p":["Design maneuvering speed, VA, is the highest speed at which a gust or full control deflection does no damage.","At or below VA, the airplane stalls before it can go past its design load limit.","As the bank steepens, the margin between the stall speed and maneuvering speed shrinks.","So fly steep turns at the manufacturer's entry speed, or at a speed no higher than VA.","In older airplanes, VA is about 1.7 times the normal stall speed, and weight changes the stall speed.","So VA changes with weight. It may be 100 knots heavily loaded but only 90 knots with a light load.","VA is not marked on the airspeed indicator. Find it on placards and in the AFM or POH.","In extremely rough air, such as thunderstorms, slow to maneuvering speed. Strong gusts can still go past the limits."],"quick":"q-b30079d270"},{"cap":"At the same bank, twice the true airspeed halves the rate of turn and gives four times the radius.","fig":{"kind":"tl_air","mode":"rate"},"h":"Rate and radius of turn","p":["The rate of turn is how many degrees of heading you change each second.","At a constant airspeed, a steeper bank gives a faster rate of turn and a tighter circle.","At the same bank, a higher airspeed gives a slower rate of turn and a wider circle.","At 120 knots and 30° of bank, the rate is 5.25° a second and the radius is 2,215 feet.","At 240 knots with the same 30° of bank, the rate drops to only about 2.63° a second.","To turn at 5.25° a second at 240 knots, you would need about 49° of bank.","The radius grows with the square of the speed, so double the speed gives four times the radius.","Groundspeed rises with a tailwind and falls with a headwind, so wind changes your circle over the ground."],"quick":"q-3fe5cb6382"}],"task":["PA.V.A","Steep Turns"],"title":"Turns, load factor and maneuvering speed","trap":{"h":"Below maneuvering speed is not a free pass","kind":"tl_air","p":"Maneuvering speed covers one full input on one control, one time, in smooth air. Full inputs on two axes at once, or large inputs back and forth, can break the airplane even below VA.","rows":[["One input","One control to full travel, once, on one axis, in smooth air"],["Several inputs","Full inputs on two axes at once, or large inputs back and forth"]],"src":"Source: PHAK chapter 5."},"why":[["On the checkride","The examiner flies a steep turn with you and can ask why the stall speed climbs as you bank."],["In the airplane","A steep turn with back pressure near the ground can stall the wing well above its normal stall speed."]]},"lesson_count":6,"lesson_num":4,"mins":12,"mod_title":"How an airplane flies","module":{"id":"m02-how-an-airplane-flies","num":3,"slug":"how-an-airplane-flies","title":"How an airplane flies"},"num":"3.4","r1":null,"rules":{"flight":{"r":[["Private Pilot ACS · Appendix 1: Practical Test Roles, Responsibilities, and Outcomes","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=75","Opens at p. 67","Private Pilot ACS p. 67"]],"s":"The examiner tests each skill element by watching you perform it."},"oral":{"r":[["Private Pilot ACS · Use of the ACS During a Practical Test","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=74","Opens at p. 66","Private Pilot ACS p. 66"]],"s":"The examiner tests every code you missed, plus at least one knowledge and one risk element per Task."},"test":{"r":[["Private Pilot ACS · Appendix 1: Practical Test Roles, Responsibilities, and Outcomes","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=75","Opens at p. 67","Private Pilot ACS p. 67"],["Private Pilot ACS · Use of the ACS During a Practical Test","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=74","Opens at p. 66","Private Pilot ACS p. 66"]],"s":"The knowledge test covers the knowledge (K) and risk (R) elements, and its report lists any codes you miss."}},"rv":{"c":["PA.V.A.K2","PA.V.A.K2a","PA.V.A.K2b","PA.V.A.K2c","PA.V.A.K2d","PA.V.A.K2e","PA.V.B.K3"],"f":{"g":"tlflight","h":null,"w":[{"c":"PA.V.A.S2","m":"always","r":[["Private Pilot ACS · Task A. Steep Turns","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=44","Opens at p. 36","Private Pilot ACS p. 36"]],"s":"You enter at the manufacturer's recommended speed, or at a speed no higher than maneuvering speed.","w":""},{"c":"PA.V.A.S3","m":"always","r":[["Private Pilot ACS · Task A. Steep Turns","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=44","Opens at p. 36","Private Pilot ACS p. 36"]],"s":"You roll into a coordinated steep turn of 360°, with a bank of about 45°.","w":""},{"c":"PA.V.A.S5","m":"always","r":[["Private Pilot ACS · Task A. Steep Turns","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=44","Opens at p. 36","Private Pilot ACS p. 36"]],"s":"You hold altitude within 100 feet, airspeed within 10 knots and bank within 5°. You roll out within 10° of the heading you started on.","w":""},{"c":"PA.V.B.S4","m":"route","r":[["Private Pilot ACS · Area of Operation V. Performance Maneuvers and Ground Reference Maneuvers","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=45","Opens at p. 37","Private Pilot ACS p. 37"]],"s":"You correct for wind drift so each turn keeps an even radius over the ground.","w":"When the examiner picks S-turns or turns around a point"}],"x":null},"k":"turns-load-factor-and-maneuvering-speed","o":{"a":false,"g":"tlforces","k":{"r":[["PHAK ch. 5 · Forces in Turns","https://www.faa.gov/sites/faa.gov/files/07_phak_ch5_0.pdf#page=22","Opens at p. 5-22","PHAK p. 5-22"]],"s":"Sketch an airplane from the front in a bank, with lift split into its vertical and horizontal parts."},"m":false,"q":[{"a":"Your airplane stalls at 50 knots in straight and level flight. Why can it stall at 65 knots in a steep turn?","c":["PA.V.A.K2d"],"r":[["PHAK ch. 5 · Load Factors in Steep Turns","https://www.faa.gov/sites/faa.gov/files/07_phak_ch5_0.pdf#page=34","Opens at p. 5-34","PHAK p. 5-34"],["AFH ch. 10 · Steep Turns","https://www.faa.gov/sites/faa.gov/files/regulations_policies/handbooks_manuals/aviation/airplane_handbook/11_afh_ch10.pdf#page=2","Opens at p. 10-2","AFH p. 10-2"]],"s":"To hold altitude in a 60° bank, the wing must carry twice the weight. The stall speed rises with the square root of that load, to about 70 knots."},{"a":"During a steep turn the nose drops and you start losing altitude. Which control do you use first to recover, and why?","c":["PA.V.A.K2a","PA.V.A.K2b"],"r":[["AFH ch. 10 · Steep Turns","https://www.faa.gov/sites/faa.gov/files/regulations_policies/handbooks_manuals/aviation/airplane_handbook/11_afh_ch10.pdf#page=2","Opens at p. 10-2","AFH p. 10-2"]],"s":"First shallow the bank with coordinated opposite aileron and rudder. Then add back pressure, because pulling back alone only steepens the bank."},{"a":"Your airplane's VA is 100 knots when it is loaded to maximum weight. What speed would you use for a steep turn when it is light?","c":["PA.V.A.K2c"],"r":[["PHAK ch. 8 · Other Airspeed Limitations","https://www.faa.gov/sites/faa.gov/files/10_phak_ch8.pdf#page=10","Opens at p. 8-10","PHAK p. 8-10"],["AFH ch. 10 · Steep Turns","https://www.faa.gov/sites/faa.gov/files/regulations_policies/handbooks_manuals/aviation/airplane_handbook/11_afh_ch10.pdf#page=2","Opens at p. 10-2","AFH p. 10-2"]],"s":"Maneuvering speed drops with weight, so a light airplane has a lower VA. Use the manufacturer's entry speed, or stay below the lower VA."}]},"p":[{"f":[["PA.V.A.S3","always",""]],"n":"Lift in a turn","o":["PA.V.A.K2","PA.V.A.K2a"],"r":[["PHAK ch. 5 · Forces in Turns","https://www.faa.gov/sites/faa.gov/files/07_phak_ch5_0.pdf#page=22","Opens at p. 5-22","PHAK p. 5-22"],["AFH ch. 10 · Steep Turns","https://www.faa.gov/sites/faa.gov/files/regulations_policies/handbooks_manuals/aviation/airplane_handbook/11_afh_ch10.pdf#page=2","Opens at p. 10-2","AFH p. 10-2"],["AFH ch. 3 · Level Turns","https://www.faa.gov/sites/faa.gov/files/regulations_policies/handbooks_manuals/aviation/airplane_handbook/04_afh_ch3.pdf#page=11","Opens at p. 3-11","AFH p. 3-11"],["Private Pilot ACS · Task A. Steep Turns","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=44","Opens at p. 36","Private Pilot ACS p. 36"]],"s":"In a bank the horizontal part of lift turns you, and back pressure holds the vertical part up.","t":["PA.V.A.K2","PA.V.A.K2a"]},{"f":[],"n":"Load factor","o":["PA.V.A.K2d"],"r":[["AFH ch. 10 · Steep Turns","https://www.faa.gov/sites/faa.gov/files/regulations_policies/handbooks_manuals/aviation/airplane_handbook/11_afh_ch10.pdf#page=2","Opens at p. 10-2","AFH p. 10-2"],["PHAK ch. 5 · Load Factors in Steep Turns","https://www.faa.gov/sites/faa.gov/files/07_phak_ch5_0.pdf#page=34","Opens at p. 5-34","PHAK p. 5-34"]],"s":"A level turn pulls 1.41 G at 45° and 2 G at 60°, and the stall speed rises with it.","t":["PA.V.A.K2d"]},{"f":[["PA.V.A.S5","always",""]],"n":"Overbanking","o":["PA.V.A.K2b"],"r":[["AFH ch. 10 · Steep Turns","https://www.faa.gov/sites/faa.gov/files/regulations_policies/handbooks_manuals/aviation/airplane_handbook/11_afh_ch10.pdf#page=2","Opens at p. 10-2","AFH p. 10-2"],["Private Pilot ACS · Task A. Steep Turns","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=44","Opens at p. 36","Private Pilot ACS p. 36"]],"s":"A steep bank keeps rolling in, so hold opposite aileron and watch both the nose and the wings.","t":["PA.V.A.K2b"]},{"f":[["PA.V.A.S2","always",""]],"n":"Maneuvering speed","o":["PA.V.A.K2c"],"r":[["AFH ch. 10 · Steep Turns","https://www.faa.gov/sites/faa.gov/files/regulations_policies/handbooks_manuals/aviation/airplane_handbook/11_afh_ch10.pdf#page=2","Opens at p. 10-2","AFH p. 10-2"],["PHAK ch. 8 · Other Airspeed Limitations","https://www.faa.gov/sites/faa.gov/files/10_phak_ch8.pdf#page=10","Opens at p. 8-10","PHAK p. 8-10"],["Private Pilot ACS · Task A. Steep Turns","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=44","Opens at p. 36","Private Pilot ACS p. 36"]],"s":"Below maneuvering speed the wing stalls before it overloads, and that speed drops as weight drops.","t":["PA.V.A.K2c"]},{"f":[["PA.V.B.S4","route","When the examiner picks S-turns or turns around a point"]],"n":"Rate and radius","o":["PA.V.A.K2e","PA.V.B.K3"],"r":[["PHAK ch. 5 · Rate of Turn","https://www.faa.gov/sites/faa.gov/files/07_phak_ch5_0.pdf#page=38","Opens at p. 5-38","PHAK p. 5-38"],["PHAK ch. 5 · Radius of Turn","https://www.faa.gov/sites/faa.gov/files/07_phak_ch5_0.pdf#page=39","Opens at p. 5-39","PHAK p. 5-39"],["PHAK ch. 8 · Airspeed Indicator (ASI)","https://www.faa.gov/sites/faa.gov/files/10_phak_ch8.pdf#page=9","Opens at p. 8-9","PHAK p. 8-9"],["Private Pilot ACS · Area of Operation V. Performance Maneuvers and Ground Reference Maneuvers","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=45","Opens at p. 37","Private Pilot ACS p. 37"]],"s":"More bank turns you faster and tighter, while more speed turns you slower and wider.","t":["PA.V.A.K2e","PA.V.B.K3"]}],"t":{"a":{"r":[["Private Pilot ACS · Task A. Steep Turns","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=44","Opens at p. 36","Private Pilot ACS p. 36"],["Private Pilot ACS · Area of Operation V. Performance Maneuvers and Ground Reference Maneuvers","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=45","Opens at p. 37","Private Pilot ACS p. 37"]],"s":"Expect questions on load factor, stall speed in a turn, maneuvering speed and rate and radius of turn."},"c":["PA.V.A.K2","PA.V.A.K2a","PA.V.A.K2b","PA.V.A.K2c","PA.V.A.K2d","PA.V.A.K2e","PA.V.B.K3"],"q":{"k":2,"o":["About 50 knots","About 60 knots","About 70 knots"],"r":[["AFH ch. 10 · Steep Turns","https://www.faa.gov/sites/faa.gov/files/regulations_policies/handbooks_manuals/aviation/airplane_handbook/11_afh_ch10.pdf#page=2","Opens at p. 10-2","AFH p. 10-2"],["PHAK ch. 5 · Load Factors in Steep Turns","https://www.faa.gov/sites/faa.gov/files/07_phak_ch5_0.pdf#page=34","Opens at p. 5-34","PHAK p. 5-34"]],"s":"An airplane stalls at 50 knots in straight and level flight. About what is its stall speed in a level 60° turn?","w":"A level 60° turn pulls 2 G, and the stall speed rises with the square root, to about 70 knots."}}},"schema":1,"title":"Turns, load factor and maneuvering speed","ui":{"card_eb":"Try one, test style","card_tag":"Not scored","flight_fig_cap":"Each code is a skill the examiner watches you perform. The starred one counts only if the examiner picks that maneuver.","flight_fig_eb":"What the examiner watches","flight_fig_route":"Your route","flight_stand":"Your instructor signs off the flying.","mx_cols":["Point","Test","Oral","Flight"],"mx_legend":["Tested there","Flight: only if your route meets it","Not tested there"],"mx_vals":{"always":"Every flight","no":"No","route":"If your route meets it","yes":"Yes"},"oral_asks":"The examiner asks:","oral_fig_eb":"Be ready to sketch","oral_fig_note":"Draw it the way you would for the examiner","oral_hide":"Hide the strong answer","oral_main_eb":"The examiner's question","oral_more_eb":"More oral questions","oral_rate":["Nailed it","Partly","Missed it"],"oral_rate_eb":"How did you do?","oral_say_first":"Say your answer out loud first. Then compare.","oral_show":"Show a strong answer","rv_each_h":"Each place on its own","rv_eyebrow":"Test, oral and checkride","rv_h":"Where this is tested","rv_intro":"Points asked in more than one place come first, then each place on its own.","rv_mx_h":"Asked in more than one place","rv_tabs":["Knowledge test","Oral","Checkride flight"],"stand_eb":"Where you stand","stand_oral":"Add the codes from your test report on the Readiness tab. Any from this lesson show here.","stand_test_note":"From your answers in this lesson and in Practice.","test_asks_eb":"What the test asks","test_fig_cap":"A code you miss on the test comes back on the oral.","test_fig_eb":"From the test to the oral","test_more":"The questions in Check yourself are test style too, and they count in your readiness.","test_more_btn":"Go to Check yourself"},"where":"members"}</script>
+<script type="application/json" id="fd-lesson">{"acs":{"PA.V.A.K2":"Aerodynamics associated with steep turns, including:","PA.V.A.K2a":"Maintaining coordinated flight","PA.V.A.K2b":"Overbanking tendencies","PA.V.A.K2c":"Maneuvering speed, including the impact of weight changes","PA.V.A.K2d":"Load factor and accelerated stalls","PA.V.A.K2e":"Rate and radius of turn","PA.V.A.S2":"Establish the manufacturer's recommended airspeed; or if one is not available, an airspeed not to exceed the maneuvering speed (VA).","PA.V.A.S3":"Roll into a coordinated 360° steep turn with approximately a 45° bank.","PA.V.A.S5":"Maintain the entry altitude ±100 feet, airspeed ±10 knots, bank ±5°, and roll out on the entry heading ±10°.","PA.V.B.K3":"Effects of bank angle and groundspeed on rate and radius of turn.","PA.V.B.S4":"Apply adequate wind-drift correction during straight and turning flight to maintain a constant ground track around a rectangular reference area, or to maintain a constant radius turn on each side of a selected reference line or point."},"free":false,"id":"turns-load-factor-and-maneuvering-speed","lesson":{"back":{"cap":"To hold altitude at 60° of bank, the wing must make lift equal to twice the weight.","fig":{"hold":"top","kind":"tl_air","mode":"solved"},"nos":["The 50-knot stall speed holds only in level flight, and this turn raises it to about 70 knots.","","A stall comes from the angle of attack, and it can happen at any pitch attitude."],"p":"In a level 60° turn the load factor is 2 G, in any airplane. Stall speed grows with the square root of load factor, so it rises about 41 percent. \u003cb>This airplane now stalls at about 70 knots, so 65 knots is already too slow.\u003c/b>"},"chart_meta":{"t8080-fig2":{"credit":"FAA-CT-8080-2H, Figure 2","edition":"FAA-CT-8080-2H (2018)","h":1202,"nav":false,"title":"Load Factor Chart","w":1600},"t8080-fig72":{"credit":"FAA-CT-8080-2H, Figure 72","edition":"FAA-CT-8080-2H (2018)","h":1600,"nav":false,"title":"Velocity vs. G-Loads","w":757}},"check":{"h":"Five questions, FAA style","p":"Tap an answer, then lock it in as Sure or Guess. Wrong answers you were sure of come back first."},"cites":[{"cite":"PHAK chapter 5","link":"https://www.faa.gov/sites/faa.gov/files/07_phak_ch5_0.pdf#page=22"},{"cite":"PHAK chapter 8","link":"https://www.faa.gov/sites/faa.gov/files/10_phak_ch8.pdf#page=10"},{"cite":"AFH chapter 3","link":"https://www.faa.gov/sites/faa.gov/files/regulations_policies/handbooks_manuals/aviation/airplane_handbook/04_afh_ch3.pdf#page=11"},{"cite":"AFH chapter 5","link":"https://www.faa.gov/sites/faa.gov/files/regulations_policies/handbooks_manuals/aviation/airplane_handbook/06_afh_ch5.pdf#page=9"},{"cite":"AFH chapter 10","link":"https://www.faa.gov/sites/faa.gov/files/regulations_policies/handbooks_manuals/aviation/airplane_handbook/11_afh_ch10.pdf#page=2"}],"deeper":[{"hint":"Opens at p. 5-22","label":"PHAK chapter 5 · Forces in Turns","url":"https://www.faa.gov/sites/faa.gov/files/07_phak_ch5_0.pdf#page=22","what":"How lift splits into vertical and horizontal parts in a bank."},{"hint":"Opens at p. 5-33, through p. 5-39","label":"PHAK chapter 5 · Load Factors","url":"https://www.faa.gov/sites/faa.gov/files/07_phak_ch5_0.pdf#page=33","what":"Load factor, the limit load factors of each category, and steep turns."},{"hint":"Opens at p. 5-34","label":"PHAK chapter 5 · Load Factors and Stalling Speeds","url":"https://www.faa.gov/sites/faa.gov/files/07_phak_ch5_0.pdf#page=34","what":"Why the stall speed grows with the square root of the load factor."},{"hint":"Opens at p. 5-36","label":"PHAK chapter 5 · Load Factors and Flight Maneuvers","url":"https://www.faa.gov/sites/faa.gov/files/07_phak_ch5_0.pdf#page=36","what":"What maneuvering speed does not protect against, and steep turns near the ground."},{"hint":"Opens at p. 5-37","label":"PHAK chapter 5 · Vg Diagram","url":"https://www.faa.gov/sites/faa.gov/files/07_phak_ch5_0.pdf#page=37","what":"The flight envelope, maneuvering speed and the rate and radius of turn."},{"hint":"Opens at p. 8-10","label":"PHAK chapter 8 · Other Airspeed Limitations","url":"https://www.faa.gov/sites/faa.gov/files/10_phak_ch8.pdf#page=10","what":"Design maneuvering speed and how it changes with weight."},{"hint":"Opens at p. 10-2","label":"AFH chapter 10 · Steep Turns","url":"https://www.faa.gov/sites/faa.gov/files/regulations_policies/handbooks_manuals/aviation/airplane_handbook/11_afh_ch10.pdf#page=2","what":"Flying a steep turn, the overbanking tendency and recovering lost altitude."},{"hint":"Opens at p. 3-11","label":"AFH chapter 3 · Level Turns","url":"https://www.faa.gov/sites/faa.gov/files/regulations_policies/handbooks_manuals/aviation/airplane_handbook/04_afh_ch3.pdf#page=11","what":"What each control does in a turn, and why the rudder does not turn the airplane."},{"hint":"Opens at p. 5-9","label":"AFH chapter 5 · Angle of Attack","url":"https://www.faa.gov/sites/faa.gov/files/regulations_policies/handbooks_manuals/aviation/airplane_handbook/06_afh_ch5.pdf#page=9","what":"Why a 60° level turn raises the stall speed by 41 percent."}],"guess":{"ask":"Can the wing stall in this turn, even though 65 knots is above 50?","cap":"This airplane stalls at 50 knots in straight and level flight. Now it flies a level 60° turn at 65 knots, close to the ground.","fig":{"kind":"tl_air","mode":"ask"},"ok":1,"opts":["No, 65 knots is well above the 50-knot stall speed","Yes, in a level 60° turn it stalls at about 70 knots","Only if the nose drops below the horizon"]},"key":"turns-load-factor-and-maneuvering-speed","keys":["In a bank, the horizontal part of lift turns the airplane, and the rudder only keeps the turn coordinated.","Hold altitude in a turn with back pressure, because a steeper bank needs more total lift.","In a level turn, load factor is 1.41 at 45° and 2 at 60°, in any airplane.","Stall speed grows with the square root of load factor, 41 percent higher in a 60° turn.","Steep banks have an overbanking tendency, so hold opposite aileron and keep the turn coordinated.","Maneuvering speed drops as weight drops, and more bank or less speed makes a faster, tighter turn."],"mins":12,"objs":[["Explain","how lift turns the airplane, and why a steeper bank takes more back pressure and coordinated rudder.",["PA.V.A.K2","PA.V.A.K2a"]],["Find","the load factor and the stall speed for a given bank angle in a level turn.",["PA.V.A.K2d"]],["Explain","the overbanking tendency and how you hold a steep bank.",["PA.V.A.K2b"]],["Explain","maneuvering speed and how weight changes it, and how bank and speed set the rate and radius of turn.",["PA.V.A.K2c","PA.V.A.K2e","PA.V.B.K3"]]],"oral":{"ask":"Why does the stall speed rise in a steep level turn, and why does that matter close to the ground?","el":["PA.V.A.K2d"],"find":{"el":["PA.V.A.K2d"],"nos":["","Chapter 8 covers the flight instruments and lists VA among the airspeed limits, but chapter 5 explains load factors.","The glossary defines terms, but chapter 5 explains how load factor raises the stall speed."],"ok":0,"opts":["Chapter 5","Chapter 8","The glossary"],"stem":"Which chapter of the FAA's Pilot's Handbook of Aeronautical Knowledge explains load factors and stalling speeds?","yes":"Chapter 5 explains load factors and stalling speeds, and also the rate and radius of turn."},"follow":["Does the wing stall at a different angle of attack in a steep turn?","No. The critical angle of attack stays the same at any bank angle, and only the stall speed rises."],"strong":"To hold altitude in a bank, the wing must make more total lift, so the load factor rises. Stall speed grows with the square root of the load factor. At 60° of bank the load factor is 2 and the stall speed is 41 percent higher. A steep, slow turn near the ground can stall at a speed that seems safe.","where":"PHAK chapter 5, Load Factors and Stalling Speeds."},"practice":{"h":"Work it like the test","items":[{"at":"s1","calc":{"find":"vs","fn":"none","gen":"stall-speed-bank","given":{"bank":60,"vs":48},"steps":[{"h":"What you know","p":["The level stall speed is 48 knots, and the turn is level at 60° of bank."]},{"h":"The load factor","p":["FAA test Figure 2 gives a load factor of 2.000 at 60° of bank."]},{"h":"By hand","p":["Stall speed grows with the square root of the load factor. The square root of 2.000 is about 1.41.","Multiply 48 by 1.41 to get about 68 knots."]},{"h":"On the E6-B","p":["CALC does the square root. Type 2.000, press √, then multiply the result by 48."]},{"h":"The answer","p":["About 68 knots. Multiplying by the load factor itself gives 96 knots, the trap."]}],"tol":1},"el":["PA.V.A.K2d"],"id":"c-2182e38c61","no":["","That multiplies by the load factor itself. Stall speed grows with its square root.","That is the stall speed in level flight. A bank raises it."],"ok":0,"opts":["68 knots","96 knots","48 knots"],"stem":"Your airplane stalls at 48 knots in level flight. What is its stall speed in a level 60° banked turn?","why":"At 60° the load factor is 2.000, and 48 × 1.41 is about 68 knots."},{"at":"s1","calc":{"find":"vs","fn":"none","gen":"stall-speed-bank","given":{"bank":45,"vs":55},"steps":[{"h":"What you know","p":["The level stall speed is 55 knots, and the turn is level at 45° of bank."]},{"h":"The load factor","p":["FAA test Figure 2 gives a load factor of 1.414 at 45° of bank."]},{"h":"By hand","p":["Stall speed grows with the square root of the load factor. The square root of 1.414 is about 1.19.","Multiply 55 by 1.19 to get about 65 knots."]},{"h":"On the E6-B","p":["CALC does the square root. Type 1.414, press √, then multiply the result by 55."]},{"h":"The answer","p":["About 65 knots. Multiplying by the load factor itself gives 78 knots, the trap."]}],"tol":1},"el":["PA.V.A.K2d"],"id":"c-26fbb4b8e1","no":["That is the stall speed in level flight. A bank raises it.","","That multiplies by the load factor itself. Stall speed grows with its square root."],"ok":1,"opts":["55 knots","65 knots","78 knots"],"stem":"Your airplane stalls at 55 knots in level flight. What is its stall speed in a level 45° banked turn?","why":"At 45° the load factor is 1.414, and 55 × 1.19 is about 65 knots."},{"at":"s1","calc":{"find":"vs","fn":"none","gen":"stall-speed-bank","given":{"bank":30,"vs":60},"steps":[{"h":"What you know","p":["The level stall speed is 60 knots, and the turn is level at 30° of bank."]},{"h":"The load factor","p":["FAA test Figure 2 gives a load factor of 1.154 at 30° of bank."]},{"h":"By hand","p":["Stall speed grows with the square root of the load factor. The square root of 1.154 is about 1.07.","Multiply 60 by 1.07 to get about 64 knots."]},{"h":"On the E6-B","p":["CALC does the square root. Type 1.154, press √, then multiply the result by 60."]},{"h":"The answer","p":["About 64 knots. Multiplying by the load factor itself gives 69 knots, the trap."]}],"tol":1},"el":["PA.V.A.K2d"],"id":"c-64d2d0fa04","no":["That multiplies by the load factor itself. Stall speed grows with its square root.","That is the stall speed in level flight. A bank raises it.",""],"ok":2,"opts":["69 knots","60 knots","64 knots"],"stem":"Your airplane stalls at 60 knots in level flight. What is its stall speed in a level 30° banked turn?","why":"At 30° the load factor is 1.154, and 60 × 1.07 is about 64 knots."},{"at":"s1","calc":{"find":"vs","fn":"none","gen":"stall-speed-bank","given":{"bank":60,"vs":52},"steps":[{"h":"What you know","p":["The level stall speed is 52 knots, and the turn is level at 60° of bank."]},{"h":"The load factor","p":["FAA test Figure 2 gives a load factor of 2.000 at 60° of bank."]},{"h":"By hand","p":["Stall speed grows with the square root of the load factor. The square root of 2.000 is about 1.414.","Multiply 52 by 1.414 to get about 74 knots."]},{"h":"On the E6-B","p":["CALC does the square root. Type 2.000, press √, then multiply the result by 52."]},{"h":"The answer","p":["About 74 knots. Multiplying by the load factor itself gives 104 knots, the trap."]}],"tol":1},"el":["PA.V.A.K2d"],"id":"c-22c1babb30","no":["","That is the stall speed in level flight. A bank raises it.","That multiplies by the load factor itself. Stall speed grows with its square root."],"ok":0,"opts":["74 knots","52 knots","104 knots"],"stem":"Your airplane stalls at 52 knots in level flight. What is its stall speed in a level 60° banked turn?","why":"At 60° the load factor is 2.000, and 52 × 1.414 is about 74 knots."},{"at":"s1","calc":{"find":"load","fn":"none","given":{"bank":60,"weight":2400},"read":"figure","steps":[{"h":"Find the row","marks":[0,1],"p":["In the table, the 60° row gives a load factor of 2.000. The curve passes 2 at 60° as well."]},{"h":"Load factor times weight","p":["Load factor tells how many times its weight the structure carries. So multiply 2,400 by 2."]},{"h":"The answer","p":["About 4,800 pounds. Reading the 45° row by mistake gives 3,394 pounds, the trap."]}]},"cap":"FAA test Figure 2, the load factor chart, with its table of bank angles.","el":["PA.V.A.K2d"],"fig":{"id":"t8080-fig2","kind":"chart","marks":[{"r":70,"x":478,"y":650},{"r":28,"x":1244,"y":784}]},"id":"c-3872b0e54c","no":["","That is the load in straight and level flight, at a load factor of 1.","That uses the 45° row, 1.414. Read the 60° row, 2.000."],"ok":0,"opts":["4,800 pounds","2,400 pounds","3,394 pounds"],"stem":"Use FAA test Figure 2. Your airplane weighs 2,400 pounds. In a level 60° banked turn, about what load must its structure carry?","why":"At 60° the load factor is 2.000, so the structure carries 2,400 × 2, or 4,800 pounds."},{"at":"s1","calc":{"find":"load","fn":"none","given":{"bank":30,"weight":3000},"read":"figure","steps":[{"h":"Find the row","marks":[0],"p":["In the table, the 30° row gives a load factor of 1.154."]},{"h":"Load factor times weight","p":["Multiply the weight by the load factor. So 3,000 × 1.154 is about 3,462."]},{"h":"The answer","p":["About 3,462 pounds. Reading the 45° row gives 4,242 pounds, the trap."]}]},"cap":"FAA test Figure 2, the load factor chart, with its table of bank angles.","el":["PA.V.A.K2d"],"fig":{"id":"t8080-fig2","kind":"chart","marks":[{"r":70,"x":478,"y":462}]},"id":"c-81db3d0f20","no":["That leaves out the bank. A level turn at 30° already adds about 15 percent.","That uses the 45° row, 1.414. Read the 30° row, 1.154.",""],"ok":2,"opts":["3,000 pounds","4,242 pounds","3,462 pounds"],"stem":"Use FAA test Figure 2. A 3,000-pound airplane flies a level turn at 30° of bank. About what load does its structure carry?","why":"At 30° the load factor is 1.154, and 3,000 × 1.154 is about 3,462 pounds."},{"at":"s1","calc":{"find":"bank","fn":"none","given":{"load":3},"read":"figure","steps":[{"h":"Go across from 3","marks":[0],"p":["Start at 3 on the load factor scale and go across to the red curve."]},{"h":"Read down to the bank","p":["From that point, go straight down to the bank angle scale. It lands at about 70°."]},{"h":"Check the table","marks":[1],"p":["The 70° row gives 2.923, just under 3. So 3 G comes at about 70°."]},{"h":"The answer","p":["About 70°. The 60° trap is where the curve crosses 2 G."]}]},"cap":"FAA test Figure 2, the load factor chart, with its curve of load factor against bank.","el":["PA.V.A.K2d"],"fig":{"id":"t8080-fig2","kind":"chart","marks":[{"label":"3 G","r":30,"x":1330,"y":703},{"r":70,"x":478,"y":744}]},"id":"c-e1d24da50b","no":["That is where the curve crosses 2 G, not 3 G.","","At 80° the load factor is already about 5.7, well past 3."],"ok":1,"opts":["About 60°","About 70°","About 80°"],"stem":"Use FAA test Figure 2. In a level turn, at about what bank angle does the load factor first reach 3 G?","why":"The curve crosses 3 G at about 70° of bank. The table gives 2.923 at 70°, just under 3."},{"at":"s1","calc":{"find":"bank","fn":"none","given":{"limit":3.8},"read":"figure","steps":[{"h":"Read each row","marks":[0],"p":["The table gives 2.000 at 60°, 2.923 at 70° and 5.747 at 80°."]},{"h":"Compare with 3.8","marks":[1],"p":["Only the 80° row is above 3.8. The curve crosses 3.8 at about 75°."]},{"h":"The answer","p":["An 80° bank goes past the limit. Both 60° and 70° stay under it."]}]},"cap":"FAA test Figure 2, the load factor chart, with its table of bank angles.","el":["PA.V.A.K2d"],"fig":{"id":"t8080-fig2","kind":"chart","marks":[{"r":70,"x":478,"y":837},{"r":28,"x":1408,"y":478}]},"id":"c-e64e3d1b61","no":["At 60° the load factor is 2.000, well under the 3.8 limit.","At 70° the load factor is 2.923, still under 3.8.",""],"ok":2,"opts":["A 60° bank","A 70° bank","An 80° bank"],"stem":"Use FAA test Figure 2. A normal category airplane has a limit load factor of 3.8. Which level turn goes past that limit?","why":"At 80° the load factor is 5.747, far past 3.8. At 70° it is still only 2.923."},{"at":"s3","calc":{"find":"speed at point C","fn":"none","given":{},"read":"figure","steps":[{"h":"Find point C","marks":[0],"p":["Point C sits where the curved dashed line meets the straight dashed line."]},{"h":"What meets there","p":["The curved line is the most load the wing can make before it stalls.","The straight dashed line is the positive limit load factor."]},{"h":"Why it matters","p":["Below the speed at point C, the wing stalls before the load can reach the limit."]},{"h":"The answer","marks":[1],"p":["Point C marks maneuvering speed. Point A, the trap, is the normal stall speed."]}]},"cap":"FAA test Figure 72, velocity against G loads for one airplane. The test prints it sideways, with airspeed running up the right side.","el":["PA.V.A.K2c"],"fig":{"id":"t8080-fig72","kind":"chart","marks":[{"label":"C","r":34,"x":148,"y":697},{"label":"A","r":34,"x":336,"y":1018}],"zoom":[0,20,757,1530]},"id":"c-c545bf29d8","no":["Normal stall speed is point A, where the curved line reaches a load factor of 1.","","Never-exceed speed is the line through points E and F, at the high-speed end."],"ok":1,"opts":["Normal stall speed","Maneuvering speed","Never-exceed speed"],"stem":"Use FAA test Figure 72. What airspeed does point C mark?","why":"Point C is where the curved stall line meets the positive limit load factor. That speed is maneuvering speed."},{"at":"s3","calc":{"find":"line from C to E","fn":"none","given":{},"read":"figure","steps":[{"h":"Find the line","marks":[0,1],"p":["The straight dashed line runs from point C to point E at one load factor."]},{"h":"Read its level","p":["It sits just under 4 on the load factor scale. Past it, at higher load factors, the structure can be damaged."]},{"h":"The answer","p":["It is the positive limit load factor. The curved line from A to C is the trap."]}]},"cap":"FAA test Figure 72, velocity against G loads for one airplane. The test prints it sideways, with airspeed running up the right side.","el":["PA.V.A.K2c"],"fig":{"id":"t8080-fig72","kind":"chart","marks":[{"label":"C","r":34,"x":148,"y":697},{"label":"E","r":34,"x":158,"y":280}],"zoom":[0,20,757,1530]},"id":"c-1ba046023e","no":["","A load factor of 1 lies far below that line, at the 1 on the load factor scale.","The most lift the wing can make is the curved line from point A up to point C."],"ok":0,"opts":["The positive limit load factor","Level flight at a load factor of 1","The most lift the wing can make"],"stem":"Use FAA test Figure 72. What does the straight dashed line from point C to point E show?","why":"The dashed line from C to E is the positive limit load factor. A higher load factor than that can damage the structure."}],"p":"Ten problems like the knowledge test's. Work the stall speeds by hand and on the E6-B. Then read the rest off FAA test Figures 2 and 72."},"qs":[{"at":"s0","el":["PA.V.A.K2"],"id":"q-9fa8af008a","no":["The rudder keeps the turn coordinated, but it does not turn the airplane.","","Centrifugal force acts outward, opposite to the horizontal part of lift."],"ok":1,"opts":["The rudder's sideways force on the tail","The horizontal part of lift","Centrifugal force"],"quick":true,"stem":"In a coordinated level turn, which force pulls the airplane around the turn?","why":"The horizontal part of lift pulls the airplane from a straight path toward the center of the turn."},{"at":"s0","el":["PA.V.A.K2","PA.V.A.K2a"],"id":"q-623c236827","no":["","The rudder only keeps the turn coordinated, and it does not lower the nose.","The critical angle of attack does not change with bank angle."],"ok":0,"opts":["Part of the lift now acts sideways, so the wing needs more total lift","The rudder pushes the nose down as the turn begins","The bank lowers the critical angle of attack"],"stem":"You roll into a level turn at a constant airspeed. Why must you add back pressure to hold altitude?","why":"Lift tilts with the bank, so more angle of attack is needed for the vertical part to match the weight."},{"at":"s1","el":["PA.V.A.K2d"],"id":"q-172db63e24","no":["A load factor of 1 belongs to straight and level flight, with no bank at all.","","A load factor of 2 comes at 60° of bank, not 45°."],"ok":1,"opts":["1.0","1.41","2.0"],"quick":true,"stem":"What is the load factor in a coordinated level turn at 45° of bank?","why":"A level turn at 45° of bank produces a load factor of 1.41, in any airplane."},{"at":"s1","el":["PA.V.A.K2d"],"id":"q-80ecb6292f","no":["Airspeed changes the rate of turn, not the load factor at a given bank.","","The slower airplane turns at a faster rate, but its load factor is still 2."],"ok":1,"opts":["The faster airplane pulls twice the load factor","Both pull a load factor of 2","The slower airplane pulls more, because it turns faster"],"stem":"Two airplanes fly level turns at 60° of bank, one at 90 knots and one at 180 knots. How do their load factors compare?","why":"For a given bank in a level turn, the load factor is the same whatever the airspeed or airplane."},{"at":"s1","el":["PA.V.A.K2d"],"id":"q-edac4cccb2","no":["The stall speed rises in a turn, because the load factor rises.","","About 70 knots is the stall speed in a 60° turn, not 45°."],"ok":1,"opts":["50 knots","60 knots","70 knots"],"stem":"An airplane stalls at 50 knots in level flight. At about what speed does it stall in a level 45° turn?","why":"The load factor of 1.41 raises the stall speed by its square root, from 50 to about 60 knots."},{"at":"s2","el":["PA.V.A.K2b"],"id":"q-20ed378b04","no":["Adverse yaw comes from the wings' differential lift, and you offset it with rudder, not aileron.","","P-factor is a left-turning tendency of the propeller, not a roll into the bank."],"ok":1,"opts":["Adverse yaw","The overbanking tendency","P-factor"],"quick":true,"stem":"In a steep turn, the airplane keeps rolling into a steeper bank on its own. What is this called?","why":"As the bank steepens, the airplane keeps rolling in the direction of the bank unless you hold opposite aileron."},{"at":"s2","el":["PA.V.A.K2a","PA.V.A.K2b"],"id":"q-d54b1b26c8","no":["Elevator alone steepens the bank and puts needless stress on the airplane.","","Power alone does not stop a nose-low, steep bank from steepening."],"ok":1,"opts":["Pull back on the elevator to raise the nose","Shallow the bank with coordinated opposite aileron and rudder","Add full power and hold the bank"],"stem":"In a steep turn, the nose drops well below the horizon and you lose altitude. What should you do first?","why":"Shallow the bank first with coordinated aileron and rudder, then raise the nose with back pressure."},{"at":"s3","el":["PA.V.A.K2c"],"id":"q-b30079d270","no":["","VA depends on weight, so it does not stay the same at a light load.","A lighter airplane has a lower VA, not a higher one."],"ok":0,"opts":["It drops, to about 90 knots","It stays at 100 knots","It rises above 100 knots"],"quick":true,"stem":"Your airplane's VA is 100 knots at maximum weight. How does VA change when you fly it lightly loaded?","why":"VA goes down as weight goes down. The FAA's example is 100 knots heavy and 90 knots light."},{"at":"s3","el":["PA.V.A.K2c"],"id":"q-9701d3831d","no":["","The controls still move fully below VA, which is why one full input is the limit.","A steep turn below VA still pulls well over 1 G, 2 G at 60° of bank."],"ok":0,"opts":["The wing stalls before the load can pass the limit","The controls cannot reach full travel below VA","The load factor cannot go above 1 G below VA"],"stem":"Why does flying at or below maneuvering speed protect the airplane in a steep turn?","why":"At or below VA, the wing stalls before the airplane can exceed its design load limit."},{"at":"s4","el":["PA.V.A.K2e","PA.V.B.K3"],"id":"q-3fe5cb6382","no":["The radius grows with the square of the speed, so it more than doubles.","A higher speed at the same bank always gives a wider circle.",""],"ok":2,"opts":["It doubles","It stays the same","It becomes four times as large"],"quick":true,"stem":"You hold the same bank and double your true airspeed. What happens to the radius of the turn?","why":"The radius grows with the square of the speed, so doubling the speed gives four times the radius."}],"segs":[{"cap":"In a level turn, the vertical part of lift holds the weight and the horizontal part turns you.","fig":{"kind":"tl_air","mode":"forces"},"h":"How lift turns the airplane, and the back pressure it takes","p":["Once you bank, lift no longer acts straight against the weight. It tilts in the direction of the bank.","Lift now acts inward toward the center of the turn, as well as upward.","Its vertical part opposes the weight, and its horizontal part pulls you toward the center of the turn.","Centrifugal force acts outward, equal and opposite to that horizontal part of lift.","The rudder keeps the turn coordinated, with the tail following the nose, but it does not turn the airplane.","Bank alone leaves less lift pointing up, so the airplane would start to lose altitude.","To hold altitude, add back pressure and raise the angle of attack until the vertical part matches the weight.","A higher angle of attack also adds drag, so you add power to keep your airspeed."],"quick":"q-9fa8af008a"},{"cap":"FAA test Figure 2, the load factor chart. Load factor climbs slowly at first, then very fast past 45° or 50° of bank.","fig":{"id":"t8080-fig2","kind":"chart"},"h":"Load factor and the accelerated stall","p":["Load factor compares the total load on the airplane's structure with its weight, and it is measured in G.","A load factor of 3 means the structure carries three times the airplane's weight.","In a level turn, a given bank angle gives the same load factor in any airplane, at any airspeed.","The load factor is 1.41 at 45° of bank and 2 at 60° of bank.","Past 45° or 50° it climbs at a terrific rate, reaching 5.76 at 80° of bank.","Stall speed grows with the square root of the load factor, so it climbs as the bank steepens.","An airplane that stalls at 50 knots level stalls at 60 knots at 45° and 70 knots at 60°.","This accelerated stall comes at a speed that seems safe, and near the ground it has caused many accidents."],"quick":"q-172db63e24","table":{"head":["Category","Limit load factor"],"note":"A limit load factor is the most load the airplane is built to carry without damage. A level turn at 75° of bank already goes past the normal category limit of 3.8.","rows":[["Normal","3.8 to -1.52"],["Utility, mild acrobatics and spins","4.4 to -1.76"],["Acrobatic","6.0 to -3.00"]]}},{"cap":"A steep bank keeps rolling into the turn unless you hold opposite aileron.","fig":{"kind":"tl_air","mode":"over"},"h":"The overbanking tendency in a steep turn","p":["In most maneuvers the bank is shallow, and the airplane is stable or neutral about its longitudinal axis.","In a steep bank, the outside wing travels faster than the inside wing, so it makes more lift. That extra lift keeps rolling the airplane in the direction of the bank on its own.","This is the overbanking tendency, so you hold deliberate opposite aileron pressure to keep the bank steady.","Left-turning tendencies such as P-factor call for rudder and aileron used together to stay coordinated.","Watch both the nose and the wings against the horizon, not the nose alone, to hold your altitude.","Altitude is the main error in steep turns, and a low nose can lose a lot of it very quickly.","To recover, first shallow the bank with coordinated opposite aileron and rudder, then add back pressure.","Pulling back on the elevator alone steepens the bank and puts needless stress on the airplane."],"quick":"q-20ed378b04"},{"cap":"FAA test Figure 72, velocity against G loads. Below point C, maneuvering speed, the wing stalls before the load can reach the limit. The test prints it sideways, with airspeed running up the right side.","fig":{"id":"t8080-fig72","kind":"chart","marks":[{"label":"VA","r":34,"x":148,"y":697}],"zoom":[0,20,757,1530]},"h":"Maneuvering speed and how weight changes it","p":["Design maneuvering speed, VA, is the highest speed at which a gust or full control deflection does no damage.","At or below VA, the airplane stalls before it can go past its design load limit.","As the bank steepens, the margin between the stall speed and maneuvering speed shrinks.","So fly steep turns at the manufacturer's entry speed, or at a speed no higher than VA.","In older airplanes, VA is about 1.7 times the normal stall speed, and weight changes the stall speed.","So VA changes with weight. It may be 100 knots heavily loaded but only 90 knots with a light load.","VA is not marked on the airspeed indicator. Find it on placards and in the AFM or POH.","In extremely rough air, such as thunderstorms, slow to maneuvering speed. Strong gusts can still go past the limits."],"quick":"q-b30079d270"},{"cap":"At the same bank, twice the true airspeed halves the rate of turn and gives four times the radius.","fig":{"kind":"tl_air","mode":"rate"},"h":"Rate and radius of turn","p":["The rate of turn is how many degrees of heading you change each second.","At a constant airspeed, a steeper bank gives a faster rate of turn and a tighter circle.","At the same bank, a higher airspeed gives a slower rate of turn and a wider circle.","At 120 knots and 30° of bank, the rate is 5.25° a second and the radius is 2,215 feet.","At 240 knots with the same 30° of bank, the rate drops to only about 2.63° a second.","To turn at 5.25° a second at 240 knots, you would need about 49° of bank.","The radius grows with the square of the speed, so double the speed gives four times the radius.","Groundspeed rises with a tailwind and falls with a headwind, so wind changes your circle over the ground."],"quick":"q-3fe5cb6382"}],"task":["PA.V.A","Steep Turns"],"title":"Turns, load factor and maneuvering speed","trap":{"h":"Below maneuvering speed is not a free pass","kind":"tl_air","p":"Maneuvering speed covers one full input on one control, one time, in smooth air. Full inputs on two axes at once, or large inputs back and forth, can break the airplane even below VA.","rows":[["One input","One control to full travel, once, on one axis, in smooth air"],["Several inputs","Full inputs on two axes at once, or large inputs back and forth"]],"src":"Source: PHAK chapter 5."},"why":[["On the checkride","The examiner flies a steep turn with you and can ask why the stall speed climbs as you bank."],["In the airplane","A steep turn with back pressure near the ground can stall the wing well above its normal stall speed."]]},"lesson_count":6,"lesson_num":4,"mins":12,"mod_title":"How an airplane flies","module":{"id":"m02-how-an-airplane-flies","num":3,"slug":"how-an-airplane-flies","title":"How an airplane flies"},"num":"3.4","r1":null,"rules":{"flight":{"r":[["Private Pilot ACS · Appendix 1: Practical Test Roles, Responsibilities, and Outcomes","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=75","Opens at p. 67","Private Pilot ACS p. 67"]],"s":"The examiner tests each skill element by watching you perform it."},"oral":{"r":[["Private Pilot ACS · Use of the ACS During a Practical Test","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=74","Opens at p. 66","Private Pilot ACS p. 66"]],"s":"The examiner tests every code you missed, plus at least one knowledge and one risk element per Task."},"test":{"r":[["Private Pilot ACS · Appendix 1: Practical Test Roles, Responsibilities, and Outcomes","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=75","Opens at p. 67","Private Pilot ACS p. 67"],["Private Pilot ACS · Use of the ACS During a Practical Test","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=74","Opens at p. 66","Private Pilot ACS p. 66"]],"s":"The knowledge test covers the knowledge (K) and risk (R) elements, and its report lists any codes you miss."}},"rv":{"c":["PA.V.A.K2","PA.V.A.K2a","PA.V.A.K2b","PA.V.A.K2c","PA.V.A.K2d","PA.V.A.K2e","PA.V.B.K3"],"f":{"g":"tlflight","h":null,"w":[{"c":"PA.V.A.S2","m":"always","r":[["Private Pilot ACS · Task A. Steep Turns","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=44","Opens at p. 36","Private Pilot ACS p. 36"]],"s":"You enter at the manufacturer's recommended speed, or at a speed no higher than maneuvering speed.","w":""},{"c":"PA.V.A.S3","m":"always","r":[["Private Pilot ACS · Task A. Steep Turns","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=44","Opens at p. 36","Private Pilot ACS p. 36"]],"s":"You roll into a coordinated steep turn of 360°, with a bank of about 45°.","w":""},{"c":"PA.V.A.S5","m":"always","r":[["Private Pilot ACS · Task A. Steep Turns","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=44","Opens at p. 36","Private Pilot ACS p. 36"]],"s":"You hold altitude within 100 feet, airspeed within 10 knots and bank within 5°. You roll out within 10° of the heading you started on.","w":""},{"c":"PA.V.B.S4","m":"route","r":[["Private Pilot ACS · Area of Operation V. Performance Maneuvers and Ground Reference Maneuvers","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=45","Opens at p. 37","Private Pilot ACS p. 37"]],"s":"You correct for wind drift so each turn keeps an even radius over the ground.","w":"When the examiner picks S-turns or turns around a point"}],"x":null},"k":"turns-load-factor-and-maneuvering-speed","o":{"a":false,"g":"tlforces","k":{"r":[["PHAK ch. 5 · Forces in Turns","https://www.faa.gov/sites/faa.gov/files/07_phak_ch5_0.pdf#page=22","Opens at p. 5-22","PHAK p. 5-22"]],"s":"Sketch an airplane from the front in a bank, with lift split into its vertical and horizontal parts."},"m":false,"q":[{"a":"Your airplane stalls at 50 knots in straight and level flight. Why can it stall at 65 knots in a steep turn?","c":["PA.V.A.K2d"],"r":[["PHAK ch. 5 · Load Factors in Steep Turns","https://www.faa.gov/sites/faa.gov/files/07_phak_ch5_0.pdf#page=34","Opens at p. 5-34","PHAK p. 5-34"],["AFH ch. 10 · Steep Turns","https://www.faa.gov/sites/faa.gov/files/regulations_policies/handbooks_manuals/aviation/airplane_handbook/11_afh_ch10.pdf#page=2","Opens at p. 10-2","AFH p. 10-2"]],"s":"To hold altitude in a 60° bank, the wing must carry twice the weight. The stall speed rises with the square root of that load, to about 70 knots."},{"a":"During a steep turn the nose drops and you start losing altitude. Which control do you use first to recover, and why?","c":["PA.V.A.K2a","PA.V.A.K2b"],"r":[["AFH ch. 10 · Steep Turns","https://www.faa.gov/sites/faa.gov/files/regulations_policies/handbooks_manuals/aviation/airplane_handbook/11_afh_ch10.pdf#page=2","Opens at p. 10-2","AFH p. 10-2"]],"s":"First shallow the bank with coordinated opposite aileron and rudder. Then add back pressure, because pulling back alone only steepens the bank."},{"a":"Your airplane's VA is 100 knots when it is loaded to maximum weight. What speed would you use for a steep turn when it is light?","c":["PA.V.A.K2c"],"r":[["PHAK ch. 8 · Other Airspeed Limitations","https://www.faa.gov/sites/faa.gov/files/10_phak_ch8.pdf#page=10","Opens at p. 8-10","PHAK p. 8-10"],["AFH ch. 10 · Steep Turns","https://www.faa.gov/sites/faa.gov/files/regulations_policies/handbooks_manuals/aviation/airplane_handbook/11_afh_ch10.pdf#page=2","Opens at p. 10-2","AFH p. 10-2"]],"s":"Maneuvering speed drops with weight, so a light airplane has a lower VA. Use the manufacturer's entry speed, or stay below the lower VA."}]},"p":[{"f":[["PA.V.A.S3","always",""]],"n":"Lift in a turn","o":["PA.V.A.K2","PA.V.A.K2a"],"r":[["PHAK ch. 5 · Forces in Turns","https://www.faa.gov/sites/faa.gov/files/07_phak_ch5_0.pdf#page=22","Opens at p. 5-22","PHAK p. 5-22"],["AFH ch. 10 · Steep Turns","https://www.faa.gov/sites/faa.gov/files/regulations_policies/handbooks_manuals/aviation/airplane_handbook/11_afh_ch10.pdf#page=2","Opens at p. 10-2","AFH p. 10-2"],["AFH ch. 3 · Level Turns","https://www.faa.gov/sites/faa.gov/files/regulations_policies/handbooks_manuals/aviation/airplane_handbook/04_afh_ch3.pdf#page=11","Opens at p. 3-11","AFH p. 3-11"],["Private Pilot ACS · Task A. Steep Turns","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=44","Opens at p. 36","Private Pilot ACS p. 36"]],"s":"In a bank the horizontal part of lift turns you, and back pressure holds the vertical part up.","t":["PA.V.A.K2","PA.V.A.K2a"]},{"f":[],"n":"Load factor","o":["PA.V.A.K2d"],"r":[["AFH ch. 10 · Steep Turns","https://www.faa.gov/sites/faa.gov/files/regulations_policies/handbooks_manuals/aviation/airplane_handbook/11_afh_ch10.pdf#page=2","Opens at p. 10-2","AFH p. 10-2"],["PHAK ch. 5 · Load Factors in Steep Turns","https://www.faa.gov/sites/faa.gov/files/07_phak_ch5_0.pdf#page=34","Opens at p. 5-34","PHAK p. 5-34"]],"s":"A level turn pulls 1.41 G at 45° and 2 G at 60°, and the stall speed rises with it.","t":["PA.V.A.K2d"]},{"f":[["PA.V.A.S5","always",""]],"n":"Overbanking","o":["PA.V.A.K2b"],"r":[["AFH ch. 10 · Steep Turns","https://www.faa.gov/sites/faa.gov/files/regulations_policies/handbooks_manuals/aviation/airplane_handbook/11_afh_ch10.pdf#page=2","Opens at p. 10-2","AFH p. 10-2"],["Private Pilot ACS · Task A. Steep Turns","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=44","Opens at p. 36","Private Pilot ACS p. 36"]],"s":"A steep bank keeps rolling in, so hold opposite aileron and watch both the nose and the wings.","t":["PA.V.A.K2b"]},{"f":[["PA.V.A.S2","always",""]],"n":"Maneuvering speed","o":["PA.V.A.K2c"],"r":[["AFH ch. 10 · Steep Turns","https://www.faa.gov/sites/faa.gov/files/regulations_policies/handbooks_manuals/aviation/airplane_handbook/11_afh_ch10.pdf#page=2","Opens at p. 10-2","AFH p. 10-2"],["PHAK ch. 8 · Other Airspeed Limitations","https://www.faa.gov/sites/faa.gov/files/10_phak_ch8.pdf#page=10","Opens at p. 8-10","PHAK p. 8-10"],["Private Pilot ACS · Task A. Steep Turns","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=44","Opens at p. 36","Private Pilot ACS p. 36"]],"s":"Below maneuvering speed the wing stalls before it overloads, and that speed drops as weight drops.","t":["PA.V.A.K2c"]},{"f":[["PA.V.B.S4","route","When the examiner picks S-turns or turns around a point"]],"n":"Rate and radius","o":["PA.V.A.K2e","PA.V.B.K3"],"r":[["PHAK ch. 5 · Rate of Turn","https://www.faa.gov/sites/faa.gov/files/07_phak_ch5_0.pdf#page=38","Opens at p. 5-38","PHAK p. 5-38"],["PHAK ch. 5 · Radius of Turn","https://www.faa.gov/sites/faa.gov/files/07_phak_ch5_0.pdf#page=39","Opens at p. 5-39","PHAK p. 5-39"],["PHAK ch. 8 · Airspeed Indicator (ASI)","https://www.faa.gov/sites/faa.gov/files/10_phak_ch8.pdf#page=9","Opens at p. 8-9","PHAK p. 8-9"],["Private Pilot ACS · Area of Operation V. Performance Maneuvers and Ground Reference Maneuvers","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=45","Opens at p. 37","Private Pilot ACS p. 37"]],"s":"More bank turns you faster and tighter, while more speed turns you slower and wider.","t":["PA.V.A.K2e","PA.V.B.K3"]}],"t":{"a":{"r":[["Private Pilot ACS · Task A. Steep Turns","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=44","Opens at p. 36","Private Pilot ACS p. 36"],["Private Pilot ACS · Area of Operation V. Performance Maneuvers and Ground Reference Maneuvers","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=45","Opens at p. 37","Private Pilot ACS p. 37"]],"s":"Expect questions on load factor, stall speed in a turn, maneuvering speed and rate and radius of turn."},"c":["PA.V.A.K2","PA.V.A.K2a","PA.V.A.K2b","PA.V.A.K2c","PA.V.A.K2d","PA.V.A.K2e","PA.V.B.K3"],"q":{"k":2,"o":["About 50 knots","About 60 knots","About 70 knots"],"r":[["AFH ch. 10 · Steep Turns","https://www.faa.gov/sites/faa.gov/files/regulations_policies/handbooks_manuals/aviation/airplane_handbook/11_afh_ch10.pdf#page=2","Opens at p. 10-2","AFH p. 10-2"],["PHAK ch. 5 · Load Factors in Steep Turns","https://www.faa.gov/sites/faa.gov/files/07_phak_ch5_0.pdf#page=34","Opens at p. 5-34","PHAK p. 5-34"]],"s":"An airplane stalls at 50 knots in straight and level flight. About what is its stall speed in a level 60° turn?","w":"A level 60° turn pulls 2 G, and the stall speed rises with the square root, to about 70 knots."}}},"schema":1,"title":"Turns, load factor and maneuvering speed","ui":{"card_eb":"Try one, test style","card_tag":"Not scored","flight_fig_cap":"Each code is a skill the examiner watches you perform. The starred one counts only if the examiner picks that maneuver.","flight_fig_eb":"What the examiner watches","flight_fig_route":"Your route","flight_stand":"Your instructor signs off the flying.","mx_cols":["Point","Test","Oral","Flight"],"mx_legend":["Tested there","Flight: only if the examiner picks it","Not tested there"],"mx_vals":{"always":"Every flight","no":"No","route":"If the examiner picks it","yes":"Yes"},"oral_asks":"The examiner asks:","oral_fig_eb":"Be ready to sketch","oral_fig_note":"Draw it the way you would for the examiner","oral_hide":"Hide the strong answer","oral_main_eb":"The examiner's question","oral_more_eb":"More oral questions","oral_rate":["Nailed it","Partly","Missed it"],"oral_rate_eb":"How did you do?","oral_say_first":"Say your answer out loud first. Then compare.","oral_show":"Show a strong answer","rv_each_h":"Each place on its own","rv_eyebrow":"Test, oral and checkride","rv_h":"Where this is tested","rv_intro":"Points asked in more than one place come first, then each place on its own.","rv_mx_h":"Asked in more than one place","rv_tabs":["Knowledge test","Oral","Checkride flight"],"stand_eb":"Where you stand","stand_oral":"Add the codes from your test report on the Readiness tab. Any from this lesson show here.","stand_test_note":"From your answers in this lesson and in Practice.","test_asks_eb":"What the test asks","test_fig_cap":"A code you miss on the test comes back on the oral.","test_fig_eb":"From the test to the oral","test_more":"The questions in Check yourself are test style too, and they count in your readiness.","test_more_btn":"Go to Check yourself"},"where":"members"}</script>
 <script src="../fig.js"></script>
 <script>
 /* The ground school's lesson page (src/school/page/lesson.js), inlined into every lesson page by src/school/build.py.
@@ -584,7 +1077,9 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
        "paper" | "dark" | "night", spacing: 1..3}) restyles the page (defaults 4, system, auto, 1);
      - "#step=N" (and size=, font=, theme=, spacing=) in the address opens the page there;
      - with the bridge it keeps no state of its own; without it, the step is kept in localStorage, inside try/catch.
-   Figures come from fig.js (window.FDFig), loaded beside the page by relative path. */
+   Figures come from fig.js (window.FDFig), loaded beside the page by relative path. So do Practice (lesson.practice,
+   a step after "Back to your guess"), the app boxes (lesson.app) and the E6-B dock: window.FDCalc, src/school/fig/_calc.js.
+   A chart figure (FIG.chart) opens full screen on a tap, in the chart viewer below; "E6-B" never breaks at its hyphen. */
 (function () {
   'use strict';
   const root = document.getElementById('gs');
@@ -593,6 +1088,9 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
   const D = JSON.parse(dataEl.textContent);
   const L = D.lesson, U = D.ui || {}, RV = D.rv || null, KEY = D.id;
   const F = window.FDFig || null;
+  const C = window.FDCalc && window.FDCalc.ready ? window.FDCalc : null;   // Practice, the app boxes, the E6-B dock (fig.js)
+  const PR = !!(C && L.practice && (L.practice.items || []).length);
+  const appBox = at => C ? C.appHTML(at) : '';
   const HP = {};
   String(location.hash || '').replace(/^#/, '').split('&').forEach(kv => {
     if (!kv) return;
@@ -671,7 +1169,9 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
   const STEPS = (() => {
     const s = [['why', 'Why it matters'], ['objs', 'By the end you can'], ['guess', 'Guess first']];
     (L.segs || []).forEach((g, i) => s.push(['s' + i, g.h]));
-    s.push(['back', 'Back to your guess'], ['trap', 'The trap']);
+    s.push(['back', 'Back to your guess']);
+    if (PR) s.push(['practice', L.practice.h]);
+    s.push(['trap', 'The trap']);
     s.push(RV ? ['rv', 'Where this is tested'] : ['oral', 'The examiner’s question']);
     s.push(['keys', 'Key points']);
     return s;
@@ -682,10 +1182,13 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
   };
 
   /* ---------- figures ---------- */
+  // what this page can do with a figure: it has the chart viewer (ZV below), so a chart comes with its Enlarge button
+  // and opens on a tap (a page built before the viewer passes nothing, and the shared fig.js leaves both out there)
+  const FOPT = Object.freeze({ zoom: true });
   function figHTML(spec, cap, fl) {
     if (!spec || !F || !F.has(spec.kind)) return '';
     let r;
-    try { r = F.fig(spec, L, U); } catch (e) { later(e); return ''; }
+    try { r = F.fig(spec, L, U, FOPT); } catch (e) { later(e); return ''; }
     if (!r) return '';
     const capH = cap ? `<figcaption>${rich(cap)}</figcaption>` : '', lab = fl ? ` data-fl="${fl}"` : '';
     if (r.html) return `<figure class="fx" data-kind="${esc(spec.kind)}"${lab}>${r.html}${capH}</figure>`;
@@ -914,8 +1417,9 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
     if (m) {
       const i = +m[1], s = L.segs[i];
       return `<h2 class="a-h2">${esc(s.h)}</h2>${figHTML(s.fig, s.cap, figNum(i))}${s.p.map(t => `<p class="a-p">${rich(t)}</p>`).join('')}${s.table ? tableHTML(s.table) : ''}`
-        + calloutHTML(s) + (s.quick && QBY[s.quick] ? `<div style="margin-top:16px">${qHTML(QBY[s.quick], 'Quick check')}</div>` : '');
+        + calloutHTML(s) + (s.quick && QBY[s.quick] ? `<div style="margin-top:16px">${qHTML(QBY[s.quick], 'Quick check')}</div>` : '') + appBox(id);
     }
+    if (id === 'practice' && PR) return C.practiceHTML('phone') + appBox('practice');
     if (id === 'back') return `<h2 class="a-h2">Back to your guess</h2>${figHTML(L.back.fig, L.back.cap, 'F' + (nSegs() + 2))}<p class="a-p"><b>${esc(L.guess.ask)}</b></p><div data-backbox></div><p class="a-p" style="margin-top:12px">${rich(L.back.p)}</p>`;
     if (id === 'trap') return `<p class="a-eyebrow">The trap</p><h2 class="a-h2">${esc(L.trap.h)}</h2><p class="a-p">${rich(L.trap.p)}</p>${figHTML(L.trap, '', 'F' + (nSegs() + 3))}${trapExtra()}`;
     if (id === 'rv') return `<p class="a-eyebrow">${esc(U.rv_eyebrow)}</p><h2 class="a-h2">${esc(U.rv_h)}</h2>${rvBlock('phone')}`;
@@ -975,6 +1479,7 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
     (L.segs || []).forEach((s, i) => add(figNum(i), s.h, figHTML(s.fig, s.cap, figNum(i)), 'a-body'));
     add('F' + (n + 2), 'Back to your guess', figHTML(L.back.fig, L.back.cap, 'F' + (n + 2)), 'a-body');
     add('F' + (n + 3), 'The trap', figHTML(L.trap, '', 'F' + (n + 3)), 'a-body');
+    if (PR) L.practice.items.forEach((it, i) => { if (it.fig) add('P' + (i + 1), 'Practice ' + (i + 1), figHTML(it.fig, it.cap || '', 'P' + (i + 1)), 'a-body'); });
     if (RV) {
       add('R1', U.rv_mx_h, `<div class="rv">${rvMx()}</div>`, 'a-body');
       add('R2', U.test_fig_eb, `<div class="rv">${rvFig(testFig(), U.test_fig_cap, '', 'rv_test', 'R2')}</div>`, 'a-body');
@@ -992,7 +1497,9 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
   function webHTML() {
     const parts = [['why', 'Why it matters'], ['objs', 'By the end you can'], ['guess', 'Guess first']];
     (L.segs || []).forEach((s, i) => parts.push(['s' + i, s.h]));
-    parts.push(['back', 'Back to your guess'], ['trap', 'The trap'], ['check', 'Check yourself'], RV ? ['rv', 'Where this is tested'] : ['oral', 'The examiner’s question'], ['deeper', 'Go deeper']);
+    parts.push(['back', 'Back to your guess']);
+    if (PR) parts.push(['practice', L.practice.h]);
+    parts.push(['trap', 'The trap'], ['check', 'Check yourself'], RV ? ['rv', 'Where this is tested'] : ['oral', 'The examiner’s question'], ['deeper', 'Go deeper']);
     if (CARDS.length) parts.push(['cards', 'Flashcards']);
     parts.push(['keys', 'Key points']);
     if ((L.cites || []).length) parts.push(['sources', 'Sources']);
@@ -1000,9 +1507,10 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
     h += whySec() + objsSec();
     h += sec('guess', `<h2 class="eyebrow" id="h-guess">Guess first</h2>${figHTML(L.guess.fig, L.guess.cap, 'F1')}<div style="height:14px"></div>${guessHTML()}`);
     (L.segs || []).forEach((s, i) => {
-      h += sec('s' + i, `<div class="seghead"><span class="n" aria-hidden="true">${i + 1}</span><h2 id="h-s${i}">${esc(s.h)}</h2></div>${figHTML(s.fig, s.cap, figNum(i))}${s.p.map(t => `<p>${rich(t)}</p>`).join('')}${s.table ? tableHTML(s.table) : ''}${calloutHTML(s)}${s.quick && QBY[s.quick] ? qHTML(QBY[s.quick], 'Quick check') : ''}`);
+      h += sec('s' + i, `<div class="seghead"><span class="n" aria-hidden="true">${i + 1}</span><h2 id="h-s${i}">${esc(s.h)}</h2></div>${figHTML(s.fig, s.cap, figNum(i))}${s.p.map(t => `<p>${rich(t)}</p>`).join('')}${s.table ? tableHTML(s.table) : ''}${calloutHTML(s)}${s.quick && QBY[s.quick] ? qHTML(QBY[s.quick], 'Quick check') : ''}${appBox('s' + i)}`);
     });
     h += sec('back', `<h2 class="eyebrow" id="h-back">Back to your guess</h2>${figHTML(L.back.fig, L.back.cap, 'F' + (nSegs() + 2))}<p class="stem" style="margin-top:16px">${esc(L.guess.ask)}</p><div data-backbox></div><p style="margin-top:14px">${rich(L.back.p)}</p>`);
+    if (PR) h += sec('practice', C.practiceHTML('web') + appBox('practice'));
     h += sec('trap', `<p class="eyebrow">The trap</p><h2 id="h-trap">${esc(L.trap.h)}</h2><p>${rich(L.trap.p)}</p>${figHTML(L.trap, '', 'F' + (nSegs() + 3))}${trapExtra()}`);
     const cq = checkOf(), ch = L.check || {};
     h += sec('check', `<p class="eyebrow">Check yourself</p><h2 id="h-check">${esc(ch.h || `${NUMW[cq.length] || cq.length} questions, FAA style`)}</h2>${ch.p ? `<p class="small">${esc(ch.p)}</p>` : ''}${cq.map((q, i) => qHTML(q, `Question ${i + 1} of ${cq.length}`)).join('')}<p class="score" data-score aria-live="polite"></p>`);
@@ -1023,6 +1531,236 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
   }
   const previewHTML = () => whySec() + objsSec() + rvSec('preview');
 
+  /* ---------- "E6-B" never breaks at its hyphen ----------
+     (12-21, lesson 73 at 390 px: "then on the E6-" with "B." on the next line.) Every "E6-B" the page draws is
+     put in a <span class="nb"> that does not wrap, by a MutationObserver on the root, so it holds for every way a part
+     is drawn (render, a repainted question, Practice's steps). The words stay the lesson's own: textContent is
+     unchanged, and G1, search and the review read the same "E6-B". */
+  const NB = 'E6-B';
+  function nbText(t) {
+    const p = t.parentNode;
+    if (!p || p.nodeType !== 1 || t.nodeValue.indexOf(NB) < 0 || p.closest('svg, script, style, textarea, .nb')) return;
+    // one wrapper for the whole run of text: in a flex or grid parent (a button) the run stays one item, its spaces kept
+    const w = p.classList.contains('nbw') ? document.createDocumentFragment() : document.createElement('span');
+    if (w.nodeType === 1) w.className = 'nbw';
+    t.nodeValue.split(NB).forEach((s, i) => {
+      if (i) { const sp = document.createElement('span'); sp.className = 'nb'; sp.style.whiteSpace = 'nowrap'; sp.textContent = NB; w.appendChild(sp); }
+      if (s) w.appendChild(document.createTextNode(s));
+    });
+    p.replaceChild(w, t);
+  }
+  function nobr(n) {
+    if (!n) return;
+    if (n.nodeType === 3) { nbText(n); return; }
+    if (n.nodeType !== 1 || (n.textContent || '').indexOf(NB) < 0) return;
+    const w = document.createTreeWalker(n, NodeFilter.SHOW_TEXT), list = [];
+    for (let x = w.nextNode(); x; x = w.nextNode()) if (x.nodeValue.indexOf(NB) >= 0) list.push(x);
+    list.forEach(nbText);
+  }
+  if (window.MutationObserver) {
+    new MutationObserver(ms => ms.forEach(m => { if (m.type === 'characterData') nobr(m.target); else m.addedNodes.forEach(n => { nobr(n); armZoom(n); }); }))
+      .observe(root, { childList: true, subtree: true, characterData: true });
+  }
+
+  /* ---------- the chart viewer ----------
+     A chart (FIG.chart's .chartbox: tap it, or the Enlarge button under it) opens full screen, so a student can read a
+     chart's small print as on paper: a copy of the picture with its marks as they stand, on a dark layer above everything; on a
+     phone pinch to zoom and drag to move, on a computer the wheel, + and - (the buttons or the keys) and the arrow keys;
+     a double tap zooms in, and back out. It opens at least 1.25 times the area the page draws the chart at (open() below).
+     The close button and Escape close it. The Enlarge button is one toggle, as a disclosure is (aria-expanded,
+     aria-controls zv): while the viewer is open it is the viewer's close button, the x in its bar ("Close the chart"),
+     an empty box its size keeping its place under the chart, and a second tap on it closes the viewer and puts it back
+     (12-22: left open by a tap, the viewer stayed over the page, the site's WebKit check found). The picture is resized, not scaled, so
+     it is drawn sharp at every zoom (the crop's own pixels at about 4x on a phone). It sends no bridge event, keeps
+     nothing, and adds no history entry; while it is open the page's own navigation (FDSchool.go and tab(), the step and
+     tab buttons, which it covers) does nothing. It is built on the first tap, inside the page's .gs (its tokens and the
+     figures' styles: calc.css). */
+  const ZV = (() => {
+    let el = null, stage = null, pic = null, svg = null, back = null, ar = 1, vw = 0, vh = 0, fw = 0, fh = 0, s = 1, x = 0, y = 0;
+    let g = null, tap = null;
+    const MAX = 8, pts = new Map();
+    const isOpen = () => !!el && !el.hidden;
+    const IX = '<svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M5 5l10 10M15 5 5 15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
+    function build() {
+      if (el) return;
+      el = document.createElement('div');
+      el.className = 'zv'; el.id = 'zv'; el.hidden = true;
+      el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'zv-t');
+      el.innerHTML = '<div class="zv-bar"><p class="zv-t" id="zv-t"></p>'
+        + '<button type="button" class="zv-b" data-zv="out" aria-label="Zoom out">\u2212</button>'
+        + '<button type="button" class="zv-b" data-zv="in" aria-label="Zoom in">+</button>'
+        + `<button type="button" class="zv-b zv-x" data-zv="close" aria-label="Close the chart">${IX}</button></div>`
+        + '<div class="zv-stage"><div class="zv-pic fx"></div></div>'
+        + '<p class="zv-hint">Pinch or use + and \u2212 to zoom. Drag to move. Double-tap to zoom in or out.</p>';
+      stage = el.querySelector('.zv-stage'); pic = el.querySelector('.zv-pic');
+      (root.parentElement || document.body).appendChild(el);
+      el.addEventListener('click', e => {
+        const b = e.target.closest ? e.target.closest('[data-zv]') : null;
+        if (!b) return;
+        const a = b.getAttribute('data-zv');
+        if (a === 'close') { e.stopPropagation(); close(); }   // the Enlarge button, home again, is not tapped by it
+        else zoomAt(a === 'in' ? 1.6 : 1 / 1.6, vw / 2, vh / 2);
+      });
+      stage.addEventListener('pointerdown', down);
+      stage.addEventListener('pointermove', move);
+      stage.addEventListener('pointerup', up);
+      stage.addEventListener('pointercancel', up);
+      stage.addEventListener('wheel', e => { e.preventDefault(); const p = at(e); zoomAt(Math.exp(-e.deltaY * 0.0015), p.x, p.y); }, { passive: false });
+      el.addEventListener('touchmove', e => { e.preventDefault(); }, { passive: false });   // no page scroll or swipe under it
+      window.addEventListener('resize', () => { if (isOpen()) { fit(); clamp(); draw(); } });
+    }
+    const at = e => { const r = stage.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+    function fit() {
+      vw = stage.clientWidth; vh = stage.clientHeight;
+      fw = Math.max(1, Math.min(vw, vh * ar)); fh = fw / ar;
+    }
+    function clamp() {
+      const cw = fw * s, ch = fh * s;
+      x = cw <= vw ? (vw - cw) / 2 : Math.min(0, Math.max(vw - cw, x));
+      y = ch <= vh ? (vh - ch) / 2 : Math.min(0, Math.max(vh - ch, y));
+    }
+    function draw() {
+      if (!svg) return;
+      svg.style.width = (fw * s) + 'px'; svg.style.height = (fh * s) + 'px';
+      svg.style.left = x + 'px'; svg.style.top = y + 'px';
+      el.setAttribute('data-zoom', String(Math.round(s * 100) / 100));
+    }
+    function zoomAt(f, cx, cy) {
+      const ns = Math.max(1, Math.min(MAX, s * f)), k = ns / s;
+      x = cx - (cx - x) * k; y = cy - (cy - y) * k; s = ns;
+      clamp(); draw();
+    }
+    function two() { const v = Array.from(pts.values()); return { d: Math.hypot(v[0].x - v[1].x, v[0].y - v[1].y) || 1, m: { x: (v[0].x + v[1].x) / 2, y: (v[0].y + v[1].y) / 2 } }; }
+    function start() {
+      if (pts.size >= 2) { const t2 = two(); g = { k: 'pinch', d0: t2.d, m0: t2.m, s0: s, x0: x, y0: y }; }
+      else if (pts.size === 1) { const p = pts.values().next().value; g = { k: 'pan', p0: p, x0: x, y0: y, moved: false, t0: Date.now() }; }
+      else g = null;
+    }
+    function down(e) {
+      try { stage.setPointerCapture(e.pointerId); } catch (err) { /* capture is a nicety */ }
+      pts.set(e.pointerId, at(e));
+      if (pts.size > 1) tap = null;
+      start();
+      e.preventDefault();
+    }
+    function move(e) {
+      if (!pts.has(e.pointerId) || !g) return;
+      pts.set(e.pointerId, at(e));
+      if (g.k === 'pinch' && pts.size >= 2) {
+        const t2 = two(), ns = Math.max(1, Math.min(MAX, g.s0 * t2.d / g.d0)), k = ns / g.s0;
+        s = ns; x = t2.m.x - (g.m0.x - g.x0) * k; y = t2.m.y - (g.m0.y - g.y0) * k;
+      } else if (g.k === 'pan') {
+        const p = pts.get(e.pointerId), dx = p.x - g.p0.x, dy = p.y - g.p0.y;
+        if (Math.abs(dx) + Math.abs(dy) > 6) g.moved = true;
+        x = g.x0 + dx; y = g.y0 + dy;
+      }
+      clamp(); draw();
+    }
+    function up(e) {
+      if (!pts.has(e.pointerId)) return;
+      const p = pts.get(e.pointerId), was = g;
+      pts.delete(e.pointerId);
+      if (was && was.k === 'pan' && !was.moved && pts.size === 0 && Date.now() - was.t0 < 400) {
+        const now = Date.now();
+        if (tap && now - tap.t < 350 && Math.abs(p.x - tap.x) + Math.abs(p.y - tap.y) < 30) {   // a double tap
+          tap = null;
+          if (s > 1.01) { s = 1; clamp(); draw(); } else zoomAt(2.5, p.x, p.y);
+        } else tap = { t: now, x: p.x, y: p.y };
+      }
+      start();
+    }
+    function keys(e) {
+      if (!isOpen()) return;
+      const k = e.key;
+      if (k === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); return; }
+      if (k === 'Tab') {                                 // the focus stays in the viewer
+        const bs = Array.from(el.querySelectorAll('button')), i = bs.indexOf(document.activeElement);
+        e.preventDefault(); e.stopPropagation();
+        bs[(i + (e.shiftKey ? bs.length - 1 : 1) + bs.length) % bs.length].focus();
+        return;
+      }
+      const pan = { ArrowLeft: [60, 0], ArrowRight: [-60, 0], ArrowUp: [0, 60], ArrowDown: [0, -60] }[k];
+      if (k === '+' || k === '=') zoomAt(1.6, vw / 2, vh / 2);
+      else if (k === '-' || k === '_') zoomAt(1 / 1.6, vw / 2, vh / 2);
+      else if (k === '0') { s = 1; clamp(); draw(); }
+      else if (pan) { x += pan[0]; y += pan[1]; clamp(); draw(); }
+      else return;                                       // any other key (Enter on a button) as usual
+      e.preventDefault(); e.stopPropagation();
+    }
+    function open(fig, from) {
+      const src = fig && fig.querySelector('.chartbox svg.chartsvg');
+      if (!src || isOpen()) return;
+      const pw = src.getBoundingClientRect().width;   // the width the page draws it at, read before the page is covered
+      build();
+      svg = src.cloneNode(true);
+      svg.setAttribute('class', 'zv-svg');
+      pic.innerHTML = ''; pic.appendChild(svg);
+      const vb = String(src.getAttribute('viewBox') || '0 0 1 1').split(/[\s,]+/).map(Number);
+      ar = vb[2] > 0 && vb[3] > 0 ? vb[2] / vb[3] : 1;
+      const cap = fig.querySelector('figcaption'), cs = fig.querySelector('.chartsrc');
+      el.querySelector('.zv-t').textContent = ((cap && cap.textContent) || (cs && cs.textContent) || 'Chart').trim();
+      back = fig.querySelector('.chartzoom') || from || null;
+      if (back && back.classList.contains('chartzoom')) lend(back);
+      el.hidden = false;
+      document.documentElement.classList.add('zv-open');
+      document.addEventListener('keydown', keys, true);
+      // it opens larger than the page draws it, never about the same size: fitted to the screen (1x, the whole chart)
+      // when that is at least 1.25 times the page's picture by area, as on a phone; otherwise, where the page already
+      // draws a tall chart nearly the screen's height (the app on a computer or a tablet), zoomed in to 1.25 times the
+      // page's width and height, centred, ready to drag. 0, a pinch out or a double tap show it whole, as before.
+      s = 1; fit();
+      const k = pw > 0 ? fw / pw : 2;
+      if (k * k < 1.25) s = Math.min(MAX, 1.25 / k);
+      x = (vw - fw * s) / 2; y = (vh - fh * s) / 2;
+      clamp(); draw();
+      try { el.querySelector('.zv-x').focus({ preventScroll: true }); } catch (err) { /* focus is a nicety */ }
+    }
+    /* the Enlarge button as the viewer's x: its words and class lent, the bar's own x out meanwhile, a place-holder of
+       its size under the chart (sized inline); home again on close, as it was (if its chart was drawn again meanwhile,
+       the new chart has its own) */
+    let lent = null;
+    function lend(b) {
+      const r = b.getBoundingClientRect(), ph = document.createElement('span'), x0 = el.querySelector('.zv-bar > .zv-x');
+      ph.className = 'zv-ph'; ph.setAttribute('aria-hidden', 'true');
+      ph.style.display = 'inline-block'; ph.style.flex = 'none'; ph.style.visibility = 'hidden'; ph.style.pointerEvents = 'none';
+      if (r.width > 0) { ph.style.width = r.width + 'px'; ph.style.height = r.height + 'px'; }
+      lent = { b: b, ph: ph, x0: x0, cls: b.className, html: b.innerHTML, label: b.getAttribute('aria-label') };
+      if (b.parentNode) b.parentNode.replaceChild(ph, b);
+      b.className = 'zv-b zv-x'; b.innerHTML = IX; b.removeAttribute('data-act'); b.setAttribute('data-zv', 'close');
+      b.setAttribute('aria-label', 'Close the chart'); b.setAttribute('aria-expanded', 'true');
+      x0.parentNode.replaceChild(b, x0);
+    }
+    function giveBack() {
+      const t = lent;
+      if (!t) return;
+      lent = null;
+      const b = t.b;
+      b.className = t.cls; b.innerHTML = t.html; b.removeAttribute('data-zv'); b.setAttribute('data-act', 'zoom');
+      if (t.label == null) b.removeAttribute('aria-label'); else b.setAttribute('aria-label', t.label);
+      b.setAttribute('aria-expanded', 'false');
+      if (b.parentNode) b.parentNode.replaceChild(t.x0, b);
+      if (t.ph.parentNode && document.contains(t.ph)) t.ph.parentNode.replaceChild(b, t.ph);
+      else if (t.ph.parentNode) t.ph.parentNode.removeChild(t.ph);
+    }
+    function close() {
+      if (!isOpen()) return;
+      el.hidden = true; pic.innerHTML = ''; svg = null; pts.clear(); g = null; tap = null;
+      giveBack();
+      document.documentElement.classList.remove('zv-open');
+      document.removeEventListener('keydown', keys, true);
+      if (back && document.contains(back)) { try { back.focus({ preventScroll: true }); } catch (err) { /* nicety */ } }
+      back = null;
+    }
+    return { open: open, close: close, isOpen: isOpen, zoom: f => zoomAt(f, vw / 2, vh / 2), scale: () => s };
+  })();
+  /* every Enlarge button is that toggle from the start, the viewer shut: armZoom on each one the page draws */
+  function armZoom(n) {
+    if (!n || n.nodeType !== 1) return;
+    (n.matches('.chartzoom') ? [n] : Array.from(n.querySelectorAll('.chartzoom'))).forEach(b => {
+      if (!b.hasAttribute('aria-expanded')) { b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-controls', 'zv'); }
+    });
+  }
+
   /* ---------- painting ---------- */
   function paintBlocks(r) {
     $$('.q[data-q]', r).forEach(paintHost);
@@ -1036,6 +1774,7 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
   function render() {
     root.innerHTML = MODE === 'phone' ? phoneHTML() : MODE === 'web' ? webHTML() : MODE === 'preview' ? previewHTML() : sheetHTML();
     refresh();
+    if (C) C.paint(root);
   }
   function repaintDeck() {
     if (MODE === 'web') { const d = $('[data-deck]', root); if (d) d.innerHTML = deckWeb(); } else render();
@@ -1043,6 +1782,7 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
   const focusEl = el => { if (!el) return; if (!el.matches('button, a, [tabindex]')) el.setAttribute('tabindex', '-1'); try { el.focus({ preventScroll: true }); } catch (e) { /* focus is a nicety */ } };
   const topOf = el => el.getBoundingClientRect().top + window.scrollY;
   function goStep(n) {
+    if (ZV.isOpen()) return;                           // the chart viewer is open: the page stays where it is
     if (!Number.isInteger(n) || n < 0 || n >= STEPS.length || n === S.step) return;   // FDSchool.go("x") is NaN: ignored
     S.step = n; S.tab = 'lesson'; keepStep(); render();
     const st = $('#a-steps', root);
@@ -1051,6 +1791,7 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
     post('step');
   }
   function goTab(v) {
+    if (ZV.isOpen()) return;
     if (MODE !== 'phone') { const el = document.getElementById('p-' + v); if (el) el.scrollIntoView(); return; }
     if (!['lesson', 'check', 'cards'].includes(v)) return;
     S.tab = v; if (v === 'check') S.aq = null; render();
@@ -1090,7 +1831,8 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
     dreset: () => { S.known = {}; S.deck = CARDS.map(c => c.id); S.flip = false; repaintDeck(); focusEl($('[data-act="dflip"]', root)); },
     rvtab: t => { S.rv.tab = t.dataset.v; repaintRv(); focusEl($(`#rv-tab-${t.dataset.v}`, root)); },
     rvcard: t => { if (S.rv.card != null) return; S.rv.card = +t.dataset.j; rvPaint(); focusEl($('#rv-card .fb', root)); },
-    rvshow: t => { const i = t.dataset.i; S.rv.open[i] = !S.rv.open[i]; repaintRv(); focusEl($(`[data-act="rvshow"][data-i="${i}"]`, root)); }
+    rvshow: t => { const i = t.dataset.i; S.rv.open[i] = !S.rv.open[i]; repaintRv(); focusEl($(`[data-act="rvshow"][data-i="${i}"]`, root)); },
+    zoom: t => ZV.open(t.closest('figure'), t)
   };
   root.addEventListener('click', e => {
     const t = e.target.closest('[data-act]');
@@ -1107,7 +1849,9 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
     const want = HP.step != null ? parseInt(HP.step, 10) : keptStep();
     if (want != null && want >= 0 && want < STEPS.length) S.step = want;
   }
+  if (C) C.init({ root: root, D: D, L: L, esc: esc, rich: rich, figHTML: figHTML, mode: MODE, bridge: bridge });
   render();
+  armZoom(root);
   window.FDSchool = Object.freeze({
     version: 1, lesson: KEY, mode: MODE,
     setReader: setReader,
