@@ -559,11 +559,504 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
 .gs-web .gs-meta{color:var(--muted);font-size:calc(15px*var(--rs));margin:0 0 20px}
 .gs-web .gs-noscript{border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px 16px;color:var(--muted)}
 .gs-cta{margin:40px 0 0}
+
+/* Vendored for the ground school's E6-B dock (src/school/vendor/VENDOR.md): the website's
+   website/assets/classic-e6b.css, upstream sha256 a53b9d4044014e223d8d810a32562abf7a496877a47e3235491244206bb79b6e,
+   last changed upstream in cefe3614e6d74dc8f1b75b1de37a358c7f5179b0 (2026-12-04, FD-1094). No local change:
+   page/calc.css sizes the face inside the dock. Inlined only in pages that carry the dock. */
+/* FlightDecide Classic E6-B face (assets/classic-e6b.js). Everything is scoped under .fdc, the container
+   FDClassic.mount() renders into. Colours are the app's ClassicPalette (three LCD themes) and its dark keypad. */
+
+.fdc {
+  --fdc-lcd-bg: #0A0F14;
+  --fdc-text: #F2F5FA;
+  --fdc-dim: #9EABBF;
+  --fdc-hi: #14803D;
+  --fdc-hi-text: #FFFFFF;
+  --fdc-status-bg: #212B3D;
+  --fdc-status-text: #F2F5FA;
+  --fdc-good: #21C45E;
+  --fdc-missing: #F59E0A;
+  --fdc-global: #61A6FA;
+  --fdc-alert: #F77070;
+  --fdc-ink: var(--fdc-lcd-bg);
+  --fdc-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  --fdc-keyfont: ui-rounded, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --fdc-key-h: 48px;
+  --fdc-row-h: 44px;
+  /* Everything on screen but the LCD's lines: the nav (60), the status bar and
+     hint (76), the bezel (12), the keypad (7 keys and 6 gaps, 10 above), margins. */
+  --fdc-chrome: calc(60px + 76px + 12px + 10px + 7 * var(--fdc-key-h) + 36px + 24px);
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  max-width: 440px;
+  margin: 0 auto;
+  color: var(--fdc-text);
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: manipulation;
+  outline: none;
+}
+.fdc *, .fdc *::before, .fdc *::after { box-sizing: border-box; }
+@media (pointer: fine) { .fdc:focus-visible { outline: 2px solid #6EA8FA; outline-offset: 4px; border-radius: 18px; } }
+
+.fdc[data-theme="night"] {
+  --fdc-lcd-bg: #030805;
+  --fdc-text: #4ADE80;
+  --fdc-dim: #29944F;
+  --fdc-hi: #14542E;
+  --fdc-hi-text: #BAF7D1;
+  --fdc-status-bg: #0A1F12;
+  --fdc-status-text: #4ADE80;
+  --fdc-good: #4ADE80;
+  --fdc-missing: #EBB333;
+  --fdc-global: #73B3F2;
+  --fdc-alert: #F77070;
+}
+.fdc[data-theme="daylight"] {
+  --fdc-lcd-bg: #F5F7F0;
+  --fdc-text: #0F1729;
+  --fdc-dim: #475469;
+  --fdc-hi: #14803D;
+  --fdc-hi-text: #FFFFFF;
+  --fdc-status-bg: #0F1729;
+  --fdc-status-text: #FFFFFF;
+  --fdc-good: #14803D;
+  --fdc-missing: #B5540A;
+  --fdc-global: #1C4FD9;
+  --fdc-alert: #DB2626;
+}
+
+/* ---- LCD */
+.fdc .fdc-bezel {
+  background: #050505;
+  border-radius: 16px;
+  padding: 6px;
+}
+.fdc .fdc-lcd {
+  display: flex;
+  flex-direction: column;
+  background: var(--fdc-lcd-bg);
+  border-radius: 12px;
+  overflow: hidden;
+  font-family: var(--fdc-mono);
+}
+.fdc .fdc-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 30px;
+  padding: 6px 10px;
+  background: var(--fdc-status-bg);
+  color: var(--fdc-status-text);
+  border-bottom: 1px solid rgba(158, 171, 191, 0.35);
+  font: 700 11px/1.2 var(--fdc-mono);
+  letter-spacing: 0.02em;
+}
+.fdc .fdc-menu { flex: none; }
+.fdc .fdc-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.fdc .fdc-mflag {
+  flex: none;
+  padding: 0 4px;
+  border: 1px solid currentColor;
+  border-radius: 3px;
+}
+.fdc .fdc-mflag[hidden] { display: none; }
+.fdc .fdc-clock { flex: none; font-variant-numeric: tabular-nums; }
+
+/* The LCD's lines take the height the keypad leaves under the site's nav, so the
+   whole computer fits one screen (UX review r1 F1): at least 3 lines, at most 7. */
+.fdc .fdc-rows {
+  height: clamp(132px, calc(100vh - var(--fdc-chrome)), 312px);
+  height: clamp(132px, calc(100svh - var(--fdc-chrome)), 312px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 3px 0;
+  scrollbar-width: none;
+}
+.fdc .fdc-rows::-webkit-scrollbar { display: none; }
+
+.fdc .fdc-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: var(--fdc-row-h);
+  margin: 0 4px;
+  padding: 0 8px;
+  border-radius: 6px;
+  color: var(--fdc-text);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.fdc .fdc-row.is-sel { background: var(--fdc-hi); color: var(--fdc-hi-text); --fdc-ink: var(--fdc-hi); }
+.fdc .fdc-row.is-header { min-height: 28px; cursor: default; }
+.fdc .fdc-row.is-calc { cursor: default; min-height: 34px; }
+.fdc .fdc-row.is-calc .fdc-label { font-size: 15px; color: var(--fdc-text); }
+.fdc .fdc-row.is-entry { min-height: 48px; }
+.fdc .fdc-row.is-entry .fdc-val { font-size: 22px; }
+
+.fdc .fdc-ico {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  font: 800 10px/1 var(--fdc-mono);
+  color: var(--fdc-lcd-bg);
+}
+.fdc .fdc-ico svg { display: block; }
+.fdc .fdc-ico-q { background: var(--fdc-missing); }
+.fdc .fdc-ico-eq { background: var(--fdc-good); }
+.fdc .fdc-ico-ok { color: var(--fdc-good); }
+.fdc .is-sel .fdc-ico-ok { color: var(--fdc-hi-text); }
+.fdc .fdc-ico-dot::before {
+  content: "";
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--fdc-global);
+}
+.fdc .fdc-ico-act { color: var(--fdc-dim); border-radius: 0; font-size: 10px; }
+.fdc .is-sel .fdc-ico-act { color: var(--fdc-hi-text); }
+.fdc .fdc-ico-none { width: 2px; }
+
+.fdc .fdc-lab {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.fdc .fdc-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: pre;
+  font: 500 15px/1.25 var(--fdc-mono);
+}
+.fdc .is-header .fdc-label { font-size: 12px; font-weight: 700; color: var(--fdc-dim); letter-spacing: 0.03em; }
+.fdc .is-sel.is-header .fdc-label { color: var(--fdc-hi-text); }
+.fdc .fdc-detail {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 400 11px/1.2 var(--fdc-mono);
+  color: var(--fdc-dim);
+}
+.fdc .is-sel .fdc-detail { color: var(--fdc-hi-text); }
+.fdc .fdc-val {
+  flex: none;
+  max-width: 58%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: clip;
+  font: 600 17px/1.2 var(--fdc-mono);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.fdc .fdc-val.is-editing { box-shadow: inset 0 -2px 0 currentColor; }
+.fdc .fdc-val.is-remembered { color: var(--fdc-dim); }
+.fdc .is-sel .fdc-val.is-remembered { color: var(--fdc-hi-text); opacity: 0.85; }
+.fdc .fdc-val.is-alert { color: var(--fdc-alert); }
+.fdc .fdc-unit {
+  flex: none;
+  width: 50px;
+  overflow: hidden;
+  white-space: nowrap;
+  font: 500 10.5px/1 var(--fdc-mono);
+  color: var(--fdc-dim);
+}
+.fdc .is-sel .fdc-unit { color: var(--fdc-hi-text); }
+.fdc .fdc-chev { flex: none; width: 12px; font: 700 16px/1 var(--fdc-mono); color: var(--fdc-dim); text-align: right; }
+.fdc .is-sel .fdc-chev { color: var(--fdc-hi-text); }
+
+.fdc .fdc-hint {
+  height: 44px;
+  padding: 5px 10px 0;
+  border-top: 1px solid rgba(158, 171, 191, 0.35);
+  color: var(--fdc-dim);
+}
+.fdc .fdc-hint.is-msg { color: var(--fdc-text); }
+.fdc .fdc-hint-text {
+  font: 500 12px/1.35 var(--fdc-mono);
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+/* ---- keypad */
+.fdc .fdc-keys {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 10px;
+}
+.fdc .fdc-key {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  height: var(--fdc-key-h);
+  min-height: 44px;
+  margin: 0;
+  padding: 0 2px;
+  border: 1px solid rgba(0, 0, 0, 0.25);
+  border-radius: 12px;
+  background: #334160;
+  color: #FFFFFF;
+  font-family: var(--fdc-keyfont);
+  font-weight: 700;
+  text-align: center;
+  line-height: 1.05;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: manipulation;
+  transition: transform 0.06s ease-out, filter 0.06s ease-out;
+}
+.fdc .fdc-key:focus { outline: none; }
+.fdc .fdc-key:focus-visible { outline: 2px solid #6EA8FA; outline-offset: 2px; }
+.fdc .fdc-key.is-pressed,
+.fdc .fdc-key:active { transform: scale(0.95); filter: brightness(1.25); }
+.fdc .fdc-k-menu { background: #465880; }
+.fdc .fdc-k-fn { background: #334160; }
+.fdc .fdc-k-digit { background: #1C2540; }
+.fdc .fdc-k-op {
+  background: linear-gradient(rgba(30, 195, 94, 0.16), rgba(30, 195, 94, 0.16)), #0F172A;
+  color: #1EC35E;
+}
+.fdc .fdc-k-enter { background: #15803D; }
+.fdc .fdc-s-big { font-size: 22px; font-weight: 600; }
+.fdc .fdc-s-mid { font-size: 19px; }
+.fdc .fdc-s-small { font-size: 13px; letter-spacing: 0.02em; }
+.fdc .fdc-s-tiny { font-size: 10px; letter-spacing: 0.03em; }
+
+@media (pointer: fine) {
+  .fdc { --fdc-row-h: 40px; --fdc-key-h: 46px; }
+  .fdc .fdc-key:hover { filter: brightness(1.12); }
+}
+@media (max-width: 359px) {
+  .fdc .fdc-keys { gap: 5px; }
+  .fdc .fdc-s-small { font-size: 12px; letter-spacing: 0; }
+  .fdc .fdc-s-tiny { font-size: 9px; letter-spacing: 0; }
+  .fdc .fdc-label { font-size: 14px; }
+  .fdc .fdc-val { font-size: 16px; }
+  .fdc .fdc-unit { width: 44px; }
+}
+/* A short screen (a phone with the browser's bars showing): 44 px keys, a
+   tighter status bar, hint and bezel, and shorter LCD lines, so 4 or 5 lines
+   show above the keypad (UX review r2 R2-2). */
+@media (max-height: 760px) {
+  .fdc {
+    --fdc-key-h: 44px;
+    --fdc-row-h: 36px;
+    --fdc-chrome: calc(60px + 26px + 34px + 8px + 8px + 7 * 44px + 30px + 14px);
+  }
+  .fdc .fdc-bezel { padding: 4px; }
+  .fdc .fdc-status { min-height: 26px; padding: 4px 10px; }
+  .fdc .fdc-hint { height: 34px; padding-top: 3px; }
+  .fdc .fdc-hint-text { font-size: 10.5px; line-height: 1.3; }
+  .fdc .fdc-keys { gap: 5px; margin-top: 8px; }
+}
+/* The smallest phones (320 x 568): two and a half LCD lines, so the whole
+   keypad, its bottom row too, stays on screen (UX review r2 R2-1). */
+@media (max-height: 600px) {
+  .fdc .fdc-keys { gap: 4px; margin-top: 6px; }
+  .fdc .fdc-rows { height: clamp(88px, calc(100vh - var(--fdc-chrome)), 312px); height: clamp(88px, calc(100svh - var(--fdc-chrome)), 312px); }
+}
+/* The face takes focus for the keyboard; show where it is. */
+.fdc:focus { outline: none; }
+@media (pointer: fine) { .fdc:focus-visible { outline: 2px solid #6EA8FA; outline-offset: 4px; border-radius: 18px; } }
+@media (prefers-reduced-motion: reduce) {
+  .fdc .fdc-key { transition: none; }
+  .fdc .fdc-key.is-pressed,
+  .fdc .fdc-key:active { transform: none; }
+}
+/* The ground school's calculation parts (src/school/page/calc.css): Practice, the app boxes, the E6-B dock and its
+   button, and the real charts (FIG.chart) with their full-screen viewer. build.py inlines it, after lesson.css and the
+   vendored Classic face (src/school/vendor/classic-e6b.css), only in a lesson with lesson.practice, lesson.app,
+   lesson.e6b or a chart figure (calc.needs_calc). Practice, the app boxes, the button and the charts sit inside .gs
+   and use its tokens; the dock sits on body, so it carries its own colours: the Classic's face is dark in every theme,
+   and its panel matches it. */
+
+/* ---------- Practice ---------- */
+.gs .practice{margin-top:8px}
+.gs .pq .pact{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+/* a phone: the three buttons (Use the E6-B, Show the steps, New numbers) in one row, a little smaller; on a phone too
+   narrow for that, a label takes two lines in its button rather than a button going to a row of its own */
+@media (max-width:420px){.gs .pq .pact{flex-wrap:nowrap;gap:6px}.gs .pq .pact .btn.small{flex:0 1 auto;min-width:0;padding-left:8px;padding-right:8px;font-size:calc(13px*var(--rs))}.gs .pq .pact .btn.ghost{padding-left:4px;padding-right:4px}}
+.gs .psteps{list-style:none;margin:14px 0 0;padding:0;counter-reset:ps}
+.gs .pstep{position:relative;margin:0 0 10px;padding:12px 14px 10px 46px;border:1px solid var(--border);border-radius:12px;background:var(--bg-card);counter-increment:ps}
+.gs .pstep::before{content:counter(ps);position:absolute;left:12px;top:12px;width:24px;height:24px;border-radius:50%;background:var(--green-tint);color:var(--green-ink);font-weight:800;font-size:13px;line-height:24px;text-align:center}
+.gs .pstep.new{border-color:var(--green-line)}
+.gs .psh{margin:0 0 4px;font-weight:700;font-size:calc(15px*var(--rs));line-height:calc(1.4*var(--ls))}
+.gs .pstep p{margin:0 0 6px;font-size:calc(15px*var(--rs));line-height:calc(1.55*var(--ls));overflow-wrap:anywhere}
+.gs .e6keys{margin:8px 0 4px;padding:10px 12px;border-radius:10px;background:var(--code-bg)}
+.gs .klist{margin:6px 0;padding-left:22px}
+.gs .klist li{margin:0 0 4px;font-size:calc(14px*var(--rs));line-height:calc(1.6*var(--ls))}
+.gs .klist .kl{display:inline-block;min-width:4.5em;font-family:var(--mono);font-size:.9em;color:var(--muted)}
+.gs kbd{display:inline-block;font-family:var(--mono);font-size:.86em;line-height:1.5;padding:0 6px;border-radius:6px;border:1px solid var(--border-bright);background:var(--bg-card);color:var(--text);white-space:nowrap}
+.gs .ksub{margin:4px 0;font-size:calc(14px*var(--rs));line-height:calc(1.5*var(--ls))}
+.gs .e6keys .btn{margin-top:8px}
+.gs .ppager{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0 0}
+.gs .ppager .pn{color:var(--muted);font-size:calc(14px*var(--rs));white-space:nowrap}
+.gs .pq .fx .cmk{transition:opacity .25s}
+.gs .pq .fx .cmk-off{opacity:0}
+.gs .pq .fx .cmk-on .cmk-ring{stroke-width:4}
+.gs .nb{white-space:nowrap}
+
+/* ---------- the app boxes ---------- */
+.gs .appbox{display:flex;gap:14px;align-items:flex-start;margin:18px 0;padding:14px;border-radius:var(--radius);border:1px solid var(--green-line);background:var(--green-tint)}
+.gs .appbox .ab-shot{flex:none;width:96px;height:auto;border-radius:12px;border:1px solid var(--border)}
+.gs .appbox .ab-text{min-width:0;flex:1 1 auto}
+.gs .appbox .ab-eb{margin:0 0 2px;font-size:calc(12px*var(--rs));font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--green-ink)}
+.gs .appbox .ab-t{margin:0 0 6px;font-size:calc(17px*var(--rs));line-height:calc(1.35*var(--ls))}
+.gs .appbox .ab-p{margin:0 0 6px;font-size:calc(15px*var(--rs));line-height:calc(1.5*var(--ls))}
+.gs .appbox .ab-where{margin:8px 0 0;font-size:calc(14px*var(--rs));font-weight:600;color:var(--muted)}
+.gs .appbox .ab-link{display:inline-flex;align-items:center;min-height:40px;margin-top:8px;padding:8px 14px;border-radius:10px;background:var(--green);color:var(--btn-ink);font-weight:700;font-size:calc(14px*var(--rs));text-decoration:none}
+.gs .appbox .ab-link:hover{filter:brightness(1.08)}
+@media (max-width:420px){.gs .appbox{gap:12px;padding:12px}.gs .appbox .ab-shot{width:72px}}
+
+/* ---------- the real charts (FIG.chart) ----------
+   The picture, with its credit and Enlarge line and its caption's first line, is never taller than the screen between
+   the page's bars: its width is capped from its ratio (--ar, width over height, set by FIG.chart), so a tall test
+   figure shows whole, centred, and a chart centred on the screen keeps its Enlarge button on it. --chart-room is what
+   the bars and the figure's own frame take: on the website the 60 px menu bar, the Practice strip and the App Store bar,
+   in the app only the frame. --chart-below is what the figure puts under the picture: the credit and Enlarge line (8 px
+   and the 44 px button), a sectional's "Not for navigation" and the caption's first line, at the reader's text size. */
+.gs{--chart-room:56px}
+.gs-web{--chart-room:210px}
+.gs figure.fx{--chart-nav:0px;--chart-cap:0px;--chart-below:calc(52px + var(--chart-nav) + var(--chart-cap))}
+.gs figure.fx:has(.chartnav){--chart-nav:calc(2px + 21px * var(--rs) * var(--ls))}
+.gs figure.fx:has(> figcaption){--chart-cap:calc(10px + 22px * var(--rs) * var(--ls))}
+.gs .chartbox{max-width:520px;margin:0 auto;cursor:zoom-in}
+.gs .chartbox .chartsvg{display:block;width:100%;height:auto;max-width:calc((100vh - var(--chart-room) - var(--chart-below, 52px)) * var(--ar, 1));margin:0 auto}
+@supports (height:100svh){.gs .chartbox .chartsvg{max-width:calc((100svh - var(--chart-room) - var(--chart-below, 52px)) * var(--ar, 1))}}
+/* under the picture: the credit and the edition (page text at the caption's size, never scaled with the picture), and
+   the Enlarge button beside it, so nothing sits over the chart's own print */
+.gs figure.fx .chartfoot{display:flex;align-items:center;justify-content:space-between;gap:10px;max-width:520px;margin:8px auto 0;padding:0 2px}
+.gs figure.fx .chartsrc,.gs figure.fx .chartnav{font-size:calc(14px*var(--rs));line-height:calc(1.5*var(--ls));color:var(--muted);margin:0;overflow-wrap:anywhere}
+.gs figure.fx .chartfoot .chartsrc{flex:1 1 auto;min-width:0}
+.gs figure.fx .chartnav{max-width:520px;margin:2px auto 0;padding:0 2px;font-weight:700;color:var(--amber-ink)}
+.gs .a-stage figure.fx .chartsrc,.gs .a-stage figure.fx .chartnav{font-size:calc(13px*var(--rs))}
+.gs .a-stage figure.fx .chartsrc{color:var(--app-muted)}
+.gs .chartzoom{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;margin:0;padding:0 14px;border:1px solid var(--border-bright);border-radius:999px;background:var(--bg-card);color:var(--text);font-family:inherit;font-size:calc(14px*var(--rs));font-weight:700;line-height:1;white-space:nowrap;cursor:pointer}
+.gs .chartzoom svg{width:16px;height:16px;flex:none}
+.gs .chartzoom:hover{filter:brightness(1.08)}
+.gs .chartzoom:focus-visible{outline:3px solid #FBBF24;outline-offset:2px}
+.gs .a-stage .chartzoom{border-color:var(--app-line);background:var(--app-card-2);color:var(--app-fg)}
+.gs .sheet .chartzoom{display:none}
+
+/* ---------- the chart viewer (lesson.js): a chart full screen, pinch-zoom and drag ---------- */
+.gs .zv{position:fixed;inset:0;z-index:9700;display:flex;flex-direction:column;background:#05080F;color:#F2F5FA;font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;touch-action:none;overscroll-behavior:contain;padding:env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px)}
+.gs .zv[hidden]{display:none !important}
+.gs .zv-bar{flex:none;display:flex;align-items:center;gap:8px;min-height:56px;padding:6px 10px 6px 16px;border-bottom:1px solid rgba(255,255,255,.12)}
+.gs .zv-t{flex:1 1 auto;min-width:0;margin:0;font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gs .zv-b{flex:none;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.10);color:#F2F5FA;font:700 24px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;cursor:pointer}
+.gs .zv-b svg{width:20px;height:20px}
+.gs .zv-x{background:rgba(255,255,255,.18)}
+.gs .zv-b:focus-visible{outline:3px solid #FBBF24;outline-offset:2px}
+.gs .zv-stage{position:relative;flex:1 1 auto;min-height:0;overflow:hidden;touch-action:none;cursor:grab}
+.gs .zv-stage:active{cursor:grabbing}
+.gs .zv-pic{position:absolute;inset:0}
+.gs .zv-svg{position:absolute;left:0;top:0;display:block;max-width:none}
+.gs .zv .cmk-off{opacity:0}
+.gs .zv .cmk-on .cmk-ring{stroke-width:4}
+.gs .zv-hint{flex:none;margin:0;padding:8px 16px;font-size:13px;line-height:1.4;color:#9EABBF;text-align:center}
+html.zv-open,html.zv-open body{overflow:hidden}
+
+/* ---------- the E6-B button: in the page, never floating over it ----------
+   On the phone page it is the middle of the pager row at the foot of every step (Back, E6-B, Next); on the web page it
+   sits in the Practice strip, which stays under the site's menu bar while the problems are on screen (dock.seat in
+   fig/_calc.js). While the dock is open the button that opened it (this one, or a problem's) is the dock's close
+   control, the x in its bar (.e6b-x below), and an empty box its size (.e6b-ph, sized inline by fig/_calc.js) keeps
+   its place, so nothing moves; while a problem's opener is the x, this button keeps its place, unseen. */
+.gs .e6b-fab{display:inline-flex;align-items:center;justify-content:center;flex:none;box-sizing:border-box;margin:0;border:0;cursor:pointer;white-space:nowrap;font-family:inherit;font-weight:800;letter-spacing:.02em;line-height:1}
+.gs .e6b-fab:hover{filter:brightness(1.08)}
+.gs .e6b-fab:focus-visible{outline:3px solid #FBBF24;outline-offset:3px}
+.gs .a-nav.has-e6b{grid-template-columns:minmax(0,1fr) auto minmax(0,1.6fr)}
+.gs .a-nav.has-e6b .a-big{padding:0 10px}
+.gs .a-nav .e6b-fab{height:54px;min-width:64px;padding:0 14px;border-radius:27px;background:var(--app-card-2);color:var(--app-fg);box-shadow:inset 0 0 0 2px var(--app-green);font-size:calc(16px*var(--rs))}
+.gs .e6b-strip{position:sticky;top:60px;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;margin:0 0 14px;padding:6px 0;box-sizing:border-box;background:var(--bg);border-bottom:1px solid var(--border);box-shadow:-20px 0 0 var(--bg), 20px 0 0 var(--bg)}
+.gs .e6b-strip .e6b-sl{margin:0;min-width:0;font-size:calc(15px*var(--rs));line-height:calc(1.3*var(--ls));color:var(--muted)}
+.gs .e6b-strip .e6b-sl b{color:var(--text)}
+.gs .e6b-slot{flex:none;display:flex}
+.gs .e6b-slot .e6b-fab{height:44px;min-width:76px;padding:0 18px;border-radius:999px;background:#15803D;color:#FFFFFF;font-size:15px}
+.gs .a-nav .e6b-fab[hidden],.gs .e6b-slot .e6b-fab[hidden]{display:inline-flex !important;visibility:hidden}
+.gs .a-nav .e6b-ph{height:54px;min-width:64px}
+.gs .e6b-slot .e6b-ph{height:44px;min-width:76px}
+html.e6b-sheet .gs .e6b-strip,html.e6b-side .gs .e6b-strip{visibility:hidden}
+
+/* ---------- the E6-B dock (on body) ---------- */
+.e6b-dock{position:fixed;z-index:61;left:0;right:0;bottom:0;height:min(72vh, 600px);display:flex;flex-direction:column;box-sizing:border-box;padding:0 10px calc(8px + env(safe-area-inset-bottom, 0px));background:#0B1220;color:#F2F5FA;border-top:1px solid rgba(255,255,255,.14);border-radius:18px 18px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.45);font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif}
+.e6b-dock[hidden]{display:none}
+.e6b-dock *,.e6b-dock *::before,.e6b-dock *::after{box-sizing:border-box}
+.e6b-bar{flex:none;display:flex;align-items:center;gap:10px;min-height:44px;padding:2px 2px 2px 6px}
+.e6b-t{margin:0;font-weight:800;font-size:15px;letter-spacing:.02em;white-space:nowrap}
+.e6b-for{flex:1 1 auto;min-width:0;margin:0;color:#9EABBF;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.e6b-x{flex:none;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.08);color:#F2F5FA;cursor:pointer}
+.e6b-x svg{display:block;width:18px;height:18px}
+.e6b-x:focus-visible{outline:3px solid #FBBF24;outline-offset:2px}
+.e6b-face{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.e6b-dock .fdc{--fdc-key-h:44px;--fdc-row-h:36px;max-width:420px}
+/* a phone's sheet, compact: 44 px keys (a finger's size), a slim status line and hint, and the LCD's lines in the
+   height left over (fit() in fig/_calc.js sets it to the room under the problem's answer choices) */
+.e6b-dock .fdc .fdc-key{min-height:44px}
+.e6b-dock .fdc .fdc-keys{gap:4px;margin-top:6px}
+.e6b-dock .fdc .fdc-bezel{padding:4px}
+.e6b-dock .fdc .fdc-status{min-height:24px;padding:3px 10px}
+.e6b-dock .fdc .fdc-rows{height:clamp(44px, calc(72vh - 450px), 186px)}
+.e6b-dock .fdc .fdc-row.is-entry{min-height:38px}
+.e6b-dock .fdc .fdc-hint{height:30px;padding-top:3px}
+.e6b-dock .fdc .fdc-hint-text{font-size:10.5px;line-height:1.3}
+@media (max-height:700px){html:not(.e6b-side) .e6b-bar{min-height:40px;padding:0 2px 0 6px}html:not(.e6b-side) .e6b-dock .fdc .fdc-hint{height:26px;padding-top:2px}html:not(.e6b-side) .e6b-dock .fdc .fdc-keys{gap:3px;margin-top:2px}}
+html.e6b-sheet body{padding-bottom:min(72vh, 600px) !important}   /* over the site's App Store bar's inline padding (learn-app-bar.js), only while the sheet is open */
+/* while the sheet is open the answer choices sit a little closer, so they and the question fit above it */
+html.e6b-sheet .gs .pq .opts{gap:6px}
+html.e6b-sheet .gs .pq .opt{min-height:44px;padding:8px 12px}
+/* wide screens: a panel on the right, the lesson beside it */
+html.e6b-side .e6b-dock{left:auto;top:0;width:392px;height:auto;padding:0 14px 14px;border-top:0;border-left:1px solid rgba(255,255,255,.14);border-radius:0;box-shadow:-10px 0 30px rgba(0,0,0,.35)}
+html.e6b-side .e6b-dock .fdc{--fdc-key-h:44px;--fdc-row-h:40px}
+html.e6b-side .e6b-dock .fdc .fdc-row.is-entry{min-height:48px}
+html.e6b-side .e6b-dock .fdc .fdc-hint{height:38px}
+html.e6b-side .e6b-dock .fdc .fdc-rows{height:clamp(132px, calc(100vh - 520px), 312px)}
+html.e6b-side body{padding-right:392px}
+@media (prefers-reduced-motion:no-preference){.e6b-dock{animation:e6b-in .18s ease-out}html.e6b-side .e6b-dock{animation:none}}
+@keyframes e6b-in{from{transform:translateY(24px);opacity:.6}to{transform:none;opacity:1}}
+/* the web page: the dock above the site's bars (the sticky menu bar is z 100, the App Store bar at the bottom z 9000,
+   an open site menu z 9500); a problem scrolled to clear the 60 px menu bar and the 56 px Practice strip under it */
+html.e6b-web .e6b-dock{z-index:9200}
+.pq .stem{scroll-margin-top:12px}
+html.e6b-web .pq .stem{scroll-margin-top:128px}
+/* the web page at phone width: while the sheet is open the site's sticky menu bar is moved up out of the way (and the
+   Practice strip with it), so the problem and its choices get the room above the sheet, and both are back the moment
+   the sheet closes. Only a transform and visibility, no transition (a frame that is not painting never runs one): the
+   nav stays first in <body>, where the site's iOS top-bar fill needs it. */
+html.e6b-web.e6b-sheet nav.site-nav{transform:translateY(calc(-100% - 2px));visibility:hidden}
+html.e6b-web.e6b-sheet .pq .stem{scroll-margin-top:8px}
+@media print{.e6b-fab,.e6b-dock,.e6b-strip,.chartzoom,.zv{display:none}}
 </style>
 </head>
 <body class="gs gs-phone">
 <main id="gs" data-mode="phone"></main>
-<script type="application/json" id="fd-lesson">{"acs":{"PA.I.C.K3a":"Atmospheric composition and stability","PA.I.C.K3c":"Temperature and heat exchange"},"free":true,"id":"atmosphere-pressure-and-temperature","lesson":{"back":{"cap":"The station adds about 1 inch of mercury for each 1,000 feet of its elevation.","fig":{"kind":"ap_air","mode":"solved"},"nos":["That is station pressure, the reading before it is converted to sea level.","","Sea level is lower than the station, so its pressure is higher, not lower."],"p":"Pressure drops about 1 inch for each 1,000 feet you climb. So each station converts its reading by adding about 1 inch per 1,000 feet of elevation. \u003cb>The station at 5,000 feet reports a sea level pressure of 29.92 inches.\u003c/b>"},"check":{"h":"Five questions, FAA style","p":"Tap an answer, then lock it in as Sure or Guess. Wrong answers you were sure of come back first."},"cites":[{"cite":"AWH chapter 4","link":"https://www.faa.gov/sites/faa.gov/files/FAA-H-8083-28B.pdf#page=62"},{"cite":"AWH chapter 5","link":"https://www.faa.gov/sites/faa.gov/files/FAA-H-8083-28B.pdf#page=67"},{"cite":"AWH chapter 8","link":"https://www.faa.gov/sites/faa.gov/files/FAA-H-8083-28B.pdf#page=96"},{"cite":"PHAK chapter 12","link":"https://www.faa.gov/sites/faa.gov/files/14_phak_ch12.pdf#page=2"}],"deeper":[{"hint":"Opens at p. 4-2, through p. 4-5","label":"AWH ch. 4 · Composition","url":"https://www.faa.gov/sites/faa.gov/files/FAA-H-8083-28B.pdf#page=62","what":"The gases of the air, the layers of the atmosphere and the standard atmosphere."},{"hint":"Opens at p. 5-1, through p. 5-13","label":"AWH ch. 5 · Heat and Temperature","url":"https://www.faa.gov/sites/faa.gov/files/FAA-H-8083-28B.pdf#page=67","what":"Heat and temperature, the three ways heat moves, and how temperature changes with height."},{"hint":"Opens at p. 5-12","label":"AWH ch. 5 · Temperature Inversion","url":"https://www.faa.gov/sites/faa.gov/files/FAA-H-8083-28B.pdf#page=78","what":"How inversions form at the surface and aloft, and why the air in them is stable."},{"hint":"Opens at p. 8-2, through p. 8-7","label":"AWH ch. 8 · Atmospheric Pressure","url":"https://www.faa.gov/sites/faa.gov/files/FAA-H-8083-28B.pdf#page=96","what":"Station and sea level pressure, and how warm and cold air change pressure aloft."},{"hint":"Opens at p. 19-2","label":"AWH ch. 19 · Convective Turbulence","url":"https://www.faa.gov/sites/faa.gov/files/FAA-H-8083-28B.pdf#page=234","what":"Why uneven heating of the ground makes rising air vary over short distances."},{"hint":"Opens at p. 12-2, through p. 12-5","label":"PHAK ch. 12 · Atmosphere","url":"https://www.faa.gov/sites/faa.gov/files/14_phak_ch12.pdf#page=2","what":"The layers of the atmosphere, its pressure and the standard atmosphere."},{"hint":"Opens at p. 12-13","label":"PHAK ch. 12 · Inversion","url":"https://www.faa.gov/sites/faa.gov/files/14_phak_ch12.pdf#page=13","what":"Surface and frontal inversions, and the haze and fog they can trap."},{"hint":"","label":"FAA sample questions, Private Pilot Airplane (PAR)","url":"https://www.faa.gov/sites/faa.gov/files/training_testing/testing/test_questions/par_questions.pdf","what":"Sample questions from the FAA for the private pilot knowledge test."}],"guess":{"ask":"What sea level pressure does the station report?","cap":"A weather station sits 5,000 feet above sea level, and its barometer reads 24.92 inches of mercury.","fig":{"kind":"ap_air","mode":"ask"},"ok":1,"opts":["24.92 inches, what it measured","29.92 inches, adjusted for height","19.92 inches, lower again by height"]},"key":"atmosphere-pressure-and-temperature","keys":["Air is 78 percent nitrogen and 21 percent oxygen, and almost all weather happens in the troposphere.","The standard atmosphere at sea level is 29.92 inches of mercury and 15 °C, or 59 °F.","Pressure drops about 1 inch per 1,000 feet, so stations convert station pressure to sea level pressure.","Heat moves by radiation, conduction and convection. Land heats and cools faster than water.","Temperature falls about 2 °C per 1,000 feet on average, but the real rate varies.","In an inversion the temperature rises with height, and the stable air can trap haze and fog."],"mins":7,"objs":[["Describe","the gases of the atmosphere, its layers and the standard atmosphere.",["PA.I.C.K3a"]],["Explain","station pressure, sea level pressure and how pressure falls as you climb.",["PA.I.C.K3a"]],["Explain","how heat moves by radiation, conduction or convection and why land heats faster than water.",["PA.I.C.K3c"]],["Explain","how temperature changes with height and why an inversion layer is stable.",["PA.I.C.K3c","PA.I.C.K3a"]]],"oral":{"ask":"What is a temperature inversion, and what flying conditions can you expect in one?","el":["PA.I.C.K3a","PA.I.C.K3c"],"find":{"el":["PA.I.C.K3c"],"nos":["Chapter 4 covers the gases and layers of the atmosphere.","","Chapter 8 covers atmospheric pressure and altimetry."],"ok":1,"opts":["Chapter 4","Chapter 5","Chapter 8"],"stem":"Which chapter of the FAA's Aviation Weather Handbook explains heat transfer and temperature inversions?","yes":"Chapter 5 covers heat and temperature, from heat transfer to lapse rates and inversions."},"follow":["How can an inversion form above the ground rather than at it?","Warm air can spread over a layer of cooler air, which makes an inversion aloft."],"strong":"In an inversion, the temperature rises with height instead of falling. A surface inversion forms over land on clear nights with light wind, as the ground cools fast. The air in it is very stable, so there is little turbulence. Its top acts as a lid, so humid air can bring fog, haze or smoke and poor visibility.","where":"Read Temperature Inversion in AWH chapter 5 and Inversion in PHAK chapter 12."},"qs":[{"at":"s0","el":["PA.I.C.K3a"],"id":"q-61dfb1f453","no":["Oxygen makes up about 21 percent, not 78 percent.","","Water vapor varies from none to about 5 percent."],"ok":1,"opts":["Oxygen","Nitrogen","Water vapor"],"quick":true,"stem":"Which gas makes up about 78 percent of the atmosphere by volume?","why":"Nitrogen is 78 percent of the air and oxygen 21 percent. Argon and other gases make up the last 1 percent."},{"at":"s0","el":["PA.I.C.K3a"],"id":"q-da6ed06682","no":["The stratosphere has little weather, and its air stays stable.","","The thermosphere is far above the weather and has little influence on it."],"ok":1,"opts":["The stratosphere","The troposphere","The thermosphere"],"stem":"In which layer of the atmosphere does almost all weather occur?","why":"The troposphere is the lowest layer, and almost all weather, clouds and storms happen in it."},{"at":"s1","el":["PA.I.C.K3a"],"id":"q-a458493b3a","no":["","Standard pressure is 29.92 inches, and standard temperature is 15 °C.","Standard temperature at sea level is 15 °C, well above freezing."],"ok":0,"opts":["29.92 inches of mercury and 15 °C","30.00 inches of mercury and 20 °C","29.92 inches of mercury and 0 °C"],"quick":true,"stem":"What pressure and temperature does the standard atmosphere give at sea level?","why":"Standard sea level pressure is 29.92 inches of mercury, and standard temperature is 15 °C, or 59 °F."},{"at":"s1","el":["PA.I.C.K3a"],"id":"q-1bdb28275f","no":["A quarter is too little. The column at 18,000 feet still weighs about 7.4 pounds.","","Three quarters is too much. About half the weight is left at 18,000 feet."],"ok":1,"opts":["About a quarter","About half","About three quarters"],"stem":"About what share of the air's sea level weight is still above you at 18,000 feet?","why":"A one square inch column weighs 14.7 pounds at sea level and about 7.4 pounds at 18,000 feet."},{"at":"s2","el":["PA.I.C.K3a"],"id":"q-bc71634d15","no":["Sea level is lower than the station, so its pressure is higher, not lower.","27.00 inches is the station pressure, before it is converted to sea level.",""],"ok":2,"opts":["24.00 inches","27.00 inches","30.00 inches"],"quick":true,"stem":"A station 3,000 feet above sea level reads 27.00 inches of mercury. About what sea level pressure does it report?","why":"The station adds about 1 inch for each 1,000 feet of elevation, so 27.00 plus 3 gives 30.00 inches."},{"at":"s2","el":["PA.I.C.K3a"],"id":"q-a6b10ed53b","no":["","Pressure falls faster than standard in cold air, not in warm air.","Pressure always falls as you climb, in warm air or cold."],"ok":0,"opts":["It falls more slowly than standard","It falls faster than standard","It stays the same at every height"],"stem":"Compared with standard air, how does pressure change with height in warm air?","why":"Warm air expands, so pressure falls with height more slowly than standard. In cold air it falls faster."},{"at":"s3","el":["PA.I.C.K3c"],"id":"q-72b2fd33ae","no":["","The sun's radiation passes through the air and heats the ground first.","Water has the highest specific heat of any natural substance, far more than air."],"ok":0,"opts":["Air is a poor conductor of heat","Air absorbs most of the sun's radiation","Air holds more heat than water"],"quick":true,"stem":"Why does convection play such a large part in moving heat through the atmosphere?","why":"Air is a poor thermal conductor. Convection, the motion of the air itself, plays a vital role in moving heat."},{"at":"s3","el":["PA.I.C.K3c"],"id":"q-9a3d0ac8a3","no":["Sand gets hotter because it heats faster, not because it reflects more.","","Both get the same sunshine, which reaches deep into water but heats only the top skin of sand."],"ok":1,"opts":["Sand reflects more of the sun's energy","Water has a much higher specific heat than sand","Water receives less sunshine than sand"],"stem":"On a sunny summer afternoon, why is beach sand hotter than the water beside it?","why":"The specific heat of water is more than five times that of sand, so water warms far more slowly."},{"at":"s4","el":["PA.I.C.K3c"],"id":"q-16737d592f","no":["In an isothermal layer the temperature stays the same with height.","","The tropopause is the top of the troposphere, which traps moisture and weather below it."],"ok":1,"opts":["An isothermal layer","A temperature inversion","The tropopause"],"quick":true,"stem":"What do we call a layer of air whose temperature rises with height?","why":"When the temperature of the air rises with altitude, a temperature inversion exists."},{"at":"s4","el":["PA.I.C.K3c"],"id":"q-ce0366375e","no":["That uses 1 °C per 1,000 feet, half the average rate.","","That uses 3 °C per 1,000 feet, the dry adiabatic rate, not the average."],"ok":1,"opts":["10 °C","5 °C","0 °C"],"stem":"The surface temperature is 15 °C. Using the average lapse rate, about how warm is the air 5,000 feet up?","why":"The average lapse rate is about 2 °C per 1,000 feet, so 5,000 feet up is about 10 °C cooler."}],"segs":[{"cap":"Almost all weather happens in the lowest layer, the troposphere.","fig":{"kind":"ap_air","mode":"layers"},"h":"What the air is made of, and its layers","p":["Nitrogen makes up 78 percent of the air, and oxygen makes up 21 percent.","Argon, carbon dioxide and traces of other gases make up the last 1 percent.","Water vapor varies from none to about 5 percent, and it drives major changes in the weather.","The troposphere is the lowest layer, about 36,000 feet deep, and up to 48,000 feet over the equator.","Almost all weather, clouds and storms happen in the troposphere, and its temperature falls with height.","At its top, the tropopause traps moisture and the weather below it.","The tropopause is often where you find the jet stream and possible clear air turbulence.","Above it, the stratosphere reaches about 160,000 feet, with little weather and stable air."],"quick":"q-61dfb1f453"},{"cap":"A one square inch column of air weighs 14.7 pounds at sea level and about half that at 18,000 feet.","fig":{"kind":"ap_air","mode":"column"},"h":"The standard atmosphere and the weight of the air","p":["Even invisible air molecules have weight and take up space.","Atmospheric pressure is the force on each unit of area from the weight of the air above.","A sealed column of air one square inch wide and 350 miles high weighs 14.7 pounds.","At 18,000 feet the shorter column weighs about 7.4 pounds, almost half the sea level weight.","Air pressure pushes in all directions, not only down from above.","The standard atmosphere is a model of how temperature, pressure and density change with height.","At sea level it sets pressure at 29.92 inches of mercury and temperature at 15 °C, or 59 °F.","Altimeter calibrations, flight instruments and most performance data are based on these standard conditions."],"quick":"q-a458493b3a","table":{"head":["Unit","Standard sea level pressure","Where you see it"],"note":"One inch of mercury is about 34 millibars. A METAR always reports temperature in degrees Celsius.","rows":[["Inches of mercury","29.92 inHg","U.S. aviation"],["Millibars","1,013.2 mb","U.S. weather charts"],["Hectopascals","1,013.2 hPa","Airport weather reports (METAR, SPECI)"],["Pounds per square inch","14.7 psi","U.S. engineering"]]}},{"cap":"A warm column of air is taller than a cold one. Pressure therefore falls more slowly with height in warm air.","fig":{"kind":"ap_air","mode":"warmcold"},"h":"Station pressure and sea level pressure","p":["Pressure drops as you climb, about 1 inch of mercury for each 1,000 feet on average.","The pressure measured at an airport is station pressure, the actual pressure at field elevation.","So station pressure at a high field like Denver is lower than at New Orleans.","To compare stations, each one converts its reading to sea level by adding about 1 inch per 1,000 feet.","Common sea level readings help pilots set altimeters correctly, and they appear on surface weather charts.","Air expands as it warms and contracts as it cools, so a warm column of air is taller.","In warm air, pressure falls with height more slowly than standard, and in cold air it falls faster.","Rising pressure at a station usually means fair weather is coming, and falling pressure means bad weather."],"quick":"q-bc71634d15"},{"cap":"The sun heats the ground, the ground passes heat to the air, and warm air rises.","fig":{"kind":"ap_air","mode":"heat"},"h":"Heat moves by radiation, conduction and convection","p":["Temperature is the average kinetic energy of the molecules in a substance, and heat is their total energy.","Heat and temperature are related quantities that mean two different things.","Heat always moves from a hotter body to a colder one, by radiation, conduction or convection.","Radiation carries the sun's energy through space and the atmosphere to the ground.","Dark surfaces such as asphalt absorb more of that energy and warm faster than light ones.","Conduction passes heat between things in contact, but air is a poor conductor of heat.","Convection moves heat through the motion of the air itself, and it plays a vital role in the atmosphere.","Water has a much higher specific heat than land, so it needs more heat energy to warm up. That is why water heats and cools more slowly, so beach sand is hotter than water on a summer afternoon."],"quick":"q-72b2fd33ae","table":{"head":["Way","How heat moves","Example"],"note":"Bare fields and sandy or rocky ground get hotter than water or plants, so rising air varies over short distances.","rows":[["Radiation","Energy crosses space and air to the ground","Asphalt warms faster than light ground"],["Conduction","Between things in contact","Cold ground at night cools the air touching it"],["Convection","Carried by the moving air or water","Water boiling in a pot"]]}},{"cap":"Air usually cools about 2 °C per 1,000 feet, but in an inversion it warms with height.","fig":{"kind":"ap_air","mode":"lapse"},"h":"Lapse rates and the temperature inversion","p":["Rising air expands into lower pressure and cools, and descending air does the opposite.","The lapse rate is how fast temperature falls with height, on average 2 °C (3.5 °F) per 1,000 feet.","That is only an average, so take care when you use it to estimate the freezing level.","Cool, dry air is very stable and resists rising, while warm, moist air is the least stable.","In a temperature inversion, the temperature rises with height instead of falling.","A surface inversion forms over land on clear nights with light wind, as the ground radiates and cools fast.","An inversion aloft forms when warm air spreads over a layer of cooler air.","Inversion air is smooth and stable, and its top acts as a lid over haze, fog or smoke."],"quick":"q-16737d592f","table":{"head":["Air","Temperature change per 1,000 feet"],"note":"Moist air cools more slowly as it rises, so it is generally less stable than dry air.","rows":[["Average","About 2 °C (3.5 °F) cooler"],["Dry, unsaturated air rising","3 °C (5.4 °F) cooler"],["Moist, saturated air rising","1.1 to 2.8 °C cooler"],["Inversion layer","Warmer with height"]]}}],"task":["PA.I.C","Weather Information"],"title":"The atmosphere, pressure and temperature","trap":{"h":"Station pressure is not sea level pressure","kind":"ap_air","p":"Station pressure is the actual pressure at the field, so it is lower at a high airport. Sea level pressure is that reading converted, so stations at different heights can be compared.","rows":[["Station pressure","The actual pressure measured at field elevation"],["Sea level pressure","Station pressure converted to sea level, so stations compare"]],"src":"Source: AWH chapter 8 and PHAK chapter 12."},"why":[["On the checkride","The examiner can ask what the air is made of and why it cools aloft. Be ready to explain what an inversion does as well."],["In the airplane","Pressure and temperature change your takeoff, climb and landing performance. The sea level pressure the stations report is what sets your altimeter. An inversion can trap haze or fog under a lid of smooth air."]]},"lesson_count":7,"lesson_num":1,"mins":7,"mod_title":"Weather theory","module":{"id":"m08-weather-theory","num":9,"slug":"weather-theory","title":"Weather theory"},"num":"9.1","r1":null,"rules":{"flight":{"r":[["Private Pilot ACS · Appendix 1: Practical Test Roles, Responsibilities, and Outcomes","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=75","Opens at p. 67","Private Pilot ACS p. 67"]],"s":"The examiner tests each skill element by watching you perform it."},"oral":{"r":[["Private Pilot ACS · Use of the ACS During a Practical Test","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=74","Opens at p. 66","Private Pilot ACS p. 66"]],"s":"The examiner tests every code you missed, plus at least one knowledge and one risk element per Task."},"test":{"r":[["Private Pilot ACS · Appendix 1: Practical Test Roles, Responsibilities, and Outcomes","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=75","Opens at p. 67","Private Pilot ACS p. 67"],["Private Pilot ACS · Use of the ACS During a Practical Test","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=74","Opens at p. 66","Private Pilot ACS p. 66"]],"s":"The knowledge test covers the knowledge (K) and risk (R) elements, and its report lists any codes you miss."}},"rv":{"c":["PA.I.C.K3a","PA.I.C.K3c"],"f":{"g":"apground","h":null,"w":[],"x":{"r":[["Private Pilot ACS · Area of Operation I. Preflight Preparation","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=12","Opens at p. 4","Private Pilot ACS p. 4"]],"s":"On the ground you analyze three weather conditions and make a go or no-go call, with nothing flown."}},"k":"atmosphere-pressure-and-temperature","o":{"a":false,"g":"apinv","k":{"r":[["AWH ch. 5 · Temperature Inversion","https://www.faa.gov/sites/faa.gov/files/FAA-H-8083-28B.pdf#page=78","Opens at p. 5-12","AWH p. 5-12"],["PHAK ch. 12 · Inversion","https://www.faa.gov/sites/faa.gov/files/14_phak_ch12.pdf#page=13","Opens at p. 12-13","PHAK p. 12-13"]],"s":"Sketch temperature against height through a surface inversion, and mark the top that acts as a lid."},"m":false,"q":[{"a":"Why does a weather station high above sea level report a sea level pressure rather than the pressure it measures?","c":["PA.I.C.K3a"],"r":[["AWH ch. 8 · Sea Level Pressure","https://www.faa.gov/sites/faa.gov/files/FAA-H-8083-28B.pdf#page=100","Opens at p. 8-6","AWH p. 8-6"],["PHAK ch. 12 · Measurement of Atmosphere Pressure","https://www.faa.gov/sites/faa.gov/files/14_phak_ch12.pdf#page=5","Opens at p. 12-5","PHAK p. 12-5"]],"s":"Station pressures taken at different heights cannot be compared with each other directly. Each station adds about 1 inch of mercury for every 1,000 feet of elevation, so altimeters can be set correctly."},{"a":"Air conducts heat poorly, so how does the warmth of sunlit ground reach the air far above it?","c":["PA.I.C.K3c"],"r":[["AWH ch. 5 · Conduction","https://www.faa.gov/sites/faa.gov/files/FAA-H-8083-28B.pdf#page=72","Opens at p. 5-6","AWH p. 5-6"],["AWH ch. 5 · Convection","https://www.faa.gov/sites/faa.gov/files/FAA-H-8083-28B.pdf#page=73","Opens at p. 5-7","AWH p. 5-7"],["PHAK ch. 12 · Atmospheric Circulation","https://www.faa.gov/sites/faa.gov/files/14_phak_ch12.pdf#page=3","Opens at p. 12-3","PHAK p. 12-3"]],"s":"Conduction warms only the air in contact with the ground. Convection then carries that heat upward, because warm air rises as its molecules spread apart."}]},"p":[{"f":[],"n":"Air and its layers","o":["PA.I.C.K3a"],"r":[["PHAK ch. 12 · Composition of the Atmosphere","https://www.faa.gov/sites/faa.gov/files/14_phak_ch12.pdf#page=2","Opens at p. 12-2","PHAK p. 12-2"],["AWH ch. 4 · Troposphere","https://www.faa.gov/sites/faa.gov/files/FAA-H-8083-28B.pdf#page=63","Opens at p. 4-3","AWH p. 4-3"]],"s":"Air is 78 percent nitrogen and 21 percent oxygen, and almost all weather forms in the troposphere.","t":["PA.I.C.K3a"]},{"f":[],"n":"Pressure and altitude","o":["PA.I.C.K3a"],"r":[["PHAK ch. 12 · Altitude and Atmospheric Pressure","https://www.faa.gov/sites/faa.gov/files/14_phak_ch12.pdf#page=5","Opens at p. 12-5","PHAK p. 12-5"]],"s":"Pressure drops about 1 inch per 1,000 feet, so each station converts its reading to sea level.","t":["PA.I.C.K3a"]},{"f":[],"n":"How heat moves","o":["PA.I.C.K3c"],"r":[["AWH ch. 5 · Heat Transfer","https://www.faa.gov/sites/faa.gov/files/FAA-H-8083-28B.pdf#page=70","Opens at p. 5-4","AWH p. 5-4"],["AWH ch. 5 · Thermal Response","https://www.faa.gov/sites/faa.gov/files/FAA-H-8083-28B.pdf#page=76","Opens at p. 5-10","AWH p. 5-10"]],"s":"Heat moves by radiation, conduction or convection, with land heating and cooling faster than water.","t":["PA.I.C.K3c"]},{"f":[],"n":"Lapse rate and inversions","o":["PA.I.C.K3c","PA.I.C.K3a"],"r":[["PHAK ch. 12 · Atmospheric Stability","https://www.faa.gov/sites/faa.gov/files/14_phak_ch12.pdf#page=13","Opens at p. 12-13","PHAK p. 12-13"]],"s":"Air cools about 2 °C per 1,000 feet on average, but in an inversion it warms with height.","t":["PA.I.C.K3c","PA.I.C.K3a"]}],"t":{"a":{"r":[["Private Pilot ACS · Task C. Weather Information","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=11","Opens at p. 3","Private Pilot ACS p. 3"],["Private Pilot ACS · Area of Operation I. Preflight Preparation","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=12","Opens at p. 4","Private Pilot ACS p. 4"]],"s":"Expect questions on what the air is made of, how pressure falls with height and how heat moves."},"c":["PA.I.C.K3a","PA.I.C.K3c"],"q":{"k":1,"o":["Strong rising currents and turbulence","Marked stability, with very little turbulence","Rapid cooling as you climb through it"],"r":[["AWH ch. 5 · Temperature Inversion","https://www.faa.gov/sites/faa.gov/files/FAA-H-8083-28B.pdf#page=78","Opens at p. 5-12","AWH p. 5-12"]],"s":"What is the principal characteristic of the air inside a temperature inversion layer?","w":"An inversion layer is markedly stable, so very little turbulence can occur within it."}}},"schema":1,"title":"The atmosphere, pressure and temperature","ui":{"card_eb":"Try one, test style","card_tag":"Not scored","flight_fig_cap":"Each numbered skill is one the examiner watches you perform. In this task all three happen on the ground, with nothing flown.","flight_fig_eb":"What the examiner watches","flight_fig_route":"Your route","flight_stand":"Your instructor signs off the flying.","mx_cols":["Point","Test","Oral","Flight"],"mx_legend":["Tested there","Flight: only if your route meets it","Not tested there"],"mx_vals":{"always":"Every flight","no":"No","route":"If your route meets it","yes":"Yes"},"oral_asks":"The examiner asks:","oral_fig_eb":"Be ready to sketch","oral_fig_note":"Draw it the way you would for the examiner","oral_hide":"Hide the strong answer","oral_main_eb":"The examiner's question","oral_more_eb":"More oral questions","oral_rate":["Nailed it","Partly","Missed it"],"oral_rate_eb":"How did you do?","oral_say_first":"Say your answer out loud first. Then compare.","oral_show":"Show a strong answer","rv_each_h":"Each place on its own","rv_eyebrow":"Test, oral and checkride","rv_h":"Where this is tested","rv_intro":"Points asked in more than one place come first, then each place on its own.","rv_mx_h":"Asked in more than one place","rv_tabs":["Knowledge test","Oral","Checkride flight"],"stand_eb":"Where you stand","stand_oral":"Add the codes from your test report on the Readiness tab. Any from this lesson show here.","stand_test_note":"From your answers in this lesson and in Practice.","test_asks_eb":"What the test asks","test_fig_cap":"A code you miss on the test comes back on the oral.","test_fig_eb":"From the test to the oral","test_more":"The questions in Check yourself are test style too, and they count in your readiness.","test_more_btn":"Go to Check yourself"},"where":"public"}</script>
+<script type="application/json" id="fd-lesson">{"acs":{"PA.I.C.K3a":"Atmospheric composition and stability","PA.I.C.K3c":"Temperature and heat exchange"},"apps":{"tools-conversions":{"lines":["The Tools tab has a Conversions tool under Time, fuel and loading.","On the Classic, CALC does arithmetic with time as h:mm:ss."],"shot":null,"title":"Conversions","where":"In the app: Tools, then Visual, then Conversions."},"tools-std-atmosphere":{"lines":["The Tools tab has Classic, an E6-B style computer.","FLT has 17 functions, from wind correction and density altitude to top of descent and holding pattern.","Leave one line blank and Classic solves for it."],"shot":{"alt":"Classic in the Tools tab: the E6-B wind correction screen above the keypad.","h":1391,"name":"tools-classic","w":640},"title":"Work it on the Classic","where":"In the app: Tools, then Classic, then FLT."}},"free":true,"id":"atmosphere-pressure-and-temperature","lesson":{"app":[{"at":"s1","tool":"tools-conversions"},{"at":"s4","tool":"tools-std-atmosphere"}],"back":{"cap":"The station adds about 1 inch of mercury for each 1,000 feet of its elevation.","fig":{"kind":"ap_air","mode":"solved"},"nos":["That is station pressure, the reading before it is converted to sea level.","","Sea level is lower than the station, so its pressure is higher, not lower."],"p":"Pressure drops about 1 inch for each 1,000 feet you climb. So each station converts its reading by adding about 1 inch per 1,000 feet of elevation. \u003cb>The station at 5,000 feet reports a sea level pressure of 29.92 inches.\u003c/b>"},"check":{"h":"Five questions, FAA style","p":"Tap an answer, then lock it in as Sure or Guess. Wrong answers you were sure of come back first."},"cites":[{"cite":"AWH chapter 4","link":"https://www.faa.gov/sites/faa.gov/files/FAA-H-8083-28B.pdf#page=62"},{"cite":"AWH chapter 5","link":"https://www.faa.gov/sites/faa.gov/files/FAA-H-8083-28B.pdf#page=67"},{"cite":"AWH chapter 8","link":"https://www.faa.gov/sites/faa.gov/files/FAA-H-8083-28B.pdf#page=96"},{"cite":"PHAK chapter 12","link":"https://www.faa.gov/sites/faa.gov/files/14_phak_ch12.pdf#page=2"}],"deeper":[{"hint":"Opens at p. 4-2, through p. 4-5","label":"AWH ch. 4 · Composition","url":"https://www.faa.gov/sites/faa.gov/files/FAA-H-8083-28B.pdf#page=62","what":"The gases of the air, the layers of the atmosphere and the standard atmosphere."},{"hint":"Opens at p. 5-1, through p. 5-13","label":"AWH ch. 5 · Heat and Temperature","url":"https://www.faa.gov/sites/faa.gov/files/FAA-H-8083-28B.pdf#page=67","what":"Heat and temperature, the three ways heat moves, and how temperature changes with height."},{"hint":"Opens at p. 5-12","label":"AWH ch. 5 · Temperature Inversion","url":"https://www.faa.gov/sites/faa.gov/files/FAA-H-8083-28B.pdf#page=78","what":"How inversions form at the surface and aloft, and why the air in them is stable."},{"hint":"Opens at p. 8-2, through p. 8-7","label":"AWH ch. 8 · Atmospheric Pressure","url":"https://www.faa.gov/sites/faa.gov/files/FAA-H-8083-28B.pdf#page=96","what":"Station and sea level pressure, and how warm and cold air change pressure aloft."},{"hint":"Opens at p. 19-2","label":"AWH ch. 19 · Convective Turbulence","url":"https://www.faa.gov/sites/faa.gov/files/FAA-H-8083-28B.pdf#page=234","what":"Why uneven heating of the ground makes rising air vary over short distances."},{"hint":"Opens at p. 12-2, through p. 12-5","label":"PHAK ch. 12 · Atmosphere","url":"https://www.faa.gov/sites/faa.gov/files/14_phak_ch12.pdf#page=2","what":"The layers of the atmosphere, its pressure and the standard atmosphere."},{"hint":"Opens at p. 12-13","label":"PHAK ch. 12 · Inversion","url":"https://www.faa.gov/sites/faa.gov/files/14_phak_ch12.pdf#page=13","what":"Surface and frontal inversions, and the haze and fog they can trap."},{"hint":"","label":"FAA sample questions, Private Pilot Airplane (PAR)","url":"https://www.faa.gov/sites/faa.gov/files/training_testing/testing/test_questions/par_questions.pdf","what":"Sample questions from the FAA for the private pilot knowledge test."}],"guess":{"ask":"What sea level pressure does the station report?","cap":"A weather station sits 5,000 feet above sea level, and its barometer reads 24.92 inches of mercury.","fig":{"kind":"ap_air","mode":"ask"},"ok":1,"opts":["24.92 inches, what it measured","29.92 inches, adjusted for height","19.92 inches, lower again by height"]},"key":"atmosphere-pressure-and-temperature","keys":["Air is 78 percent nitrogen and 21 percent oxygen, and almost all weather happens in the troposphere.","The standard atmosphere at sea level is 29.92 inches of mercury and 15 °C, or 59 °F.","Pressure drops about 1 inch per 1,000 feet, so stations convert station pressure to sea level pressure.","Heat moves by radiation, conduction and convection. Land heats and cools faster than water.","Temperature falls about 2 °C per 1,000 feet on average, but the real rate varies.","In an inversion the temperature rises with height, and the stable air can trap haze and fog."],"mins":7,"objs":[["Describe","the gases of the atmosphere, its layers and the standard atmosphere.",["PA.I.C.K3a"]],["Explain","station pressure, sea level pressure and how pressure falls as you climb.",["PA.I.C.K3a"]],["Explain","how heat moves by radiation, conduction or convection and why land heats faster than water.",["PA.I.C.K3c"]],["Explain","how temperature changes with height and why an inversion layer is stable.",["PA.I.C.K3c","PA.I.C.K3a"]]],"oral":{"ask":"What is a temperature inversion, and what flying conditions can you expect in one?","el":["PA.I.C.K3a","PA.I.C.K3c"],"find":{"el":["PA.I.C.K3c"],"nos":["Chapter 4 covers the gases and layers of the atmosphere.","","Chapter 8 covers atmospheric pressure and altimetry."],"ok":1,"opts":["Chapter 4","Chapter 5","Chapter 8"],"stem":"Which chapter of the FAA's Aviation Weather Handbook explains heat transfer and temperature inversions?","yes":"Chapter 5 covers heat and temperature, from heat transfer to lapse rates and inversions."},"follow":["How can an inversion form above the ground rather than at it?","Warm air can spread over a layer of cooler air, which makes an inversion aloft."],"strong":"In an inversion, the temperature rises with height instead of falling. A surface inversion forms over land on clear nights with light wind, as the ground cools fast. The air in it is very stable, so there is little turbulence. Its top acts as a lid, so humid air can bring fog, haze or smoke and poor visibility.","where":"Read Temperature Inversion in AWH chapter 5 and Inversion in PHAK chapter 12."},"practice":{"h":"Work the numbers like the test","items":[{"at":"s4","calc":{"find":"oat","fn":"std-atmosphere","gen":"isa-temp","given":{"alt":9000},"steps":[{"h":"What you know","p":["Standard sea level is 15°C. The air cools about 2°C for every 1,000 feet."]},{"h":"Count the thousands","p":["9,000 feet is 9 thousand. 9 × 2 = 18°C of cooling."]},{"h":"Subtract","p":["15 − 18 = −3°C."]},{"e6b":true,"h":"On the E6-B","p":["Open Standard Atmosphere under FLT. Type the altitude. OAT shows the standard temperature."]},{"h":"The answer","p":["About −3°C. Leaving out the 15°C start gives −18°C, the cooling alone."]}]},"el":["PA.I.C.K3c"],"id":"c-d9562b2972","no":["","That is only the cooling. Start from 15°C at sea level, then take the 18 away.","That adds the 18 degrees. Standard air gets colder as you climb, not warmer."],"ok":0,"opts":["−3°C","−18°C","33°C"],"stem":"In the standard atmosphere, what is the temperature at 9,000 feet?","why":"Standard sea level is 15°C, and the air cools about 2°C per 1,000 feet. 9 × 2 = 18, so 15 − 18 gives −3°C."},{"at":"s4","calc":{"find":"oat","fn":"std-atmosphere","gen":"isa-temp","given":{"alt":12000},"steps":[{"h":"What you know","p":["Standard sea level is 15°C. The standard rate is 2°C, or 3.5°F, per 1,000 feet."]},{"h":"The cooling","p":["12,000 feet is 12 thousand. 12 × 2 = 24°C of cooling."]},{"h":"Subtract","p":["15 − 24 = −9°C."]},{"e6b":true,"h":"On the E6-B","p":["Open Standard Atmosphere under FLT. Type the altitude. OAT shows the standard temperature."]},{"h":"The answer","p":["About −9°C. The 3.5 rate goes with 59°F, never with 15°C."]}]},"el":["PA.I.C.K3c"],"id":"c-246a2f74ae","no":["That uses 1°C per 1,000 feet, half the standard rate.","","That uses 3.5 per 1,000 feet, the Fahrenheit rate, with a Celsius start."],"ok":1,"opts":["3°C","−9°C","−27°C"],"stem":"Using the standard lapse rate, what is the standard temperature at 12,000 feet in degrees Celsius?","why":"Standard air cools about 2°C per 1,000 feet. 12 × 2 = 24, and 15 − 24 gives −9°C."},{"at":"s4","calc":{"find":"temperature","fn":"none","given":{},"steps":[{"h":"What you know","p":["Standard sea level is 59°F. The air cools about 3.5°F for every 1,000 feet."]},{"h":"The cooling","p":["6,000 feet is 6 thousand. 6 × 3.5 = 21°F of cooling."]},{"h":"Subtract","p":["59 − 21 = 38°F."]},{"h":"Check it in Celsius","p":["15 − 12 = 3°C. Then 3 × 9/5 + 32 gives about 37°F, close to 38."]},{"h":"The answer","p":["About 38°F. Keep each scale with its own rate."]}]},"el":["PA.I.C.K3c"],"id":"c-8aba7a9006","no":["That uses the Celsius rate of 2 per 1,000 feet with a Fahrenheit start.","","That is the Celsius answer, about 3°C, read as if it were Fahrenheit."],"ok":1,"opts":["47°F","38°F","3°F"],"stem":"What is the standard temperature at 6,000 feet in degrees Fahrenheit?","why":"Standard sea level is 59°F, and the air cools about 3.5°F per 1,000 feet. 6 × 3.5 = 21, so 59 − 21 gives 38°F."},{"at":"s2","calc":{"find":"palt","fn":"altitude","gen":"pressure-altitude","given":{"baro":29.58,"ialt":2350},"steps":[{"h":"What you know","p":["Field elevation 2,350 feet. Altimeter setting 29.58."]},{"h":"Start from 29.92","p":["29.92 − 29.58 = 0.34 inch. The setting is below 29.92, so pressure altitude is higher than the field."]},{"h":"About 1,000 feet per inch","p":["0.34 × 1,000 = 340 feet. 2,350 + 340 = 2,690 feet."]},{"e6b":true,"h":"On the E6-B","p":["Open Altitude under FLT. Type the field elevation as IAlt and the setting as Baro. PAlt shows the pressure altitude."]},{"h":"The answer","p":["About 2,690 feet. Taking the 340 feet away instead gives 2,010 feet, the wrong way."]}],"tol":50},"el":["PA.I.C.K3a"],"id":"c-138aad81fc","no":["That subtracts the 340 feet. Below 29.92 the correction is added.","","That adds only 34 feet. One inch is about 1,000 feet, so 0.34 inch is about 340."],"ok":1,"opts":["2,010 feet","2,690 feet","2,384 feet"],"stem":"An airport sits at 2,350 feet and reports an altimeter setting of 29.58. What is its pressure altitude?","why":"29.92 − 29.58 = 0.34, about 340 feet. Below 29.92 you add, so 2,350 + 340 gives about 2,690 feet."},{"at":"s2","calc":{"find":"palt","fn":"altitude","gen":"pressure-altitude","given":{"baro":30.32,"ialt":5120},"steps":[{"h":"What you know","p":["Field elevation 5,120 feet. Altimeter setting 30.32."]},{"h":"Start from 29.92","p":["30.32 − 29.92 = 0.40 inch. The setting is above 29.92, so pressure altitude is lower than the field."]},{"h":"About 1,000 feet per inch","p":["0.40 × 1,000 = 400 feet. 5,120 − 400 = 4,720 feet."]},{"e6b":true,"h":"On the E6-B","p":["Open Altitude under FLT. Type the field elevation as IAlt and the setting as Baro. PAlt shows the pressure altitude."]},{"h":"The answer","p":["About 4,720 feet. Adding the 400 feet gives 5,520 feet, the trap answer."]}],"tol":50},"el":["PA.I.C.K3a"],"id":"c-eb194c83fd","no":["That adds the 400 feet, the correction the wrong way. Above 29.92 you subtract.","That is the field elevation, with no correction for the setting.",""],"ok":2,"opts":["5,520 feet","5,120 feet","4,720 feet"],"stem":"The altimeter setting at a 5,120 foot airport is 30.32. What is the pressure altitude there?","why":"30.32 is 0.40 above 29.92, about 400 feet. Above 29.92 you subtract, so 5,120 − 400 gives about 4,720 feet."},{"at":"s2","calc":{"find":"palt","fn":"altitude","gen":"pressure-altitude","given":{"baro":30.07,"ialt":610},"steps":[{"h":"What you know","p":["The altimeter reads 610 feet with 30.07 set. With 29.92 set, it reads the pressure altitude."]},{"h":"The difference","p":["30.07 − 29.92 = 0.15 inch. 0.15 × 1,000 = about 150 feet."]},{"h":"Which way","p":["29.92 is the lower setting, so the altimeter reads lower. 610 − 150 = 460 feet."]},{"e6b":true,"h":"On the E6-B","p":["Open Altitude under FLT. Type the field elevation as IAlt and the setting as Baro. PAlt shows the pressure altitude."]},{"h":"The answer","p":["About 460 feet. This is the first way to find pressure altitude, read straight off the altimeter."]}],"tol":50},"el":["PA.I.C.K3a"],"id":"c-d638db22a1","no":["","That adds the 150 feet. A lower setting makes the altimeter read lower, not higher.","That takes away only 15 feet. One inch is about 1,000 feet, so 0.15 inch is about 150."],"ok":0,"opts":["460 feet","760 feet","595 feet"],"stem":"On the ramp your altimeter reads 610 feet with 30.07 set. What will it read with 29.92 set?","why":"Turning the setting down 0.15 inch makes the altimeter read about 150 feet lower. 610 − 150 gives about 460 feet."},{"at":"s2","calc":{"find":"sea level pressure","fn":"none","given":{},"steps":[{"h":"What you know","p":["Station elevation 3,000 feet. Station pressure 26.95 inches."]},{"h":"The rule","p":["Add about 1 inch of mercury for every 1,000 feet of elevation. 3,000 feet means about 3 inches."]},{"h":"Add","p":["26.95 + 3 = 29.95 inches."]},{"h":"The answer","p":["About 29.95 inches. Sea level lies below the station, so its pressure is the higher number."]}]},"el":["PA.I.C.K3a"],"id":"c-ac94ee7473","no":["That is the station pressure itself, before it is corrected to sea level.","That takes the 3 inches away. Sea level lies below the station, where the pressure is higher.",""],"ok":2,"opts":["26.95 inches","23.95 inches","29.95 inches"],"stem":"A station 3,000 feet above sea level measures 26.95 inches of mercury. About what sea level pressure does it report?","why":"Each station adds about 1 inch for every 1,000 feet of elevation. 26.95 + 3 gives about 29.95 inches."},{"at":"s2","calc":{"find":"pres","fn":"std-atmosphere","given":{"alt":6000},"steps":[{"h":"What you know","p":["Standard sea level pressure is 29.92 inches. It drops about 1 inch per 1,000 feet up to 10,000 feet."]},{"h":"The drop","p":["6,000 feet is 6 thousand. 6 × 1 = 6 inches."]},{"h":"Subtract","p":["29.92 − 6 = 23.92 inches."]},{"e6b":true,"h":"On the E6-B","p":["Open Standard Atmosphere under FLT. Type the altitude. The pressure line shows the standard pressure."]},{"h":"The answer","p":["About 23.92 inches. The E6-B reads a little higher, because the drop slows as you climb."]}],"tol":0.1},"el":["PA.I.C.K3a"],"id":"c-0acd11ce23","no":["That adds the 6 inches. Pressure falls as you climb.","","That takes away 2 inches per 1,000 feet, the temperature rate, not the pressure rate."],"ok":1,"opts":["35.92 inches","23.92 inches","17.92 inches"],"stem":"In the standard atmosphere, about what is the pressure at 6,000 feet?","why":"Standard sea level pressure is 29.92 inches, and it drops about 1 inch per 1,000 feet. 29.92 − 6 gives about 23.92 inches."},{"at":"s1","calc":{"find":"temperature","fn":"none","given":{},"steps":[{"h":"What you know","p":["The METAR reports 25°C. Fahrenheit is Celsius times 9/5, plus 32."]},{"h":"Multiply","p":["25 × 9/5 = 45."]},{"h":"Add 32","p":["45 + 32 = 77°F."]},{"h":"The answer","p":["About 77°F. Check the formula on 15°C, the standard at sea level, which gives 59°F."]}]},"el":["PA.I.C.K3c"],"id":"c-97d727dfc5","no":["","That stops at 25 × 9/5. You still add the 32.","That uses the Fahrenheit to Celsius formula on a Celsius number."],"ok":0,"opts":["77°F","45°F","−4°F"],"stem":"A METAR gives the temperature as 25°C. What is that in degrees Fahrenheit?","why":"Multiply by 9/5 and add 32. 25 × 9/5 = 45, and 45 + 32 gives 77°F."}],"p":"Nine problems like the ones on the knowledge test. Work each one by hand first, then on the E6-B where it fits. Open the steps when you want to see how each answer comes out."},"qs":[{"at":"s0","el":["PA.I.C.K3a"],"id":"q-61dfb1f453","no":["Oxygen makes up about 21 percent, not 78 percent.","","Water vapor varies from none to about 5 percent."],"ok":1,"opts":["Oxygen","Nitrogen","Water vapor"],"quick":true,"stem":"Which gas makes up about 78 percent of the atmosphere by volume?","why":"Nitrogen is 78 percent of the air and oxygen 21 percent. Argon and other gases make up the last 1 percent."},{"at":"s0","el":["PA.I.C.K3a"],"id":"q-da6ed06682","no":["The stratosphere has little weather, and its air stays stable.","","The thermosphere is far above the weather and has little influence on it."],"ok":1,"opts":["The stratosphere","The troposphere","The thermosphere"],"stem":"In which layer of the atmosphere does almost all weather occur?","why":"The troposphere is the lowest layer, and almost all weather, clouds and storms happen in it."},{"at":"s1","el":["PA.I.C.K3a"],"id":"q-a458493b3a","no":["","Standard pressure is 29.92 inches, and standard temperature is 15 °C.","Standard temperature at sea level is 15 °C, well above freezing."],"ok":0,"opts":["29.92 inches of mercury and 15 °C","30.00 inches of mercury and 20 °C","29.92 inches of mercury and 0 °C"],"quick":true,"stem":"What pressure and temperature does the standard atmosphere give at sea level?","why":"Standard sea level pressure is 29.92 inches of mercury, and standard temperature is 15 °C, or 59 °F."},{"at":"s1","el":["PA.I.C.K3a"],"id":"q-1bdb28275f","no":["A quarter is too little. The column at 18,000 feet still weighs about 7.4 pounds.","","Three quarters is too much. About half the weight is left at 18,000 feet."],"ok":1,"opts":["About a quarter","About half","About three quarters"],"stem":"About what share of the air's sea level weight is still above you at 18,000 feet?","why":"A one square inch column weighs 14.7 pounds at sea level and about 7.4 pounds at 18,000 feet."},{"at":"s2","el":["PA.I.C.K3a"],"id":"q-bc71634d15","no":["Sea level is lower than the station, so its pressure is higher, not lower.","27.00 inches is the station pressure, before it is converted to sea level.",""],"ok":2,"opts":["24.00 inches","27.00 inches","30.00 inches"],"quick":true,"stem":"A station 3,000 feet above sea level reads 27.00 inches of mercury. About what sea level pressure does it report?","why":"The station adds about 1 inch for each 1,000 feet of elevation, so 27.00 plus 3 gives 30.00 inches."},{"at":"s2","el":["PA.I.C.K3a"],"id":"q-a6b10ed53b","no":["","Pressure falls faster than standard in cold air, not in warm air.","Pressure always falls as you climb, in warm air or cold."],"ok":0,"opts":["It falls more slowly than standard","It falls faster than standard","It stays the same at every height"],"stem":"Compared with standard air, how does pressure change with height in warm air?","why":"Warm air expands, so pressure falls with height more slowly than standard. In cold air it falls faster."},{"at":"s3","el":["PA.I.C.K3c"],"id":"q-72b2fd33ae","no":["","The sun's radiation passes through the air and heats the ground first.","Water has the highest specific heat of any natural substance, far more than air."],"ok":0,"opts":["Air is a poor conductor of heat","Air absorbs most of the sun's radiation","Air holds more heat than water"],"quick":true,"stem":"Why does convection play such a large part in moving heat through the atmosphere?","why":"Air is a poor thermal conductor. Convection, the motion of the air itself, plays a vital role in moving heat."},{"at":"s3","el":["PA.I.C.K3c"],"id":"q-9a3d0ac8a3","no":["Sand gets hotter because it heats faster, not because it reflects more.","","Both get the same sunshine, which reaches deep into water but heats only the top skin of sand."],"ok":1,"opts":["Sand reflects more of the sun's energy","Water has a much higher specific heat than sand","Water receives less sunshine than sand"],"stem":"On a sunny summer afternoon, why is beach sand hotter than the water beside it?","why":"The specific heat of water is more than five times that of sand, so water warms far more slowly."},{"at":"s4","el":["PA.I.C.K3c"],"id":"q-16737d592f","no":["In an isothermal layer the temperature stays the same with height.","","The tropopause is the top of the troposphere, which traps moisture and weather below it."],"ok":1,"opts":["An isothermal layer","A temperature inversion","The tropopause"],"quick":true,"stem":"What do we call a layer of air whose temperature rises with height?","why":"When the temperature of the air rises with altitude, a temperature inversion exists."},{"at":"s4","el":["PA.I.C.K3c"],"id":"q-ce0366375e","no":["That uses 1 °C per 1,000 feet, half the average rate.","","That uses 3 °C per 1,000 feet, the rate for dry air rising, not the average."],"ok":1,"opts":["10 °C","5 °C","0 °C"],"stem":"The surface temperature is 15 °C. Using the average lapse rate, about how warm is the air 5,000 feet up?","why":"The average lapse rate is about 2 °C per 1,000 feet, so 5,000 feet up is about 10 °C cooler."}],"segs":[{"cap":"Almost all weather happens in the lowest layer, the troposphere.","fig":{"kind":"ap_air","mode":"layers"},"h":"What the air is made of, and its layers","p":["Nitrogen makes up 78 percent of the air, and oxygen makes up 21 percent.","Argon, carbon dioxide and traces of other gases make up the last 1 percent.","Water vapor varies from none to about 5 percent, and it drives major changes in the weather.","The troposphere is the lowest layer, about 36,000 feet deep, and up to 48,000 feet over the equator.","Almost all weather, clouds and storms happen in the troposphere, and its temperature falls with height.","At its top, the tropopause traps moisture and the weather below it.","The tropopause is often where you find the jet stream and possible clear air turbulence.","Above it, the stratosphere reaches about 160,000 feet, with little weather and stable air."],"quick":"q-61dfb1f453"},{"cap":"A one square inch column of air weighs 14.7 pounds at sea level and about half that at 18,000 feet.","fig":{"kind":"ap_air","mode":"column"},"h":"The standard atmosphere and the weight of the air","p":["Even invisible air molecules have weight and take up space.","Atmospheric pressure is the force on each unit of area from the weight of the air above.","A sealed column of air one square inch wide and 350 miles high weighs 14.7 pounds.","At 18,000 feet the shorter column weighs about 7.4 pounds, almost half the sea level weight.","Air pressure pushes in all directions, not only down from above.","The standard atmosphere is a model of how temperature, pressure and density change with height.","At sea level it sets pressure at 29.92 inches of mercury and temperature at 15 °C, or 59 °F. It cools about 2 °C per 1,000 feet up to 36,000 feet, so 3,000 feet is standard at 9 °C.","Altimeter calibrations, flight instruments and most performance data are based on these standard conditions."],"quick":"q-a458493b3a","table":{"head":["Unit","Standard sea level pressure","Where you see it"],"note":"One inch of mercury is about 34 millibars. A METAR always reports temperature in degrees Celsius. To turn Celsius into Fahrenheit, multiply by 9/5 and add 32.","rows":[["Inches of mercury","29.92 inHg","U.S. aviation"],["Millibars","1,013.2 mb","U.S. weather charts"],["Hectopascals","1,013.2 hPa","Airport weather reports (METAR, SPECI)"],["Pounds per square inch","14.7 psi","U.S. engineering"]]}},{"cap":"A warm column of air is taller than a cold one. Pressure therefore falls more slowly with height in warm air.","fig":{"kind":"ap_air","mode":"warmcold"},"h":"Station pressure, sea level pressure and pressure altitude","p":["Pressure drops as you climb, about 1 inch of mercury for each 1,000 feet on average.","The pressure measured at an airport is station pressure, the actual pressure at field elevation.","So station pressure at a high field like Denver is lower than at New Orleans.","To compare stations, each one converts its reading to sea level by adding about 1 inch per 1,000 feet.","Common sea level readings help pilots set altimeters correctly, and they appear on surface weather charts. With 29.92 in the setting window, your altimeter reads pressure altitude.","Air expands as it warms and contracts as it cools, so a warm column of air is taller.","In warm air, pressure falls with height more slowly than standard, and in cold air it falls faster.","Rising pressure at a station usually means fair weather is coming, and falling pressure means bad weather."],"quick":"q-bc71634d15","table":{"head":["Altimeter setting","Pressure altitude","Example"],"note":"Pressure altitude is what the altimeter reads with 29.92 set. It is the starting point for density altitude and true airspeed.","rows":[["Below 29.92","Add about 1,000 feet per inch","A 2,000 foot field at 29.42 is about 2,500 feet"],["Exactly 29.92","Equals the field elevation","A 2,000 foot field at 29.92 is 2,000 feet"],["Above 29.92","Subtract about 1,000 feet per inch","A 2,000 foot field at 30.42 is about 1,500 feet"]]}},{"cap":"The sun heats the ground, the ground passes heat to the air, and warm air rises.","fig":{"kind":"ap_air","mode":"heat"},"h":"Heat moves by radiation, conduction and convection","p":["Temperature is the average kinetic energy of the molecules in a substance, and heat is their total energy.","Heat and temperature are related quantities that mean two different things.","Heat always moves from a hotter body to a colder one, by radiation, conduction or convection.","Radiation carries the sun's energy through space and the atmosphere to the ground.","Dark surfaces such as asphalt absorb more of that energy and warm faster than light ones.","Conduction passes heat between things in contact, but air is a poor conductor of heat.","Convection moves heat through the motion of the air itself, and it plays a vital role in the atmosphere.","Water has a much higher specific heat than land, so it needs more heat energy to warm up. That is why water heats and cools more slowly, so beach sand is hotter than water on a summer afternoon."],"quick":"q-72b2fd33ae","table":{"head":["Way","How heat moves","Example"],"note":"Bare fields and sandy or rocky ground get hotter than water or plants, so rising air varies over short distances.","rows":[["Radiation","Energy crosses space and air to the ground","Asphalt warms faster than light ground"],["Conduction","Between things in contact","Cold ground at night cools the air touching it"],["Convection","Carried by the moving air or water","Water boiling in a pot"]]}},{"cap":"Air usually cools about 2 °C per 1,000 feet, but in an inversion it warms with height.","fig":{"kind":"ap_air","mode":"lapse"},"h":"Lapse rates and the temperature inversion","p":["Rising air expands into lower pressure and cools, and descending air does the opposite.","The lapse rate is how fast temperature falls with height, on average 2 °C (3.5 °F) per 1,000 feet.","That is only an average, so take care when you use it to estimate the freezing level.","Cool, dry air is very stable and resists rising, while warm, moist air is the least stable.","In a temperature inversion, the temperature rises with height instead of falling.","A surface inversion forms over land on clear nights with light wind, as the ground radiates and cools fast.","An inversion aloft forms when warm air spreads over a layer of cooler air.","Inversion air is smooth and stable, and its top acts as a lid over haze, fog or smoke."],"quick":"q-16737d592f","table":{"head":["Air","Temperature change per 1,000 feet"],"note":"Moist air cools more slowly as it rises, so it is generally less stable than dry air.","rows":[["Average","About 2 °C (3.5 °F) cooler"],["Dry, unsaturated air rising","3 °C (5.4 °F) cooler"],["Moist, saturated air rising","1.1 to 2.8 °C cooler"],["Inversion layer","Warmer with height"]]}}],"task":["PA.I.C","Weather Information"],"title":"The atmosphere, pressure and temperature","trap":{"h":"Station pressure is not sea level pressure","kind":"ap_air","p":"Station pressure is the actual pressure at the field, so it is lower at a high airport. Sea level pressure is that reading converted, so stations at different heights can be compared.","rows":[["Station pressure","The actual pressure measured at field elevation"],["Sea level pressure","Station pressure converted to sea level, so stations compare"]],"src":"Source: AWH chapter 8 and PHAK chapter 12."},"why":[["On the checkride","The examiner can ask what the air is made of and why it cools aloft. Be ready to explain what an inversion does as well."],["In the airplane","Pressure and temperature change your takeoff, climb and landing performance. The sea level pressure the stations report is what sets your altimeter. An inversion can trap haze or fog under a lid of smooth air."]]},"lesson_count":7,"lesson_num":1,"mins":7,"mod_title":"Weather theory","module":{"id":"m08-weather-theory","num":9,"slug":"weather-theory","title":"Weather theory"},"num":"9.1","r1":null,"rules":{"flight":{"r":[["Private Pilot ACS · Appendix 1: Practical Test Roles, Responsibilities, and Outcomes","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=75","Opens at p. 67","Private Pilot ACS p. 67"]],"s":"The examiner tests each skill element by watching you perform it."},"oral":{"r":[["Private Pilot ACS · Use of the ACS During a Practical Test","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=74","Opens at p. 66","Private Pilot ACS p. 66"]],"s":"The examiner tests every code you missed, plus at least one knowledge and one risk element per Task."},"test":{"r":[["Private Pilot ACS · Appendix 1: Practical Test Roles, Responsibilities, and Outcomes","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=75","Opens at p. 67","Private Pilot ACS p. 67"],["Private Pilot ACS · Use of the ACS During a Practical Test","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=74","Opens at p. 66","Private Pilot ACS p. 66"]],"s":"The knowledge test covers the knowledge (K) and risk (R) elements, and its report lists any codes you miss."}},"rv":{"c":["PA.I.C.K3a","PA.I.C.K3c"],"f":{"g":"apground","h":null,"w":[],"x":{"r":[["Private Pilot ACS · Area of Operation I. Preflight Preparation","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=12","Opens at p. 4","Private Pilot ACS p. 4"]],"s":"On the ground you analyze three weather conditions and make a go or no-go call, with nothing flown."}},"k":"atmosphere-pressure-and-temperature","o":{"a":false,"g":"apinv","k":{"r":[["AWH ch. 5 · Temperature Inversion","https://www.faa.gov/sites/faa.gov/files/FAA-H-8083-28B.pdf#page=78","Opens at p. 5-12","AWH p. 5-12"],["PHAK ch. 12 · Inversion","https://www.faa.gov/sites/faa.gov/files/14_phak_ch12.pdf#page=13","Opens at p. 12-13","PHAK p. 12-13"]],"s":"Sketch temperature against height through a surface inversion, and mark the top that acts as a lid."},"m":false,"q":[{"a":"Why does a weather station high above sea level report a sea level pressure rather than the pressure it measures?","c":["PA.I.C.K3a"],"r":[["AWH ch. 8 · Sea Level Pressure","https://www.faa.gov/sites/faa.gov/files/FAA-H-8083-28B.pdf#page=100","Opens at p. 8-6","AWH p. 8-6"],["PHAK ch. 12 · Measurement of Atmosphere Pressure","https://www.faa.gov/sites/faa.gov/files/14_phak_ch12.pdf#page=5","Opens at p. 12-5","PHAK p. 12-5"]],"s":"Station pressures taken at different heights cannot be compared with each other directly. Each station adds about 1 inch of mercury for every 1,000 feet of elevation, so altimeters can be set correctly."},{"a":"Air conducts heat poorly, so how does the warmth of sunlit ground reach the air far above it?","c":["PA.I.C.K3c"],"r":[["AWH ch. 5 · Conduction","https://www.faa.gov/sites/faa.gov/files/FAA-H-8083-28B.pdf#page=72","Opens at p. 5-6","AWH p. 5-6"],["AWH ch. 5 · Convection","https://www.faa.gov/sites/faa.gov/files/FAA-H-8083-28B.pdf#page=73","Opens at p. 5-7","AWH p. 5-7"],["PHAK ch. 12 · Atmospheric Circulation","https://www.faa.gov/sites/faa.gov/files/14_phak_ch12.pdf#page=3","Opens at p. 12-3","PHAK p. 12-3"]],"s":"Conduction warms only the air in contact with the ground. Convection then carries that heat upward, because warm air rises as its molecules spread apart."}]},"p":[{"f":[],"n":"Air and its layers","o":["PA.I.C.K3a"],"r":[["PHAK ch. 12 · Composition of the Atmosphere","https://www.faa.gov/sites/faa.gov/files/14_phak_ch12.pdf#page=2","Opens at p. 12-2","PHAK p. 12-2"],["AWH ch. 4 · Troposphere","https://www.faa.gov/sites/faa.gov/files/FAA-H-8083-28B.pdf#page=63","Opens at p. 4-3","AWH p. 4-3"]],"s":"Air is 78 percent nitrogen and 21 percent oxygen, and almost all weather forms in the troposphere.","t":["PA.I.C.K3a"]},{"f":[],"n":"Pressure and altitude","o":["PA.I.C.K3a"],"r":[["PHAK ch. 12 · Altitude and Atmospheric Pressure","https://www.faa.gov/sites/faa.gov/files/14_phak_ch12.pdf#page=5","Opens at p. 12-5","PHAK p. 12-5"]],"s":"Pressure drops about 1 inch per 1,000 feet, so each station converts its reading to sea level.","t":["PA.I.C.K3a"]},{"f":[],"n":"How heat moves","o":["PA.I.C.K3c"],"r":[["AWH ch. 5 · Heat Transfer","https://www.faa.gov/sites/faa.gov/files/FAA-H-8083-28B.pdf#page=70","Opens at p. 5-4","AWH p. 5-4"],["AWH ch. 5 · Thermal Response","https://www.faa.gov/sites/faa.gov/files/FAA-H-8083-28B.pdf#page=76","Opens at p. 5-10","AWH p. 5-10"]],"s":"Heat moves by radiation, conduction or convection, with land heating and cooling faster than water.","t":["PA.I.C.K3c"]},{"f":[],"n":"Lapse rate and inversions","o":["PA.I.C.K3c","PA.I.C.K3a"],"r":[["PHAK ch. 12 · Atmospheric Stability","https://www.faa.gov/sites/faa.gov/files/14_phak_ch12.pdf#page=13","Opens at p. 12-13","PHAK p. 12-13"]],"s":"Air cools about 2 °C per 1,000 feet on average, but in an inversion it warms with height.","t":["PA.I.C.K3c","PA.I.C.K3a"]}],"t":{"a":{"r":[["Private Pilot ACS · Task C. Weather Information","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=11","Opens at p. 3","Private Pilot ACS p. 3"],["Private Pilot ACS · Area of Operation I. Preflight Preparation","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=12","Opens at p. 4","Private Pilot ACS p. 4"]],"s":"Expect questions on what the air is made of, how pressure falls with height and how heat moves."},"c":["PA.I.C.K3a","PA.I.C.K3c"],"q":{"k":1,"o":["Strong rising currents and turbulence","Marked stability, with very little turbulence","Rapid cooling as you climb through it"],"r":[["AWH ch. 5 · Temperature Inversion","https://www.faa.gov/sites/faa.gov/files/FAA-H-8083-28B.pdf#page=78","Opens at p. 5-12","AWH p. 5-12"]],"s":"What is the principal characteristic of the air inside a temperature inversion layer?","w":"An inversion layer is markedly stable, so very little turbulence can occur within it."}}},"schema":1,"title":"The atmosphere, pressure and temperature","ui":{"card_eb":"Try one, test style","card_tag":"Not scored","flight_fig_cap":"Each numbered skill is one the examiner watches you perform. In this task all three happen on the ground, with nothing flown.","flight_fig_eb":"What the examiner watches","flight_fig_route":"Your route","flight_stand":"Your instructor signs off the flying.","mx_cols":["Point","Test","Oral","Flight"],"mx_legend":["Tested there","Flight: only if your route meets it","Not tested there"],"mx_vals":{"always":"Every flight","no":"No","route":"If your route meets it","yes":"Yes"},"oral_asks":"The examiner asks:","oral_fig_eb":"Be ready to sketch","oral_fig_note":"Draw it the way you would for the examiner","oral_hide":"Hide the strong answer","oral_main_eb":"The examiner's question","oral_more_eb":"More oral questions","oral_rate":["Nailed it","Partly","Missed it"],"oral_rate_eb":"How did you do?","oral_say_first":"Say your answer out loud first. Then compare.","oral_show":"Show a strong answer","rv_each_h":"Each place on its own","rv_eyebrow":"Test, oral and checkride","rv_h":"Where this is tested","rv_intro":"Points asked in more than one place come first, then each place on its own.","rv_mx_h":"Asked in more than one place","rv_tabs":["Knowledge test","Oral","Checkride flight"],"stand_eb":"Where you stand","stand_oral":"Add the codes from your test report on the Readiness tab. Any from this lesson show here.","stand_test_note":"From your answers in this lesson and in Practice.","test_asks_eb":"What the test asks","test_fig_cap":"A code you miss on the test comes back on the oral.","test_fig_eb":"From the test to the oral","test_more":"The questions in Check yourself are test style too, and they count in your readiness.","test_more_btn":"Go to Check yourself"},"where":"public"}</script>
 <script src="../fig.js"></script>
 <script>
 /* The ground school's lesson page (src/school/page/lesson.js), inlined into every lesson page by src/school/build.py.
@@ -584,7 +1077,9 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
        "paper" | "dark" | "night", spacing: 1..3}) restyles the page (defaults 4, system, auto, 1);
      - "#step=N" (and size=, font=, theme=, spacing=) in the address opens the page there;
      - with the bridge it keeps no state of its own; without it, the step is kept in localStorage, inside try/catch.
-   Figures come from fig.js (window.FDFig), loaded beside the page by relative path. */
+   Figures come from fig.js (window.FDFig), loaded beside the page by relative path. So do Practice (lesson.practice,
+   a step after "Back to your guess"), the app boxes (lesson.app) and the E6-B dock: window.FDCalc, src/school/fig/_calc.js.
+   A chart figure (FIG.chart) opens full screen on a tap, in the chart viewer below; "E6-B" never breaks at its hyphen. */
 (function () {
   'use strict';
   const root = document.getElementById('gs');
@@ -593,6 +1088,9 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
   const D = JSON.parse(dataEl.textContent);
   const L = D.lesson, U = D.ui || {}, RV = D.rv || null, KEY = D.id;
   const F = window.FDFig || null;
+  const C = window.FDCalc && window.FDCalc.ready ? window.FDCalc : null;   // Practice, the app boxes, the E6-B dock (fig.js)
+  const PR = !!(C && L.practice && (L.practice.items || []).length);
+  const appBox = at => C ? C.appHTML(at) : '';
   const HP = {};
   String(location.hash || '').replace(/^#/, '').split('&').forEach(kv => {
     if (!kv) return;
@@ -671,7 +1169,9 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
   const STEPS = (() => {
     const s = [['why', 'Why it matters'], ['objs', 'By the end you can'], ['guess', 'Guess first']];
     (L.segs || []).forEach((g, i) => s.push(['s' + i, g.h]));
-    s.push(['back', 'Back to your guess'], ['trap', 'The trap']);
+    s.push(['back', 'Back to your guess']);
+    if (PR) s.push(['practice', L.practice.h]);
+    s.push(['trap', 'The trap']);
     s.push(RV ? ['rv', 'Where this is tested'] : ['oral', 'The examiner’s question']);
     s.push(['keys', 'Key points']);
     return s;
@@ -682,10 +1182,13 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
   };
 
   /* ---------- figures ---------- */
+  // what this page can do with a figure: it has the chart viewer (ZV below), so a chart comes with its Enlarge button
+  // and opens on a tap (a page built before the viewer passes nothing, and the shared fig.js leaves both out there)
+  const FOPT = Object.freeze({ zoom: true });
   function figHTML(spec, cap, fl) {
     if (!spec || !F || !F.has(spec.kind)) return '';
     let r;
-    try { r = F.fig(spec, L, U); } catch (e) { later(e); return ''; }
+    try { r = F.fig(spec, L, U, FOPT); } catch (e) { later(e); return ''; }
     if (!r) return '';
     const capH = cap ? `<figcaption>${rich(cap)}</figcaption>` : '', lab = fl ? ` data-fl="${fl}"` : '';
     if (r.html) return `<figure class="fx" data-kind="${esc(spec.kind)}"${lab}>${r.html}${capH}</figure>`;
@@ -914,8 +1417,9 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
     if (m) {
       const i = +m[1], s = L.segs[i];
       return `<h2 class="a-h2">${esc(s.h)}</h2>${figHTML(s.fig, s.cap, figNum(i))}${s.p.map(t => `<p class="a-p">${rich(t)}</p>`).join('')}${s.table ? tableHTML(s.table) : ''}`
-        + calloutHTML(s) + (s.quick && QBY[s.quick] ? `<div style="margin-top:16px">${qHTML(QBY[s.quick], 'Quick check')}</div>` : '');
+        + calloutHTML(s) + (s.quick && QBY[s.quick] ? `<div style="margin-top:16px">${qHTML(QBY[s.quick], 'Quick check')}</div>` : '') + appBox(id);
     }
+    if (id === 'practice' && PR) return C.practiceHTML('phone') + appBox('practice');
     if (id === 'back') return `<h2 class="a-h2">Back to your guess</h2>${figHTML(L.back.fig, L.back.cap, 'F' + (nSegs() + 2))}<p class="a-p"><b>${esc(L.guess.ask)}</b></p><div data-backbox></div><p class="a-p" style="margin-top:12px">${rich(L.back.p)}</p>`;
     if (id === 'trap') return `<p class="a-eyebrow">The trap</p><h2 class="a-h2">${esc(L.trap.h)}</h2><p class="a-p">${rich(L.trap.p)}</p>${figHTML(L.trap, '', 'F' + (nSegs() + 3))}${trapExtra()}`;
     if (id === 'rv') return `<p class="a-eyebrow">${esc(U.rv_eyebrow)}</p><h2 class="a-h2">${esc(U.rv_h)}</h2>${rvBlock('phone')}`;
@@ -975,6 +1479,7 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
     (L.segs || []).forEach((s, i) => add(figNum(i), s.h, figHTML(s.fig, s.cap, figNum(i)), 'a-body'));
     add('F' + (n + 2), 'Back to your guess', figHTML(L.back.fig, L.back.cap, 'F' + (n + 2)), 'a-body');
     add('F' + (n + 3), 'The trap', figHTML(L.trap, '', 'F' + (n + 3)), 'a-body');
+    if (PR) L.practice.items.forEach((it, i) => { if (it.fig) add('P' + (i + 1), 'Practice ' + (i + 1), figHTML(it.fig, it.cap || '', 'P' + (i + 1)), 'a-body'); });
     if (RV) {
       add('R1', U.rv_mx_h, `<div class="rv">${rvMx()}</div>`, 'a-body');
       add('R2', U.test_fig_eb, `<div class="rv">${rvFig(testFig(), U.test_fig_cap, '', 'rv_test', 'R2')}</div>`, 'a-body');
@@ -992,7 +1497,9 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
   function webHTML() {
     const parts = [['why', 'Why it matters'], ['objs', 'By the end you can'], ['guess', 'Guess first']];
     (L.segs || []).forEach((s, i) => parts.push(['s' + i, s.h]));
-    parts.push(['back', 'Back to your guess'], ['trap', 'The trap'], ['check', 'Check yourself'], RV ? ['rv', 'Where this is tested'] : ['oral', 'The examiner’s question'], ['deeper', 'Go deeper']);
+    parts.push(['back', 'Back to your guess']);
+    if (PR) parts.push(['practice', L.practice.h]);
+    parts.push(['trap', 'The trap'], ['check', 'Check yourself'], RV ? ['rv', 'Where this is tested'] : ['oral', 'The examiner’s question'], ['deeper', 'Go deeper']);
     if (CARDS.length) parts.push(['cards', 'Flashcards']);
     parts.push(['keys', 'Key points']);
     if ((L.cites || []).length) parts.push(['sources', 'Sources']);
@@ -1000,9 +1507,10 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
     h += whySec() + objsSec();
     h += sec('guess', `<h2 class="eyebrow" id="h-guess">Guess first</h2>${figHTML(L.guess.fig, L.guess.cap, 'F1')}<div style="height:14px"></div>${guessHTML()}`);
     (L.segs || []).forEach((s, i) => {
-      h += sec('s' + i, `<div class="seghead"><span class="n" aria-hidden="true">${i + 1}</span><h2 id="h-s${i}">${esc(s.h)}</h2></div>${figHTML(s.fig, s.cap, figNum(i))}${s.p.map(t => `<p>${rich(t)}</p>`).join('')}${s.table ? tableHTML(s.table) : ''}${calloutHTML(s)}${s.quick && QBY[s.quick] ? qHTML(QBY[s.quick], 'Quick check') : ''}`);
+      h += sec('s' + i, `<div class="seghead"><span class="n" aria-hidden="true">${i + 1}</span><h2 id="h-s${i}">${esc(s.h)}</h2></div>${figHTML(s.fig, s.cap, figNum(i))}${s.p.map(t => `<p>${rich(t)}</p>`).join('')}${s.table ? tableHTML(s.table) : ''}${calloutHTML(s)}${s.quick && QBY[s.quick] ? qHTML(QBY[s.quick], 'Quick check') : ''}${appBox('s' + i)}`);
     });
     h += sec('back', `<h2 class="eyebrow" id="h-back">Back to your guess</h2>${figHTML(L.back.fig, L.back.cap, 'F' + (nSegs() + 2))}<p class="stem" style="margin-top:16px">${esc(L.guess.ask)}</p><div data-backbox></div><p style="margin-top:14px">${rich(L.back.p)}</p>`);
+    if (PR) h += sec('practice', C.practiceHTML('web') + appBox('practice'));
     h += sec('trap', `<p class="eyebrow">The trap</p><h2 id="h-trap">${esc(L.trap.h)}</h2><p>${rich(L.trap.p)}</p>${figHTML(L.trap, '', 'F' + (nSegs() + 3))}${trapExtra()}`);
     const cq = checkOf(), ch = L.check || {};
     h += sec('check', `<p class="eyebrow">Check yourself</p><h2 id="h-check">${esc(ch.h || `${NUMW[cq.length] || cq.length} questions, FAA style`)}</h2>${ch.p ? `<p class="small">${esc(ch.p)}</p>` : ''}${cq.map((q, i) => qHTML(q, `Question ${i + 1} of ${cq.length}`)).join('')}<p class="score" data-score aria-live="polite"></p>`);
@@ -1023,6 +1531,236 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
   }
   const previewHTML = () => whySec() + objsSec() + rvSec('preview');
 
+  /* ---------- "E6-B" never breaks at its hyphen ----------
+     (12-21, lesson 73 at 390 px: "then on the E6-" with "B." on the next line.) Every "E6-B" the page draws is
+     put in a <span class="nb"> that does not wrap, by a MutationObserver on the root, so it holds for every way a part
+     is drawn (render, a repainted question, Practice's steps). The words stay the lesson's own: textContent is
+     unchanged, and G1, search and the review read the same "E6-B". */
+  const NB = 'E6-B';
+  function nbText(t) {
+    const p = t.parentNode;
+    if (!p || p.nodeType !== 1 || t.nodeValue.indexOf(NB) < 0 || p.closest('svg, script, style, textarea, .nb')) return;
+    // one wrapper for the whole run of text: in a flex or grid parent (a button) the run stays one item, its spaces kept
+    const w = p.classList.contains('nbw') ? document.createDocumentFragment() : document.createElement('span');
+    if (w.nodeType === 1) w.className = 'nbw';
+    t.nodeValue.split(NB).forEach((s, i) => {
+      if (i) { const sp = document.createElement('span'); sp.className = 'nb'; sp.style.whiteSpace = 'nowrap'; sp.textContent = NB; w.appendChild(sp); }
+      if (s) w.appendChild(document.createTextNode(s));
+    });
+    p.replaceChild(w, t);
+  }
+  function nobr(n) {
+    if (!n) return;
+    if (n.nodeType === 3) { nbText(n); return; }
+    if (n.nodeType !== 1 || (n.textContent || '').indexOf(NB) < 0) return;
+    const w = document.createTreeWalker(n, NodeFilter.SHOW_TEXT), list = [];
+    for (let x = w.nextNode(); x; x = w.nextNode()) if (x.nodeValue.indexOf(NB) >= 0) list.push(x);
+    list.forEach(nbText);
+  }
+  if (window.MutationObserver) {
+    new MutationObserver(ms => ms.forEach(m => { if (m.type === 'characterData') nobr(m.target); else m.addedNodes.forEach(n => { nobr(n); armZoom(n); }); }))
+      .observe(root, { childList: true, subtree: true, characterData: true });
+  }
+
+  /* ---------- the chart viewer ----------
+     A chart (FIG.chart's .chartbox: tap it, or the Enlarge button under it) opens full screen, so a student can read a
+     chart's small print as on paper: a copy of the picture with its marks as they stand, on a dark layer above everything; on a
+     phone pinch to zoom and drag to move, on a computer the wheel, + and - (the buttons or the keys) and the arrow keys;
+     a double tap zooms in, and back out. It opens at least 1.25 times the area the page draws the chart at (open() below).
+     The close button and Escape close it. The Enlarge button is one toggle, as a disclosure is (aria-expanded,
+     aria-controls zv): while the viewer is open it is the viewer's close button, the x in its bar ("Close the chart"),
+     an empty box its size keeping its place under the chart, and a second tap on it closes the viewer and puts it back
+     (12-22: left open by a tap, the viewer stayed over the page, the site's WebKit check found). The picture is resized, not scaled, so
+     it is drawn sharp at every zoom (the crop's own pixels at about 4x on a phone). It sends no bridge event, keeps
+     nothing, and adds no history entry; while it is open the page's own navigation (FDSchool.go and tab(), the step and
+     tab buttons, which it covers) does nothing. It is built on the first tap, inside the page's .gs (its tokens and the
+     figures' styles: calc.css). */
+  const ZV = (() => {
+    let el = null, stage = null, pic = null, svg = null, back = null, ar = 1, vw = 0, vh = 0, fw = 0, fh = 0, s = 1, x = 0, y = 0;
+    let g = null, tap = null;
+    const MAX = 8, pts = new Map();
+    const isOpen = () => !!el && !el.hidden;
+    const IX = '<svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M5 5l10 10M15 5 5 15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
+    function build() {
+      if (el) return;
+      el = document.createElement('div');
+      el.className = 'zv'; el.id = 'zv'; el.hidden = true;
+      el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'zv-t');
+      el.innerHTML = '<div class="zv-bar"><p class="zv-t" id="zv-t"></p>'
+        + '<button type="button" class="zv-b" data-zv="out" aria-label="Zoom out">\u2212</button>'
+        + '<button type="button" class="zv-b" data-zv="in" aria-label="Zoom in">+</button>'
+        + `<button type="button" class="zv-b zv-x" data-zv="close" aria-label="Close the chart">${IX}</button></div>`
+        + '<div class="zv-stage"><div class="zv-pic fx"></div></div>'
+        + '<p class="zv-hint">Pinch or use + and \u2212 to zoom. Drag to move. Double-tap to zoom in or out.</p>';
+      stage = el.querySelector('.zv-stage'); pic = el.querySelector('.zv-pic');
+      (root.parentElement || document.body).appendChild(el);
+      el.addEventListener('click', e => {
+        const b = e.target.closest ? e.target.closest('[data-zv]') : null;
+        if (!b) return;
+        const a = b.getAttribute('data-zv');
+        if (a === 'close') { e.stopPropagation(); close(); }   // the Enlarge button, home again, is not tapped by it
+        else zoomAt(a === 'in' ? 1.6 : 1 / 1.6, vw / 2, vh / 2);
+      });
+      stage.addEventListener('pointerdown', down);
+      stage.addEventListener('pointermove', move);
+      stage.addEventListener('pointerup', up);
+      stage.addEventListener('pointercancel', up);
+      stage.addEventListener('wheel', e => { e.preventDefault(); const p = at(e); zoomAt(Math.exp(-e.deltaY * 0.0015), p.x, p.y); }, { passive: false });
+      el.addEventListener('touchmove', e => { e.preventDefault(); }, { passive: false });   // no page scroll or swipe under it
+      window.addEventListener('resize', () => { if (isOpen()) { fit(); clamp(); draw(); } });
+    }
+    const at = e => { const r = stage.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+    function fit() {
+      vw = stage.clientWidth; vh = stage.clientHeight;
+      fw = Math.max(1, Math.min(vw, vh * ar)); fh = fw / ar;
+    }
+    function clamp() {
+      const cw = fw * s, ch = fh * s;
+      x = cw <= vw ? (vw - cw) / 2 : Math.min(0, Math.max(vw - cw, x));
+      y = ch <= vh ? (vh - ch) / 2 : Math.min(0, Math.max(vh - ch, y));
+    }
+    function draw() {
+      if (!svg) return;
+      svg.style.width = (fw * s) + 'px'; svg.style.height = (fh * s) + 'px';
+      svg.style.left = x + 'px'; svg.style.top = y + 'px';
+      el.setAttribute('data-zoom', String(Math.round(s * 100) / 100));
+    }
+    function zoomAt(f, cx, cy) {
+      const ns = Math.max(1, Math.min(MAX, s * f)), k = ns / s;
+      x = cx - (cx - x) * k; y = cy - (cy - y) * k; s = ns;
+      clamp(); draw();
+    }
+    function two() { const v = Array.from(pts.values()); return { d: Math.hypot(v[0].x - v[1].x, v[0].y - v[1].y) || 1, m: { x: (v[0].x + v[1].x) / 2, y: (v[0].y + v[1].y) / 2 } }; }
+    function start() {
+      if (pts.size >= 2) { const t2 = two(); g = { k: 'pinch', d0: t2.d, m0: t2.m, s0: s, x0: x, y0: y }; }
+      else if (pts.size === 1) { const p = pts.values().next().value; g = { k: 'pan', p0: p, x0: x, y0: y, moved: false, t0: Date.now() }; }
+      else g = null;
+    }
+    function down(e) {
+      try { stage.setPointerCapture(e.pointerId); } catch (err) { /* capture is a nicety */ }
+      pts.set(e.pointerId, at(e));
+      if (pts.size > 1) tap = null;
+      start();
+      e.preventDefault();
+    }
+    function move(e) {
+      if (!pts.has(e.pointerId) || !g) return;
+      pts.set(e.pointerId, at(e));
+      if (g.k === 'pinch' && pts.size >= 2) {
+        const t2 = two(), ns = Math.max(1, Math.min(MAX, g.s0 * t2.d / g.d0)), k = ns / g.s0;
+        s = ns; x = t2.m.x - (g.m0.x - g.x0) * k; y = t2.m.y - (g.m0.y - g.y0) * k;
+      } else if (g.k === 'pan') {
+        const p = pts.get(e.pointerId), dx = p.x - g.p0.x, dy = p.y - g.p0.y;
+        if (Math.abs(dx) + Math.abs(dy) > 6) g.moved = true;
+        x = g.x0 + dx; y = g.y0 + dy;
+      }
+      clamp(); draw();
+    }
+    function up(e) {
+      if (!pts.has(e.pointerId)) return;
+      const p = pts.get(e.pointerId), was = g;
+      pts.delete(e.pointerId);
+      if (was && was.k === 'pan' && !was.moved && pts.size === 0 && Date.now() - was.t0 < 400) {
+        const now = Date.now();
+        if (tap && now - tap.t < 350 && Math.abs(p.x - tap.x) + Math.abs(p.y - tap.y) < 30) {   // a double tap
+          tap = null;
+          if (s > 1.01) { s = 1; clamp(); draw(); } else zoomAt(2.5, p.x, p.y);
+        } else tap = { t: now, x: p.x, y: p.y };
+      }
+      start();
+    }
+    function keys(e) {
+      if (!isOpen()) return;
+      const k = e.key;
+      if (k === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); return; }
+      if (k === 'Tab') {                                 // the focus stays in the viewer
+        const bs = Array.from(el.querySelectorAll('button')), i = bs.indexOf(document.activeElement);
+        e.preventDefault(); e.stopPropagation();
+        bs[(i + (e.shiftKey ? bs.length - 1 : 1) + bs.length) % bs.length].focus();
+        return;
+      }
+      const pan = { ArrowLeft: [60, 0], ArrowRight: [-60, 0], ArrowUp: [0, 60], ArrowDown: [0, -60] }[k];
+      if (k === '+' || k === '=') zoomAt(1.6, vw / 2, vh / 2);
+      else if (k === '-' || k === '_') zoomAt(1 / 1.6, vw / 2, vh / 2);
+      else if (k === '0') { s = 1; clamp(); draw(); }
+      else if (pan) { x += pan[0]; y += pan[1]; clamp(); draw(); }
+      else return;                                       // any other key (Enter on a button) as usual
+      e.preventDefault(); e.stopPropagation();
+    }
+    function open(fig, from) {
+      const src = fig && fig.querySelector('.chartbox svg.chartsvg');
+      if (!src || isOpen()) return;
+      const pw = src.getBoundingClientRect().width;   // the width the page draws it at, read before the page is covered
+      build();
+      svg = src.cloneNode(true);
+      svg.setAttribute('class', 'zv-svg');
+      pic.innerHTML = ''; pic.appendChild(svg);
+      const vb = String(src.getAttribute('viewBox') || '0 0 1 1').split(/[\s,]+/).map(Number);
+      ar = vb[2] > 0 && vb[3] > 0 ? vb[2] / vb[3] : 1;
+      const cap = fig.querySelector('figcaption'), cs = fig.querySelector('.chartsrc');
+      el.querySelector('.zv-t').textContent = ((cap && cap.textContent) || (cs && cs.textContent) || 'Chart').trim();
+      back = fig.querySelector('.chartzoom') || from || null;
+      if (back && back.classList.contains('chartzoom')) lend(back);
+      el.hidden = false;
+      document.documentElement.classList.add('zv-open');
+      document.addEventListener('keydown', keys, true);
+      // it opens larger than the page draws it, never about the same size: fitted to the screen (1x, the whole chart)
+      // when that is at least 1.25 times the page's picture by area, as on a phone; otherwise, where the page already
+      // draws a tall chart nearly the screen's height (the app on a computer or a tablet), zoomed in to 1.25 times the
+      // page's width and height, centred, ready to drag. 0, a pinch out or a double tap show it whole, as before.
+      s = 1; fit();
+      const k = pw > 0 ? fw / pw : 2;
+      if (k * k < 1.25) s = Math.min(MAX, 1.25 / k);
+      x = (vw - fw * s) / 2; y = (vh - fh * s) / 2;
+      clamp(); draw();
+      try { el.querySelector('.zv-x').focus({ preventScroll: true }); } catch (err) { /* focus is a nicety */ }
+    }
+    /* the Enlarge button as the viewer's x: its words and class lent, the bar's own x out meanwhile, a place-holder of
+       its size under the chart (sized inline); home again on close, as it was (if its chart was drawn again meanwhile,
+       the new chart has its own) */
+    let lent = null;
+    function lend(b) {
+      const r = b.getBoundingClientRect(), ph = document.createElement('span'), x0 = el.querySelector('.zv-bar > .zv-x');
+      ph.className = 'zv-ph'; ph.setAttribute('aria-hidden', 'true');
+      ph.style.display = 'inline-block'; ph.style.flex = 'none'; ph.style.visibility = 'hidden'; ph.style.pointerEvents = 'none';
+      if (r.width > 0) { ph.style.width = r.width + 'px'; ph.style.height = r.height + 'px'; }
+      lent = { b: b, ph: ph, x0: x0, cls: b.className, html: b.innerHTML, label: b.getAttribute('aria-label') };
+      if (b.parentNode) b.parentNode.replaceChild(ph, b);
+      b.className = 'zv-b zv-x'; b.innerHTML = IX; b.removeAttribute('data-act'); b.setAttribute('data-zv', 'close');
+      b.setAttribute('aria-label', 'Close the chart'); b.setAttribute('aria-expanded', 'true');
+      x0.parentNode.replaceChild(b, x0);
+    }
+    function giveBack() {
+      const t = lent;
+      if (!t) return;
+      lent = null;
+      const b = t.b;
+      b.className = t.cls; b.innerHTML = t.html; b.removeAttribute('data-zv'); b.setAttribute('data-act', 'zoom');
+      if (t.label == null) b.removeAttribute('aria-label'); else b.setAttribute('aria-label', t.label);
+      b.setAttribute('aria-expanded', 'false');
+      if (b.parentNode) b.parentNode.replaceChild(t.x0, b);
+      if (t.ph.parentNode && document.contains(t.ph)) t.ph.parentNode.replaceChild(b, t.ph);
+      else if (t.ph.parentNode) t.ph.parentNode.removeChild(t.ph);
+    }
+    function close() {
+      if (!isOpen()) return;
+      el.hidden = true; pic.innerHTML = ''; svg = null; pts.clear(); g = null; tap = null;
+      giveBack();
+      document.documentElement.classList.remove('zv-open');
+      document.removeEventListener('keydown', keys, true);
+      if (back && document.contains(back)) { try { back.focus({ preventScroll: true }); } catch (err) { /* nicety */ } }
+      back = null;
+    }
+    return { open: open, close: close, isOpen: isOpen, zoom: f => zoomAt(f, vw / 2, vh / 2), scale: () => s };
+  })();
+  /* every Enlarge button is that toggle from the start, the viewer shut: armZoom on each one the page draws */
+  function armZoom(n) {
+    if (!n || n.nodeType !== 1) return;
+    (n.matches('.chartzoom') ? [n] : Array.from(n.querySelectorAll('.chartzoom'))).forEach(b => {
+      if (!b.hasAttribute('aria-expanded')) { b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-controls', 'zv'); }
+    });
+  }
+
   /* ---------- painting ---------- */
   function paintBlocks(r) {
     $$('.q[data-q]', r).forEach(paintHost);
@@ -1036,6 +1774,7 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
   function render() {
     root.innerHTML = MODE === 'phone' ? phoneHTML() : MODE === 'web' ? webHTML() : MODE === 'preview' ? previewHTML() : sheetHTML();
     refresh();
+    if (C) C.paint(root);
   }
   function repaintDeck() {
     if (MODE === 'web') { const d = $('[data-deck]', root); if (d) d.innerHTML = deckWeb(); } else render();
@@ -1043,6 +1782,7 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
   const focusEl = el => { if (!el) return; if (!el.matches('button, a, [tabindex]')) el.setAttribute('tabindex', '-1'); try { el.focus({ preventScroll: true }); } catch (e) { /* focus is a nicety */ } };
   const topOf = el => el.getBoundingClientRect().top + window.scrollY;
   function goStep(n) {
+    if (ZV.isOpen()) return;                           // the chart viewer is open: the page stays where it is
     if (!Number.isInteger(n) || n < 0 || n >= STEPS.length || n === S.step) return;   // FDSchool.go("x") is NaN: ignored
     S.step = n; S.tab = 'lesson'; keepStep(); render();
     const st = $('#a-steps', root);
@@ -1051,6 +1791,7 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
     post('step');
   }
   function goTab(v) {
+    if (ZV.isOpen()) return;
     if (MODE !== 'phone') { const el = document.getElementById('p-' + v); if (el) el.scrollIntoView(); return; }
     if (!['lesson', 'check', 'cards'].includes(v)) return;
     S.tab = v; if (v === 'check') S.aq = null; render();
@@ -1090,7 +1831,8 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
     dreset: () => { S.known = {}; S.deck = CARDS.map(c => c.id); S.flip = false; repaintDeck(); focusEl($('[data-act="dflip"]', root)); },
     rvtab: t => { S.rv.tab = t.dataset.v; repaintRv(); focusEl($(`#rv-tab-${t.dataset.v}`, root)); },
     rvcard: t => { if (S.rv.card != null) return; S.rv.card = +t.dataset.j; rvPaint(); focusEl($('#rv-card .fb', root)); },
-    rvshow: t => { const i = t.dataset.i; S.rv.open[i] = !S.rv.open[i]; repaintRv(); focusEl($(`[data-act="rvshow"][data-i="${i}"]`, root)); }
+    rvshow: t => { const i = t.dataset.i; S.rv.open[i] = !S.rv.open[i]; repaintRv(); focusEl($(`[data-act="rvshow"][data-i="${i}"]`, root)); },
+    zoom: t => ZV.open(t.closest('figure'), t)
   };
   root.addEventListener('click', e => {
     const t = e.target.closest('[data-act]');
@@ -1107,7 +1849,9 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
     const want = HP.step != null ? parseInt(HP.step, 10) : keptStep();
     if (want != null && want >= 0 && want < STEPS.length) S.step = want;
   }
+  if (C) C.init({ root: root, D: D, L: L, esc: esc, rich: rich, figHTML: figHTML, mode: MODE, bridge: bridge });
   render();
+  armZoom(root);
   window.FDSchool = Object.freeze({
     version: 1, lesson: KEY, mode: MODE,
     setReader: setReader,

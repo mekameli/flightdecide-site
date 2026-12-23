@@ -559,11 +559,504 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
 .gs-web .gs-meta{color:var(--muted);font-size:calc(15px*var(--rs));margin:0 0 20px}
 .gs-web .gs-noscript{border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px 16px;color:var(--muted)}
 .gs-cta{margin:40px 0 0}
+
+/* Vendored for the ground school's E6-B dock (src/school/vendor/VENDOR.md): the website's
+   website/assets/classic-e6b.css, upstream sha256 a53b9d4044014e223d8d810a32562abf7a496877a47e3235491244206bb79b6e,
+   last changed upstream in cefe3614e6d74dc8f1b75b1de37a358c7f5179b0 (2026-12-04, FD-1094). No local change:
+   page/calc.css sizes the face inside the dock. Inlined only in pages that carry the dock. */
+/* FlightDecide Classic E6-B face (assets/classic-e6b.js). Everything is scoped under .fdc, the container
+   FDClassic.mount() renders into. Colours are the app's ClassicPalette (three LCD themes) and its dark keypad. */
+
+.fdc {
+  --fdc-lcd-bg: #0A0F14;
+  --fdc-text: #F2F5FA;
+  --fdc-dim: #9EABBF;
+  --fdc-hi: #14803D;
+  --fdc-hi-text: #FFFFFF;
+  --fdc-status-bg: #212B3D;
+  --fdc-status-text: #F2F5FA;
+  --fdc-good: #21C45E;
+  --fdc-missing: #F59E0A;
+  --fdc-global: #61A6FA;
+  --fdc-alert: #F77070;
+  --fdc-ink: var(--fdc-lcd-bg);
+  --fdc-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  --fdc-keyfont: ui-rounded, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --fdc-key-h: 48px;
+  --fdc-row-h: 44px;
+  /* Everything on screen but the LCD's lines: the nav (60), the status bar and
+     hint (76), the bezel (12), the keypad (7 keys and 6 gaps, 10 above), margins. */
+  --fdc-chrome: calc(60px + 76px + 12px + 10px + 7 * var(--fdc-key-h) + 36px + 24px);
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  max-width: 440px;
+  margin: 0 auto;
+  color: var(--fdc-text);
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: manipulation;
+  outline: none;
+}
+.fdc *, .fdc *::before, .fdc *::after { box-sizing: border-box; }
+@media (pointer: fine) { .fdc:focus-visible { outline: 2px solid #6EA8FA; outline-offset: 4px; border-radius: 18px; } }
+
+.fdc[data-theme="night"] {
+  --fdc-lcd-bg: #030805;
+  --fdc-text: #4ADE80;
+  --fdc-dim: #29944F;
+  --fdc-hi: #14542E;
+  --fdc-hi-text: #BAF7D1;
+  --fdc-status-bg: #0A1F12;
+  --fdc-status-text: #4ADE80;
+  --fdc-good: #4ADE80;
+  --fdc-missing: #EBB333;
+  --fdc-global: #73B3F2;
+  --fdc-alert: #F77070;
+}
+.fdc[data-theme="daylight"] {
+  --fdc-lcd-bg: #F5F7F0;
+  --fdc-text: #0F1729;
+  --fdc-dim: #475469;
+  --fdc-hi: #14803D;
+  --fdc-hi-text: #FFFFFF;
+  --fdc-status-bg: #0F1729;
+  --fdc-status-text: #FFFFFF;
+  --fdc-good: #14803D;
+  --fdc-missing: #B5540A;
+  --fdc-global: #1C4FD9;
+  --fdc-alert: #DB2626;
+}
+
+/* ---- LCD */
+.fdc .fdc-bezel {
+  background: #050505;
+  border-radius: 16px;
+  padding: 6px;
+}
+.fdc .fdc-lcd {
+  display: flex;
+  flex-direction: column;
+  background: var(--fdc-lcd-bg);
+  border-radius: 12px;
+  overflow: hidden;
+  font-family: var(--fdc-mono);
+}
+.fdc .fdc-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 30px;
+  padding: 6px 10px;
+  background: var(--fdc-status-bg);
+  color: var(--fdc-status-text);
+  border-bottom: 1px solid rgba(158, 171, 191, 0.35);
+  font: 700 11px/1.2 var(--fdc-mono);
+  letter-spacing: 0.02em;
+}
+.fdc .fdc-menu { flex: none; }
+.fdc .fdc-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.fdc .fdc-mflag {
+  flex: none;
+  padding: 0 4px;
+  border: 1px solid currentColor;
+  border-radius: 3px;
+}
+.fdc .fdc-mflag[hidden] { display: none; }
+.fdc .fdc-clock { flex: none; font-variant-numeric: tabular-nums; }
+
+/* The LCD's lines take the height the keypad leaves under the site's nav, so the
+   whole computer fits one screen (UX review r1 F1): at least 3 lines, at most 7. */
+.fdc .fdc-rows {
+  height: clamp(132px, calc(100vh - var(--fdc-chrome)), 312px);
+  height: clamp(132px, calc(100svh - var(--fdc-chrome)), 312px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 3px 0;
+  scrollbar-width: none;
+}
+.fdc .fdc-rows::-webkit-scrollbar { display: none; }
+
+.fdc .fdc-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: var(--fdc-row-h);
+  margin: 0 4px;
+  padding: 0 8px;
+  border-radius: 6px;
+  color: var(--fdc-text);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.fdc .fdc-row.is-sel { background: var(--fdc-hi); color: var(--fdc-hi-text); --fdc-ink: var(--fdc-hi); }
+.fdc .fdc-row.is-header { min-height: 28px; cursor: default; }
+.fdc .fdc-row.is-calc { cursor: default; min-height: 34px; }
+.fdc .fdc-row.is-calc .fdc-label { font-size: 15px; color: var(--fdc-text); }
+.fdc .fdc-row.is-entry { min-height: 48px; }
+.fdc .fdc-row.is-entry .fdc-val { font-size: 22px; }
+
+.fdc .fdc-ico {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  font: 800 10px/1 var(--fdc-mono);
+  color: var(--fdc-lcd-bg);
+}
+.fdc .fdc-ico svg { display: block; }
+.fdc .fdc-ico-q { background: var(--fdc-missing); }
+.fdc .fdc-ico-eq { background: var(--fdc-good); }
+.fdc .fdc-ico-ok { color: var(--fdc-good); }
+.fdc .is-sel .fdc-ico-ok { color: var(--fdc-hi-text); }
+.fdc .fdc-ico-dot::before {
+  content: "";
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--fdc-global);
+}
+.fdc .fdc-ico-act { color: var(--fdc-dim); border-radius: 0; font-size: 10px; }
+.fdc .is-sel .fdc-ico-act { color: var(--fdc-hi-text); }
+.fdc .fdc-ico-none { width: 2px; }
+
+.fdc .fdc-lab {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.fdc .fdc-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: pre;
+  font: 500 15px/1.25 var(--fdc-mono);
+}
+.fdc .is-header .fdc-label { font-size: 12px; font-weight: 700; color: var(--fdc-dim); letter-spacing: 0.03em; }
+.fdc .is-sel.is-header .fdc-label { color: var(--fdc-hi-text); }
+.fdc .fdc-detail {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 400 11px/1.2 var(--fdc-mono);
+  color: var(--fdc-dim);
+}
+.fdc .is-sel .fdc-detail { color: var(--fdc-hi-text); }
+.fdc .fdc-val {
+  flex: none;
+  max-width: 58%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: clip;
+  font: 600 17px/1.2 var(--fdc-mono);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.fdc .fdc-val.is-editing { box-shadow: inset 0 -2px 0 currentColor; }
+.fdc .fdc-val.is-remembered { color: var(--fdc-dim); }
+.fdc .is-sel .fdc-val.is-remembered { color: var(--fdc-hi-text); opacity: 0.85; }
+.fdc .fdc-val.is-alert { color: var(--fdc-alert); }
+.fdc .fdc-unit {
+  flex: none;
+  width: 50px;
+  overflow: hidden;
+  white-space: nowrap;
+  font: 500 10.5px/1 var(--fdc-mono);
+  color: var(--fdc-dim);
+}
+.fdc .is-sel .fdc-unit { color: var(--fdc-hi-text); }
+.fdc .fdc-chev { flex: none; width: 12px; font: 700 16px/1 var(--fdc-mono); color: var(--fdc-dim); text-align: right; }
+.fdc .is-sel .fdc-chev { color: var(--fdc-hi-text); }
+
+.fdc .fdc-hint {
+  height: 44px;
+  padding: 5px 10px 0;
+  border-top: 1px solid rgba(158, 171, 191, 0.35);
+  color: var(--fdc-dim);
+}
+.fdc .fdc-hint.is-msg { color: var(--fdc-text); }
+.fdc .fdc-hint-text {
+  font: 500 12px/1.35 var(--fdc-mono);
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+/* ---- keypad */
+.fdc .fdc-keys {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 10px;
+}
+.fdc .fdc-key {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  height: var(--fdc-key-h);
+  min-height: 44px;
+  margin: 0;
+  padding: 0 2px;
+  border: 1px solid rgba(0, 0, 0, 0.25);
+  border-radius: 12px;
+  background: #334160;
+  color: #FFFFFF;
+  font-family: var(--fdc-keyfont);
+  font-weight: 700;
+  text-align: center;
+  line-height: 1.05;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: manipulation;
+  transition: transform 0.06s ease-out, filter 0.06s ease-out;
+}
+.fdc .fdc-key:focus { outline: none; }
+.fdc .fdc-key:focus-visible { outline: 2px solid #6EA8FA; outline-offset: 2px; }
+.fdc .fdc-key.is-pressed,
+.fdc .fdc-key:active { transform: scale(0.95); filter: brightness(1.25); }
+.fdc .fdc-k-menu { background: #465880; }
+.fdc .fdc-k-fn { background: #334160; }
+.fdc .fdc-k-digit { background: #1C2540; }
+.fdc .fdc-k-op {
+  background: linear-gradient(rgba(30, 195, 94, 0.16), rgba(30, 195, 94, 0.16)), #0F172A;
+  color: #1EC35E;
+}
+.fdc .fdc-k-enter { background: #15803D; }
+.fdc .fdc-s-big { font-size: 22px; font-weight: 600; }
+.fdc .fdc-s-mid { font-size: 19px; }
+.fdc .fdc-s-small { font-size: 13px; letter-spacing: 0.02em; }
+.fdc .fdc-s-tiny { font-size: 10px; letter-spacing: 0.03em; }
+
+@media (pointer: fine) {
+  .fdc { --fdc-row-h: 40px; --fdc-key-h: 46px; }
+  .fdc .fdc-key:hover { filter: brightness(1.12); }
+}
+@media (max-width: 359px) {
+  .fdc .fdc-keys { gap: 5px; }
+  .fdc .fdc-s-small { font-size: 12px; letter-spacing: 0; }
+  .fdc .fdc-s-tiny { font-size: 9px; letter-spacing: 0; }
+  .fdc .fdc-label { font-size: 14px; }
+  .fdc .fdc-val { font-size: 16px; }
+  .fdc .fdc-unit { width: 44px; }
+}
+/* A short screen (a phone with the browser's bars showing): 44 px keys, a
+   tighter status bar, hint and bezel, and shorter LCD lines, so 4 or 5 lines
+   show above the keypad (UX review r2 R2-2). */
+@media (max-height: 760px) {
+  .fdc {
+    --fdc-key-h: 44px;
+    --fdc-row-h: 36px;
+    --fdc-chrome: calc(60px + 26px + 34px + 8px + 8px + 7 * 44px + 30px + 14px);
+  }
+  .fdc .fdc-bezel { padding: 4px; }
+  .fdc .fdc-status { min-height: 26px; padding: 4px 10px; }
+  .fdc .fdc-hint { height: 34px; padding-top: 3px; }
+  .fdc .fdc-hint-text { font-size: 10.5px; line-height: 1.3; }
+  .fdc .fdc-keys { gap: 5px; margin-top: 8px; }
+}
+/* The smallest phones (320 x 568): two and a half LCD lines, so the whole
+   keypad, its bottom row too, stays on screen (UX review r2 R2-1). */
+@media (max-height: 600px) {
+  .fdc .fdc-keys { gap: 4px; margin-top: 6px; }
+  .fdc .fdc-rows { height: clamp(88px, calc(100vh - var(--fdc-chrome)), 312px); height: clamp(88px, calc(100svh - var(--fdc-chrome)), 312px); }
+}
+/* The face takes focus for the keyboard; show where it is. */
+.fdc:focus { outline: none; }
+@media (pointer: fine) { .fdc:focus-visible { outline: 2px solid #6EA8FA; outline-offset: 4px; border-radius: 18px; } }
+@media (prefers-reduced-motion: reduce) {
+  .fdc .fdc-key { transition: none; }
+  .fdc .fdc-key.is-pressed,
+  .fdc .fdc-key:active { transform: none; }
+}
+/* The ground school's calculation parts (src/school/page/calc.css): Practice, the app boxes, the E6-B dock and its
+   button, and the real charts (FIG.chart) with their full-screen viewer. build.py inlines it, after lesson.css and the
+   vendored Classic face (src/school/vendor/classic-e6b.css), only in a lesson with lesson.practice, lesson.app,
+   lesson.e6b or a chart figure (calc.needs_calc). Practice, the app boxes, the button and the charts sit inside .gs
+   and use its tokens; the dock sits on body, so it carries its own colours: the Classic's face is dark in every theme,
+   and its panel matches it. */
+
+/* ---------- Practice ---------- */
+.gs .practice{margin-top:8px}
+.gs .pq .pact{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+/* a phone: the three buttons (Use the E6-B, Show the steps, New numbers) in one row, a little smaller; on a phone too
+   narrow for that, a label takes two lines in its button rather than a button going to a row of its own */
+@media (max-width:420px){.gs .pq .pact{flex-wrap:nowrap;gap:6px}.gs .pq .pact .btn.small{flex:0 1 auto;min-width:0;padding-left:8px;padding-right:8px;font-size:calc(13px*var(--rs))}.gs .pq .pact .btn.ghost{padding-left:4px;padding-right:4px}}
+.gs .psteps{list-style:none;margin:14px 0 0;padding:0;counter-reset:ps}
+.gs .pstep{position:relative;margin:0 0 10px;padding:12px 14px 10px 46px;border:1px solid var(--border);border-radius:12px;background:var(--bg-card);counter-increment:ps}
+.gs .pstep::before{content:counter(ps);position:absolute;left:12px;top:12px;width:24px;height:24px;border-radius:50%;background:var(--green-tint);color:var(--green-ink);font-weight:800;font-size:13px;line-height:24px;text-align:center}
+.gs .pstep.new{border-color:var(--green-line)}
+.gs .psh{margin:0 0 4px;font-weight:700;font-size:calc(15px*var(--rs));line-height:calc(1.4*var(--ls))}
+.gs .pstep p{margin:0 0 6px;font-size:calc(15px*var(--rs));line-height:calc(1.55*var(--ls));overflow-wrap:anywhere}
+.gs .e6keys{margin:8px 0 4px;padding:10px 12px;border-radius:10px;background:var(--code-bg)}
+.gs .klist{margin:6px 0;padding-left:22px}
+.gs .klist li{margin:0 0 4px;font-size:calc(14px*var(--rs));line-height:calc(1.6*var(--ls))}
+.gs .klist .kl{display:inline-block;min-width:4.5em;font-family:var(--mono);font-size:.9em;color:var(--muted)}
+.gs kbd{display:inline-block;font-family:var(--mono);font-size:.86em;line-height:1.5;padding:0 6px;border-radius:6px;border:1px solid var(--border-bright);background:var(--bg-card);color:var(--text);white-space:nowrap}
+.gs .ksub{margin:4px 0;font-size:calc(14px*var(--rs));line-height:calc(1.5*var(--ls))}
+.gs .e6keys .btn{margin-top:8px}
+.gs .ppager{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0 0}
+.gs .ppager .pn{color:var(--muted);font-size:calc(14px*var(--rs));white-space:nowrap}
+.gs .pq .fx .cmk{transition:opacity .25s}
+.gs .pq .fx .cmk-off{opacity:0}
+.gs .pq .fx .cmk-on .cmk-ring{stroke-width:4}
+.gs .nb{white-space:nowrap}
+
+/* ---------- the app boxes ---------- */
+.gs .appbox{display:flex;gap:14px;align-items:flex-start;margin:18px 0;padding:14px;border-radius:var(--radius);border:1px solid var(--green-line);background:var(--green-tint)}
+.gs .appbox .ab-shot{flex:none;width:96px;height:auto;border-radius:12px;border:1px solid var(--border)}
+.gs .appbox .ab-text{min-width:0;flex:1 1 auto}
+.gs .appbox .ab-eb{margin:0 0 2px;font-size:calc(12px*var(--rs));font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--green-ink)}
+.gs .appbox .ab-t{margin:0 0 6px;font-size:calc(17px*var(--rs));line-height:calc(1.35*var(--ls))}
+.gs .appbox .ab-p{margin:0 0 6px;font-size:calc(15px*var(--rs));line-height:calc(1.5*var(--ls))}
+.gs .appbox .ab-where{margin:8px 0 0;font-size:calc(14px*var(--rs));font-weight:600;color:var(--muted)}
+.gs .appbox .ab-link{display:inline-flex;align-items:center;min-height:40px;margin-top:8px;padding:8px 14px;border-radius:10px;background:var(--green);color:var(--btn-ink);font-weight:700;font-size:calc(14px*var(--rs));text-decoration:none}
+.gs .appbox .ab-link:hover{filter:brightness(1.08)}
+@media (max-width:420px){.gs .appbox{gap:12px;padding:12px}.gs .appbox .ab-shot{width:72px}}
+
+/* ---------- the real charts (FIG.chart) ----------
+   The picture, with its credit and Enlarge line and its caption's first line, is never taller than the screen between
+   the page's bars: its width is capped from its ratio (--ar, width over height, set by FIG.chart), so a tall test
+   figure shows whole, centred, and a chart centred on the screen keeps its Enlarge button on it. --chart-room is what
+   the bars and the figure's own frame take: on the website the 60 px menu bar, the Practice strip and the App Store bar,
+   in the app only the frame. --chart-below is what the figure puts under the picture: the credit and Enlarge line (8 px
+   and the 44 px button), a sectional's "Not for navigation" and the caption's first line, at the reader's text size. */
+.gs{--chart-room:56px}
+.gs-web{--chart-room:210px}
+.gs figure.fx{--chart-nav:0px;--chart-cap:0px;--chart-below:calc(52px + var(--chart-nav) + var(--chart-cap))}
+.gs figure.fx:has(.chartnav){--chart-nav:calc(2px + 21px * var(--rs) * var(--ls))}
+.gs figure.fx:has(> figcaption){--chart-cap:calc(10px + 22px * var(--rs) * var(--ls))}
+.gs .chartbox{max-width:520px;margin:0 auto;cursor:zoom-in}
+.gs .chartbox .chartsvg{display:block;width:100%;height:auto;max-width:calc((100vh - var(--chart-room) - var(--chart-below, 52px)) * var(--ar, 1));margin:0 auto}
+@supports (height:100svh){.gs .chartbox .chartsvg{max-width:calc((100svh - var(--chart-room) - var(--chart-below, 52px)) * var(--ar, 1))}}
+/* under the picture: the credit and the edition (page text at the caption's size, never scaled with the picture), and
+   the Enlarge button beside it, so nothing sits over the chart's own print */
+.gs figure.fx .chartfoot{display:flex;align-items:center;justify-content:space-between;gap:10px;max-width:520px;margin:8px auto 0;padding:0 2px}
+.gs figure.fx .chartsrc,.gs figure.fx .chartnav{font-size:calc(14px*var(--rs));line-height:calc(1.5*var(--ls));color:var(--muted);margin:0;overflow-wrap:anywhere}
+.gs figure.fx .chartfoot .chartsrc{flex:1 1 auto;min-width:0}
+.gs figure.fx .chartnav{max-width:520px;margin:2px auto 0;padding:0 2px;font-weight:700;color:var(--amber-ink)}
+.gs .a-stage figure.fx .chartsrc,.gs .a-stage figure.fx .chartnav{font-size:calc(13px*var(--rs))}
+.gs .a-stage figure.fx .chartsrc{color:var(--app-muted)}
+.gs .chartzoom{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;margin:0;padding:0 14px;border:1px solid var(--border-bright);border-radius:999px;background:var(--bg-card);color:var(--text);font-family:inherit;font-size:calc(14px*var(--rs));font-weight:700;line-height:1;white-space:nowrap;cursor:pointer}
+.gs .chartzoom svg{width:16px;height:16px;flex:none}
+.gs .chartzoom:hover{filter:brightness(1.08)}
+.gs .chartzoom:focus-visible{outline:3px solid #FBBF24;outline-offset:2px}
+.gs .a-stage .chartzoom{border-color:var(--app-line);background:var(--app-card-2);color:var(--app-fg)}
+.gs .sheet .chartzoom{display:none}
+
+/* ---------- the chart viewer (lesson.js): a chart full screen, pinch-zoom and drag ---------- */
+.gs .zv{position:fixed;inset:0;z-index:9700;display:flex;flex-direction:column;background:#05080F;color:#F2F5FA;font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;touch-action:none;overscroll-behavior:contain;padding:env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px)}
+.gs .zv[hidden]{display:none !important}
+.gs .zv-bar{flex:none;display:flex;align-items:center;gap:8px;min-height:56px;padding:6px 10px 6px 16px;border-bottom:1px solid rgba(255,255,255,.12)}
+.gs .zv-t{flex:1 1 auto;min-width:0;margin:0;font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gs .zv-b{flex:none;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.10);color:#F2F5FA;font:700 24px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;cursor:pointer}
+.gs .zv-b svg{width:20px;height:20px}
+.gs .zv-x{background:rgba(255,255,255,.18)}
+.gs .zv-b:focus-visible{outline:3px solid #FBBF24;outline-offset:2px}
+.gs .zv-stage{position:relative;flex:1 1 auto;min-height:0;overflow:hidden;touch-action:none;cursor:grab}
+.gs .zv-stage:active{cursor:grabbing}
+.gs .zv-pic{position:absolute;inset:0}
+.gs .zv-svg{position:absolute;left:0;top:0;display:block;max-width:none}
+.gs .zv .cmk-off{opacity:0}
+.gs .zv .cmk-on .cmk-ring{stroke-width:4}
+.gs .zv-hint{flex:none;margin:0;padding:8px 16px;font-size:13px;line-height:1.4;color:#9EABBF;text-align:center}
+html.zv-open,html.zv-open body{overflow:hidden}
+
+/* ---------- the E6-B button: in the page, never floating over it ----------
+   On the phone page it is the middle of the pager row at the foot of every step (Back, E6-B, Next); on the web page it
+   sits in the Practice strip, which stays under the site's menu bar while the problems are on screen (dock.seat in
+   fig/_calc.js). While the dock is open the button that opened it (this one, or a problem's) is the dock's close
+   control, the x in its bar (.e6b-x below), and an empty box its size (.e6b-ph, sized inline by fig/_calc.js) keeps
+   its place, so nothing moves; while a problem's opener is the x, this button keeps its place, unseen. */
+.gs .e6b-fab{display:inline-flex;align-items:center;justify-content:center;flex:none;box-sizing:border-box;margin:0;border:0;cursor:pointer;white-space:nowrap;font-family:inherit;font-weight:800;letter-spacing:.02em;line-height:1}
+.gs .e6b-fab:hover{filter:brightness(1.08)}
+.gs .e6b-fab:focus-visible{outline:3px solid #FBBF24;outline-offset:3px}
+.gs .a-nav.has-e6b{grid-template-columns:minmax(0,1fr) auto minmax(0,1.6fr)}
+.gs .a-nav.has-e6b .a-big{padding:0 10px}
+.gs .a-nav .e6b-fab{height:54px;min-width:64px;padding:0 14px;border-radius:27px;background:var(--app-card-2);color:var(--app-fg);box-shadow:inset 0 0 0 2px var(--app-green);font-size:calc(16px*var(--rs))}
+.gs .e6b-strip{position:sticky;top:60px;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;margin:0 0 14px;padding:6px 0;box-sizing:border-box;background:var(--bg);border-bottom:1px solid var(--border);box-shadow:-20px 0 0 var(--bg), 20px 0 0 var(--bg)}
+.gs .e6b-strip .e6b-sl{margin:0;min-width:0;font-size:calc(15px*var(--rs));line-height:calc(1.3*var(--ls));color:var(--muted)}
+.gs .e6b-strip .e6b-sl b{color:var(--text)}
+.gs .e6b-slot{flex:none;display:flex}
+.gs .e6b-slot .e6b-fab{height:44px;min-width:76px;padding:0 18px;border-radius:999px;background:#15803D;color:#FFFFFF;font-size:15px}
+.gs .a-nav .e6b-fab[hidden],.gs .e6b-slot .e6b-fab[hidden]{display:inline-flex !important;visibility:hidden}
+.gs .a-nav .e6b-ph{height:54px;min-width:64px}
+.gs .e6b-slot .e6b-ph{height:44px;min-width:76px}
+html.e6b-sheet .gs .e6b-strip,html.e6b-side .gs .e6b-strip{visibility:hidden}
+
+/* ---------- the E6-B dock (on body) ---------- */
+.e6b-dock{position:fixed;z-index:61;left:0;right:0;bottom:0;height:min(72vh, 600px);display:flex;flex-direction:column;box-sizing:border-box;padding:0 10px calc(8px + env(safe-area-inset-bottom, 0px));background:#0B1220;color:#F2F5FA;border-top:1px solid rgba(255,255,255,.14);border-radius:18px 18px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.45);font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif}
+.e6b-dock[hidden]{display:none}
+.e6b-dock *,.e6b-dock *::before,.e6b-dock *::after{box-sizing:border-box}
+.e6b-bar{flex:none;display:flex;align-items:center;gap:10px;min-height:44px;padding:2px 2px 2px 6px}
+.e6b-t{margin:0;font-weight:800;font-size:15px;letter-spacing:.02em;white-space:nowrap}
+.e6b-for{flex:1 1 auto;min-width:0;margin:0;color:#9EABBF;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.e6b-x{flex:none;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.08);color:#F2F5FA;cursor:pointer}
+.e6b-x svg{display:block;width:18px;height:18px}
+.e6b-x:focus-visible{outline:3px solid #FBBF24;outline-offset:2px}
+.e6b-face{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.e6b-dock .fdc{--fdc-key-h:44px;--fdc-row-h:36px;max-width:420px}
+/* a phone's sheet, compact: 44 px keys (a finger's size), a slim status line and hint, and the LCD's lines in the
+   height left over (fit() in fig/_calc.js sets it to the room under the problem's answer choices) */
+.e6b-dock .fdc .fdc-key{min-height:44px}
+.e6b-dock .fdc .fdc-keys{gap:4px;margin-top:6px}
+.e6b-dock .fdc .fdc-bezel{padding:4px}
+.e6b-dock .fdc .fdc-status{min-height:24px;padding:3px 10px}
+.e6b-dock .fdc .fdc-rows{height:clamp(44px, calc(72vh - 450px), 186px)}
+.e6b-dock .fdc .fdc-row.is-entry{min-height:38px}
+.e6b-dock .fdc .fdc-hint{height:30px;padding-top:3px}
+.e6b-dock .fdc .fdc-hint-text{font-size:10.5px;line-height:1.3}
+@media (max-height:700px){html:not(.e6b-side) .e6b-bar{min-height:40px;padding:0 2px 0 6px}html:not(.e6b-side) .e6b-dock .fdc .fdc-hint{height:26px;padding-top:2px}html:not(.e6b-side) .e6b-dock .fdc .fdc-keys{gap:3px;margin-top:2px}}
+html.e6b-sheet body{padding-bottom:min(72vh, 600px) !important}   /* over the site's App Store bar's inline padding (learn-app-bar.js), only while the sheet is open */
+/* while the sheet is open the answer choices sit a little closer, so they and the question fit above it */
+html.e6b-sheet .gs .pq .opts{gap:6px}
+html.e6b-sheet .gs .pq .opt{min-height:44px;padding:8px 12px}
+/* wide screens: a panel on the right, the lesson beside it */
+html.e6b-side .e6b-dock{left:auto;top:0;width:392px;height:auto;padding:0 14px 14px;border-top:0;border-left:1px solid rgba(255,255,255,.14);border-radius:0;box-shadow:-10px 0 30px rgba(0,0,0,.35)}
+html.e6b-side .e6b-dock .fdc{--fdc-key-h:44px;--fdc-row-h:40px}
+html.e6b-side .e6b-dock .fdc .fdc-row.is-entry{min-height:48px}
+html.e6b-side .e6b-dock .fdc .fdc-hint{height:38px}
+html.e6b-side .e6b-dock .fdc .fdc-rows{height:clamp(132px, calc(100vh - 520px), 312px)}
+html.e6b-side body{padding-right:392px}
+@media (prefers-reduced-motion:no-preference){.e6b-dock{animation:e6b-in .18s ease-out}html.e6b-side .e6b-dock{animation:none}}
+@keyframes e6b-in{from{transform:translateY(24px);opacity:.6}to{transform:none;opacity:1}}
+/* the web page: the dock above the site's bars (the sticky menu bar is z 100, the App Store bar at the bottom z 9000,
+   an open site menu z 9500); a problem scrolled to clear the 60 px menu bar and the 56 px Practice strip under it */
+html.e6b-web .e6b-dock{z-index:9200}
+.pq .stem{scroll-margin-top:12px}
+html.e6b-web .pq .stem{scroll-margin-top:128px}
+/* the web page at phone width: while the sheet is open the site's sticky menu bar is moved up out of the way (and the
+   Practice strip with it), so the problem and its choices get the room above the sheet, and both are back the moment
+   the sheet closes. Only a transform and visibility, no transition (a frame that is not painting never runs one): the
+   nav stays first in <body>, where the site's iOS top-bar fill needs it. */
+html.e6b-web.e6b-sheet nav.site-nav{transform:translateY(calc(-100% - 2px));visibility:hidden}
+html.e6b-web.e6b-sheet .pq .stem{scroll-margin-top:8px}
+@media print{.e6b-fab,.e6b-dock,.e6b-strip,.chartzoom,.zv{display:none}}
 </style>
 </head>
 <body class="gs gs-phone">
 <main id="gs" data-mode="phone"></main>
-<script type="application/json" id="fd-lesson">{"acs":{"PA.I.G.K1h":"Pitot-static, vacuum/pressure, and associated flight instruments","PA.I.G.S1":"Operate at least three of the systems listed in K1a through K1l appropriately.","PA.IX.C.K2c":"Pitot-static system malfunction","PA.IX.C.S1":"Determine appropriate action for simulated emergencies specified by the evaluator, from at least three of the elements or sub-elements listed in K1 through K5.","PA.VIII.A.K1a":"Instrument limitations and potential errors","PA.VIII.A.K1c":"Function and operation","PA.VIII.A.S2":"Maintain altitude ±200 feet, heading ±20°, and airspeed ±10 knots.","PA.VIII.B.K1a":"Instrument limitations and potential errors","PA.VIII.B.K1c":"Function and operation","PA.VIII.C.K1a":"Instrument limitations and potential errors","PA.VIII.C.K1c":"Function and operation","PA.VIII.D.K1a":"Instrument limitations and potential errors","PA.VIII.D.K1c":"Function and operation"},"free":false,"id":"altimeter-vsi-and-pitot-static-failures","lesson":{"back":{"cap":"The pressure fell by 0.25 inch, so you are about 250 feet low.","fig":{"kind":"ps_alt","mode":"solved"},"nos":["Higher is what happens flying from low to high pressure. Here the pressure fell, so you are lower.","","The altimeter only knows the setting you gave it. With the old setting, it reads about 250 feet too high."],"p":"The old setting is 0.25 inch too high, and each inch is about 1,000 feet. At 2,600 feet indicated, you are about 250 feet below pattern altitude. \u003cb>Going from a high to a low, look out below.\u003c/b>"},"check":{"h":"Five questions, FAA style","p":"Tap an answer, then lock it in as Sure or Guess. Wrong answers you were sure of come back first."},"cites":[{"cite":"PHAK chapter 8","link":"https://www.faa.gov/sites/faa.gov/files/10_phak_ch8.pdf#page=1"},{"cite":"AIM 7-2-3","link":"https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap7_section_2.html#7-2-3"}],"deeper":[{"hint":"Opens at p. 8-1, through p. 8-11","label":"PHAK ch. 8 · Pitot-Static Flight Instruments","url":"https://www.faa.gov/sites/faa.gov/files/10_phak_ch8.pdf#page=1","what":"The pitot-static system, the altimeter, the types of altitude and the VSI."},{"hint":"Opens at p. 8-4","label":"PHAK ch. 8 · Effect of Nonstandard Pressure and Temperature","url":"https://www.faa.gov/sites/faa.gov/files/10_phak_ch8.pdf#page=4","what":"Why high to low and hot to cold both put you lower than you read."},{"hint":"Opens at p. 8-10","label":"PHAK ch. 8 · Blockage of the Pitot-Static System","url":"https://www.faa.gov/sites/faa.gov/files/10_phak_ch8.pdf#page=10","what":"What a blocked pitot tube or static port does to each instrument."},{"hint":"Opens at paragraph 7-2-3","label":"AIM 7-2-3 · Altimeter Errors","url":"https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap7_section_2.html#7-2-3","what":"The ground altimeter check, the inch for 1,000 feet rule and the setting rules."},{"hint":"Opens at the cited lines in (a)(1)","label":"14 CFR 91.121(a)(1) · Altimeter settings","url":"https://www.ecfr.gov/current/title-14/section-91.121#p-91.121(a)(1):~:text=Below%2018%2C000%20feet%20MSL,within%20100%20nautical%20miles","what":"Which altimeter setting to use below 18,000 feet MSL."},{"hint":"Opens at p. 5-5","label":"IFH ch. 5 · Cold Weather Altimeter Errors","url":"https://www.faa.gov/sites/faa.gov/files/regulations_policies/handbooks_manuals/aviation/FAA-H-8083-15B.pdf#page=100","what":"Cold temperature corrections, and when to tell ATC about them."},{"hint":"Opens at p. 18-14","label":"AFH ch. 18 · Pitot-Static System","url":"https://www.faa.gov/sites/faa.gov/files/regulations_policies/handbooks_manuals/aviation/airplane_handbook/19_afh_ch18.pdf#page=14","what":"Why a partial static blockage can hide until the descent."},{"hint":"Opens at p. 4-3","label":"PHAK ch. 4 · Atmospheric Pressure","url":"https://www.faa.gov/sites/faa.gov/files/06_phak_ch4_0.pdf#page=3","what":"The standard atmosphere, and how pressure falls as you climb."},{"hint":"","label":"FAA sample questions, Private Pilot Airplane (PAR)","url":"https://www.faa.gov/sites/faa.gov/files/training_testing/testing/test_questions/par_questions.pdf","what":"Sample knowledge test questions from the FAA, so you can practice in test style."}],"guess":{"ask":"You fly its traffic pattern at 2,600 feet indicated. Where is the airplane really?","cap":"Your altimeter is still set to 29.94 from the last station. The airport ahead reports 29.69, and you forget to reset it.","fig":{"kind":"ps_alt","mode":"ask"},"ok":1,"opts":["About 250 feet higher than indicated","About 250 feet lower than indicated","Right at 2,600 feet, since the altimeter reads height directly"]},"key":"altimeter-vsi-and-pitot-static-failures","keys":["The altimeter's sealed wafers expand as static pressure falls, and a linkage shows that as a gain in height.","Below 18,000 feet MSL, set a station within 100 nautical miles. At or above 18,000 feet MSL, set 29.92.","Each inch of setting error is about 1,000 feet. Going from high to low pressure, look out below.","Cold air puts you lower than the altimeter shows, so allow more margin over terrain.","The VSI compares its diaphragm with a case fed through a calibrated leak, so it lags 6 to 9 seconds.","A blocked static port freezes the altimeter and holds the VSI at zero. Open the alternate static source."],"mins":12,"objs":[["Explain","how the altimeter and the VSI turn static pressure into altitude and a rate of climb.",["PA.I.G.K1h","PA.VIII.A.K1c","PA.VIII.B.K1c","PA.VIII.C.K1c","PA.VIII.D.K1c"]],["Correct","the altimeter setting for pressure changes, and allow for the errors that cold air causes.",["PA.VIII.A.K1a","PA.VIII.B.K1a","PA.VIII.C.K1a","PA.VIII.D.K1a"]],["Recognize","a blocked pitot tube or static port, and use the alternate static source.",["PA.IX.C.K2c","PA.I.G.K1h"]]],"oral":{"ask":"Flying by instruments, your altimeter stays steady and the VSI reads zero, but the airspeed creeps up as you descend. What is wrong, and what do you do?","el":["PA.IX.C.K2c","PA.I.G.K1h"],"find":{"el":["PA.IX.C.K2c"],"nos":["","A chart shows no airplane data. The error is in the AFM or POH.","A weather report gives the altimeter setting, not your airplane's static error."],"ok":0,"opts":["In the AFM or POH","On the sectional chart","In the airport's weather report"],"stem":"Where do you find how much error the alternate static source adds to your instruments?","yes":"Each pilot checks the AFM or POH for the error the alternate static source adds."},"follow":["You open the alternate static source. What changes on the three instruments?","The altimeter reads slightly high, and the airspeed reads high. The VSI shows a brief climb, then settles if you hold altitude."],"strong":"The static port is probably blocked. Trapped pressure freezes the altimeter and holds the VSI at zero, and the airspeed reads high as you descend. Open the alternate static source, and check the POH for its error. Without one, breaking the VSI glass lets static air in.","where":"Blocked Static System in PHAK chapter 8, then Pitot-Static System in AFH chapter 18."},"qs":[{"at":"s0","el":["PA.I.G.K1h","PA.VIII.B.K1c"],"id":"q-a5188b83b3","no":["","They collapse when static pressure rises, as in a descent.","The wafers move freely with static pressure, and that movement drives the hands."],"ok":0,"opts":["They expand","They collapse","They stay the same size"],"quick":true,"stem":"As you climb, static pressure falls. What do the sealed aneroid wafers in the altimeter do?","why":"Lower static pressure lets the wafers expand, and the linkage shows that as a gain in altitude."},{"at":"s0","el":["PA.I.G.K1h","PA.VIII.A.K1c"],"id":"q-abd47c4d6b","no":["","The airspeed indicator also needs pitot pressure from the pitot tube.","The airspeed indicator also needs pitot pressure, so it is not a static only instrument."],"ok":0,"opts":["The altimeter and the VSI","The airspeed indicator and the altimeter","The airspeed indicator and the VSI"],"stem":"Which two instruments use only static pressure from the static port?","why":"The airspeed indicator also uses pitot pressure. The altimeter and the VSI use only static pressure."},{"at":"s1","el":["PA.VIII.A.K1a"],"id":"q-14909f2239","no":["29.92 is the setting at or above 18,000 feet MSL.","","The departure setting is for an airplane with no radio. Others update the setting as the flight goes on."],"ok":1,"opts":["29.92 inches at all times","A station along the route within 100 nautical miles","The departure airport's setting for the whole flight"],"quick":true,"stem":"Below 18,000 feet MSL, which altimeter setting do you normally keep set in cruise?","why":"Below 18,000 feet MSL, the rule is the current setting of a station along the route within 100 nautical miles."},{"at":"s1","el":["PA.VIII.A.K1a","PA.I.G.K1h"],"id":"q-d7fd32c4d6","no":["","The limit is 75 feet, not 100, so 90 feet is too far off.","Working around the error does not fix it. An altimeter that far off needs recalibration."],"ok":0,"opts":["Have it checked at a certificated instrument repair station","Fly, since an error up to 100 feet is allowed","Fly, and add 90 feet to every altitude you read"],"stem":"Set to the current altimeter setting before flight, your altimeter reads 90 feet off the field elevation. What should you do?","why":"Off by more than 75 feet from the surveyed field elevation, the altimeter goes to a certificated instrument repair station."},{"at":"s2","el":["PA.VIII.C.K1a"],"id":"q-e5c099e180","no":["True altitude rises when you fly into warmer air, not colder air.","","The altimeter setting corrects for pressure only, so cold air still puts you lower."],"ok":1,"opts":["It rises","It falls","It stays the same"],"quick":true,"stem":"You hold a constant indicated altitude while flying into air much colder than standard. How does your true altitude change?","why":"In colder than standard air, your true altitude is lower than the altimeter indication."},{"at":"s2","el":["PA.VIII.D.K1a"],"id":"q-864f64df34","no":["The error over mountains can reach 1,000 feet or more, far beyond 100 feet.","","Certain conditions over mountains do make it read high, so allow a generous margin."],"ok":1,"opts":["About 100 feet at most","1,000 feet or more","Not at all, since mountains do not affect it"],"stem":"Over high mountains, how far above your true altitude can some conditions make the altimeter read?","why":"Over high, mountainous terrain, the altimeter can read 1,000 feet or more higher than actual. Allow a generous margin."},{"at":"s3","el":["PA.VIII.B.K1a","PA.VIII.B.K1c"],"id":"q-57cf16d24b","no":["It shows the trend at once, but the rate takes a few seconds, called the lag.","","The lag is a matter of seconds, not a minute."],"ok":1,"opts":["At once","About 6 to 9 seconds","About 1 minute"],"quick":true,"stem":"You raise the nose and hold the new pitch. About how long until the VSI shows a steady rate of climb?","why":"The needle shows the trend right away, then settles on the rate after about 6 to 9 seconds."},{"at":"s3","el":["PA.VIII.C.K1c","PA.I.G.K1h"],"id":"q-679898c8b5","no":["","A small offset is normal. Use the reading as your zero mark instead.","The answer is to note the offset and use it as the zero mark."],"ok":0,"opts":["Use that reading as the zero mark in flight","Cancel the flight until it is repaired","Tap the case until it reads exactly zero"],"stem":"On the ramp before taxi, the VSI needle rests just below zero. What should you do?","why":"If the VSI reads anything other than zero on the ground, that reading can be used as the zero mark."},{"at":"s4","el":["PA.IX.C.K2c","PA.I.G.K1h"],"id":"q-093b804bc6","no":["","Zero is what the VSI shows with a blocked static port, not the altimeter.","The trapped pressure cannot change, so the altimeter no longer moves at all."],"ok":0,"opts":["It freezes at the altitude where the port blocked","It drops to zero","It reads high in every climb"],"quick":true,"stem":"Ice blocks the static port in cruise. What does the altimeter show from then on?","why":"Trapped static pressure freezes the altimeter at the altitude where the blockage happened."},{"at":"s4","el":["PA.IX.C.K2c","PA.VIII.D.K1c"],"id":"q-9158b5c1e2","no":["","Lower pressure in the flight deck makes them read high, not low.","There is an error, and the POH gives its size."],"ok":0,"opts":["Both read a little higher than actual","Both read lower than actual","Both read exactly right"],"stem":"You open the alternate static source in the flight deck. How do the altimeter and the airspeed indicator read?","why":"Flight deck air is lower in pressure, so the altimeter reads slightly high and the airspeed reads high."}],"segs":[{"cap":"Static pressure fills the sealed case. The wafers expand as it falls, and a linkage turns the three hands.","fig":{"kind":"ps_alt","mode":"wafer"},"h":"A sealed wafer almost works: the altimeter reads static pressure as height","p":["Start with the air itself. As you climb, there is less air above you, so its pressure falls.","In the standard atmosphere, pressure falls about 1 inch of mercury for each 1,000 feet, up to 10,000 feet.","Think of the air as a stack of blankets pressing down. At 18,000 feet, the air above you weighs half what it does at sea level.","So a gauge that reads static pressure can read height. The altimeter's main part is a stack of sealed aneroid wafers.","Each wafer is sealed at 29.92 inches of mercury. Lower static pressure lets the wafers expand, and higher pressure squeezes them.","Static pressure from the static port fills the sealed case around the wafers. A linkage turns their movement into the hands on the dial.","The thin hand with a triangle shows tens of thousands of feet. The short, wide hand shows thousands. The long hand on top shows the hundreds.","The altimeter is the only instrument that can show altitude. Like the VSI, it uses only static pressure, while the airspeed indicator also uses the pitot tube."],"quick":"q-a5188b83b3"},{"cap":"Overnight the pressure fell from 29.98 to 29.68, so on the ground the altimeter reads about 300 feet high.","fig":{"kind":"ps_alt","mode":"setting","up":300,"win":"29.98"},"h":"Weather moves the pressure too: set the altimeter in the Kollsman window","p":["Pressure also changes with the weather, not only with height. A drop in pressure makes the altimeter show a climb.","Park overnight at 29.98 and wake up to 29.68. The altimeter now reads about 300 feet above the field.","An unadjusted reading is right only at standard sea level pressure and temperature, 29.92 inches and 15 °C.","The fix is a barometric scale, set with a knob at the bottom. Its window is called the Kollsman window.","You set it to the altimeter setting, the station pressure reduced to sea level. It is accurate only near that station.","Below 18,000 feet MSL, use a station along your route within 100 nautical miles. At or above 18,000 feet MSL, set 29.92.","An error of one inch in the setting is about 1,000 feet. Flying from high to low pressure without resetting, you are lower than the altimeter shows.","Before each flight, set the current setting and read the field elevation. If it is off by more than 75 feet, the altimeter goes to a certificated instrument repair station."],"quick":"q-14909f2239","table":{"head":["Altitude","What it is"],"note":"Airport, terrain and obstacle elevations on the charts are true altitudes.","rows":[["Indicated","Read from the altimeter set to the current setting"],["True","Height above mean sea level"],["Absolute","Height above the ground (AGL)"],["Pressure","Read with the window set to 29.92"],["Density","Pressure altitude corrected for temperature"]]}},{"cap":"The same pressure levels sit lower in cold air and higher in warm air.","fig":{"kind":"ps_alt","mode":"temp"},"h":"The setting cannot fix temperature: cold air puts you lower than you read","p":["Altimeters have four kinds of error: instrument error, static position error, nonstandard pressure and nonstandard temperature.","Setting the altimeter fixes the pressure error, but not the temperature error. Cold air is denser than warm air.","In cold air the pressure levels sit closer together. In colder than standard air, you are lower than the altimeter shows.","The memory aid is from hot to cold, look out below. In warmer than standard air, you are higher than you read.","Extreme cold makes the error large. At minus 10 °C and 1,000 feet above the airport, you may be 100 feet low.","Over high mountains, some conditions make the altimeter read 1,000 feet or more above your true altitude.","So allow a generous margin of altitude there, for the error and for downdrafts in high winds. A colder day may call for a higher altitude.","Under IFR, an altitude that ATC assigns is not corrected for cold. If you correct a charted IFR altitude, tell ATC."],"quick":"q-e5c099e180"},{"cap":"The diaphragm gets static pressure at once. The case around it gets it slowly, through the calibrated leak.","fig":{"clear":1,"kind":"ps_alt","mode":"vsi"},"h":"Height alone is not enough: the VSI shows your rate through a calibrated leak","p":["The altimeter shows where you are, not how fast that is changing. The vertical speed indicator, or VSI, shows that rate in feet per minute.","It uses only static pressure, yet it is a differential pressure instrument. Inside its airtight case, a diaphragm connects straight to the static line.","The case around the diaphragm also gets static pressure, but through a restricted opening called the calibrated leak.","On the ground or in level flight, both pressures are equal. The needle then reads zero.","In a climb or descent, the pressure in the diaphragm changes at once. The case pressure lags for a short time, and that difference moves the needle.","The needle shows the trend right away. Hold the pitch, and it settles on the rate after about 6 to 9 seconds, a delay called the lag.","Rough control and turbulence stretch the lag and make the needle erratic. An instantaneous VSI adds accelerometers to make up for the lag.","Check that the VSI reads near zero before you leave the ramp and again just before takeoff. If it does not, use its reading as the zero mark."],"quick":"q-57cf16d24b"},{"cap":"A blocked static port freezes the altimeter and holds the VSI at zero. The alternate static source in the flight deck brings static air back.","fig":{"kind":"ps_alt","mode":"block"},"h":"When an opening clogs: pitot and static blockages and the alternate static source","p":["Moisture, ice, dirt or even insects can block these small openings. So before flight, remove the pitot tube cover and check the pitot and static openings.","A blocked pitot tube affects only the airspeed indicator. With its drain hole still open, the airspeed falls to zero. Some airplanes have pitot heat for flight in visible moisture.","If the drain hole clogs too, the airspeed stops responding to speed. It then reads higher in a climb and lower in a descent, like an altimeter.","A blocked static port affects all three instruments. Trapped pressure freezes the altimeter where the port blocked, and the VSI stays at zero.","The airspeed still works, but it reads wrong. It reads low above the altitude where the port blocked, and high below it.","A partial static blockage can hide during the climb and cruise. It may show no sign until you start a descent.","The fix is the alternate static source, which some airplanes have in the flight deck. The air there is lower in pressure than outside.","With it open, the altimeter reads slightly high and the airspeed reads high. The VSI briefly shows a climb, then settles. Your POH gives the size of the error."],"quick":"q-093b804bc6","table":{"head":["What is blocked","What you see"],"note":"With no alternate static source, breaking the VSI glass lets static air in, since the VSI matters least for flight.","rows":[["Pitot tube, drain open","Airspeed falls to zero"],["Pitot tube and drain","Airspeed acts like an altimeter"],["Static port","Altimeter frozen, VSI at zero, airspeed wrong"],["Alternate static open","Altimeter and airspeed read a little high"]]}}],"task":["PA.I.G","Operation of Systems"],"title":"Altimeter, VSI and pitot-static failures","trap":{"h":"A steady altimeter does not always mean level flight","kind":"ps_alt","p":"Flying by instruments, you hold the altimeter steady and the VSI sits on zero. That looks like perfect level flight. But a blocked static port freezes the altimeter and holds the VSI at zero, whatever you do. Cross-check the airspeed, which drifts as you climb or descend.","rows":[["Altimeter frozen, VSI at zero","Suspect a blocked static port"],["Airspeed drifts as you climb or descend","Open the alternate static source"]],"src":"Source: PHAK chapter 8."},"why":[["On the checkride","The examiner can ask how the altimeter and vertical speed indicator (VSI) work, and what a blocked static port does."],["In the airplane","A wrong altimeter setting or cold air can put you hundreds of feet lower than the altimeter shows."]]},"lesson_count":9,"lesson_num":6,"mins":12,"mod_title":"Systems and flight instruments","module":{"id":"m03-systems-and-instruments","num":4,"slug":"systems-and-instruments","title":"Systems and flight instruments"},"num":"4.6","r1":null,"rules":{"flight":{"r":[["Private Pilot ACS · Appendix 1: Practical Test Roles, Responsibilities, and Outcomes","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=75","Opens at p. 67","Private Pilot ACS p. 67"]],"s":"The examiner tests each skill element by watching you perform it."},"oral":{"r":[["Private Pilot ACS · Use of the ACS During a Practical Test","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=74","Opens at p. 66","Private Pilot ACS p. 66"]],"s":"The examiner tests every code you missed, plus at least one knowledge and one risk element per Task."},"test":{"r":[["Private Pilot ACS · Appendix 1: Practical Test Roles, Responsibilities, and Outcomes","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=75","Opens at p. 67","Private Pilot ACS p. 67"],["Private Pilot ACS · Use of the ACS During a Practical Test","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=74","Opens at p. 66","Private Pilot ACS p. 66"]],"s":"The knowledge test covers the knowledge (K) and risk (R) elements, and its report lists any codes you miss."}},"rv":{"c":["PA.I.G.K1h","PA.VIII.A.K1a","PA.VIII.A.K1c","PA.VIII.B.K1a","PA.VIII.B.K1c","PA.VIII.C.K1a","PA.VIII.C.K1c","PA.VIII.D.K1a","PA.VIII.D.K1c","PA.IX.C.K2c"],"f":{"g":"psalt","h":null,"w":[{"c":"PA.I.G.S1","m":"always","r":[["Private Pilot ACS · Task G. Operation of Systems","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=15","Opens at p. 7","Private Pilot ACS p. 7"],["PHAK ch. 8 · Instrument Check","https://www.faa.gov/sites/faa.gov/files/10_phak_ch8.pdf#page=7","Opens at p. 8-7","PHAK p. 8-7"]],"s":"The examiner watches you set the altimeter and check it against the field elevation before takeoff.","w":""},{"c":"PA.VIII.A.S2","m":"always","r":[["Private Pilot ACS · Task A. Straight-and-Level Flight","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=54","Opens at p. 46","Private Pilot ACS p. 46"],["PHAK ch. 8 · Principle of Operation","https://www.faa.gov/sites/faa.gov/files/10_phak_ch8.pdf#page=8","Opens at p. 8-8","PHAK p. 8-8"]],"s":"Flying by instruments, you hold altitude within 200 feet, using the altimeter and the VSI's trend.","w":""},{"c":"PA.IX.C.S1","m":"always","r":[["Private Pilot ACS · Area of Operation IX. Emergency Operations","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=61","Opens at p. 53","Private Pilot ACS p. 53"],["PHAK ch. 8 · Blocked Static System","https://www.faa.gov/sites/faa.gov/files/10_phak_ch8.pdf#page=11","Opens at p. 8-11","PHAK p. 8-11"]],"s":"If the examiner simulates a pitot-static failure, you name its signs and the action you take.","w":""}],"x":null},"k":"altimeter-vsi-and-pitot-static-failures","o":{"a":false,"g":"psalt","k":{"r":[["PHAK ch. 8 · Impact Pressure Chamber and Lines","https://www.faa.gov/sites/faa.gov/files/10_phak_ch8.pdf#page=2","Opens at p. 8-2","PHAK p. 8-2"]],"s":"Sketch the pitot-static system, showing which instruments use the pitot tube and which use only the static port."},"m":false,"q":[{"a":"How does the altimeter turn static pressure into a reading of altitude?","c":["PA.I.G.K1h","PA.VIII.A.K1c"],"r":[["PHAK ch. 8 · Altimeter","https://www.faa.gov/sites/faa.gov/files/10_phak_ch8.pdf#page=3","Opens at p. 8-3","PHAK p. 8-3"]],"s":"Static pressure fills the sealed case around a stack of aneroid wafers. When that pressure falls the wafers expand and drive a linkage that turns the hands."},{"a":"You fly into air much colder than standard and hold your indicated altitude, so where are you really?","c":["PA.VIII.C.K1a"],"r":[["PHAK ch. 8 · Effect of Nonstandard Pressure and Temperature","https://www.faa.gov/sites/faa.gov/files/10_phak_ch8.pdf#page=4","Opens at p. 8-4","PHAK p. 8-4"],["PHAK ch. 8 · Setting the Altimeter","https://www.faa.gov/sites/faa.gov/files/10_phak_ch8.pdf#page=5","Opens at p. 8-5","PHAK p. 8-5"]],"s":"You are lower than the altimeter shows, because cold air is denser. From hot to cold, look out below, so add terrain margin."},{"a":"The altimeter stops moving and the VSI sits at zero, so what has failed and what do you do?","c":["PA.IX.C.K2c"],"r":[["PHAK ch. 8 · Blocked Static System","https://www.faa.gov/sites/faa.gov/files/10_phak_ch8.pdf#page=11","Opens at p. 8-11","PHAK p. 8-11"],["PHAK ch. 8 · Static Pressure Chamber and Lines","https://www.faa.gov/sites/faa.gov/files/10_phak_ch8.pdf#page=3","Opens at p. 8-3","PHAK p. 8-3"]],"s":"The static port is probably blocked, so the trapped pressure holds both instruments still. Open the alternate static source, and check the POH for the error it adds."}]},"p":[{"f":[["PA.VIII.A.S2","always",""]],"n":"Wafers read static pressure","o":["PA.I.G.K1h"],"r":[["PHAK ch. 8 · Altimeter","https://www.faa.gov/sites/faa.gov/files/10_phak_ch8.pdf#page=3","Opens at p. 8-3","PHAK p. 8-3"]],"s":"The altimeter's sealed wafers expand as static pressure falls, and a linkage shows the change as altitude.","t":["PA.I.G.K1h","PA.VIII.A.K1c","PA.VIII.B.K1c","PA.VIII.C.K1c","PA.VIII.D.K1c"]},{"f":[["PA.I.G.S1","always",""]],"n":"Setting the altimeter","o":["PA.VIII.A.K1a"],"r":[["14 CFR 91.121(a)(1)(i) · Altimeter settings","https://www.ecfr.gov/current/title-14/section-91.121#p-91.121(a)(1)(i):~:text=The%20current%20reported%20altimeter,miles%20of%20the%20aircraft","Opens at the cited lines in (a)(1)(i)","14 CFR 91.121(a)(1)(i)"],["AIM 7-2-3 · Altimeter Errors","https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap7_section_2.html#7-2-3:~:text=An%20inch%20Hg.%20error,1%2C000%20feet%20of%20altitude","Opens at the cited lines in 7-2-3","AIM 7-2-3"]],"s":"Set a station within 100 nautical miles below 18,000 feet, since each inch of error is 1,000 feet.","t":["PA.VIII.A.K1a","PA.VIII.B.K1a","PA.I.G.K1h"]},{"f":[],"n":"Cold air errors","o":["PA.VIII.C.K1a"],"r":[["PHAK ch. 8 · Effect of Nonstandard Pressure and Temperature","https://www.faa.gov/sites/faa.gov/files/10_phak_ch8.pdf#page=4","Opens at p. 8-4","PHAK p. 8-4"],["PHAK ch. 8 · Setting the Altimeter","https://www.faa.gov/sites/faa.gov/files/10_phak_ch8.pdf#page=5","Opens at p. 8-5","PHAK p. 8-5"]],"s":"In colder than standard air, you are lower than the altimeter shows, so allow more terrain margin.","t":["PA.VIII.C.K1a","PA.VIII.D.K1a"]},{"f":[["PA.VIII.A.S2","always",""]],"n":"VSI and its lag","o":["PA.VIII.B.K1c"],"r":[["PHAK ch. 8 · Principle of Operation","https://www.faa.gov/sites/faa.gov/files/10_phak_ch8.pdf#page=7","Opens at p. 8-7","PHAK p. 8-7"]],"s":"The VSI compares its diaphragm with a case fed through a calibrated leak, so it lags.","t":["PA.VIII.B.K1c","PA.VIII.C.K1c","PA.VIII.B.K1a"]},{"f":[["PA.IX.C.S1","always",""]],"n":"Blocked static ports","o":["PA.IX.C.K2c"],"r":[["PHAK ch. 8 · Blocked Static System","https://www.faa.gov/sites/faa.gov/files/10_phak_ch8.pdf#page=11","Opens at p. 8-11","PHAK p. 8-11"]],"s":"A blocked static port freezes the altimeter and holds the VSI at zero until alternate static restores them.","t":["PA.IX.C.K2c","PA.I.G.K1h"]}],"t":{"a":{"r":[["Private Pilot ACS · Task G. Operation of Systems","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=15","Opens at p. 7","Private Pilot ACS p. 7"],["Private Pilot ACS · Task A. Straight-and-Level Flight","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=54","Opens at p. 46","Private Pilot ACS p. 46"],["Private Pilot ACS · Area of Operation IX. Emergency Operations","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=61","Opens at p. 53","Private Pilot ACS p. 53"]],"s":"Expect questions on how the altimeter and VSI work, their errors, altimeter settings and pitot-static blockages."},"c":["PA.I.G.K1h","PA.VIII.A.K1a","PA.VIII.A.K1c","PA.VIII.B.K1a","PA.VIII.B.K1c","PA.VIII.C.K1a","PA.VIII.C.K1c","PA.VIII.D.K1a","PA.VIII.D.K1c","PA.IX.C.K2c"],"q":{"k":0,"o":["Lower than the altimeter shows","Higher than the altimeter shows","At the altitude the altimeter shows"],"r":[["AIM 7-2-3 · Altimeter Errors","https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap7_section_2.html#7-2-3:~:text=the%20aircraft%20will%20be,than%20the%20altimeter%20indicates","Opens at the cited lines in 7-2-3","AIM 7-2-3"]],"s":"Flying from high pressure into low pressure without resetting the altimeter, where is the airplane compared with the reading?","w":"From high to low pressure without resetting, you are closer to the surface than the altimeter indicates."}}},"schema":1,"title":"Altimeter, VSI and pitot-static failures","ui":{"card_eb":"Try one, test style","card_tag":"Not scored","flight_fig_cap":"Each numbered mark is a moment the examiner watches. Hollow ones count only if your route meets them.","flight_fig_eb":"What the examiner watches","flight_fig_route":"Your route","flight_stand":"Your instructor signs off the flying.","mx_cols":["Point","Test","Oral","Flight"],"mx_legend":["Tested there","Flight: only if your route meets it","Not tested there"],"mx_vals":{"always":"Every flight","no":"No","route":"If your route meets it","yes":"Yes"},"oral_asks":"The examiner asks:","oral_fig_eb":"Be ready to sketch","oral_fig_note":"Draw it the way you would for the examiner","oral_hide":"Hide the strong answer","oral_main_eb":"The examiner's question","oral_more_eb":"More oral questions","oral_rate":["Nailed it","Partly","Missed it"],"oral_rate_eb":"How did you do?","oral_say_first":"Say your answer out loud first. Then compare.","oral_show":"Show a strong answer","rv_each_h":"Each place on its own","rv_eyebrow":"Test, oral and checkride","rv_h":"Where this is tested","rv_intro":"Points asked in more than one place come first, then each place on its own.","rv_mx_h":"Asked in more than one place","rv_tabs":["Knowledge test","Oral","Checkride flight"],"stand_eb":"Where you stand","stand_oral":"Add the codes from your test report on the Readiness tab. Any from this lesson show here.","stand_test_note":"From your answers in this lesson and in Practice.","test_asks_eb":"What the test asks","test_fig_cap":"A code you miss on the test comes back on the oral.","test_fig_eb":"From the test to the oral","test_more":"The questions in Check yourself are test style too, and they count in your readiness.","test_more_btn":"Go to Check yourself"},"where":"members"}</script>
+<script type="application/json" id="fd-lesson">{"acs":{"PA.I.G.K1h":"Pitot-static, vacuum/pressure, and associated flight instruments","PA.I.G.S1":"Operate at least three of the systems listed in K1a through K1l appropriately.","PA.IX.C.K2c":"Pitot-static system malfunction","PA.IX.C.S1":"Determine appropriate action for simulated emergencies specified by the evaluator, from at least three of the elements or sub-elements listed in K1 through K5.","PA.VIII.A.K1a":"Instrument limitations and potential errors","PA.VIII.A.K1c":"Function and operation","PA.VIII.A.S2":"Maintain altitude ±200 feet, heading ±20°, and airspeed ±10 knots.","PA.VIII.B.K1a":"Instrument limitations and potential errors","PA.VIII.B.K1c":"Function and operation","PA.VIII.C.K1a":"Instrument limitations and potential errors","PA.VIII.C.K1c":"Function and operation","PA.VIII.D.K1a":"Instrument limitations and potential errors","PA.VIII.D.K1c":"Function and operation"},"apps":{"tools-altitude":{"lines":["Density Altitude is under Altitude and airspeed in the Tools tab.","Paste a METAR into it to fill the temperature and altimeter.","An analysis shows its work too: field elevation, altimeter setting, pressure altitude and density altitude."],"shot":{"alt":"The Density Altitude tool: a field at 5,885 ft with a density altitude of 9,070 ft.","h":1391,"name":"tools-density-altitude","w":640},"title":"Pressure and density altitude","where":"In the app: Tools, then Visual, then Density Altitude."}},"free":false,"id":"altimeter-vsi-and-pitot-static-failures","lesson":{"app":[{"at":"s1","tool":"tools-altitude"}],"back":{"cap":"The pressure fell by 0.25 inch, so you are about 250 feet low.","fig":{"kind":"ps_alt","mode":"solved"},"nos":["Higher is what happens flying from low to high pressure. Here the pressure fell, so you are lower.","","The altimeter only knows the setting you gave it. With the old setting, it reads about 250 feet too high."],"p":"The old setting is 0.25 inch too high, and each inch is about 1,000 feet. At 2,600 feet indicated, you are about 250 feet below pattern altitude. \u003cb>Going from a high to a low, look out below.\u003c/b>"},"chart_meta":{"t8080-fig3":{"credit":"FAA-CT-8080-2H, Figure 3","edition":"FAA-CT-8080-2H (2018)","h":1600,"nav":false,"title":"Altimeter","w":602},"t8080-fig82":{"credit":"FAA-CT-8080-2H, Figure 82","edition":"FAA-CT-8080-2H (2018)","h":1600,"nav":false,"title":"Altimeter","w":602}},"check":{"h":"Five questions, FAA style","p":"Tap an answer, then lock it in as Sure or Guess. Wrong answers you were sure of come back first."},"cites":[{"cite":"PHAK chapter 8","link":"https://www.faa.gov/sites/faa.gov/files/10_phak_ch8.pdf#page=1"},{"cite":"AIM 7-2-3","link":"https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap7_section_2.html#7-2-3"}],"deeper":[{"hint":"Opens at p. 8-1, through p. 8-11","label":"PHAK ch. 8 · Pitot-Static Flight Instruments","url":"https://www.faa.gov/sites/faa.gov/files/10_phak_ch8.pdf#page=1","what":"The pitot-static system, the altimeter, the types of altitude and the VSI."},{"hint":"Opens at p. 8-4","label":"PHAK ch. 8 · Effect of Nonstandard Pressure and Temperature","url":"https://www.faa.gov/sites/faa.gov/files/10_phak_ch8.pdf#page=4","what":"Why high to low and hot to cold both put you lower than you read."},{"hint":"Opens at p. 8-10","label":"PHAK ch. 8 · Blockage of the Pitot-Static System","url":"https://www.faa.gov/sites/faa.gov/files/10_phak_ch8.pdf#page=10","what":"What a blocked pitot tube or static port does to each instrument."},{"hint":"Opens at paragraph 7-2-3","label":"AIM 7-2-3 · Altimeter Errors","url":"https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap7_section_2.html#7-2-3","what":"The ground altimeter check, the inch for 1,000 feet rule and the setting rules."},{"hint":"Opens at the cited lines in (a)(1)","label":"14 CFR 91.121(a)(1) · Altimeter settings","url":"https://www.ecfr.gov/current/title-14/section-91.121#p-91.121(a)(1):~:text=Below%2018%2C000%20feet%20MSL,within%20100%20nautical%20miles","what":"Which altimeter setting to use below 18,000 feet MSL."},{"hint":"Opens at p. 5-5","label":"IFH ch. 5 · Cold Weather Altimeter Errors","url":"https://www.faa.gov/sites/faa.gov/files/regulations_policies/handbooks_manuals/aviation/FAA-H-8083-15B.pdf#page=100","what":"Cold temperature corrections, and when to tell ATC about them."},{"hint":"Opens at p. 18-14","label":"AFH ch. 18 · Pitot-Static System","url":"https://www.faa.gov/sites/faa.gov/files/regulations_policies/handbooks_manuals/aviation/airplane_handbook/19_afh_ch18.pdf#page=14","what":"Why a partial static blockage can hide until the descent."},{"hint":"Opens at p. 4-3","label":"PHAK ch. 4 · Atmospheric Pressure","url":"https://www.faa.gov/sites/faa.gov/files/06_phak_ch4_0.pdf#page=3","what":"The standard atmosphere, and how pressure falls as you climb."},{"hint":"","label":"FAA sample questions, Private Pilot Airplane (PAR)","url":"https://www.faa.gov/sites/faa.gov/files/training_testing/testing/test_questions/par_questions.pdf","what":"Sample knowledge test questions from the FAA, so you can practice in test style."}],"guess":{"ask":"You fly its traffic pattern at 2,600 feet indicated. Where is the airplane really?","cap":"Your altimeter is still set to 29.94 from the last station. The airport ahead reports 29.69, and you forget to reset it.","fig":{"kind":"ps_alt","mode":"ask"},"ok":1,"opts":["About 250 feet higher than indicated","About 250 feet lower than indicated","Right at 2,600 feet, since the altimeter reads height directly"]},"key":"altimeter-vsi-and-pitot-static-failures","keys":["The altimeter's sealed wafers expand as static pressure falls, and a linkage shows that as a gain in height.","Below 18,000 feet MSL, set a station within 100 nautical miles. At or above 18,000 feet MSL, set 29.92.","Each inch of setting error is about 1,000 feet. Going from high to low pressure, look out below.","Cold air puts you lower than the altimeter shows, so allow more margin over terrain.","The VSI compares its diaphragm with a case fed through a calibrated leak, so it lags 6 to 9 seconds.","A blocked static port freezes the altimeter and holds the VSI at zero. Open the alternate static source."],"mins":12,"objs":[["Explain","how the altimeter and the VSI turn static pressure into altitude and a rate of climb.",["PA.I.G.K1h","PA.VIII.A.K1c","PA.VIII.B.K1c","PA.VIII.C.K1c","PA.VIII.D.K1c"]],["Correct","the altimeter setting for pressure changes, and allow for the errors that cold air causes.",["PA.VIII.A.K1a","PA.VIII.B.K1a","PA.VIII.C.K1a","PA.VIII.D.K1a"]],["Recognize","a blocked pitot tube or static port, and use the alternate static source.",["PA.IX.C.K2c","PA.I.G.K1h"]]],"oral":{"ask":"Flying by instruments, your altimeter stays steady and the VSI reads zero, but the airspeed creeps up as you descend. What is wrong, and what do you do?","el":["PA.IX.C.K2c","PA.I.G.K1h"],"find":{"el":["PA.IX.C.K2c"],"nos":["","A chart shows no airplane data. The error is in the AFM or POH.","A weather report gives the altimeter setting, not your airplane's static error."],"ok":0,"opts":["In the AFM or POH","On the sectional chart","In the airport's weather report"],"stem":"Where do you find how much error the alternate static source adds to your instruments?","yes":"Each pilot checks the AFM or POH for the error the alternate static source adds."},"follow":["You open the alternate static source. What changes on the three instruments?","The altimeter reads slightly high, and the airspeed reads high. The VSI shows a brief climb, then settles if you hold altitude."],"strong":"The static port is probably blocked. Trapped pressure freezes the altimeter and holds the VSI at zero, and the airspeed reads high as you descend. Open the alternate static source, and check the POH for its error. Without one, breaking the VSI glass lets static air in.","where":"Blocked Static System in PHAK chapter 8, then Pitot-Static System in AFH chapter 18."},"practice":{"h":"Read it and work it like the test","items":[{"at":"s0","calc":{"find":"indicated altitude","fn":"none","given":{},"read":"figure","steps":[{"h":"What you know","p":["Altimeter 2 is the middle dial of Figure 3. Read its three hands, largest first."]},{"h":"The thin hand","marks":[0],"p":["The thin hand with the triangle sits between 1 and 2. That gives 10,000 feet."]},{"h":"The wide hand","marks":[1],"p":["The short, wide hand sits between 4 and 5. That adds 4,000 feet."]},{"h":"The long hand","marks":[2],"p":["The long hand points at 5. That adds 500 feet."]},{"h":"The answer","p":["14,500 feet. Reading the thin hand as thousands gives 1,500 feet, and leaving it out gives 4,500 feet."]}]},"cap":"FAA test Figure 3, altimeter 2. The FAA prints the dial turned on its side, with 0 at the left.","el":["PA.VIII.A.K1c","PA.I.G.K1h"],"fig":{"id":"t8080-fig3","kind":"chart","marks":[{"label":"10,000s","r":18,"x":250,"y":716},{"r":18,"x":385,"y":737},{"r":18,"x":415,"y":769}],"zoom":[80,540,602,1000]},"id":"c-70ee45dfe5","no":["That reads the thin 10,000 foot hand as the thousands hand.","That leaves out the thin 10,000 foot hand, which is past 1.",""],"ok":2,"opts":["1,500 feet","4,500 feet","14,500 feet"],"stem":"Use FAA test Figure 3. What altitude does altimeter 2 indicate?","why":"The thin hand is between 1 and 2, so 10,000 feet. The wide hand is between 4 and 5, and the long hand is on 5. Together that is 14,500 feet."},{"at":"s0","calc":{"find":"indicated altitude","fn":"none","given":{},"read":"figure","steps":[{"h":"What you know","p":["Altimeter 3 is the top dial of Figure 82. Read its three hands, largest first."]},{"h":"The thin hand","marks":[0],"p":["The thin hand with the triangle sits just short of 1. So the altitude is still under 10,000 feet."]},{"h":"The crosshatch","marks":[3],"p":["The striped crosshatch still shows. On altimeters that have it, it shows below 10,000 feet MSL."]},{"h":"The wide hand","marks":[1],"p":["The short, wide hand sits between 9 and 0. That gives 9,000 feet."]},{"h":"The long hand","marks":[2],"p":["The long hand points at 5, which adds 500 feet."]},{"h":"The answer","p":["9,500 feet. Reading the thin hand as past 1 gives 10,500 feet. Swapping the long and wide hands gives 5,950 feet."]}]},"cap":"FAA test Figure 82, altimeter 3. The dial is turned on its side, with 0 at the left.","el":["PA.VIII.A.K1c","PA.I.G.K1h"],"fig":{"id":"t8080-fig82","kind":"chart","marks":[{"label":"10,000s","r":18,"x":148,"y":216},{"r":18,"x":209,"y":335},{"r":18,"x":423,"y":310},{"r":22,"x":349,"y":335}],"zoom":[40,30,602,590]},"id":"c-6b8f490ff0","no":["That reads the thin hand as past 1. It sits just short of it, and the crosshatch shows below 10,000 feet.","","That swaps the long and wide hands. The long hand gives the hundreds, the wide hand the thousands."],"ok":1,"opts":["10,500 feet","9,500 feet","5,950 feet"],"stem":"Use FAA test Figure 82. What altitude does altimeter 3 indicate?","why":"The thin hand is just short of 1, and the crosshatch shows, so you are below 10,000 feet. The wide hand is between 9 and 0, and the long hand is on 5. That is 9,500 feet."},{"at":"s1","calc":{"find":"palt","fn":"altitude","gen":"pressure-altitude","given":{"baro":29.75,"ialt":1250},"steps":[{"h":"What you know","p":["Field elevation 1,250 feet. Altimeter setting 29.75."]},{"h":"Compare with 29.92","p":["29.92 − 29.75 = 0.17 inch. The setting is below 29.92, so pressure altitude is above the field."]},{"h":"About 1,000 feet per inch","p":["0.17 × 1,000 = 170 feet. 1,250 + 170 = 1,420 feet."]},{"e6b":true,"h":"On the E6-B","p":["Open Altitude under FLT. Enter the field elevation as IAlt and the altimeter setting as Baro. Read the pressure altitude at PAlt."]},{"h":"The answer","p":["About 1,420 feet. Subtracting the 170 feet gives 1,080 feet, the wrong way."]}],"tol":50},"el":["PA.VIII.A.K1c","PA.I.G.K1h"],"id":"c-1ee5bae060","no":["","That subtracts the 170 feet, the wrong way. A setting below 29.92 means you add.","That treats 0.17 inch as 17 feet. One inch is about 1,000 feet, so it is 170 feet."],"ok":0,"opts":["1,420 feet","1,080 feet","1,267 feet"],"stem":"Your home field sits at 1,250 feet MSL, and the ATIS gives an altimeter setting of 29.75. What is the pressure altitude?","why":"29.92 − 29.75 = 0.17 inch, about 170 feet. Below 29.92 you add, so 1,250 + 170 gives 1,420 feet."},{"at":"s1","calc":{"find":"palt","fn":"altitude","gen":"pressure-altitude","given":{"baro":30.22,"ialt":4360},"steps":[{"h":"What you know","p":["Field elevation 4,360 feet. Altimeter setting 30.22."]},{"h":"Compare with 29.92","p":["30.22 − 29.92 = 0.30 inch. The setting is above 29.92, so pressure altitude is below the field."]},{"h":"About 1,000 feet per inch","p":["0.30 × 1,000 = 300 feet. 4,360 − 300 = 4,060 feet."]},{"e6b":true,"h":"On the E6-B","p":["Open Altitude under FLT. Enter the field elevation as IAlt and the altimeter setting as Baro. Read the pressure altitude at PAlt."]},{"h":"The answer","p":["About 4,060 feet. Adding the 300 feet gives 4,660 feet, the wrong way."]}],"tol":50},"el":["PA.VIII.A.K1c","PA.I.G.K1h"],"id":"c-4370e8f7dd","no":["That adds the 300 feet, the wrong way. A setting above 29.92 means you subtract.","That is the field elevation with no correction. Pressure altitude starts from 29.92, not today's setting.",""],"ok":2,"opts":["4,660 feet","4,360 feet","4,060 feet"],"stem":"An airport at 4,360 feet MSL reports an altimeter setting of 30.22. What pressure altitude do you take into the performance charts?","why":"30.22 is 0.30 above 29.92, about 300 feet. Above 29.92 you subtract, so 4,360 − 300 gives 4,060 feet."},{"at":"s1","calc":{"find":"palt","fn":"altitude","gen":"pressure-altitude","given":{"baro":29.48,"ialt":820},"steps":[{"h":"What you know","p":["Field elevation 820 feet. Altimeter setting 29.48."]},{"h":"Compare with 29.92","p":["29.92 − 29.48 = 0.44 inch. The setting is below 29.92, so pressure altitude is above the field."]},{"h":"About 1,000 feet per inch","p":["0.44 × 1,000 = 440 feet. 820 + 440 = 1,260 feet."]},{"e6b":true,"h":"On the E6-B","p":["Open Altitude under FLT. Enter the field elevation as IAlt and the altimeter setting as Baro. Read the pressure altitude at PAlt."]},{"h":"The answer","p":["About 1,260 feet. The E6-B gives a little less, still far closer than either trap."]}],"tol":50},"el":["PA.VIII.A.K1c","PA.I.G.K1h"],"id":"c-990e0e169a","no":["That subtracts the 440 feet, the wrong way. A low setting means a higher pressure altitude.","","That treats 0.44 inch as 44 feet. At about 1,000 feet per inch, it is 440 feet."],"ok":1,"opts":["380 feet","1,260 feet","864 feet"],"stem":"The AWOS at a field 820 feet MSL gives an altimeter setting of 29.48. What is the pressure altitude?","why":"29.92 − 29.48 = 0.44 inch, about 440 feet. Below 29.92 you add, so 820 + 440 gives 1,260 feet."},{"at":"s1","calc":{"find":"palt","fn":"altitude","gen":"pressure-altitude","given":{"baro":30.04,"ialt":5910},"steps":[{"h":"What you know","p":["Field elevation 5,910 feet. Altimeter setting 30.04."]},{"h":"Compare with 29.92","p":["30.04 − 29.92 = 0.12 inch. The setting is above 29.92, so pressure altitude is below the field."]},{"h":"About 1,000 feet per inch","p":["0.12 × 1,000 = 120 feet. 5,910 − 120 = 5,790 feet."]},{"e6b":true,"h":"On the E6-B","p":["Open Altitude under FLT. Enter the field elevation as IAlt and the altimeter setting as Baro. Read the pressure altitude at PAlt."]},{"h":"The answer","p":["About 5,790 feet. Moving the decimal one place too far gives 4,710 feet."]}],"tol":50},"el":["PA.VIII.A.K1c","PA.I.G.K1h"],"id":"c-644a72c3c5","no":["","That adds the 120 feet, the wrong way. Above 29.92 you subtract.","That reads 0.12 inch as 1,200 feet. It is 0.12 × 1,000, or 120 feet."],"ok":0,"opts":["5,790 feet","6,030 feet","4,710 feet"],"stem":"You land at a mountain airport 5,910 feet MSL, and its altimeter setting is 30.04. What is the pressure altitude?","why":"30.04 is 0.12 above 29.92, about 120 feet. Above 29.92 you subtract, so 5,910 − 120 gives 5,790 feet."},{"at":"s1","calc":{"find":"true altitude","fn":"none","given":{},"steps":[{"h":"What you know","p":["Old setting 30.12, new setting 29.82. Indicated altitude 3,500 feet."]},{"h":"Old on top","p":["30.12 − 29.82 = 0.30 inch."]},{"h":"About 1,000 feet per inch","p":["0.30 × 1,000 = 300 feet. 3,500 − 300 = 3,200 feet."]},{"h":"The answer","p":["About 3,200 feet, 300 feet lower than you read. From high to low pressure, look out below."]}]},"el":["PA.VIII.A.K1a","PA.VIII.B.K1a"],"id":"c-96c300a4cd","no":["That adds the 300 feet. Going from high to low pressure, you are lower than you read.","","That treats 0.30 inch as 30 feet. Each inch is about 1,000 feet."],"ok":1,"opts":["About 3,800 feet","About 3,200 feet","About 3,470 feet"],"stem":"You departed with 30.12 set. Near the destination the reported setting is 29.82, but you hold 3,500 feet indicated without resetting. About how high above sea level are you?","why":"30.12 − 29.82 = 0.30, about 300 feet. Take it from the indicated altitude, so 3,500 − 300 gives about 3,200 feet."},{"at":"s1","calc":{"find":"true altitude","fn":"none","given":{},"steps":[{"h":"What you know","p":["Old setting 29.70, new setting 30.10. Indicated altitude 4,500 feet."]},{"h":"Old on top","p":["29.70 − 30.10 = −0.40 inch. The result is negative."]},{"h":"About 1,000 feet per inch","p":["−0.40 × 1,000 = −400 feet. 4,500 − (−400) = 4,900 feet."]},{"h":"The answer","p":["About 4,900 feet, 400 feet higher than you read. Subtracting the 400 feet gives 4,100 feet, the wrong way."]}]},"el":["PA.VIII.A.K1a","PA.VIII.D.K1a"],"id":"c-851d86683a","no":["","That subtracts the 400 feet. The pressure rose, so you are higher than you read.","That treats 0.40 inch as 40 feet. Each inch is about 1,000 feet."],"ok":0,"opts":["About 4,900 feet","About 4,100 feet","About 4,540 feet"],"stem":"Your altimeter still holds the last station's 29.70. The next station reports 30.10, and you hold 4,500 feet indicated. About how high above sea level are you?","why":"29.70 − 30.10 = −0.40, about −400 feet. Taking a negative number away adds it, so 4,500 + 400 gives about 4,900 feet."},{"at":"s1","calc":{"find":"altimeter setting","fn":"none","given":{},"steps":[{"h":"What you know","p":["Field elevation 650 feet. The altimeter reads 950 feet with 30.05 still set."]},{"h":"How far off","p":["950 − 650 = 300 feet high. Falling pressure makes the altimeter show a climb."]},{"h":"Feet to inches","p":["300 feet ÷ 1,000 = 0.30 inch. The pressure fell, so lower the setting. 30.05 − 0.30 = 29.75."]},{"h":"The answer","p":["29.75. Set it, and the altimeter shows the field elevation again."]}]},"el":["PA.VIII.A.K1a","PA.VIII.C.K1a"],"id":"c-cbb1ce52c8","no":["That moves the setting the wrong way. A higher reading on the ground means the pressure fell.","","That takes 300 feet as 0.03 inch. At about 1,000 feet per inch, 300 feet is 0.30 inch."],"ok":1,"opts":["30.35","29.75","30.02"],"stem":"You park at a field 650 feet MSL with 30.05 set. Next morning the altimeter reads 950 feet. What altimeter setting brings it back to the field elevation?","why":"It reads 300 feet high, so the pressure fell about 0.30 inch overnight. 30.05 − 0.30 gives 29.75."}],"p":"Nine problems like the ones on the knowledge test. Read the first two off the FAA's own altimeter figures. Work the rest by hand first, then on the E6-B where it fits. Show the steps to see how each answer comes out."},"qs":[{"at":"s0","el":["PA.I.G.K1h","PA.VIII.B.K1c"],"id":"q-a5188b83b3","no":["","They collapse when static pressure rises, as in a descent.","The wafers move freely with static pressure, and that movement drives the hands."],"ok":0,"opts":["They expand","They collapse","They stay the same size"],"quick":true,"stem":"As you climb, static pressure falls. What do the sealed aneroid wafers in the altimeter do?","why":"Lower static pressure lets the wafers expand, and the linkage shows that as a gain in altitude."},{"at":"s0","el":["PA.I.G.K1h","PA.VIII.A.K1c"],"id":"q-abd47c4d6b","no":["","The airspeed indicator also needs pitot pressure from the pitot tube.","The airspeed indicator also needs pitot pressure, so it is not a static only instrument."],"ok":0,"opts":["The altimeter and the VSI","The airspeed indicator and the altimeter","The airspeed indicator and the VSI"],"stem":"Which two instruments use only static pressure from the static port?","why":"The airspeed indicator also uses pitot pressure. The altimeter and the VSI use only static pressure."},{"at":"s1","el":["PA.VIII.A.K1a"],"id":"q-14909f2239","no":["29.92 is the setting at or above 18,000 feet MSL.","","The departure setting is for an airplane with no radio. Others update the setting as the flight goes on."],"ok":1,"opts":["29.92 inches at all times","A station along the route within 100 nautical miles","The departure airport's setting for the whole flight"],"quick":true,"stem":"Below 18,000 feet MSL, which altimeter setting do you normally keep set in cruise?","why":"Below 18,000 feet MSL, the rule is the current setting of a station along the route within 100 nautical miles."},{"at":"s1","el":["PA.VIII.A.K1a","PA.I.G.K1h"],"id":"q-d7fd32c4d6","no":["","The limit is 75 feet, not 100, so 90 feet is too far off.","Working around the error does not fix it. An altimeter that far off needs recalibration."],"ok":0,"opts":["Have it checked at a certificated instrument repair station","Fly, since an error up to 100 feet is allowed","Fly, and add 90 feet to every altitude you read"],"stem":"Set to the current altimeter setting before flight, your altimeter reads 90 feet off the field elevation. What should you do?","why":"Off by more than 75 feet from the surveyed field elevation, the altimeter goes to a certificated instrument repair station."},{"at":"s2","el":["PA.VIII.C.K1a"],"id":"q-e5c099e180","no":["True altitude rises when you fly into warmer air, not colder air.","","The altimeter setting corrects for pressure only, so cold air still puts you lower."],"ok":1,"opts":["It rises","It falls","It stays the same"],"quick":true,"stem":"You hold a constant indicated altitude while flying into air much colder than standard. How does your true altitude change?","why":"In colder than standard air, your true altitude is lower than the altimeter indication."},{"at":"s2","el":["PA.VIII.D.K1a"],"id":"q-864f64df34","no":["The error over mountains can reach 1,000 feet or more, far beyond 100 feet.","","Certain conditions over mountains do make it read high, so allow a generous margin."],"ok":1,"opts":["About 100 feet at most","1,000 feet or more","Not at all, since mountains do not affect it"],"stem":"Over high mountains, how far above your true altitude can some conditions make the altimeter read?","why":"Over high, mountainous terrain, the altimeter can read 1,000 feet or more higher than actual. Allow a generous margin."},{"at":"s3","el":["PA.VIII.B.K1a","PA.VIII.B.K1c"],"id":"q-57cf16d24b","no":["It shows the trend at once, but the rate takes a few seconds, called the lag.","","The lag is a matter of seconds, not a minute."],"ok":1,"opts":["At once","About 6 to 9 seconds","About 1 minute"],"quick":true,"stem":"You raise the nose and hold the new pitch. About how long until the VSI shows a steady rate of climb?","why":"The needle shows the trend right away, then settles on the rate after about 6 to 9 seconds."},{"at":"s3","el":["PA.VIII.C.K1c","PA.I.G.K1h"],"id":"q-679898c8b5","no":["","A small offset is normal. Use the reading as your zero mark instead.","The answer is to note the offset and use it as the zero mark."],"ok":0,"opts":["Use that reading as the zero mark in flight","Cancel the flight until it is repaired","Tap the case until it reads exactly zero"],"stem":"On the ramp before taxi, the VSI needle rests just below zero. What should you do?","why":"If the VSI reads anything other than zero on the ground, that reading can be used as the zero mark."},{"at":"s4","el":["PA.IX.C.K2c","PA.I.G.K1h"],"id":"q-093b804bc6","no":["","Zero is what the VSI shows with a blocked static port, not the altimeter.","The trapped pressure cannot change, so the altimeter no longer moves at all."],"ok":0,"opts":["It freezes at the altitude where the port blocked","It drops to zero","It reads high in every climb"],"quick":true,"stem":"Ice blocks the static port in cruise. What does the altimeter show from then on?","why":"Trapped static pressure freezes the altimeter at the altitude where the blockage happened."},{"at":"s4","el":["PA.IX.C.K2c","PA.VIII.D.K1c"],"id":"q-9158b5c1e2","no":["","Lower pressure in the flight deck makes them read high, not low.","There is an error, and the POH gives its size."],"ok":0,"opts":["Both read a little higher than actual","Both read lower than actual","Both read exactly right"],"stem":"You open the alternate static source in the flight deck. How do the altimeter and the airspeed indicator read?","why":"Flight deck air is lower in pressure, so the altimeter reads slightly high and the airspeed reads high."}],"segs":[{"cap":"Static pressure fills the sealed case. The wafers expand as it falls, and a linkage turns the three hands.","fig":{"kind":"ps_alt","mode":"wafer"},"h":"A sealed wafer almost works: the altimeter reads static pressure as height","p":["Start with the air itself. As you climb, there is less air above you, so its pressure falls.","In the standard atmosphere, pressure falls about 1 inch of mercury for each 1,000 feet, up to 10,000 feet.","Think of the air as a stack of blankets pressing down. At 18,000 feet, the air above you weighs half what it does at sea level.","So a gauge that reads static pressure can read height. The altimeter's main part is a stack of sealed aneroid wafers.","Each wafer is sealed at 29.92 inches of mercury. Lower static pressure lets the wafers expand, and higher pressure squeezes them.","Static pressure from the static port fills the sealed case around the wafers. A linkage turns their movement into the hands on the dial.","The thin hand with a triangle shows tens of thousands of feet. The short, wide hand shows thousands. The long hand on top shows the hundreds. Read them largest first, from the 10,000 foot hand down to the long hundreds hand. Some altimeters also show a striped crosshatch whenever the altitude is below 10,000 feet MSL.","The altimeter is the only instrument that can show altitude. Like the VSI, it uses only static pressure, while the airspeed indicator also uses the pitot tube."],"quick":"q-a5188b83b3"},{"cap":"Overnight the pressure fell from 29.98 to 29.68, so on the ground the altimeter reads about 300 feet high.","fig":{"kind":"ps_alt","mode":"setting","up":300,"win":"29.98"},"h":"Weather moves the pressure too: set the altimeter in the Kollsman window","p":["Pressure also changes with the weather, not only with height. A drop in pressure makes the altimeter show a climb. Park overnight at 29.98 and wake up to 29.68. The altimeter now reads about 300 feet above the field.","An unadjusted reading is right only at standard sea level pressure and temperature, 29.92 inches and 15 °C.","The fix is a barometric scale, set with a knob at the bottom. Its window is called the Kollsman window.","You set it to the altimeter setting, the station pressure reduced to sea level. It is accurate only near that station.","Below 18,000 feet MSL, use a station along your route within 100 nautical miles. An airplane with no radio sets the departure airport's elevation or a setting from before departure. At or above 18,000 feet MSL, set 29.92.","An error of one inch in the setting is about 1,000 feet. Flying from high to low pressure without resetting, you are lower than the altimeter shows. To work it out, put the old setting on top and subtract the new one. Multiply by 1,000 and take the result from the indicated altitude. A negative result adds height instead.","Pressure altitude is what the altimeter reads with 29.92 in the window. It is the starting point for density altitude, true airspeed and other performance numbers. By hand, take 29.92 minus the altimeter setting and multiply by 1,000 feet. Add the result to the field elevation, so a setting above 29.92 gives a lower pressure altitude.","Before each flight, set the current setting and read the field elevation. If it is off by more than 75 feet, the altimeter goes to a certificated instrument repair station."],"quick":"q-14909f2239","table":{"head":["Altitude","What it is"],"note":"Airport, terrain and obstacle elevations on the charts are true altitudes.","rows":[["Indicated","Read from the altimeter set to the current setting"],["True","Height above mean sea level"],["Absolute","Height above the ground (AGL)"],["Pressure","Read with the window set to 29.92"],["Density","Pressure altitude corrected for temperature"]]}},{"cap":"The same pressure levels sit lower in cold air and higher in warm air.","fig":{"kind":"ps_alt","mode":"temp"},"h":"The setting cannot fix temperature: cold air puts you lower than you read","p":["Altimeters have four kinds of error: instrument error, static position error, nonstandard pressure and nonstandard temperature.","Setting the altimeter fixes the pressure error, but not the temperature error. Cold air is denser than warm air.","In cold air the pressure levels sit closer together. In colder than standard air, you are lower than the altimeter shows.","The memory aid is from hot to cold, look out below. In warmer than standard air, you are higher than you read.","Extreme cold makes the error large. At minus 10 °C and 1,000 feet above the airport, you may be 100 feet low.","Over high mountains, some conditions make the altimeter read 1,000 feet or more above your true altitude.","So allow a generous margin of altitude there, for the error and for downdrafts in high winds. A colder day may call for a higher altitude.","Under IFR, never apply a cold correction to an altitude that ATC assigns. If you correct a charted IFR altitude, tell ATC."],"quick":"q-e5c099e180"},{"cap":"The diaphragm gets static pressure at once. The case around it gets it slowly, through the calibrated leak.","fig":{"clear":1,"kind":"ps_alt","mode":"vsi"},"h":"Height alone is not enough: the VSI shows your rate through a calibrated leak","p":["The altimeter shows where you are, not how fast that is changing. The vertical speed indicator, or VSI, shows that rate in feet per minute.","It uses only static pressure, yet it is a differential pressure instrument. Inside its airtight case, a diaphragm connects straight to the static line.","The case around the diaphragm also gets static pressure, but through a restricted opening called the calibrated leak.","On the ground or in level flight, both pressures are equal. The needle then reads zero.","In a climb or descent, the pressure in the diaphragm changes at once. The case pressure lags for a short time, and that difference moves the needle.","The needle shows the trend right away. Hold the pitch, and it settles on the rate after about 6 to 9 seconds, a delay called the lag.","Rough control and turbulence stretch the lag and make the needle erratic. An instantaneous VSI adds accelerometers to make up for the lag.","Check that the VSI reads near zero before you leave the ramp and again just before takeoff. If it does not, use its reading as the zero mark."],"quick":"q-57cf16d24b"},{"cap":"A blocked static port freezes the altimeter and holds the VSI at zero. The alternate static source in the flight deck brings static air back.","fig":{"kind":"ps_alt","mode":"block"},"h":"When an opening clogs: pitot and static blockages and the alternate static source","p":["Moisture, ice, dirt or even insects can block these small openings. So before flight, remove the pitot tube cover and check the pitot and static openings.","A blocked pitot tube affects only the airspeed indicator. With its drain hole still open, the airspeed falls to zero. Some airplanes have pitot heat for flight in visible moisture.","If the drain hole clogs too, the airspeed stops responding to speed. It then reads higher in a climb and lower in a descent, like an altimeter.","A blocked static port affects all three instruments. Trapped pressure freezes the altimeter where the port blocked, and the VSI stays at zero.","The airspeed still works, but it reads wrong. It reads low above the altitude where the port blocked, and high below it.","A partial static blockage can hide during the climb and cruise. It may show no sign until you start a descent.","The fix is the alternate static source, which some airplanes have in the flight deck. The air there is lower in pressure than outside.","With it open, the altimeter reads slightly high and the airspeed reads high. The VSI briefly shows a climb, then settles. Your POH gives the size of the error."],"quick":"q-093b804bc6","table":{"head":["What is blocked","What you see"],"note":"With no alternate static source, breaking the VSI glass lets static air in, since the VSI matters least for flight.","rows":[["Pitot tube, drain open","Airspeed falls to zero"],["Pitot tube and drain","Airspeed acts like an altimeter"],["Static port","Altimeter frozen, VSI at zero, airspeed wrong"],["Alternate static open","Altimeter and airspeed read a little high"]]}}],"task":["PA.I.G","Operation of Systems"],"title":"Altimeter, VSI and pitot-static failures","trap":{"h":"A steady altimeter does not always mean level flight","kind":"ps_alt","p":"Flying by instruments, you hold the altimeter steady and the VSI sits on zero. That looks like perfect level flight. But a blocked static port freezes the altimeter and holds the VSI at zero, whatever you do. Cross-check the airspeed, which drifts as you climb or descend.","rows":[["Altimeter frozen, VSI at zero","Suspect a blocked static port"],["Airspeed drifts as you climb or descend","Open the alternate static source"]],"src":"Source: PHAK chapter 8."},"why":[["On the checkride","The examiner can ask how the altimeter and vertical speed indicator (VSI) work, and what a blocked static port does."],["In the airplane","A wrong altimeter setting or cold air can put you hundreds of feet lower than the altimeter shows."]]},"lesson_count":9,"lesson_num":6,"mins":12,"mod_title":"Systems and flight instruments","module":{"id":"m03-systems-and-instruments","num":4,"slug":"systems-and-instruments","title":"Systems and flight instruments"},"num":"4.6","r1":null,"rules":{"flight":{"r":[["Private Pilot ACS · Appendix 1: Practical Test Roles, Responsibilities, and Outcomes","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=75","Opens at p. 67","Private Pilot ACS p. 67"]],"s":"The examiner tests each skill element by watching you perform it."},"oral":{"r":[["Private Pilot ACS · Use of the ACS During a Practical Test","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=74","Opens at p. 66","Private Pilot ACS p. 66"]],"s":"The examiner tests every code you missed, plus at least one knowledge and one risk element per Task."},"test":{"r":[["Private Pilot ACS · Appendix 1: Practical Test Roles, Responsibilities, and Outcomes","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=75","Opens at p. 67","Private Pilot ACS p. 67"],["Private Pilot ACS · Use of the ACS During a Practical Test","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=74","Opens at p. 66","Private Pilot ACS p. 66"]],"s":"The knowledge test covers the knowledge (K) and risk (R) elements, and its report lists any codes you miss."}},"rv":{"c":["PA.I.G.K1h","PA.VIII.A.K1a","PA.VIII.A.K1c","PA.VIII.B.K1a","PA.VIII.B.K1c","PA.VIII.C.K1a","PA.VIII.C.K1c","PA.VIII.D.K1a","PA.VIII.D.K1c","PA.IX.C.K2c"],"f":{"g":"psalt","h":null,"w":[{"c":"PA.I.G.S1","m":"always","r":[["Private Pilot ACS · Task G. Operation of Systems","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=15","Opens at p. 7","Private Pilot ACS p. 7"],["PHAK ch. 8 · Instrument Check","https://www.faa.gov/sites/faa.gov/files/10_phak_ch8.pdf#page=7","Opens at p. 8-7","PHAK p. 8-7"]],"s":"The examiner watches you set the altimeter and check it against the field elevation before takeoff.","w":""},{"c":"PA.VIII.A.S2","m":"always","r":[["Private Pilot ACS · Task A. Straight-and-Level Flight","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=54","Opens at p. 46","Private Pilot ACS p. 46"],["PHAK ch. 8 · Principle of Operation","https://www.faa.gov/sites/faa.gov/files/10_phak_ch8.pdf#page=8","Opens at p. 8-8","PHAK p. 8-8"]],"s":"Flying by instruments, you hold altitude within 200 feet, using the altimeter and the VSI's trend.","w":""},{"c":"PA.IX.C.S1","m":"always","r":[["Private Pilot ACS · Area of Operation IX. Emergency Operations","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=61","Opens at p. 53","Private Pilot ACS p. 53"],["PHAK ch. 8 · Blocked Static System","https://www.faa.gov/sites/faa.gov/files/10_phak_ch8.pdf#page=11","Opens at p. 8-11","PHAK p. 8-11"]],"s":"If the examiner simulates a pitot-static failure, you name its signs and the action you take.","w":""}],"x":null},"k":"altimeter-vsi-and-pitot-static-failures","o":{"a":false,"g":"psalt","k":{"r":[["PHAK ch. 8 · Impact Pressure Chamber and Lines","https://www.faa.gov/sites/faa.gov/files/10_phak_ch8.pdf#page=2","Opens at p. 8-2","PHAK p. 8-2"]],"s":"Sketch the pitot-static system, showing which instruments use the pitot tube and which use only the static port."},"m":false,"q":[{"a":"How does the altimeter turn static pressure into a reading of altitude?","c":["PA.I.G.K1h","PA.VIII.A.K1c"],"r":[["PHAK ch. 8 · Altimeter","https://www.faa.gov/sites/faa.gov/files/10_phak_ch8.pdf#page=3","Opens at p. 8-3","PHAK p. 8-3"]],"s":"Static pressure fills the sealed case around a stack of aneroid wafers. When that pressure falls the wafers expand and drive a linkage that turns the hands."},{"a":"You fly into air much colder than standard and hold your indicated altitude, so where are you really?","c":["PA.VIII.C.K1a"],"r":[["PHAK ch. 8 · Effect of Nonstandard Pressure and Temperature","https://www.faa.gov/sites/faa.gov/files/10_phak_ch8.pdf#page=4","Opens at p. 8-4","PHAK p. 8-4"],["PHAK ch. 8 · Setting the Altimeter","https://www.faa.gov/sites/faa.gov/files/10_phak_ch8.pdf#page=5","Opens at p. 8-5","PHAK p. 8-5"]],"s":"You are lower than the altimeter shows, because cold air is denser. From hot to cold, look out below, so add terrain margin."},{"a":"The altimeter stops moving and the VSI sits at zero, so what has failed and what do you do?","c":["PA.IX.C.K2c"],"r":[["PHAK ch. 8 · Blocked Static System","https://www.faa.gov/sites/faa.gov/files/10_phak_ch8.pdf#page=11","Opens at p. 8-11","PHAK p. 8-11"],["PHAK ch. 8 · Static Pressure Chamber and Lines","https://www.faa.gov/sites/faa.gov/files/10_phak_ch8.pdf#page=3","Opens at p. 8-3","PHAK p. 8-3"]],"s":"The static port is probably blocked, so the trapped pressure holds both instruments still. Open the alternate static source, and check the POH for the error it adds."}]},"p":[{"f":[["PA.VIII.A.S2","always",""]],"n":"Wafers read static pressure","o":["PA.I.G.K1h"],"r":[["PHAK ch. 8 · Altimeter","https://www.faa.gov/sites/faa.gov/files/10_phak_ch8.pdf#page=3","Opens at p. 8-3","PHAK p. 8-3"]],"s":"The altimeter's sealed wafers expand as static pressure falls, and a linkage shows the change as altitude.","t":["PA.I.G.K1h","PA.VIII.A.K1c","PA.VIII.B.K1c","PA.VIII.C.K1c","PA.VIII.D.K1c"]},{"f":[["PA.I.G.S1","always",""]],"n":"Setting the altimeter","o":["PA.VIII.A.K1a"],"r":[["14 CFR 91.121(a)(1)(i) · Altimeter settings","https://www.ecfr.gov/current/title-14/section-91.121#p-91.121(a)(1)(i):~:text=The%20current%20reported%20altimeter,miles%20of%20the%20aircraft","Opens at the cited lines in (a)(1)(i)","14 CFR 91.121(a)(1)(i)"],["AIM 7-2-3 · Altimeter Errors","https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap7_section_2.html#7-2-3:~:text=An%20inch%20Hg.%20error,1%2C000%20feet%20of%20altitude","Opens at the cited lines in 7-2-3","AIM 7-2-3"]],"s":"Set a station within 100 nautical miles below 18,000 feet, since each inch of error is 1,000 feet.","t":["PA.VIII.A.K1a","PA.VIII.B.K1a","PA.I.G.K1h"]},{"f":[],"n":"Cold air errors","o":["PA.VIII.C.K1a"],"r":[["PHAK ch. 8 · Effect of Nonstandard Pressure and Temperature","https://www.faa.gov/sites/faa.gov/files/10_phak_ch8.pdf#page=4","Opens at p. 8-4","PHAK p. 8-4"],["PHAK ch. 8 · Setting the Altimeter","https://www.faa.gov/sites/faa.gov/files/10_phak_ch8.pdf#page=5","Opens at p. 8-5","PHAK p. 8-5"]],"s":"In colder than standard air, you are lower than the altimeter shows, so allow more terrain margin.","t":["PA.VIII.C.K1a","PA.VIII.D.K1a"]},{"f":[["PA.VIII.A.S2","always",""]],"n":"VSI and its lag","o":["PA.VIII.B.K1c"],"r":[["PHAK ch. 8 · Principle of Operation","https://www.faa.gov/sites/faa.gov/files/10_phak_ch8.pdf#page=7","Opens at p. 8-7","PHAK p. 8-7"]],"s":"The VSI compares its diaphragm with a case fed through a calibrated leak, so it lags.","t":["PA.VIII.B.K1c","PA.VIII.C.K1c","PA.VIII.B.K1a"]},{"f":[["PA.IX.C.S1","always",""]],"n":"Blocked static ports","o":["PA.IX.C.K2c"],"r":[["PHAK ch. 8 · Blocked Static System","https://www.faa.gov/sites/faa.gov/files/10_phak_ch8.pdf#page=11","Opens at p. 8-11","PHAK p. 8-11"]],"s":"A blocked static port freezes the altimeter and holds the VSI at zero until alternate static restores them.","t":["PA.IX.C.K2c","PA.I.G.K1h"]}],"t":{"a":{"r":[["Private Pilot ACS · Task G. Operation of Systems","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=15","Opens at p. 7","Private Pilot ACS p. 7"],["Private Pilot ACS · Task A. Straight-and-Level Flight","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=54","Opens at p. 46","Private Pilot ACS p. 46"],["Private Pilot ACS · Area of Operation IX. Emergency Operations","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=61","Opens at p. 53","Private Pilot ACS p. 53"]],"s":"Expect questions on how the altimeter and VSI work, their errors, altimeter settings and pitot-static blockages."},"c":["PA.I.G.K1h","PA.VIII.A.K1a","PA.VIII.A.K1c","PA.VIII.B.K1a","PA.VIII.B.K1c","PA.VIII.C.K1a","PA.VIII.C.K1c","PA.VIII.D.K1a","PA.VIII.D.K1c","PA.IX.C.K2c"],"q":{"k":0,"o":["Lower than the altimeter shows","Higher than the altimeter shows","At the altitude the altimeter shows"],"r":[["AIM 7-2-3 · Altimeter Errors","https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap7_section_2.html#7-2-3:~:text=the%20aircraft%20will%20be,than%20the%20altimeter%20indicates","Opens at the cited lines in 7-2-3","AIM 7-2-3"]],"s":"Flying from high pressure into low pressure without resetting the altimeter, where is the airplane compared with the reading?","w":"From high to low pressure without resetting, you are closer to the surface than the altimeter indicates."}}},"schema":1,"title":"Altimeter, VSI and pitot-static failures","ui":{"card_eb":"Try one, test style","card_tag":"Not scored","flight_fig_cap":"Each numbered mark is a moment the examiner watches. Hollow ones count only if your route meets them.","flight_fig_eb":"What the examiner watches","flight_fig_route":"Your route","flight_stand":"Your instructor signs off the flying.","mx_cols":["Point","Test","Oral","Flight"],"mx_legend":["Tested there","Flight: only if your route meets it","Not tested there"],"mx_vals":{"always":"Every flight","no":"No","route":"If your route meets it","yes":"Yes"},"oral_asks":"The examiner asks:","oral_fig_eb":"Be ready to sketch","oral_fig_note":"Draw it the way you would for the examiner","oral_hide":"Hide the strong answer","oral_main_eb":"The examiner's question","oral_more_eb":"More oral questions","oral_rate":["Nailed it","Partly","Missed it"],"oral_rate_eb":"How did you do?","oral_say_first":"Say your answer out loud first. Then compare.","oral_show":"Show a strong answer","rv_each_h":"Each place on its own","rv_eyebrow":"Test, oral and checkride","rv_h":"Where this is tested","rv_intro":"Points asked in more than one place come first, then each place on its own.","rv_mx_h":"Asked in more than one place","rv_tabs":["Knowledge test","Oral","Checkride flight"],"stand_eb":"Where you stand","stand_oral":"Add the codes from your test report on the Readiness tab. Any from this lesson show here.","stand_test_note":"From your answers in this lesson and in Practice.","test_asks_eb":"What the test asks","test_fig_cap":"A code you miss on the test comes back on the oral.","test_fig_eb":"From the test to the oral","test_more":"The questions in Check yourself are test style too, and they count in your readiness.","test_more_btn":"Go to Check yourself"},"where":"members"}</script>
 <script src="../fig.js"></script>
 <script>
 /* The ground school's lesson page (src/school/page/lesson.js), inlined into every lesson page by src/school/build.py.
@@ -584,7 +1077,9 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
        "paper" | "dark" | "night", spacing: 1..3}) restyles the page (defaults 4, system, auto, 1);
      - "#step=N" (and size=, font=, theme=, spacing=) in the address opens the page there;
      - with the bridge it keeps no state of its own; without it, the step is kept in localStorage, inside try/catch.
-   Figures come from fig.js (window.FDFig), loaded beside the page by relative path. */
+   Figures come from fig.js (window.FDFig), loaded beside the page by relative path. So do Practice (lesson.practice,
+   a step after "Back to your guess"), the app boxes (lesson.app) and the E6-B dock: window.FDCalc, src/school/fig/_calc.js.
+   A chart figure (FIG.chart) opens full screen on a tap, in the chart viewer below; "E6-B" never breaks at its hyphen. */
 (function () {
   'use strict';
   const root = document.getElementById('gs');
@@ -593,6 +1088,9 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
   const D = JSON.parse(dataEl.textContent);
   const L = D.lesson, U = D.ui || {}, RV = D.rv || null, KEY = D.id;
   const F = window.FDFig || null;
+  const C = window.FDCalc && window.FDCalc.ready ? window.FDCalc : null;   // Practice, the app boxes, the E6-B dock (fig.js)
+  const PR = !!(C && L.practice && (L.practice.items || []).length);
+  const appBox = at => C ? C.appHTML(at) : '';
   const HP = {};
   String(location.hash || '').replace(/^#/, '').split('&').forEach(kv => {
     if (!kv) return;
@@ -671,7 +1169,9 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
   const STEPS = (() => {
     const s = [['why', 'Why it matters'], ['objs', 'By the end you can'], ['guess', 'Guess first']];
     (L.segs || []).forEach((g, i) => s.push(['s' + i, g.h]));
-    s.push(['back', 'Back to your guess'], ['trap', 'The trap']);
+    s.push(['back', 'Back to your guess']);
+    if (PR) s.push(['practice', L.practice.h]);
+    s.push(['trap', 'The trap']);
     s.push(RV ? ['rv', 'Where this is tested'] : ['oral', 'The examiner’s question']);
     s.push(['keys', 'Key points']);
     return s;
@@ -682,10 +1182,13 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
   };
 
   /* ---------- figures ---------- */
+  // what this page can do with a figure: it has the chart viewer (ZV below), so a chart comes with its Enlarge button
+  // and opens on a tap (a page built before the viewer passes nothing, and the shared fig.js leaves both out there)
+  const FOPT = Object.freeze({ zoom: true });
   function figHTML(spec, cap, fl) {
     if (!spec || !F || !F.has(spec.kind)) return '';
     let r;
-    try { r = F.fig(spec, L, U); } catch (e) { later(e); return ''; }
+    try { r = F.fig(spec, L, U, FOPT); } catch (e) { later(e); return ''; }
     if (!r) return '';
     const capH = cap ? `<figcaption>${rich(cap)}</figcaption>` : '', lab = fl ? ` data-fl="${fl}"` : '';
     if (r.html) return `<figure class="fx" data-kind="${esc(spec.kind)}"${lab}>${r.html}${capH}</figure>`;
@@ -914,8 +1417,9 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
     if (m) {
       const i = +m[1], s = L.segs[i];
       return `<h2 class="a-h2">${esc(s.h)}</h2>${figHTML(s.fig, s.cap, figNum(i))}${s.p.map(t => `<p class="a-p">${rich(t)}</p>`).join('')}${s.table ? tableHTML(s.table) : ''}`
-        + calloutHTML(s) + (s.quick && QBY[s.quick] ? `<div style="margin-top:16px">${qHTML(QBY[s.quick], 'Quick check')}</div>` : '');
+        + calloutHTML(s) + (s.quick && QBY[s.quick] ? `<div style="margin-top:16px">${qHTML(QBY[s.quick], 'Quick check')}</div>` : '') + appBox(id);
     }
+    if (id === 'practice' && PR) return C.practiceHTML('phone') + appBox('practice');
     if (id === 'back') return `<h2 class="a-h2">Back to your guess</h2>${figHTML(L.back.fig, L.back.cap, 'F' + (nSegs() + 2))}<p class="a-p"><b>${esc(L.guess.ask)}</b></p><div data-backbox></div><p class="a-p" style="margin-top:12px">${rich(L.back.p)}</p>`;
     if (id === 'trap') return `<p class="a-eyebrow">The trap</p><h2 class="a-h2">${esc(L.trap.h)}</h2><p class="a-p">${rich(L.trap.p)}</p>${figHTML(L.trap, '', 'F' + (nSegs() + 3))}${trapExtra()}`;
     if (id === 'rv') return `<p class="a-eyebrow">${esc(U.rv_eyebrow)}</p><h2 class="a-h2">${esc(U.rv_h)}</h2>${rvBlock('phone')}`;
@@ -975,6 +1479,7 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
     (L.segs || []).forEach((s, i) => add(figNum(i), s.h, figHTML(s.fig, s.cap, figNum(i)), 'a-body'));
     add('F' + (n + 2), 'Back to your guess', figHTML(L.back.fig, L.back.cap, 'F' + (n + 2)), 'a-body');
     add('F' + (n + 3), 'The trap', figHTML(L.trap, '', 'F' + (n + 3)), 'a-body');
+    if (PR) L.practice.items.forEach((it, i) => { if (it.fig) add('P' + (i + 1), 'Practice ' + (i + 1), figHTML(it.fig, it.cap || '', 'P' + (i + 1)), 'a-body'); });
     if (RV) {
       add('R1', U.rv_mx_h, `<div class="rv">${rvMx()}</div>`, 'a-body');
       add('R2', U.test_fig_eb, `<div class="rv">${rvFig(testFig(), U.test_fig_cap, '', 'rv_test', 'R2')}</div>`, 'a-body');
@@ -992,7 +1497,9 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
   function webHTML() {
     const parts = [['why', 'Why it matters'], ['objs', 'By the end you can'], ['guess', 'Guess first']];
     (L.segs || []).forEach((s, i) => parts.push(['s' + i, s.h]));
-    parts.push(['back', 'Back to your guess'], ['trap', 'The trap'], ['check', 'Check yourself'], RV ? ['rv', 'Where this is tested'] : ['oral', 'The examiner’s question'], ['deeper', 'Go deeper']);
+    parts.push(['back', 'Back to your guess']);
+    if (PR) parts.push(['practice', L.practice.h]);
+    parts.push(['trap', 'The trap'], ['check', 'Check yourself'], RV ? ['rv', 'Where this is tested'] : ['oral', 'The examiner’s question'], ['deeper', 'Go deeper']);
     if (CARDS.length) parts.push(['cards', 'Flashcards']);
     parts.push(['keys', 'Key points']);
     if ((L.cites || []).length) parts.push(['sources', 'Sources']);
@@ -1000,9 +1507,10 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
     h += whySec() + objsSec();
     h += sec('guess', `<h2 class="eyebrow" id="h-guess">Guess first</h2>${figHTML(L.guess.fig, L.guess.cap, 'F1')}<div style="height:14px"></div>${guessHTML()}`);
     (L.segs || []).forEach((s, i) => {
-      h += sec('s' + i, `<div class="seghead"><span class="n" aria-hidden="true">${i + 1}</span><h2 id="h-s${i}">${esc(s.h)}</h2></div>${figHTML(s.fig, s.cap, figNum(i))}${s.p.map(t => `<p>${rich(t)}</p>`).join('')}${s.table ? tableHTML(s.table) : ''}${calloutHTML(s)}${s.quick && QBY[s.quick] ? qHTML(QBY[s.quick], 'Quick check') : ''}`);
+      h += sec('s' + i, `<div class="seghead"><span class="n" aria-hidden="true">${i + 1}</span><h2 id="h-s${i}">${esc(s.h)}</h2></div>${figHTML(s.fig, s.cap, figNum(i))}${s.p.map(t => `<p>${rich(t)}</p>`).join('')}${s.table ? tableHTML(s.table) : ''}${calloutHTML(s)}${s.quick && QBY[s.quick] ? qHTML(QBY[s.quick], 'Quick check') : ''}${appBox('s' + i)}`);
     });
     h += sec('back', `<h2 class="eyebrow" id="h-back">Back to your guess</h2>${figHTML(L.back.fig, L.back.cap, 'F' + (nSegs() + 2))}<p class="stem" style="margin-top:16px">${esc(L.guess.ask)}</p><div data-backbox></div><p style="margin-top:14px">${rich(L.back.p)}</p>`);
+    if (PR) h += sec('practice', C.practiceHTML('web') + appBox('practice'));
     h += sec('trap', `<p class="eyebrow">The trap</p><h2 id="h-trap">${esc(L.trap.h)}</h2><p>${rich(L.trap.p)}</p>${figHTML(L.trap, '', 'F' + (nSegs() + 3))}${trapExtra()}`);
     const cq = checkOf(), ch = L.check || {};
     h += sec('check', `<p class="eyebrow">Check yourself</p><h2 id="h-check">${esc(ch.h || `${NUMW[cq.length] || cq.length} questions, FAA style`)}</h2>${ch.p ? `<p class="small">${esc(ch.p)}</p>` : ''}${cq.map((q, i) => qHTML(q, `Question ${i + 1} of ${cq.length}`)).join('')}<p class="score" data-score aria-live="polite"></p>`);
@@ -1023,6 +1531,236 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
   }
   const previewHTML = () => whySec() + objsSec() + rvSec('preview');
 
+  /* ---------- "E6-B" never breaks at its hyphen ----------
+     (12-21, lesson 73 at 390 px: "then on the E6-" with "B." on the next line.) Every "E6-B" the page draws is
+     put in a <span class="nb"> that does not wrap, by a MutationObserver on the root, so it holds for every way a part
+     is drawn (render, a repainted question, Practice's steps). The words stay the lesson's own: textContent is
+     unchanged, and G1, search and the review read the same "E6-B". */
+  const NB = 'E6-B';
+  function nbText(t) {
+    const p = t.parentNode;
+    if (!p || p.nodeType !== 1 || t.nodeValue.indexOf(NB) < 0 || p.closest('svg, script, style, textarea, .nb')) return;
+    // one wrapper for the whole run of text: in a flex or grid parent (a button) the run stays one item, its spaces kept
+    const w = p.classList.contains('nbw') ? document.createDocumentFragment() : document.createElement('span');
+    if (w.nodeType === 1) w.className = 'nbw';
+    t.nodeValue.split(NB).forEach((s, i) => {
+      if (i) { const sp = document.createElement('span'); sp.className = 'nb'; sp.style.whiteSpace = 'nowrap'; sp.textContent = NB; w.appendChild(sp); }
+      if (s) w.appendChild(document.createTextNode(s));
+    });
+    p.replaceChild(w, t);
+  }
+  function nobr(n) {
+    if (!n) return;
+    if (n.nodeType === 3) { nbText(n); return; }
+    if (n.nodeType !== 1 || (n.textContent || '').indexOf(NB) < 0) return;
+    const w = document.createTreeWalker(n, NodeFilter.SHOW_TEXT), list = [];
+    for (let x = w.nextNode(); x; x = w.nextNode()) if (x.nodeValue.indexOf(NB) >= 0) list.push(x);
+    list.forEach(nbText);
+  }
+  if (window.MutationObserver) {
+    new MutationObserver(ms => ms.forEach(m => { if (m.type === 'characterData') nobr(m.target); else m.addedNodes.forEach(n => { nobr(n); armZoom(n); }); }))
+      .observe(root, { childList: true, subtree: true, characterData: true });
+  }
+
+  /* ---------- the chart viewer ----------
+     A chart (FIG.chart's .chartbox: tap it, or the Enlarge button under it) opens full screen, so a student can read a
+     chart's small print as on paper: a copy of the picture with its marks as they stand, on a dark layer above everything; on a
+     phone pinch to zoom and drag to move, on a computer the wheel, + and - (the buttons or the keys) and the arrow keys;
+     a double tap zooms in, and back out. It opens at least 1.25 times the area the page draws the chart at (open() below).
+     The close button and Escape close it. The Enlarge button is one toggle, as a disclosure is (aria-expanded,
+     aria-controls zv): while the viewer is open it is the viewer's close button, the x in its bar ("Close the chart"),
+     an empty box its size keeping its place under the chart, and a second tap on it closes the viewer and puts it back
+     (12-22: left open by a tap, the viewer stayed over the page, the site's WebKit check found). The picture is resized, not scaled, so
+     it is drawn sharp at every zoom (the crop's own pixels at about 4x on a phone). It sends no bridge event, keeps
+     nothing, and adds no history entry; while it is open the page's own navigation (FDSchool.go and tab(), the step and
+     tab buttons, which it covers) does nothing. It is built on the first tap, inside the page's .gs (its tokens and the
+     figures' styles: calc.css). */
+  const ZV = (() => {
+    let el = null, stage = null, pic = null, svg = null, back = null, ar = 1, vw = 0, vh = 0, fw = 0, fh = 0, s = 1, x = 0, y = 0;
+    let g = null, tap = null;
+    const MAX = 8, pts = new Map();
+    const isOpen = () => !!el && !el.hidden;
+    const IX = '<svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M5 5l10 10M15 5 5 15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
+    function build() {
+      if (el) return;
+      el = document.createElement('div');
+      el.className = 'zv'; el.id = 'zv'; el.hidden = true;
+      el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'zv-t');
+      el.innerHTML = '<div class="zv-bar"><p class="zv-t" id="zv-t"></p>'
+        + '<button type="button" class="zv-b" data-zv="out" aria-label="Zoom out">\u2212</button>'
+        + '<button type="button" class="zv-b" data-zv="in" aria-label="Zoom in">+</button>'
+        + `<button type="button" class="zv-b zv-x" data-zv="close" aria-label="Close the chart">${IX}</button></div>`
+        + '<div class="zv-stage"><div class="zv-pic fx"></div></div>'
+        + '<p class="zv-hint">Pinch or use + and \u2212 to zoom. Drag to move. Double-tap to zoom in or out.</p>';
+      stage = el.querySelector('.zv-stage'); pic = el.querySelector('.zv-pic');
+      (root.parentElement || document.body).appendChild(el);
+      el.addEventListener('click', e => {
+        const b = e.target.closest ? e.target.closest('[data-zv]') : null;
+        if (!b) return;
+        const a = b.getAttribute('data-zv');
+        if (a === 'close') { e.stopPropagation(); close(); }   // the Enlarge button, home again, is not tapped by it
+        else zoomAt(a === 'in' ? 1.6 : 1 / 1.6, vw / 2, vh / 2);
+      });
+      stage.addEventListener('pointerdown', down);
+      stage.addEventListener('pointermove', move);
+      stage.addEventListener('pointerup', up);
+      stage.addEventListener('pointercancel', up);
+      stage.addEventListener('wheel', e => { e.preventDefault(); const p = at(e); zoomAt(Math.exp(-e.deltaY * 0.0015), p.x, p.y); }, { passive: false });
+      el.addEventListener('touchmove', e => { e.preventDefault(); }, { passive: false });   // no page scroll or swipe under it
+      window.addEventListener('resize', () => { if (isOpen()) { fit(); clamp(); draw(); } });
+    }
+    const at = e => { const r = stage.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+    function fit() {
+      vw = stage.clientWidth; vh = stage.clientHeight;
+      fw = Math.max(1, Math.min(vw, vh * ar)); fh = fw / ar;
+    }
+    function clamp() {
+      const cw = fw * s, ch = fh * s;
+      x = cw <= vw ? (vw - cw) / 2 : Math.min(0, Math.max(vw - cw, x));
+      y = ch <= vh ? (vh - ch) / 2 : Math.min(0, Math.max(vh - ch, y));
+    }
+    function draw() {
+      if (!svg) return;
+      svg.style.width = (fw * s) + 'px'; svg.style.height = (fh * s) + 'px';
+      svg.style.left = x + 'px'; svg.style.top = y + 'px';
+      el.setAttribute('data-zoom', String(Math.round(s * 100) / 100));
+    }
+    function zoomAt(f, cx, cy) {
+      const ns = Math.max(1, Math.min(MAX, s * f)), k = ns / s;
+      x = cx - (cx - x) * k; y = cy - (cy - y) * k; s = ns;
+      clamp(); draw();
+    }
+    function two() { const v = Array.from(pts.values()); return { d: Math.hypot(v[0].x - v[1].x, v[0].y - v[1].y) || 1, m: { x: (v[0].x + v[1].x) / 2, y: (v[0].y + v[1].y) / 2 } }; }
+    function start() {
+      if (pts.size >= 2) { const t2 = two(); g = { k: 'pinch', d0: t2.d, m0: t2.m, s0: s, x0: x, y0: y }; }
+      else if (pts.size === 1) { const p = pts.values().next().value; g = { k: 'pan', p0: p, x0: x, y0: y, moved: false, t0: Date.now() }; }
+      else g = null;
+    }
+    function down(e) {
+      try { stage.setPointerCapture(e.pointerId); } catch (err) { /* capture is a nicety */ }
+      pts.set(e.pointerId, at(e));
+      if (pts.size > 1) tap = null;
+      start();
+      e.preventDefault();
+    }
+    function move(e) {
+      if (!pts.has(e.pointerId) || !g) return;
+      pts.set(e.pointerId, at(e));
+      if (g.k === 'pinch' && pts.size >= 2) {
+        const t2 = two(), ns = Math.max(1, Math.min(MAX, g.s0 * t2.d / g.d0)), k = ns / g.s0;
+        s = ns; x = t2.m.x - (g.m0.x - g.x0) * k; y = t2.m.y - (g.m0.y - g.y0) * k;
+      } else if (g.k === 'pan') {
+        const p = pts.get(e.pointerId), dx = p.x - g.p0.x, dy = p.y - g.p0.y;
+        if (Math.abs(dx) + Math.abs(dy) > 6) g.moved = true;
+        x = g.x0 + dx; y = g.y0 + dy;
+      }
+      clamp(); draw();
+    }
+    function up(e) {
+      if (!pts.has(e.pointerId)) return;
+      const p = pts.get(e.pointerId), was = g;
+      pts.delete(e.pointerId);
+      if (was && was.k === 'pan' && !was.moved && pts.size === 0 && Date.now() - was.t0 < 400) {
+        const now = Date.now();
+        if (tap && now - tap.t < 350 && Math.abs(p.x - tap.x) + Math.abs(p.y - tap.y) < 30) {   // a double tap
+          tap = null;
+          if (s > 1.01) { s = 1; clamp(); draw(); } else zoomAt(2.5, p.x, p.y);
+        } else tap = { t: now, x: p.x, y: p.y };
+      }
+      start();
+    }
+    function keys(e) {
+      if (!isOpen()) return;
+      const k = e.key;
+      if (k === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); return; }
+      if (k === 'Tab') {                                 // the focus stays in the viewer
+        const bs = Array.from(el.querySelectorAll('button')), i = bs.indexOf(document.activeElement);
+        e.preventDefault(); e.stopPropagation();
+        bs[(i + (e.shiftKey ? bs.length - 1 : 1) + bs.length) % bs.length].focus();
+        return;
+      }
+      const pan = { ArrowLeft: [60, 0], ArrowRight: [-60, 0], ArrowUp: [0, 60], ArrowDown: [0, -60] }[k];
+      if (k === '+' || k === '=') zoomAt(1.6, vw / 2, vh / 2);
+      else if (k === '-' || k === '_') zoomAt(1 / 1.6, vw / 2, vh / 2);
+      else if (k === '0') { s = 1; clamp(); draw(); }
+      else if (pan) { x += pan[0]; y += pan[1]; clamp(); draw(); }
+      else return;                                       // any other key (Enter on a button) as usual
+      e.preventDefault(); e.stopPropagation();
+    }
+    function open(fig, from) {
+      const src = fig && fig.querySelector('.chartbox svg.chartsvg');
+      if (!src || isOpen()) return;
+      const pw = src.getBoundingClientRect().width;   // the width the page draws it at, read before the page is covered
+      build();
+      svg = src.cloneNode(true);
+      svg.setAttribute('class', 'zv-svg');
+      pic.innerHTML = ''; pic.appendChild(svg);
+      const vb = String(src.getAttribute('viewBox') || '0 0 1 1').split(/[\s,]+/).map(Number);
+      ar = vb[2] > 0 && vb[3] > 0 ? vb[2] / vb[3] : 1;
+      const cap = fig.querySelector('figcaption'), cs = fig.querySelector('.chartsrc');
+      el.querySelector('.zv-t').textContent = ((cap && cap.textContent) || (cs && cs.textContent) || 'Chart').trim();
+      back = fig.querySelector('.chartzoom') || from || null;
+      if (back && back.classList.contains('chartzoom')) lend(back);
+      el.hidden = false;
+      document.documentElement.classList.add('zv-open');
+      document.addEventListener('keydown', keys, true);
+      // it opens larger than the page draws it, never about the same size: fitted to the screen (1x, the whole chart)
+      // when that is at least 1.25 times the page's picture by area, as on a phone; otherwise, where the page already
+      // draws a tall chart nearly the screen's height (the app on a computer or a tablet), zoomed in to 1.25 times the
+      // page's width and height, centred, ready to drag. 0, a pinch out or a double tap show it whole, as before.
+      s = 1; fit();
+      const k = pw > 0 ? fw / pw : 2;
+      if (k * k < 1.25) s = Math.min(MAX, 1.25 / k);
+      x = (vw - fw * s) / 2; y = (vh - fh * s) / 2;
+      clamp(); draw();
+      try { el.querySelector('.zv-x').focus({ preventScroll: true }); } catch (err) { /* focus is a nicety */ }
+    }
+    /* the Enlarge button as the viewer's x: its words and class lent, the bar's own x out meanwhile, a place-holder of
+       its size under the chart (sized inline); home again on close, as it was (if its chart was drawn again meanwhile,
+       the new chart has its own) */
+    let lent = null;
+    function lend(b) {
+      const r = b.getBoundingClientRect(), ph = document.createElement('span'), x0 = el.querySelector('.zv-bar > .zv-x');
+      ph.className = 'zv-ph'; ph.setAttribute('aria-hidden', 'true');
+      ph.style.display = 'inline-block'; ph.style.flex = 'none'; ph.style.visibility = 'hidden'; ph.style.pointerEvents = 'none';
+      if (r.width > 0) { ph.style.width = r.width + 'px'; ph.style.height = r.height + 'px'; }
+      lent = { b: b, ph: ph, x0: x0, cls: b.className, html: b.innerHTML, label: b.getAttribute('aria-label') };
+      if (b.parentNode) b.parentNode.replaceChild(ph, b);
+      b.className = 'zv-b zv-x'; b.innerHTML = IX; b.removeAttribute('data-act'); b.setAttribute('data-zv', 'close');
+      b.setAttribute('aria-label', 'Close the chart'); b.setAttribute('aria-expanded', 'true');
+      x0.parentNode.replaceChild(b, x0);
+    }
+    function giveBack() {
+      const t = lent;
+      if (!t) return;
+      lent = null;
+      const b = t.b;
+      b.className = t.cls; b.innerHTML = t.html; b.removeAttribute('data-zv'); b.setAttribute('data-act', 'zoom');
+      if (t.label == null) b.removeAttribute('aria-label'); else b.setAttribute('aria-label', t.label);
+      b.setAttribute('aria-expanded', 'false');
+      if (b.parentNode) b.parentNode.replaceChild(t.x0, b);
+      if (t.ph.parentNode && document.contains(t.ph)) t.ph.parentNode.replaceChild(b, t.ph);
+      else if (t.ph.parentNode) t.ph.parentNode.removeChild(t.ph);
+    }
+    function close() {
+      if (!isOpen()) return;
+      el.hidden = true; pic.innerHTML = ''; svg = null; pts.clear(); g = null; tap = null;
+      giveBack();
+      document.documentElement.classList.remove('zv-open');
+      document.removeEventListener('keydown', keys, true);
+      if (back && document.contains(back)) { try { back.focus({ preventScroll: true }); } catch (err) { /* nicety */ } }
+      back = null;
+    }
+    return { open: open, close: close, isOpen: isOpen, zoom: f => zoomAt(f, vw / 2, vh / 2), scale: () => s };
+  })();
+  /* every Enlarge button is that toggle from the start, the viewer shut: armZoom on each one the page draws */
+  function armZoom(n) {
+    if (!n || n.nodeType !== 1) return;
+    (n.matches('.chartzoom') ? [n] : Array.from(n.querySelectorAll('.chartzoom'))).forEach(b => {
+      if (!b.hasAttribute('aria-expanded')) { b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-controls', 'zv'); }
+    });
+  }
+
   /* ---------- painting ---------- */
   function paintBlocks(r) {
     $$('.q[data-q]', r).forEach(paintHost);
@@ -1036,6 +1774,7 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
   function render() {
     root.innerHTML = MODE === 'phone' ? phoneHTML() : MODE === 'web' ? webHTML() : MODE === 'preview' ? previewHTML() : sheetHTML();
     refresh();
+    if (C) C.paint(root);
   }
   function repaintDeck() {
     if (MODE === 'web') { const d = $('[data-deck]', root); if (d) d.innerHTML = deckWeb(); } else render();
@@ -1043,6 +1782,7 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
   const focusEl = el => { if (!el) return; if (!el.matches('button, a, [tabindex]')) el.setAttribute('tabindex', '-1'); try { el.focus({ preventScroll: true }); } catch (e) { /* focus is a nicety */ } };
   const topOf = el => el.getBoundingClientRect().top + window.scrollY;
   function goStep(n) {
+    if (ZV.isOpen()) return;                           // the chart viewer is open: the page stays where it is
     if (!Number.isInteger(n) || n < 0 || n >= STEPS.length || n === S.step) return;   // FDSchool.go("x") is NaN: ignored
     S.step = n; S.tab = 'lesson'; keepStep(); render();
     const st = $('#a-steps', root);
@@ -1051,6 +1791,7 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
     post('step');
   }
   function goTab(v) {
+    if (ZV.isOpen()) return;
     if (MODE !== 'phone') { const el = document.getElementById('p-' + v); if (el) el.scrollIntoView(); return; }
     if (!['lesson', 'check', 'cards'].includes(v)) return;
     S.tab = v; if (v === 'check') S.aq = null; render();
@@ -1090,7 +1831,8 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
     dreset: () => { S.known = {}; S.deck = CARDS.map(c => c.id); S.flip = false; repaintDeck(); focusEl($('[data-act="dflip"]', root)); },
     rvtab: t => { S.rv.tab = t.dataset.v; repaintRv(); focusEl($(`#rv-tab-${t.dataset.v}`, root)); },
     rvcard: t => { if (S.rv.card != null) return; S.rv.card = +t.dataset.j; rvPaint(); focusEl($('#rv-card .fb', root)); },
-    rvshow: t => { const i = t.dataset.i; S.rv.open[i] = !S.rv.open[i]; repaintRv(); focusEl($(`[data-act="rvshow"][data-i="${i}"]`, root)); }
+    rvshow: t => { const i = t.dataset.i; S.rv.open[i] = !S.rv.open[i]; repaintRv(); focusEl($(`[data-act="rvshow"][data-i="${i}"]`, root)); },
+    zoom: t => ZV.open(t.closest('figure'), t)
   };
   root.addEventListener('click', e => {
     const t = e.target.closest('[data-act]');
@@ -1107,7 +1849,9 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
     const want = HP.step != null ? parseInt(HP.step, 10) : keptStep();
     if (want != null && want >= 0 && want < STEPS.length) S.step = want;
   }
+  if (C) C.init({ root: root, D: D, L: L, esc: esc, rich: rich, figHTML: figHTML, mode: MODE, bridge: bridge });
   render();
+  armZoom(root);
   window.FDSchool = Object.freeze({
     version: 1, lesson: KEY, mode: MODE,
     setReader: setReader,

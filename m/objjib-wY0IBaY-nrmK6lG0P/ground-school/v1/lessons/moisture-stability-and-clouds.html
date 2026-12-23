@@ -559,11 +559,504 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
 .gs-web .gs-meta{color:var(--muted);font-size:calc(15px*var(--rs));margin:0 0 20px}
 .gs-web .gs-noscript{border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px 16px;color:var(--muted)}
 .gs-cta{margin:40px 0 0}
+
+/* Vendored for the ground school's E6-B dock (src/school/vendor/VENDOR.md): the website's
+   website/assets/classic-e6b.css, upstream sha256 a53b9d4044014e223d8d810a32562abf7a496877a47e3235491244206bb79b6e,
+   last changed upstream in cefe3614e6d74dc8f1b75b1de37a358c7f5179b0 (2026-12-04, FD-1094). No local change:
+   page/calc.css sizes the face inside the dock. Inlined only in pages that carry the dock. */
+/* FlightDecide Classic E6-B face (assets/classic-e6b.js). Everything is scoped under .fdc, the container
+   FDClassic.mount() renders into. Colours are the app's ClassicPalette (three LCD themes) and its dark keypad. */
+
+.fdc {
+  --fdc-lcd-bg: #0A0F14;
+  --fdc-text: #F2F5FA;
+  --fdc-dim: #9EABBF;
+  --fdc-hi: #14803D;
+  --fdc-hi-text: #FFFFFF;
+  --fdc-status-bg: #212B3D;
+  --fdc-status-text: #F2F5FA;
+  --fdc-good: #21C45E;
+  --fdc-missing: #F59E0A;
+  --fdc-global: #61A6FA;
+  --fdc-alert: #F77070;
+  --fdc-ink: var(--fdc-lcd-bg);
+  --fdc-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  --fdc-keyfont: ui-rounded, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --fdc-key-h: 48px;
+  --fdc-row-h: 44px;
+  /* Everything on screen but the LCD's lines: the nav (60), the status bar and
+     hint (76), the bezel (12), the keypad (7 keys and 6 gaps, 10 above), margins. */
+  --fdc-chrome: calc(60px + 76px + 12px + 10px + 7 * var(--fdc-key-h) + 36px + 24px);
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  max-width: 440px;
+  margin: 0 auto;
+  color: var(--fdc-text);
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: manipulation;
+  outline: none;
+}
+.fdc *, .fdc *::before, .fdc *::after { box-sizing: border-box; }
+@media (pointer: fine) { .fdc:focus-visible { outline: 2px solid #6EA8FA; outline-offset: 4px; border-radius: 18px; } }
+
+.fdc[data-theme="night"] {
+  --fdc-lcd-bg: #030805;
+  --fdc-text: #4ADE80;
+  --fdc-dim: #29944F;
+  --fdc-hi: #14542E;
+  --fdc-hi-text: #BAF7D1;
+  --fdc-status-bg: #0A1F12;
+  --fdc-status-text: #4ADE80;
+  --fdc-good: #4ADE80;
+  --fdc-missing: #EBB333;
+  --fdc-global: #73B3F2;
+  --fdc-alert: #F77070;
+}
+.fdc[data-theme="daylight"] {
+  --fdc-lcd-bg: #F5F7F0;
+  --fdc-text: #0F1729;
+  --fdc-dim: #475469;
+  --fdc-hi: #14803D;
+  --fdc-hi-text: #FFFFFF;
+  --fdc-status-bg: #0F1729;
+  --fdc-status-text: #FFFFFF;
+  --fdc-good: #14803D;
+  --fdc-missing: #B5540A;
+  --fdc-global: #1C4FD9;
+  --fdc-alert: #DB2626;
+}
+
+/* ---- LCD */
+.fdc .fdc-bezel {
+  background: #050505;
+  border-radius: 16px;
+  padding: 6px;
+}
+.fdc .fdc-lcd {
+  display: flex;
+  flex-direction: column;
+  background: var(--fdc-lcd-bg);
+  border-radius: 12px;
+  overflow: hidden;
+  font-family: var(--fdc-mono);
+}
+.fdc .fdc-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 30px;
+  padding: 6px 10px;
+  background: var(--fdc-status-bg);
+  color: var(--fdc-status-text);
+  border-bottom: 1px solid rgba(158, 171, 191, 0.35);
+  font: 700 11px/1.2 var(--fdc-mono);
+  letter-spacing: 0.02em;
+}
+.fdc .fdc-menu { flex: none; }
+.fdc .fdc-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.fdc .fdc-mflag {
+  flex: none;
+  padding: 0 4px;
+  border: 1px solid currentColor;
+  border-radius: 3px;
+}
+.fdc .fdc-mflag[hidden] { display: none; }
+.fdc .fdc-clock { flex: none; font-variant-numeric: tabular-nums; }
+
+/* The LCD's lines take the height the keypad leaves under the site's nav, so the
+   whole computer fits one screen (UX review r1 F1): at least 3 lines, at most 7. */
+.fdc .fdc-rows {
+  height: clamp(132px, calc(100vh - var(--fdc-chrome)), 312px);
+  height: clamp(132px, calc(100svh - var(--fdc-chrome)), 312px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 3px 0;
+  scrollbar-width: none;
+}
+.fdc .fdc-rows::-webkit-scrollbar { display: none; }
+
+.fdc .fdc-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: var(--fdc-row-h);
+  margin: 0 4px;
+  padding: 0 8px;
+  border-radius: 6px;
+  color: var(--fdc-text);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.fdc .fdc-row.is-sel { background: var(--fdc-hi); color: var(--fdc-hi-text); --fdc-ink: var(--fdc-hi); }
+.fdc .fdc-row.is-header { min-height: 28px; cursor: default; }
+.fdc .fdc-row.is-calc { cursor: default; min-height: 34px; }
+.fdc .fdc-row.is-calc .fdc-label { font-size: 15px; color: var(--fdc-text); }
+.fdc .fdc-row.is-entry { min-height: 48px; }
+.fdc .fdc-row.is-entry .fdc-val { font-size: 22px; }
+
+.fdc .fdc-ico {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  font: 800 10px/1 var(--fdc-mono);
+  color: var(--fdc-lcd-bg);
+}
+.fdc .fdc-ico svg { display: block; }
+.fdc .fdc-ico-q { background: var(--fdc-missing); }
+.fdc .fdc-ico-eq { background: var(--fdc-good); }
+.fdc .fdc-ico-ok { color: var(--fdc-good); }
+.fdc .is-sel .fdc-ico-ok { color: var(--fdc-hi-text); }
+.fdc .fdc-ico-dot::before {
+  content: "";
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--fdc-global);
+}
+.fdc .fdc-ico-act { color: var(--fdc-dim); border-radius: 0; font-size: 10px; }
+.fdc .is-sel .fdc-ico-act { color: var(--fdc-hi-text); }
+.fdc .fdc-ico-none { width: 2px; }
+
+.fdc .fdc-lab {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.fdc .fdc-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: pre;
+  font: 500 15px/1.25 var(--fdc-mono);
+}
+.fdc .is-header .fdc-label { font-size: 12px; font-weight: 700; color: var(--fdc-dim); letter-spacing: 0.03em; }
+.fdc .is-sel.is-header .fdc-label { color: var(--fdc-hi-text); }
+.fdc .fdc-detail {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 400 11px/1.2 var(--fdc-mono);
+  color: var(--fdc-dim);
+}
+.fdc .is-sel .fdc-detail { color: var(--fdc-hi-text); }
+.fdc .fdc-val {
+  flex: none;
+  max-width: 58%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: clip;
+  font: 600 17px/1.2 var(--fdc-mono);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.fdc .fdc-val.is-editing { box-shadow: inset 0 -2px 0 currentColor; }
+.fdc .fdc-val.is-remembered { color: var(--fdc-dim); }
+.fdc .is-sel .fdc-val.is-remembered { color: var(--fdc-hi-text); opacity: 0.85; }
+.fdc .fdc-val.is-alert { color: var(--fdc-alert); }
+.fdc .fdc-unit {
+  flex: none;
+  width: 50px;
+  overflow: hidden;
+  white-space: nowrap;
+  font: 500 10.5px/1 var(--fdc-mono);
+  color: var(--fdc-dim);
+}
+.fdc .is-sel .fdc-unit { color: var(--fdc-hi-text); }
+.fdc .fdc-chev { flex: none; width: 12px; font: 700 16px/1 var(--fdc-mono); color: var(--fdc-dim); text-align: right; }
+.fdc .is-sel .fdc-chev { color: var(--fdc-hi-text); }
+
+.fdc .fdc-hint {
+  height: 44px;
+  padding: 5px 10px 0;
+  border-top: 1px solid rgba(158, 171, 191, 0.35);
+  color: var(--fdc-dim);
+}
+.fdc .fdc-hint.is-msg { color: var(--fdc-text); }
+.fdc .fdc-hint-text {
+  font: 500 12px/1.35 var(--fdc-mono);
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+/* ---- keypad */
+.fdc .fdc-keys {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 10px;
+}
+.fdc .fdc-key {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  height: var(--fdc-key-h);
+  min-height: 44px;
+  margin: 0;
+  padding: 0 2px;
+  border: 1px solid rgba(0, 0, 0, 0.25);
+  border-radius: 12px;
+  background: #334160;
+  color: #FFFFFF;
+  font-family: var(--fdc-keyfont);
+  font-weight: 700;
+  text-align: center;
+  line-height: 1.05;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: manipulation;
+  transition: transform 0.06s ease-out, filter 0.06s ease-out;
+}
+.fdc .fdc-key:focus { outline: none; }
+.fdc .fdc-key:focus-visible { outline: 2px solid #6EA8FA; outline-offset: 2px; }
+.fdc .fdc-key.is-pressed,
+.fdc .fdc-key:active { transform: scale(0.95); filter: brightness(1.25); }
+.fdc .fdc-k-menu { background: #465880; }
+.fdc .fdc-k-fn { background: #334160; }
+.fdc .fdc-k-digit { background: #1C2540; }
+.fdc .fdc-k-op {
+  background: linear-gradient(rgba(30, 195, 94, 0.16), rgba(30, 195, 94, 0.16)), #0F172A;
+  color: #1EC35E;
+}
+.fdc .fdc-k-enter { background: #15803D; }
+.fdc .fdc-s-big { font-size: 22px; font-weight: 600; }
+.fdc .fdc-s-mid { font-size: 19px; }
+.fdc .fdc-s-small { font-size: 13px; letter-spacing: 0.02em; }
+.fdc .fdc-s-tiny { font-size: 10px; letter-spacing: 0.03em; }
+
+@media (pointer: fine) {
+  .fdc { --fdc-row-h: 40px; --fdc-key-h: 46px; }
+  .fdc .fdc-key:hover { filter: brightness(1.12); }
+}
+@media (max-width: 359px) {
+  .fdc .fdc-keys { gap: 5px; }
+  .fdc .fdc-s-small { font-size: 12px; letter-spacing: 0; }
+  .fdc .fdc-s-tiny { font-size: 9px; letter-spacing: 0; }
+  .fdc .fdc-label { font-size: 14px; }
+  .fdc .fdc-val { font-size: 16px; }
+  .fdc .fdc-unit { width: 44px; }
+}
+/* A short screen (a phone with the browser's bars showing): 44 px keys, a
+   tighter status bar, hint and bezel, and shorter LCD lines, so 4 or 5 lines
+   show above the keypad (UX review r2 R2-2). */
+@media (max-height: 760px) {
+  .fdc {
+    --fdc-key-h: 44px;
+    --fdc-row-h: 36px;
+    --fdc-chrome: calc(60px + 26px + 34px + 8px + 8px + 7 * 44px + 30px + 14px);
+  }
+  .fdc .fdc-bezel { padding: 4px; }
+  .fdc .fdc-status { min-height: 26px; padding: 4px 10px; }
+  .fdc .fdc-hint { height: 34px; padding-top: 3px; }
+  .fdc .fdc-hint-text { font-size: 10.5px; line-height: 1.3; }
+  .fdc .fdc-keys { gap: 5px; margin-top: 8px; }
+}
+/* The smallest phones (320 x 568): two and a half LCD lines, so the whole
+   keypad, its bottom row too, stays on screen (UX review r2 R2-1). */
+@media (max-height: 600px) {
+  .fdc .fdc-keys { gap: 4px; margin-top: 6px; }
+  .fdc .fdc-rows { height: clamp(88px, calc(100vh - var(--fdc-chrome)), 312px); height: clamp(88px, calc(100svh - var(--fdc-chrome)), 312px); }
+}
+/* The face takes focus for the keyboard; show where it is. */
+.fdc:focus { outline: none; }
+@media (pointer: fine) { .fdc:focus-visible { outline: 2px solid #6EA8FA; outline-offset: 4px; border-radius: 18px; } }
+@media (prefers-reduced-motion: reduce) {
+  .fdc .fdc-key { transition: none; }
+  .fdc .fdc-key.is-pressed,
+  .fdc .fdc-key:active { transform: none; }
+}
+/* The ground school's calculation parts (src/school/page/calc.css): Practice, the app boxes, the E6-B dock and its
+   button, and the real charts (FIG.chart) with their full-screen viewer. build.py inlines it, after lesson.css and the
+   vendored Classic face (src/school/vendor/classic-e6b.css), only in a lesson with lesson.practice, lesson.app,
+   lesson.e6b or a chart figure (calc.needs_calc). Practice, the app boxes, the button and the charts sit inside .gs
+   and use its tokens; the dock sits on body, so it carries its own colours: the Classic's face is dark in every theme,
+   and its panel matches it. */
+
+/* ---------- Practice ---------- */
+.gs .practice{margin-top:8px}
+.gs .pq .pact{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+/* a phone: the three buttons (Use the E6-B, Show the steps, New numbers) in one row, a little smaller; on a phone too
+   narrow for that, a label takes two lines in its button rather than a button going to a row of its own */
+@media (max-width:420px){.gs .pq .pact{flex-wrap:nowrap;gap:6px}.gs .pq .pact .btn.small{flex:0 1 auto;min-width:0;padding-left:8px;padding-right:8px;font-size:calc(13px*var(--rs))}.gs .pq .pact .btn.ghost{padding-left:4px;padding-right:4px}}
+.gs .psteps{list-style:none;margin:14px 0 0;padding:0;counter-reset:ps}
+.gs .pstep{position:relative;margin:0 0 10px;padding:12px 14px 10px 46px;border:1px solid var(--border);border-radius:12px;background:var(--bg-card);counter-increment:ps}
+.gs .pstep::before{content:counter(ps);position:absolute;left:12px;top:12px;width:24px;height:24px;border-radius:50%;background:var(--green-tint);color:var(--green-ink);font-weight:800;font-size:13px;line-height:24px;text-align:center}
+.gs .pstep.new{border-color:var(--green-line)}
+.gs .psh{margin:0 0 4px;font-weight:700;font-size:calc(15px*var(--rs));line-height:calc(1.4*var(--ls))}
+.gs .pstep p{margin:0 0 6px;font-size:calc(15px*var(--rs));line-height:calc(1.55*var(--ls));overflow-wrap:anywhere}
+.gs .e6keys{margin:8px 0 4px;padding:10px 12px;border-radius:10px;background:var(--code-bg)}
+.gs .klist{margin:6px 0;padding-left:22px}
+.gs .klist li{margin:0 0 4px;font-size:calc(14px*var(--rs));line-height:calc(1.6*var(--ls))}
+.gs .klist .kl{display:inline-block;min-width:4.5em;font-family:var(--mono);font-size:.9em;color:var(--muted)}
+.gs kbd{display:inline-block;font-family:var(--mono);font-size:.86em;line-height:1.5;padding:0 6px;border-radius:6px;border:1px solid var(--border-bright);background:var(--bg-card);color:var(--text);white-space:nowrap}
+.gs .ksub{margin:4px 0;font-size:calc(14px*var(--rs));line-height:calc(1.5*var(--ls))}
+.gs .e6keys .btn{margin-top:8px}
+.gs .ppager{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0 0}
+.gs .ppager .pn{color:var(--muted);font-size:calc(14px*var(--rs));white-space:nowrap}
+.gs .pq .fx .cmk{transition:opacity .25s}
+.gs .pq .fx .cmk-off{opacity:0}
+.gs .pq .fx .cmk-on .cmk-ring{stroke-width:4}
+.gs .nb{white-space:nowrap}
+
+/* ---------- the app boxes ---------- */
+.gs .appbox{display:flex;gap:14px;align-items:flex-start;margin:18px 0;padding:14px;border-radius:var(--radius);border:1px solid var(--green-line);background:var(--green-tint)}
+.gs .appbox .ab-shot{flex:none;width:96px;height:auto;border-radius:12px;border:1px solid var(--border)}
+.gs .appbox .ab-text{min-width:0;flex:1 1 auto}
+.gs .appbox .ab-eb{margin:0 0 2px;font-size:calc(12px*var(--rs));font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--green-ink)}
+.gs .appbox .ab-t{margin:0 0 6px;font-size:calc(17px*var(--rs));line-height:calc(1.35*var(--ls))}
+.gs .appbox .ab-p{margin:0 0 6px;font-size:calc(15px*var(--rs));line-height:calc(1.5*var(--ls))}
+.gs .appbox .ab-where{margin:8px 0 0;font-size:calc(14px*var(--rs));font-weight:600;color:var(--muted)}
+.gs .appbox .ab-link{display:inline-flex;align-items:center;min-height:40px;margin-top:8px;padding:8px 14px;border-radius:10px;background:var(--green);color:var(--btn-ink);font-weight:700;font-size:calc(14px*var(--rs));text-decoration:none}
+.gs .appbox .ab-link:hover{filter:brightness(1.08)}
+@media (max-width:420px){.gs .appbox{gap:12px;padding:12px}.gs .appbox .ab-shot{width:72px}}
+
+/* ---------- the real charts (FIG.chart) ----------
+   The picture, with its credit and Enlarge line and its caption's first line, is never taller than the screen between
+   the page's bars: its width is capped from its ratio (--ar, width over height, set by FIG.chart), so a tall test
+   figure shows whole, centred, and a chart centred on the screen keeps its Enlarge button on it. --chart-room is what
+   the bars and the figure's own frame take: on the website the 60 px menu bar, the Practice strip and the App Store bar,
+   in the app only the frame. --chart-below is what the figure puts under the picture: the credit and Enlarge line (8 px
+   and the 44 px button), a sectional's "Not for navigation" and the caption's first line, at the reader's text size. */
+.gs{--chart-room:56px}
+.gs-web{--chart-room:210px}
+.gs figure.fx{--chart-nav:0px;--chart-cap:0px;--chart-below:calc(52px + var(--chart-nav) + var(--chart-cap))}
+.gs figure.fx:has(.chartnav){--chart-nav:calc(2px + 21px * var(--rs) * var(--ls))}
+.gs figure.fx:has(> figcaption){--chart-cap:calc(10px + 22px * var(--rs) * var(--ls))}
+.gs .chartbox{max-width:520px;margin:0 auto;cursor:zoom-in}
+.gs .chartbox .chartsvg{display:block;width:100%;height:auto;max-width:calc((100vh - var(--chart-room) - var(--chart-below, 52px)) * var(--ar, 1));margin:0 auto}
+@supports (height:100svh){.gs .chartbox .chartsvg{max-width:calc((100svh - var(--chart-room) - var(--chart-below, 52px)) * var(--ar, 1))}}
+/* under the picture: the credit and the edition (page text at the caption's size, never scaled with the picture), and
+   the Enlarge button beside it, so nothing sits over the chart's own print */
+.gs figure.fx .chartfoot{display:flex;align-items:center;justify-content:space-between;gap:10px;max-width:520px;margin:8px auto 0;padding:0 2px}
+.gs figure.fx .chartsrc,.gs figure.fx .chartnav{font-size:calc(14px*var(--rs));line-height:calc(1.5*var(--ls));color:var(--muted);margin:0;overflow-wrap:anywhere}
+.gs figure.fx .chartfoot .chartsrc{flex:1 1 auto;min-width:0}
+.gs figure.fx .chartnav{max-width:520px;margin:2px auto 0;padding:0 2px;font-weight:700;color:var(--amber-ink)}
+.gs .a-stage figure.fx .chartsrc,.gs .a-stage figure.fx .chartnav{font-size:calc(13px*var(--rs))}
+.gs .a-stage figure.fx .chartsrc{color:var(--app-muted)}
+.gs .chartzoom{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;margin:0;padding:0 14px;border:1px solid var(--border-bright);border-radius:999px;background:var(--bg-card);color:var(--text);font-family:inherit;font-size:calc(14px*var(--rs));font-weight:700;line-height:1;white-space:nowrap;cursor:pointer}
+.gs .chartzoom svg{width:16px;height:16px;flex:none}
+.gs .chartzoom:hover{filter:brightness(1.08)}
+.gs .chartzoom:focus-visible{outline:3px solid #FBBF24;outline-offset:2px}
+.gs .a-stage .chartzoom{border-color:var(--app-line);background:var(--app-card-2);color:var(--app-fg)}
+.gs .sheet .chartzoom{display:none}
+
+/* ---------- the chart viewer (lesson.js): a chart full screen, pinch-zoom and drag ---------- */
+.gs .zv{position:fixed;inset:0;z-index:9700;display:flex;flex-direction:column;background:#05080F;color:#F2F5FA;font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;touch-action:none;overscroll-behavior:contain;padding:env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px)}
+.gs .zv[hidden]{display:none !important}
+.gs .zv-bar{flex:none;display:flex;align-items:center;gap:8px;min-height:56px;padding:6px 10px 6px 16px;border-bottom:1px solid rgba(255,255,255,.12)}
+.gs .zv-t{flex:1 1 auto;min-width:0;margin:0;font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gs .zv-b{flex:none;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.10);color:#F2F5FA;font:700 24px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;cursor:pointer}
+.gs .zv-b svg{width:20px;height:20px}
+.gs .zv-x{background:rgba(255,255,255,.18)}
+.gs .zv-b:focus-visible{outline:3px solid #FBBF24;outline-offset:2px}
+.gs .zv-stage{position:relative;flex:1 1 auto;min-height:0;overflow:hidden;touch-action:none;cursor:grab}
+.gs .zv-stage:active{cursor:grabbing}
+.gs .zv-pic{position:absolute;inset:0}
+.gs .zv-svg{position:absolute;left:0;top:0;display:block;max-width:none}
+.gs .zv .cmk-off{opacity:0}
+.gs .zv .cmk-on .cmk-ring{stroke-width:4}
+.gs .zv-hint{flex:none;margin:0;padding:8px 16px;font-size:13px;line-height:1.4;color:#9EABBF;text-align:center}
+html.zv-open,html.zv-open body{overflow:hidden}
+
+/* ---------- the E6-B button: in the page, never floating over it ----------
+   On the phone page it is the middle of the pager row at the foot of every step (Back, E6-B, Next); on the web page it
+   sits in the Practice strip, which stays under the site's menu bar while the problems are on screen (dock.seat in
+   fig/_calc.js). While the dock is open the button that opened it (this one, or a problem's) is the dock's close
+   control, the x in its bar (.e6b-x below), and an empty box its size (.e6b-ph, sized inline by fig/_calc.js) keeps
+   its place, so nothing moves; while a problem's opener is the x, this button keeps its place, unseen. */
+.gs .e6b-fab{display:inline-flex;align-items:center;justify-content:center;flex:none;box-sizing:border-box;margin:0;border:0;cursor:pointer;white-space:nowrap;font-family:inherit;font-weight:800;letter-spacing:.02em;line-height:1}
+.gs .e6b-fab:hover{filter:brightness(1.08)}
+.gs .e6b-fab:focus-visible{outline:3px solid #FBBF24;outline-offset:3px}
+.gs .a-nav.has-e6b{grid-template-columns:minmax(0,1fr) auto minmax(0,1.6fr)}
+.gs .a-nav.has-e6b .a-big{padding:0 10px}
+.gs .a-nav .e6b-fab{height:54px;min-width:64px;padding:0 14px;border-radius:27px;background:var(--app-card-2);color:var(--app-fg);box-shadow:inset 0 0 0 2px var(--app-green);font-size:calc(16px*var(--rs))}
+.gs .e6b-strip{position:sticky;top:60px;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;margin:0 0 14px;padding:6px 0;box-sizing:border-box;background:var(--bg);border-bottom:1px solid var(--border);box-shadow:-20px 0 0 var(--bg), 20px 0 0 var(--bg)}
+.gs .e6b-strip .e6b-sl{margin:0;min-width:0;font-size:calc(15px*var(--rs));line-height:calc(1.3*var(--ls));color:var(--muted)}
+.gs .e6b-strip .e6b-sl b{color:var(--text)}
+.gs .e6b-slot{flex:none;display:flex}
+.gs .e6b-slot .e6b-fab{height:44px;min-width:76px;padding:0 18px;border-radius:999px;background:#15803D;color:#FFFFFF;font-size:15px}
+.gs .a-nav .e6b-fab[hidden],.gs .e6b-slot .e6b-fab[hidden]{display:inline-flex !important;visibility:hidden}
+.gs .a-nav .e6b-ph{height:54px;min-width:64px}
+.gs .e6b-slot .e6b-ph{height:44px;min-width:76px}
+html.e6b-sheet .gs .e6b-strip,html.e6b-side .gs .e6b-strip{visibility:hidden}
+
+/* ---------- the E6-B dock (on body) ---------- */
+.e6b-dock{position:fixed;z-index:61;left:0;right:0;bottom:0;height:min(72vh, 600px);display:flex;flex-direction:column;box-sizing:border-box;padding:0 10px calc(8px + env(safe-area-inset-bottom, 0px));background:#0B1220;color:#F2F5FA;border-top:1px solid rgba(255,255,255,.14);border-radius:18px 18px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.45);font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif}
+.e6b-dock[hidden]{display:none}
+.e6b-dock *,.e6b-dock *::before,.e6b-dock *::after{box-sizing:border-box}
+.e6b-bar{flex:none;display:flex;align-items:center;gap:10px;min-height:44px;padding:2px 2px 2px 6px}
+.e6b-t{margin:0;font-weight:800;font-size:15px;letter-spacing:.02em;white-space:nowrap}
+.e6b-for{flex:1 1 auto;min-width:0;margin:0;color:#9EABBF;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.e6b-x{flex:none;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.08);color:#F2F5FA;cursor:pointer}
+.e6b-x svg{display:block;width:18px;height:18px}
+.e6b-x:focus-visible{outline:3px solid #FBBF24;outline-offset:2px}
+.e6b-face{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.e6b-dock .fdc{--fdc-key-h:44px;--fdc-row-h:36px;max-width:420px}
+/* a phone's sheet, compact: 44 px keys (a finger's size), a slim status line and hint, and the LCD's lines in the
+   height left over (fit() in fig/_calc.js sets it to the room under the problem's answer choices) */
+.e6b-dock .fdc .fdc-key{min-height:44px}
+.e6b-dock .fdc .fdc-keys{gap:4px;margin-top:6px}
+.e6b-dock .fdc .fdc-bezel{padding:4px}
+.e6b-dock .fdc .fdc-status{min-height:24px;padding:3px 10px}
+.e6b-dock .fdc .fdc-rows{height:clamp(44px, calc(72vh - 450px), 186px)}
+.e6b-dock .fdc .fdc-row.is-entry{min-height:38px}
+.e6b-dock .fdc .fdc-hint{height:30px;padding-top:3px}
+.e6b-dock .fdc .fdc-hint-text{font-size:10.5px;line-height:1.3}
+@media (max-height:700px){html:not(.e6b-side) .e6b-bar{min-height:40px;padding:0 2px 0 6px}html:not(.e6b-side) .e6b-dock .fdc .fdc-hint{height:26px;padding-top:2px}html:not(.e6b-side) .e6b-dock .fdc .fdc-keys{gap:3px;margin-top:2px}}
+html.e6b-sheet body{padding-bottom:min(72vh, 600px) !important}   /* over the site's App Store bar's inline padding (learn-app-bar.js), only while the sheet is open */
+/* while the sheet is open the answer choices sit a little closer, so they and the question fit above it */
+html.e6b-sheet .gs .pq .opts{gap:6px}
+html.e6b-sheet .gs .pq .opt{min-height:44px;padding:8px 12px}
+/* wide screens: a panel on the right, the lesson beside it */
+html.e6b-side .e6b-dock{left:auto;top:0;width:392px;height:auto;padding:0 14px 14px;border-top:0;border-left:1px solid rgba(255,255,255,.14);border-radius:0;box-shadow:-10px 0 30px rgba(0,0,0,.35)}
+html.e6b-side .e6b-dock .fdc{--fdc-key-h:44px;--fdc-row-h:40px}
+html.e6b-side .e6b-dock .fdc .fdc-row.is-entry{min-height:48px}
+html.e6b-side .e6b-dock .fdc .fdc-hint{height:38px}
+html.e6b-side .e6b-dock .fdc .fdc-rows{height:clamp(132px, calc(100vh - 520px), 312px)}
+html.e6b-side body{padding-right:392px}
+@media (prefers-reduced-motion:no-preference){.e6b-dock{animation:e6b-in .18s ease-out}html.e6b-side .e6b-dock{animation:none}}
+@keyframes e6b-in{from{transform:translateY(24px);opacity:.6}to{transform:none;opacity:1}}
+/* the web page: the dock above the site's bars (the sticky menu bar is z 100, the App Store bar at the bottom z 9000,
+   an open site menu z 9500); a problem scrolled to clear the 60 px menu bar and the 56 px Practice strip under it */
+html.e6b-web .e6b-dock{z-index:9200}
+.pq .stem{scroll-margin-top:12px}
+html.e6b-web .pq .stem{scroll-margin-top:128px}
+/* the web page at phone width: while the sheet is open the site's sticky menu bar is moved up out of the way (and the
+   Practice strip with it), so the problem and its choices get the room above the sheet, and both are back the moment
+   the sheet closes. Only a transform and visibility, no transition (a frame that is not painting never runs one): the
+   nav stays first in <body>, where the site's iOS top-bar fill needs it. */
+html.e6b-web.e6b-sheet nav.site-nav{transform:translateY(calc(-100% - 2px));visibility:hidden}
+html.e6b-web.e6b-sheet .pq .stem{scroll-margin-top:8px}
+@media print{.e6b-fab,.e6b-dock,.e6b-strip,.chartzoom,.zv{display:none}}
 </style>
 </head>
 <body class="gs gs-phone">
 <main id="gs" data-mode="phone"></main>
-<script type="application/json" id="fd-lesson">{"acs":{"PA.I.C.K3a":"Atmospheric composition and stability","PA.I.C.K3d":"Moisture/precipitation","PA.I.C.K3f":"Clouds"},"free":false,"id":"moisture-stability-and-clouds","lesson":{"back":{"cap":"Temperature and dew point close in by about 4.4 °F for every 1,000 feet the air rises.","fig":{"kind":"mv_air","mode":"solved"},"nos":["That divides the spread by 10. Divide it by the 4.4 °F it closes per 1,000 feet.","","That multiplies the 14 °F spread by 1,000 without dividing it by 4.4 first."],"p":"Rising air cools 5.4 °F per 1,000 feet, but its dew point drops only 1 °F. So the 14 °F spread closes 4.4 °F every 1,000 feet, and 14 divided by 4.4 is 3.18. \u003cb>The cloud base is about 3,180 feet above the ground.\u003c/b>"},"check":{"h":"Five questions, FAA style","p":"Tap an answer, then lock it in as Sure or Guess. Wrong answers you were sure of come back first."},"cites":[{"cite":"PHAK chapter 12","link":"https://www.faa.gov/sites/faa.gov/files/14_phak_ch12.pdf#page=12"},{"cite":"AWH chapter 6","link":"https://www.faa.gov/sites/faa.gov/files/FAA-H-8083-28B.pdf#page=80"},{"cite":"AWH chapter 12","link":"https://www.faa.gov/sites/faa.gov/files/FAA-H-8083-28B.pdf#page=145"},{"cite":"AWH chapter 13","link":"https://www.faa.gov/sites/faa.gov/files/FAA-H-8083-28B.pdf#page=154"},{"cite":"AWH chapter 14","link":"https://www.faa.gov/sites/faa.gov/files/FAA-H-8083-28B.pdf#page=165"}],"deeper":[{"hint":"Opens at p. 6-1, through p. 6-7","label":"AWH ch. 6 · Water Vapor","url":"https://www.faa.gov/sites/faa.gov/files/FAA-H-8083-28B.pdf#page=80","what":"Water vapor, saturation, the changes of state and latent heat."},{"hint":"Opens at p. 6-4","label":"AWH ch. 6 · Relative Humidity","url":"https://www.faa.gov/sites/faa.gov/files/FAA-H-8083-28B.pdf#page=83","what":"What relative humidity measures, and why it is not the water vapor content."},{"hint":"Opens at p. 6-5","label":"AWH ch. 6 · Temperature-Dewpoint Spread (Dewpoint Depression)","url":"https://www.faa.gov/sites/faa.gov/files/FAA-H-8083-28B.pdf#page=84","what":"The spread, and why a narrow one at the surface warns of fog."},{"hint":"Opens at p. 12-12, through p. 12-17","label":"PHAK ch. 12 · Atmospheric Stability","url":"https://www.faa.gov/sites/faa.gov/files/14_phak_ch12.pdf#page=12","what":"Stability, lapse rates, moisture, dew point, cloud bases and the cloud families."},{"hint":"Opens at p. 12-14","label":"PHAK ch. 12 · Temperature/Dew Point Relationship","url":"https://www.faa.gov/sites/faa.gov/files/14_phak_ch12.pdf#page=14","what":"The worked cloud base example, 85 °F and 71 °F giving 3,180 feet."},{"hint":"Opens at p. 12-16","label":"PHAK ch. 12 · Clouds","url":"https://www.faa.gov/sites/faa.gov/files/14_phak_ch12.pdf#page=16","what":"Each cloud family by height, and the hazards each one brings."},{"hint":"Opens at p. 12-18","label":"PHAK ch. 12 · Air Masses","url":"https://www.faa.gov/sites/faa.gov/files/14_phak_ch12.pdf#page=18","what":"How a warmer or colder surface makes an air mass unstable or stable."},{"hint":"Opens at p. 12-1, through p. 12-9","label":"AWH ch. 12 · Vertical Motion and Clouds","url":"https://www.faa.gov/sites/faa.gov/files/FAA-H-8083-28B.pdf#page=145","what":"Adiabatic cooling, the lifted condensation level and how clouds form."},{"hint":"Opens at p. 12-8","label":"AWH ch. 12 · Cloud Forms","url":"https://www.faa.gov/sites/faa.gov/files/FAA-H-8083-28B.pdf#page=152","what":"The four basic cloud forms and what each one tells you."},{"hint":"Opens at p. 13-1, through p. 13-11","label":"AWH ch. 13 · Atmospheric Stability","url":"https://www.faa.gov/sites/faa.gov/files/FAA-H-8083-28B.pdf#page=154","what":"The parcel test, the stability types and what changes stability."},{"hint":"Opens at p. 14-1, through p. 14-6","label":"AWH ch. 14 · Precipitation","url":"https://www.faa.gov/sites/faa.gov/files/FAA-H-8083-28B.pdf#page=165","what":"How precipitation forms, and what snow, ice pellets, freezing rain and hail tell you."},{"hint":"","label":"FAA sample questions, Private Pilot Airplane (PAR)","url":"https://www.faa.gov/sites/faa.gov/files/training_testing/testing/test_questions/par_questions.pdf","what":"The FAA's own sample knowledge test questions, with weather theory among them."}],"guess":{"ask":"About how high above the ground will the cloud base be?","cap":"Moist, unstable air is rising. At the surface the temperature is 85 °F and the dew point is 71 °F.","fig":{"kind":"mv_air","mode":"ask"},"ok":1,"opts":["About 1,400 feet","About 3,200 feet","About 14,000 feet"]},"key":"moisture-stability-and-clouds","keys":["Every 20 °F of warming doubles the moisture air can hold, and 20 °F of cooling halves it.","Relative humidity shows how close air is to saturation. The dew point shows how much water vapor it holds.","Air reaches saturation over a cold surface, by mixing, by cooling at night or by being lifted.","Stable air brings stratus, fog and poor visibility. Unstable air brings cumulus, showers and turbulence.","To estimate the cloud base, divide the surface spread in °F by 4.4 and multiply by 1,000 feet.","Low clouds reach about 6,500 feet AGL and high clouds sit above 20,000 feet. Cumulonimbus are the most dangerous."],"mins":8,"objs":[["Explain","dew point, relative humidity, the changes of state of water and how air reaches saturation.",["PA.I.C.K3d"]],["Compare","stable and unstable air and the clouds and weather each one brings.",["PA.I.C.K3a","PA.I.C.K3f"]],["Estimate","the cloud base from the surface temperature and dew point.",["PA.I.C.K3d","PA.I.C.K3f"]],["Identify","cloud types by height and shape, with their hazards and what precipitation tells you.",["PA.I.C.K3f","PA.I.C.K3d"]]],"oral":{"ask":"How do stable and unstable air differ, and what weather does each one bring?","el":["PA.I.C.K3a","PA.I.C.K3f"],"find":{"el":["PA.I.C.K3a"],"nos":["Chapter 12 covers vertical motion and clouds.","","Chapter 14 covers precipitation."],"ok":1,"opts":["Chapter 12","Chapter 13","Chapter 14"],"stem":"Which chapter of the FAA's Aviation Weather Handbook explains atmospheric stability and the parcel test?","yes":"Chapter 13 covers atmospheric stability, from the parcel test to the processes that change it."},"follow":["Why is warm, moist air less stable than cool, dry air?","Water vapor is lighter than air, so moist air is less dense and rises. Moist air also cools more slowly as it rises."],"strong":"Stable air resists vertical motion, so small disturbances die out. It brings stratus, fog, drizzle and a smooth ride. Visibility is poor because smoke and dust stay trapped near the surface. Unstable air lets small vertical movements grow, so it brings cumulus, showers and turbulence along with good surface visibility. Warm, moist air is the least stable.","where":"Read Atmospheric Stability and Air Masses in PHAK chapter 12, and AWH chapter 13."},"qs":[{"at":"s0","el":["PA.I.C.K3d"],"id":"q-11b0562cbb","no":["That is relative humidity, which compares the moisture with the most the air could hold.","","That is a lapse rate, such as the 3 °C per 1,000 feet of dry air."],"ok":1,"opts":["How close the air is to saturation, as a percent","The temperature at which the air can hold no more moisture","How fast the air cools as it rises"],"quick":true,"stem":"What does the dew point tell you about the air?","why":"At its dew point, air can hold no more moisture. The dew point also shows how much water vapor the air really holds."},{"at":"s4","el":["PA.I.C.K3f"],"id":"q-c5bf0ae626","no":["Nimbostratus are low clouds in layers, and nimbus means rain bearing.","","Cirrostratus are high clouds of ice crystals with no real threat of turbulence."],"ok":1,"opts":["Nimbostratus","Cumulonimbus","Cirrostratus"],"stem":"Which cloud type can bring lightning, hail, wind shear and drafts of more than 3,000 feet per minute?","why":"Cumulonimbus hold large amounts of moisture and unstable air. They are perhaps the most dangerous cloud type."},{"at":"s1","el":["PA.I.C.K3d"],"id":"q-47c6179517","no":["","Deposition is the reverse, water vapor turning straight into a solid.","Condensation turns water vapor into liquid water."],"ok":0,"opts":["Sublimation","Deposition","Condensation"],"quick":true,"stem":"Frost on a parked airplane's wing turns straight into water vapor without melting. What is this change called?","why":"Sublimation turns ice straight into water vapor and skips the liquid stage."},{"at":"s1","el":["PA.I.C.K3d","PA.I.C.K3f"],"id":"q-7c4b80be55","no":["","Towering cumulus and hail come from unstable air, not stable air.","Lifted moist air cools toward saturation, so fog or clouds form instead."],"ok":0,"opts":["Upslope fog","Towering cumulus and hail","Clear skies with good visibility"],"stem":"Moist, stable air is flowing up a long slope toward a mountain range. What weather can form?","why":"Moist, stable air forced up sloping land cools to its saturation point and forms upslope fog."},{"at":"s2","el":["PA.I.C.K3a"],"id":"q-f07f03351e","no":["A parcel keeps rising only when it is warmer than the air around it.","","A parcel stays put only when it is the same temperature as the air around it."],"ok":1,"opts":["It keeps rising on its own","It sinks back to its starting level","It stays at the new level"],"quick":true,"stem":"A parcel of air is lifted and ends up colder than the air around it. What does it do?","why":"A parcel colder than the air around it is denser, so it sinks back. That air is stable."},{"at":"s2","el":["PA.I.C.K3a"],"id":"q-6e292d2faa","no":["","Water vapor is lighter than air, so moist air is less dense, not heavier.","All rising air expands and cools as the pressure drops."],"ok":0,"opts":["Condensation releases heat into the air","Saturated air is heavier than dry air","Saturated air stops expanding as it rises"],"stem":"Why does rising saturated air cool more slowly than rising dry air?","why":"The heat released by condensation offsets part of the cooling as the air rises. So saturated air cools only 1.1 °C to 2.8 °C per 1,000 feet."},{"at":"s3","el":["PA.I.C.K3d","PA.I.C.K3f"],"id":"q-0ae35c5e64","no":["That reads the spread as hundreds of feet. Divide it by 4.4 instead.","","That multiplies the spread by 1,000 without dividing it by 4.4 first."],"ok":1,"opts":["About 2,200 feet","About 5,000 feet","About 22,000 feet"],"quick":true,"stem":"The surface temperature is 70 °F and the dew point is 48 °F. About how high above the ground is the cloud base?","why":"The spread is 22 °F. 22 divided by 4.4 is 5, so the base is about 5,000 feet above the ground."},{"at":"s3","el":["PA.I.C.K3d"],"id":"q-27071dcfa6","no":["","A shrinking spread means the air is closer to saturation, not drier.","The surface spread has little bearing on rain, which needs thick saturated layers aloft."],"ok":0,"opts":["Fog may form near the ground","Clear skies and better visibility","Heavy rain within the hour"],"stem":"The gap between the surface temperature and dew point has been shrinking all evening. What should you expect?","why":"As the spread shrinks, relative humidity rises. A narrow surface spread warns of fog."},{"at":"s4","el":["PA.I.C.K3f"],"id":"q-ca7dcb59df","no":["Stratus are low clouds that bring low ceilings and poor visibility.","Altostratus are middle clouds that can produce turbulence and moderate icing.",""],"ok":2,"opts":["Stratus","Altostratus","Cirrus"],"quick":true,"stem":"Which clouds are made of ice crystals and pose no real threat of turbulence or icing?","why":"Cirrus are high clouds that form above 20,000 feet AGL from ice crystals."},{"at":"s4","el":["PA.I.C.K3d"],"id":"q-d68b0091bf","no":["Snow falls when the air stays below freezing all the way down.","","Significant precipitation usually needs clouds at least 4,000 feet thick."],"ok":1,"opts":["Below freezing all the way up","An inversion, with freezing rain higher up","Clouds less than 4,000 feet thick"],"stem":"Ice pellets are falling at the surface. What do they tell you about the air above?","why":"Ice pellets show a temperature inversion, with freezing rain at a higher altitude."}],"segs":[{"cap":"Warmed to 30 °C, the same 17 g of water vapor gives 56 percent relative humidity. Cooled to 10 °C, 8 g of it condenses and the air stays at 100 percent.","fig":{"kind":"mv_hum"},"h":"Water vapor, relative humidity and dew point","p":["Water is in the air in three states: liquid, solid and gas.","Water vapor gets into the air only by evaporation and sublimation.","Saturated air holds all the water vapor it can at its temperature and pressure.","Every 20 °F of warming doubles how much moisture the air can hold, and 20 °F of cooling halves it.","Relative humidity compares the moisture in the air with the most it could hold at that temperature.","It shows how close the air is to saturation, not how much water vapor it holds.","Cool air to its dew point, and it can hold no more moisture. Then fog, dew, frost, clouds, rain or snow can form.","The dew point shows the real amount of water vapor, and the gap to the temperature is the spread."],"quick":"q-11b0562cbb","table":{"head":["Air temperature","Most water vapor it can hold"],"note":"These amounts are at sea level pressure. As the spread shrinks, relative humidity rises until the air is saturated at zero.","rows":[["10 °C","About 9 g per cubic meter"],["20 °C","About 17 g per cubic meter"],["30 °C","About 30 g per cubic meter"]]}},{"cap":"There are four ways air can reach its saturation point.","fig":{"kind":"mv_air","mode":"saturate"},"h":"Changes of state, and four ways air reaches saturation","p":["Evaporation turns liquid water into water vapor.","Sublimation turns ice straight into water vapor, with no liquid stage.","Condensation turns water vapor into liquid. Deposition turns it straight into a solid, without the liquid stage.","Melting, evaporation and sublimation take in heat, and freezing, condensation and deposition give heat back.","Air saturates when warm air moves over a cold surface, or when cold and warm air mix.","It also saturates when it cools against the cooler ground at night, or when it is lifted.","Moist, stable air pushed up sloping land, such as a mountain range, forms upslope fog.","Clouds also need tiny particles of dust, salt or smoke, called condensation nuclei, for the vapor to condense on."],"quick":"q-47c6179517"},{"cap":"A lifted parcel colder than the air around it sinks back, and a warmer one keeps rising.","fig":{"kind":"mv_air","mode":"stability"},"h":"Stable and unstable air","p":["Stability is the ability of the air to resist vertical motion.","In stable air, small vertical movements die out. In unstable air they grow into turbulence and convection.","Rising air expands and cools as the pressure drops, and sinking air is compressed and warms.","Dry, unsaturated air cools 3 °C, or 5.4 °F, per 1,000 feet as it rises.","Saturated air cools only 1.1 °C to 2.8 °C per 1,000 feet, because condensation releases heat.","A lifted parcel colder than the air around it is denser, so it sinks back to its starting level.","A lifted parcel warmer than the air around it keeps rising on its own until it matches that air.","Daytime heating of the ground makes the air less stable, and nighttime cooling makes it more stable."],"quick":"q-f07f03351e","table":{"head":["What you see","Stable air","Unstable air"],"note":"Water vapor is lighter than air, and moist air cools more slowly as it rises. That is why warm, moist air is the least stable of all. Cool, dry air is very stable and usually brings clear weather.","rows":[["Clouds","Stratus and fog","Cumulus"],["Ride","Smooth","Turbulent"],["Visibility","Poor, with smoke and dust trapped","Good at the surface"],["Precipitation","Drizzle","Showers"]]}},{"cap":"Divide the surface spread by 4.4, then multiply by 1,000 feet.","fig":{"kind":"mv_air","mode":"base"},"h":"Estimating the cloud base","p":["As moist, unstable air rises, clouds often form where the temperature and dew point become equal.","Rising unsaturated air cools 5.4 °F per 1,000 feet, while its dew point drops only 1 °F. So the two close in by about 4.4 °F for every 1,000 feet.","With 85 °F and a dew point of 71 °F at the surface, the spread is 14 °F.","14 divided by 4.4 is 3.18, so the cloud base is about 3,180 feet above the ground.","The answer is a height above the ground. Add the field elevation when you need the base above sea level.","In Celsius, dry air cools about 3 °C per 1,000 feet and the dew point drops about 0.5 °C.","Air at 18 °C with a dew point of 13 °C reaches saturation at about 2,000 feet.","A narrow spread at the surface warns of fog, but it says little about rain or snow."],"quick":"q-0ae35c5e64"},{"cap":"Clouds are grouped by height, and some build up through every level.","fig":{"kind":"mv_air","mode":"clouds"},"h":"Cloud types, their hazards and precipitation","p":["Cloud names describe their shape. Cumulus are heaped, stratus form in layers and nimbus bring rain.","Low clouds form near the surface and reach up to about 6,500 feet AGL. Fog counts as a low cloud.","Low clouds bring low ceilings and poor visibility, change quickly and can make VFR flight impossible.","Middle clouds sit from about 6,500 to 20,000 feet AGL, and altostratus can hold moderate icing.","High clouds form above 20,000 feet AGL from ice crystals, with no real threat of turbulence or icing.","Towering cumulus mark unstable air, and the air in and around them is turbulent.","Cumulonimbus can bring lightning, hail, wind shear and drafts over 3,000 feet per minute. They are perhaps the most dangerous cloud type.","Significant precipitation usually needs clouds at least 4,000 feet thick."],"quick":"q-ca7dcb59df","table":{"head":["Family","Height above the ground","Examples"],"note":"Ice pellets at the surface mean a temperature inversion, with freezing rain falling higher up. Rain at the surface does not rule out hail aloft.","rows":[["Low","Surface to about 6,500 ft","Stratus, stratocumulus, nimbostratus, fog"],["Middle","About 6,500 to 20,000 ft","Altostratus, altocumulus"],["High","Above 20,000 ft","Cirrus, cirrostratus, cirrocumulus"],["Vertical","Low or middle bases, tops up high","Towering cumulus, cumulonimbus"]]}}],"task":["PA.I.C","Weather Information"],"title":"Moisture, stability and clouds","trap":{"h":"Smooth air does not mean good visibility","kind":"mv_air","p":"Stable air gives a smooth ride, but smoke, dust and haze stay trapped near the surface. Unstable air usually has good surface visibility, but it brings cumulus, showers and turbulence.","rows":[["Stable air","Smooth ride, but stratus, fog and poor visibility"],["Unstable air","Good visibility, but cumulus, showers and turbulence"]],"src":"Source: PHAK chapter 12 and AWH chapter 11."},"why":[["On the checkride","The examiner can ask what weather stable and unstable air each bring. Be ready to estimate a cloud base from temperature and dew point too."],["In the airplane","A shrinking gap between temperature and dew point at the surface warns of fog. Towering cumulus tell you the air is unstable and turbulent. Low clouds can make VFR flight impossible."]]},"lesson_count":7,"lesson_num":3,"mins":8,"mod_title":"Weather theory","module":{"id":"m08-weather-theory","num":9,"slug":"weather-theory","title":"Weather theory"},"num":"9.3","r1":null,"rules":{"flight":{"r":[["Private Pilot ACS · Appendix 1: Practical Test Roles, Responsibilities, and Outcomes","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=75","Opens at p. 67","Private Pilot ACS p. 67"]],"s":"The examiner tests each skill element by watching you perform it."},"oral":{"r":[["Private Pilot ACS · Use of the ACS During a Practical Test","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=74","Opens at p. 66","Private Pilot ACS p. 66"]],"s":"The examiner tests every code you missed, plus at least one knowledge and one risk element per Task."},"test":{"r":[["Private Pilot ACS · Appendix 1: Practical Test Roles, Responsibilities, and Outcomes","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=75","Opens at p. 67","Private Pilot ACS p. 67"],["Private Pilot ACS · Use of the ACS During a Practical Test","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=74","Opens at p. 66","Private Pilot ACS p. 66"]],"s":"The knowledge test covers the knowledge (K) and risk (R) elements, and its report lists any codes you miss."}},"rv":{"c":["PA.I.C.K3a","PA.I.C.K3d","PA.I.C.K3f"],"f":{"g":"mvground","h":null,"w":[],"x":{"r":[["Private Pilot ACS · Area of Operation I. Preflight Preparation","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=12","Opens at p. 4","Private Pilot ACS p. 4"]],"s":"On the ground you analyze three weather conditions and make a go or no-go call, with nothing flown."}},"k":"moisture-stability-and-clouds","o":{"a":false,"g":"mvbase2","k":{"r":[["PHAK ch. 12 · Temperature/Dew Point Relationship","https://www.faa.gov/sites/faa.gov/files/14_phak_ch12.pdf#page=14","Opens at p. 12-14","PHAK p. 12-14"]],"s":"Sketch temperature and dew point against height, and mark where the two lines meet as the cloud base."},"m":false,"q":[{"a":"With 85 °F and a dew point of 71 °F at the surface, about how high is the cloud base?","c":["PA.I.C.K3d","PA.I.C.K3f"],"r":[["PHAK ch. 12 · Temperature/Dew Point Relationship","https://www.faa.gov/sites/faa.gov/files/14_phak_ch12.pdf#page=14","Opens at p. 12-14","PHAK p. 12-14"]],"s":"The spread is 14 °F, and temperature and dew point close in by 4.4 °F per 1,000 feet. Fourteen divided by 4.4 is about 3.2, so the base sits near 3,180 feet above the ground."},{"a":"Why does a narrowing temperature and dew point spread at the surface warn a pilot about fog?","c":["PA.I.C.K3d"],"r":[["AWH ch. 6 · Temperature-Dewpoint Spread (Dewpoint Depression)","https://www.faa.gov/sites/faa.gov/files/FAA-H-8083-28B.pdf#page=84","Opens at p. 6-5","AWH p. 6-5"],["PHAK ch. 12 · Methods by Which Air Reaches the Saturation Point","https://www.faa.gov/sites/faa.gov/files/14_phak_ch12.pdf#page=14","Opens at p. 12-14","PHAK p. 12-14"],["PHAK ch. 12 · Temperature/Dew Point Relationship","https://www.faa.gov/sites/faa.gov/files/14_phak_ch12.pdf#page=13","Opens at p. 12-13","PHAK p. 12-13"]],"s":"As the spread shrinks, relative humidity rises and the air gets closer to saturation. When the air cools to its dew point at night, its moisture condenses into fog near the ground."}]},"p":[{"f":[],"n":"Humidity and dew point","o":["PA.I.C.K3d"],"r":[["AWH ch. 6 · Relative Humidity","https://www.faa.gov/sites/faa.gov/files/FAA-H-8083-28B.pdf#page=83","Opens at p. 6-4","AWH p. 6-4"],["AWH ch. 6 · Temperature-Dewpoint Spread (Dewpoint Depression)","https://www.faa.gov/sites/faa.gov/files/FAA-H-8083-28B.pdf#page=84","Opens at p. 6-5","AWH p. 6-5"]],"s":"Relative humidity shows how close air is to saturation, and the dew point shows its real moisture.","t":["PA.I.C.K3d"]},{"f":[],"n":"Stable and unstable air","o":["PA.I.C.K3a","PA.I.C.K3f"],"r":[["PHAK ch. 12 · Air Masses","https://www.faa.gov/sites/faa.gov/files/14_phak_ch12.pdf#page=18","Opens at p. 12-18","PHAK p. 12-18"]],"s":"Stable air brings stratus, fog and poor visibility, while unstable air brings cumulus, showers and turbulence.","t":["PA.I.C.K3a","PA.I.C.K3f"]},{"f":[],"n":"Estimating the cloud base","o":["PA.I.C.K3d","PA.I.C.K3f"],"r":[["PHAK ch. 12 · Temperature/Dew Point Relationship","https://www.faa.gov/sites/faa.gov/files/14_phak_ch12.pdf#page=14","Opens at p. 12-14","PHAK p. 12-14"]],"s":"Divide the surface spread in °F by 4.4, then multiply by 1,000 to estimate the cloud base.","t":["PA.I.C.K3d","PA.I.C.K3f"]},{"f":[],"n":"Cloud families","o":["PA.I.C.K3f"],"r":[["PHAK ch. 12 · Clouds","https://www.faa.gov/sites/faa.gov/files/14_phak_ch12.pdf#page=15","Opens at p. 12-15","PHAK p. 12-15"]],"s":"Low clouds reach about 6,500 feet AGL, high clouds sit above 20,000, and cumulonimbus are the most dangerous.","t":["PA.I.C.K3f"]}],"t":{"a":{"r":[["Private Pilot ACS · Task C. Weather Information","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=11","Opens at p. 3","Private Pilot ACS p. 3"],["Private Pilot ACS · Area of Operation I. Preflight Preparation","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=12","Opens at p. 4","Private Pilot ACS p. 4"]],"s":"Expect questions on stability and humidity, on dew point and precipitation, and on the cloud types."},"c":["PA.I.C.K3a","PA.I.C.K3d","PA.I.C.K3f"],"q":{"k":0,"o":["Stratiform clouds, fog and drizzle","Cumulus clouds, showers and turbulence","Clear skies and good surface visibility"],"r":[["AWH ch. 11 · Air Mass Modification","https://www.faa.gov/sites/faa.gov/files/FAA-H-8083-28B.pdf#page=136","Opens at p. 11-3","AWH p. 11-3"],["PHAK ch. 12 · Air Masses","https://www.faa.gov/sites/faa.gov/files/14_phak_ch12.pdf#page=18","Opens at p. 12-18","PHAK p. 12-18"]],"s":"What weather does a warm, moist air mass usually bring when it moves over a cold surface?","w":"Cooling from below makes the air stable, so it brings stratiform clouds, fog, drizzle and poor visibility."}}},"schema":1,"title":"Moisture, stability and clouds","ui":{"card_eb":"Try one, test style","card_tag":"Not scored","flight_fig_cap":"The examiner watches you perform each numbered skill. In this task all three happen on the ground, with nothing flown.","flight_fig_eb":"What the examiner watches","flight_fig_route":"Your route","flight_stand":"Your instructor signs off the flying.","mx_cols":["Point","Test","Oral","Flight"],"mx_legend":["Tested there","Flight: only if your route meets it","Not tested there"],"mx_vals":{"always":"Every flight","no":"No","route":"If your route meets it","yes":"Yes"},"oral_asks":"The examiner asks:","oral_fig_eb":"Be ready to sketch","oral_fig_note":"Draw it the way you would for the examiner","oral_hide":"Hide the strong answer","oral_main_eb":"The examiner's question","oral_more_eb":"More oral questions","oral_rate":["Nailed it","Partly","Missed it"],"oral_rate_eb":"How did you do?","oral_say_first":"Say your answer out loud first. Then compare.","oral_show":"Show a strong answer","rv_each_h":"Each place on its own","rv_eyebrow":"Test, oral and checkride","rv_h":"Where this is tested","rv_intro":"Points asked in more than one place come first, then each place on its own.","rv_mx_h":"Asked in more than one place","rv_tabs":["Knowledge test","Oral","Checkride flight"],"stand_eb":"Where you stand","stand_oral":"Add the codes from your test report on the Readiness tab. Any from this lesson show here.","stand_test_note":"From your answers in this lesson and in Practice.","test_asks_eb":"What the test asks","test_fig_cap":"A code you miss on the test comes back on the oral.","test_fig_eb":"From the test to the oral","test_more":"The questions in Check yourself are test style too, and they count in your readiness.","test_more_btn":"Go to Check yourself"},"where":"members"}</script>
+<script type="application/json" id="fd-lesson">{"acs":{"PA.I.C.K3a":"Atmospheric composition and stability","PA.I.C.K3d":"Moisture/precipitation","PA.I.C.K3f":"Clouds"},"apps":{"tools-cloud-base":{"lines":["The Tools tab has Classic, an E6-B style computer.","FLT has 17 functions, and CALC does arithmetic with time as h:mm:ss.","Leave one line blank and Classic solves for it."],"shot":{"alt":"Classic in the Tools tab: the E6-B wind correction screen above the keypad.","h":1391,"name":"tools-classic","w":640},"title":"Work it on the Classic","where":"In the app: Tools, then Classic, then FLT."}},"free":false,"id":"moisture-stability-and-clouds","lesson":{"app":[{"at":"s3","tool":"tools-cloud-base"}],"back":{"cap":"Temperature and dew point close in by about 4.4 °F for every 1,000 feet the air rises.","fig":{"kind":"mv_air","mode":"solved"},"nos":["That reads the 14 °F spread as hundreds of feet. Divide it by 4.4 instead, then multiply by 1,000.","","That multiplies the 14 °F spread by 1,000 without dividing it by 4.4 first."],"p":"Rising air cools 5.4 °F per 1,000 feet, but its dew point drops only 1 °F. So the 14 °F spread closes 4.4 °F every 1,000 feet, and 14 divided by 4.4 is 3.18. \u003cb>The cloud base is about 3,180 feet above the ground.\u003c/b>"},"check":{"h":"Five questions, FAA style","p":"Tap an answer, then lock it in as Sure or Guess. Wrong answers you were sure of come back first."},"cites":[{"cite":"PHAK chapter 12","link":"https://www.faa.gov/sites/faa.gov/files/14_phak_ch12.pdf#page=12"},{"cite":"AWH chapter 6","link":"https://www.faa.gov/sites/faa.gov/files/FAA-H-8083-28B.pdf#page=80"},{"cite":"AWH chapter 12","link":"https://www.faa.gov/sites/faa.gov/files/FAA-H-8083-28B.pdf#page=145"},{"cite":"AWH chapter 13","link":"https://www.faa.gov/sites/faa.gov/files/FAA-H-8083-28B.pdf#page=154"},{"cite":"AWH chapter 14","link":"https://www.faa.gov/sites/faa.gov/files/FAA-H-8083-28B.pdf#page=165"}],"deeper":[{"hint":"Opens at p. 6-1, through p. 6-7","label":"AWH ch. 6 · Water Vapor","url":"https://www.faa.gov/sites/faa.gov/files/FAA-H-8083-28B.pdf#page=80","what":"Water vapor, saturation, the changes of state and latent heat."},{"hint":"Opens at p. 6-4","label":"AWH ch. 6 · Relative Humidity","url":"https://www.faa.gov/sites/faa.gov/files/FAA-H-8083-28B.pdf#page=83","what":"What relative humidity measures, and why it is not the water vapor content."},{"hint":"Opens at p. 6-5","label":"AWH ch. 6 · Temperature-Dewpoint Spread (Dewpoint Depression)","url":"https://www.faa.gov/sites/faa.gov/files/FAA-H-8083-28B.pdf#page=84","what":"The spread, and why a narrow one at the surface warns of fog."},{"hint":"Opens at p. 12-12, through p. 12-17","label":"PHAK ch. 12 · Atmospheric Stability","url":"https://www.faa.gov/sites/faa.gov/files/14_phak_ch12.pdf#page=12","what":"Stability, lapse rates, moisture, dew point, cloud bases and the cloud families."},{"hint":"Opens at p. 12-14","label":"PHAK ch. 12 · Temperature/Dew Point Relationship","url":"https://www.faa.gov/sites/faa.gov/files/14_phak_ch12.pdf#page=14","what":"The worked cloud base example, 85 °F and 71 °F giving 3,180 feet."},{"hint":"Opens at p. 12-16","label":"PHAK ch. 12 · Clouds","url":"https://www.faa.gov/sites/faa.gov/files/14_phak_ch12.pdf#page=16","what":"Each cloud family by height, and the hazards each one brings."},{"hint":"Opens at p. 12-18","label":"PHAK ch. 12 · Air Masses","url":"https://www.faa.gov/sites/faa.gov/files/14_phak_ch12.pdf#page=18","what":"How a warmer or colder surface makes an air mass unstable or stable."},{"hint":"Opens at p. 12-1, through p. 12-9","label":"AWH ch. 12 · Vertical Motion and Clouds","url":"https://www.faa.gov/sites/faa.gov/files/FAA-H-8083-28B.pdf#page=145","what":"Adiabatic cooling, the lifted condensation level and how clouds form."},{"hint":"Opens at p. 12-8","label":"AWH ch. 12 · Cloud Forms","url":"https://www.faa.gov/sites/faa.gov/files/FAA-H-8083-28B.pdf#page=152","what":"The four basic cloud forms and what each one tells you."},{"hint":"Opens at p. 13-1, through p. 13-11","label":"AWH ch. 13 · Atmospheric Stability","url":"https://www.faa.gov/sites/faa.gov/files/FAA-H-8083-28B.pdf#page=154","what":"The parcel test, the stability types and what changes stability."},{"hint":"Opens at p. 14-1, through p. 14-6","label":"AWH ch. 14 · Precipitation","url":"https://www.faa.gov/sites/faa.gov/files/FAA-H-8083-28B.pdf#page=165","what":"How precipitation forms, and what snow, ice pellets, freezing rain and hail tell you."},{"hint":"","label":"FAA sample questions, Private Pilot Airplane (PAR)","url":"https://www.faa.gov/sites/faa.gov/files/training_testing/testing/test_questions/par_questions.pdf","what":"The FAA's own sample knowledge test questions, with weather theory among them."}],"guess":{"ask":"About how high above the ground will the cloud base be?","cap":"Moist, unstable air is rising. At the surface the temperature is 85 °F and the dew point is 71 °F.","fig":{"kind":"mv_air","mode":"ask"},"ok":1,"opts":["About 1,400 feet","About 3,200 feet","About 14,000 feet"]},"key":"moisture-stability-and-clouds","keys":["Every 20 °F of warming doubles the moisture air can hold, and 20 °F of cooling halves it.","Relative humidity shows how close air is to saturation. The dew point shows how much water vapor it holds.","Air reaches saturation over a cold surface, by mixing, by cooling at night or by being lifted.","Stable air brings stratus, fog and poor visibility. Unstable air brings cumulus, showers and turbulence.","To estimate the cloud base, divide the spread in °F by 4.4 and multiply by 1,000 feet. In Celsius, allow about 400 feet a degree.","Low clouds reach about 6,500 feet AGL and high clouds sit above 20,000 feet. Cumulonimbus are the most dangerous."],"mins":8,"objs":[["Explain","dew point, relative humidity, the changes of state of water and how air reaches saturation.",["PA.I.C.K3d"]],["Compare","stable and unstable air and the clouds and weather each one brings.",["PA.I.C.K3a","PA.I.C.K3f"]],["Estimate","the cloud base from the surface temperature and dew point.",["PA.I.C.K3d","PA.I.C.K3f"]],["Identify","cloud types by height and shape, with their hazards and what precipitation tells you.",["PA.I.C.K3f","PA.I.C.K3d"]]],"oral":{"ask":"How do stable and unstable air differ, and what weather does each one bring?","el":["PA.I.C.K3a","PA.I.C.K3f"],"find":{"el":["PA.I.C.K3a"],"nos":["Chapter 12 covers vertical motion and clouds.","","Chapter 14 covers precipitation."],"ok":1,"opts":["Chapter 12","Chapter 13","Chapter 14"],"stem":"Which chapter of the FAA's Aviation Weather Handbook explains atmospheric stability and the parcel test?","yes":"Chapter 13 covers atmospheric stability, from the parcel test to the processes that change it."},"follow":["Why is warm, moist air less stable than cool, dry air?","Water vapor is lighter than air, so moist air is less dense and rises. Moist air also cools more slowly as it rises."],"strong":"Stable air resists vertical motion, so small disturbances die out. It brings stratus, fog, drizzle and a smooth ride. Visibility is poor because smoke and dust stay trapped near the surface. Unstable air lets small vertical movements grow, so it brings cumulus, showers and turbulence along with good surface visibility. Warm, moist air is the least stable.","where":"Read Atmospheric Stability and Air Masses in PHAK chapter 12, and AWH chapter 13."},"practice":{"h":"Work it like the test","items":[{"at":"s3","calc":{"find":"base","fn":"cloud-base","gen":"cloud-base","given":{"dewp":14,"oat":22},"steps":[{"h":"What you know","p":["Temperature 22 °C. Dew point 14 °C. Both are in Celsius."]},{"h":"The spread","p":["22 − 14 = 8 °C of spread."]},{"h":"About 400 feet per degree","p":["In Celsius the spread closes about 2.5 °C every 1,000 feet. That is about 400 feet a degree, and 8 × 400 = 3,200 feet."]},{"e6b":true,"h":"On the E6-B","p":["Open Cloud Base under FLT. Type the temperature as OAT and the dew point as Dewp. Base shows the height above the ground."]},{"h":"The answer","p":["About 3,300 feet above the ground. Dividing 8 by 4.4 gives 1,800 feet, but 4.4 is the Fahrenheit rate."]}],"tol":100},"el":["PA.I.C.K3d","PA.I.C.K3f"],"id":"c-aa9c087752","no":["That divides the Celsius spread by 4.4. The 4.4 rate is for Fahrenheit degrees.","","That counts 1,000 feet a degree. The spread closes only about 2.5 °C every 1,000 feet."],"ok":1,"opts":["About 1,800 feet","About 3,300 feet","About 8,000 feet"],"stem":"The surface temperature is 22 °C and the dew point is 14 °C. About how high above the ground are the cumulus bases?","why":"The spread is 8 °C. At about 400 feet a degree that is 3,200 feet, and the E6-B gives about 3,300 feet."},{"at":"s3","calc":{"find":"base","fn":"cloud-base","gen":"cloud-base","given":{"dewp":17,"oat":24},"steps":[{"h":"What you know","p":["A METAR codes temperature, then dew point, in whole degrees Celsius. So 24/17 means 24 °C and 17 °C."]},{"h":"The spread","p":["24 − 17 = 7 °C of spread."]},{"h":"By hand","p":["The temperature drops 3 °C every 1,000 feet and the dew point 0.5 °C. They close by 2.5 °C, about 400 feet a degree. 7 × 400 = 2,800 feet."]},{"e6b":true,"h":"On the E6-B","p":["Open Cloud Base under FLT. Type the temperature as OAT and the dew point as Dewp. Base shows the height above the ground."]},{"h":"The answer","p":["About 2,900 feet above the ground. Dividing 7 by 3 gives 2,300 feet, but it forgets that the dew point drops too."]}],"tol":100},"el":["PA.I.C.K3d","PA.I.C.K3f"],"id":"c-77055014a7","no":["That uses the 3 °C lapse rate alone. The dew point drops 0.5 °C too, so the gap closes 2.5 °C.","That divides the Celsius spread by 4.4. The 4.4 rate is for Fahrenheit degrees.",""],"ok":2,"opts":["About 2,300 feet","About 1,600 feet","About 2,900 feet"],"stem":"The METAR for your airport shows a temperature and dew point group of 24/17. About how high above the ground are cumulus bases likely?","why":"24/17 is a spread of 7 °C. At about 400 feet a degree that is 2,800 feet, and the E6-B gives about 2,900 feet."},{"at":"s3","calc":{"find":"base","fn":"cloud-base","gen":"cloud-base","given":{"dewp":-2,"oat":7},"steps":[{"h":"What you know","p":["07 is a temperature of 7 °C. M02 is a dew point of minus 2 °C, because the M means below zero."]},{"h":"The spread","p":["7 − (−2) = 9 °C of spread."]},{"h":"About 400 feet per degree","p":["9 × 400 = 3,600 feet above the ground."]},{"e6b":true,"h":"On the E6-B","p":["Open Cloud Base under FLT. Type the temperature as OAT and the dew point as Dewp. Base shows the height above the ground."]},{"h":"The answer","p":["About 3,700 feet above the ground. Reading M02 as plus 2 gives a 5 °C spread and only 2,000 feet."]}],"tol":100},"el":["PA.I.C.K3d","PA.I.C.K3f"],"id":"c-185c1265ba","no":["","That reads M02 as plus 2 °C. The M means below zero, so the spread is 9 °C, not 5 °C.","That uses the 3 °C lapse rate alone. The dew point drops 0.5 °C too, so the gap closes 2.5 °C."],"ok":0,"opts":["About 3,700 feet","About 2,000 feet","About 3,000 feet"],"stem":"On a cool morning a METAR shows a temperature and dew point group of 07/M02. About how high above the ground is the cloud base?","why":"M02 means minus 2 °C, so the spread is 9 °C. At about 400 feet a degree that is 3,600 feet, and the E6-B gives about 3,700 feet."},{"at":"s3","calc":{"find":"base","fn":"cloud-base","given":{"dewp":13.3,"oat":19.4},"steps":[{"h":"What you know","p":["Temperature 67 °F. Dew point 56 °F. Both are in Fahrenheit."]},{"h":"The spread","p":["67 − 56 = 11 °F of spread."]},{"h":"Divide by 4.4","p":["The gap closes 4.4 °F every 1,000 feet. 11 ÷ 4.4 = 2.5, and 2.5 × 1,000 = 2,500 feet."]},{"e6b":true,"h":"On the E6-B","p":["Cloud Base under FLT works in Celsius. 67 °F is about 19.4 °C and 56 °F is about 13.3 °C. Type them as OAT and Dewp, and Base shows the height above the ground."]},{"h":"The answer","p":["About 2,500 feet above the ground. Dividing by 5.4 gives about 2,000 feet, because it forgets the falling dew point."]}],"tol":100},"el":["PA.I.C.K3d","PA.I.C.K3f"],"id":"c-980cc75aa3","no":["That counts 400 feet a degree, the Celsius rule, on a Fahrenheit spread. Divide by 4.4 instead.","","That divides by the 5.4 °F lapse rate alone. The dew point drops 1 °F too, so the gap closes 4.4 °F."],"ok":1,"opts":["About 4,400 feet","About 2,500 feet","About 2,000 feet"],"stem":"The surface temperature is 67 °F and the dew point is 56 °F. About how high above the ground is the base of the cumulus clouds?","why":"The spread is 11 °F. 11 divided by 4.4 is 2.5, so the base is about 2,500 feet above the ground."},{"at":"s3","calc":{"find":"cloud base MSL","fn":"none","given":{},"steps":[{"h":"What you know","p":["Field elevation 1,200 feet MSL. Temperature 82 °F. Dew point 60 °F."]},{"h":"The spread","p":["82 − 60 = 22 °F of spread."]},{"h":"Height above the ground","p":["22 ÷ 4.4 = 5, so the base is about 5,000 feet AGL. Cloud Base on the E6-B gives the same height above the ground."]},{"h":"Add the field","p":["5,000 + 1,200 = 6,200 feet MSL."]},{"h":"The answer","p":["About 6,200 feet MSL. The method gives a height above the ground, so 5,000 feet MSL is the trap."]}]},"el":["PA.I.C.K3d","PA.I.C.K3f"],"id":"c-b49bbc7d81","no":["That is the height above the ground, given as MSL. Add the field elevation.","","That subtracts the field elevation. The base sits above the field, so add it."],"ok":1,"opts":["5,000 feet MSL","6,200 feet MSL","3,800 feet MSL"],"stem":"An airport sits at 1,200 feet MSL. The surface temperature is 82 °F and the dew point is 60 °F. About what altitude MSL is the cloud base?","why":"22 divided by 4.4 is 5, so the base is 5,000 feet above the ground. Add the 1,200 foot field for 6,200 feet MSL."},{"at":"s3","calc":{"find":"base","fn":"cloud-base","given":{"dewp":13.9,"oat":16.1},"steps":[{"h":"What you know","p":["Temperature 61 °F. Dew point 57 °F. Both are in Fahrenheit."]},{"h":"The spread","p":["61 − 57 = 4 °F of spread."]},{"h":"Divide by 4.4","p":["4 ÷ 4.4 is about 0.9, and 0.9 × 1,000 = 900 feet."]},{"e6b":true,"h":"On the E6-B","p":["Cloud Base under FLT works in Celsius. 61 °F is about 16.1 °C and 57 °F is about 13.9 °C. Type them as OAT and Dewp, and Base shows the height above the ground."]},{"h":"The answer","p":["About 900 feet above the ground. With temperature and dew point this close, expect fog and low clouds too."]}],"tol":100},"el":["PA.I.C.K3d","PA.I.C.K3f"],"id":"c-eee7149624","no":["That multiplies the spread by 1,000 without dividing it by 4.4 first.","That counts 400 feet a degree, the Celsius rule, on a Fahrenheit spread.",""],"ok":2,"opts":["About 4,000 feet","About 1,600 feet","About 900 feet"],"stem":"Late in the day the surface temperature is 61 °F and the dew point is 57 °F. About how high above the ground would the cloud base be?","why":"The spread is 4 °F, and 4 divided by 4.4 is about 0.9. That puts the base near 900 feet, and a spread this narrow also warns of fog."},{"at":"s3","calc":{"find":"base","fn":"cloud-base","gen":"cloud-base","given":{"dewp":10,"oat":20},"steps":[{"h":"What you know","p":["Temperature 20 °C. Dew point 10 °C. The spread is 10 °C."]},{"h":"How fast the gap closes","p":["Lifted dry air cools 3 °C every 1,000 feet. Its dew point drops 0.5 °C. 3 − 0.5 = 2.5 °C closed every 1,000 feet."]},{"h":"Divide","p":["10 ÷ 2.5 = 4, so saturation comes at about 4,000 feet."]},{"e6b":true,"h":"On the E6-B","p":["Open Cloud Base under FLT. Type the temperature as OAT and the dew point as Dewp. Base shows the height above the ground."]},{"h":"The answer","p":["About 4,100 feet above the ground. Dividing by 3 alone gives 3,300 feet, because it forgets the falling dew point."]}],"tol":100},"el":["PA.I.C.K3d","PA.I.C.K3f"],"id":"c-f154054dac","no":["That divides the Celsius spread by 4.4. The 4.4 rate is for Fahrenheit degrees.","","That uses the 3 °C lapse rate alone. The dew point drops 0.5 °C too, so the gap closes 2.5 °C."],"ok":1,"opts":["About 2,300 feet","About 4,100 feet","About 3,300 feet"],"stem":"Air at the surface is 20 °C with a dew point of 10 °C. If it is lifted, about how high above the ground does it reach saturation?","why":"The temperature falls 3 °C and the dew point 0.5 °C every 1,000 feet. By hand the 10 °C spread closes 2.5 °C at a time, so about 4,000 feet. The E6-B gives about 4,100 feet."},{"at":"s3","calc":{"find":"cloud base MSL","fn":"none","given":{},"steps":[{"h":"What you know","p":["Field elevation 2,400 feet MSL. The METAR group 21/11 means 21 °C and a dew point of 11 °C."]},{"h":"The spread","p":["21 − 11 = 10 °C of spread."]},{"h":"Height above the ground","p":["About 400 feet a degree gives 10 × 400 = 4,000 feet AGL. Cloud Base on the E6-B gives about 4,100 feet."]},{"h":"Add the field","p":["4,000 + 2,400 = 6,400 feet MSL."]},{"h":"The answer","p":["About 6,400 feet MSL. Leaving the field out gives 4,000 feet MSL, a height above the ground."]}]},"el":["PA.I.C.K3d","PA.I.C.K3f"],"id":"c-91dd242eb1","no":["That divides the Celsius spread by 4.4, then adds the field. The 4.4 rate is for Fahrenheit.","That is the height above the ground, given as MSL. Add the field elevation.",""],"ok":2,"opts":["About 4,700 feet MSL","About 4,000 feet MSL","About 6,400 feet MSL"],"stem":"Your field elevation is 2,400 feet MSL and its METAR shows 21/11. About what altitude MSL are the cumulus bases?","why":"21/11 is a 10 °C spread, about 4,000 feet above the ground. Add the 2,400 foot field for about 6,400 feet MSL."}],"p":"Eight cloud base problems like the ones on the knowledge test. Work each one by hand first, then on the E6-B. Show the steps when you want to see how the answer comes out."},"qs":[{"at":"s0","el":["PA.I.C.K3d"],"id":"q-11b0562cbb","no":["That is relative humidity, which compares the moisture with the most the air could hold.","","That is a lapse rate, how fast rising air cools as it gains height."],"ok":1,"opts":["How close the air is to saturation, as a percent","The temperature at which the air can hold no more moisture","How fast the air cools as it rises"],"quick":true,"stem":"What does the dew point tell you about the air?","why":"At its dew point, air can hold no more moisture. The dew point also shows how much water vapor the air really holds."},{"at":"s4","el":["PA.I.C.K3f"],"id":"q-c5bf0ae626","no":["Nimbostratus are low clouds in layers, and nimbus means rain bearing.","","Cirrostratus are high clouds of ice crystals with no real threat of turbulence."],"ok":1,"opts":["Nimbostratus","Cumulonimbus","Cirrostratus"],"stem":"Which cloud type can bring lightning, hail, wind shear and drafts of more than 3,000 feet per minute?","why":"Cumulonimbus hold large amounts of moisture and unstable air. They are perhaps the most dangerous cloud type."},{"at":"s1","el":["PA.I.C.K3d"],"id":"q-47c6179517","no":["","Deposition is the reverse, water vapor turning straight into a solid.","Condensation turns water vapor into liquid water."],"ok":0,"opts":["Sublimation","Deposition","Condensation"],"quick":true,"stem":"Frost on a parked airplane's wing turns straight into water vapor without melting. What is this change called?","why":"Sublimation turns ice straight into water vapor and skips the liquid stage."},{"at":"s1","el":["PA.I.C.K3d","PA.I.C.K3f"],"id":"q-7c4b80be55","no":["","Towering cumulus and hail come from unstable air, not stable air.","Lifted moist air cools toward saturation, so fog or clouds form instead."],"ok":0,"opts":["Upslope fog","Towering cumulus and hail","Clear skies with good visibility"],"stem":"Moist, stable air is flowing up a long slope toward a mountain range. What weather can form?","why":"Moist, stable air forced up sloping land cools to its saturation point and forms upslope fog."},{"at":"s2","el":["PA.I.C.K3a"],"id":"q-f07f03351e","no":["A parcel keeps rising only when it is warmer than the air around it.","","A parcel stays put only when it is the same temperature as the air around it."],"ok":1,"opts":["It keeps rising on its own","It sinks back to its starting level","It stays at the new level"],"quick":true,"stem":"A parcel of air is lifted and ends up colder than the air around it. What does it do?","why":"A parcel colder than the air around it is denser, so it sinks back. That air is stable."},{"at":"s2","el":["PA.I.C.K3a"],"id":"q-6e292d2faa","no":["","Water vapor is lighter than air, so moist air is less dense, not heavier.","All rising air expands and cools as the pressure drops."],"ok":0,"opts":["Condensation releases heat into the air","Saturated air is heavier than dry air","Saturated air stops expanding as it rises"],"stem":"Why does rising saturated air cool more slowly than rising dry air?","why":"The heat released by condensation offsets part of the cooling as the air rises. So saturated air cools only 1.1 °C to 2.8 °C per 1,000 feet."},{"at":"s3","el":["PA.I.C.K3d","PA.I.C.K3f"],"id":"q-0ae35c5e64","no":["That reads the spread as hundreds of feet. Divide it by 4.4 instead.","","That multiplies the spread by 1,000 without dividing it by 4.4 first."],"ok":1,"opts":["About 2,200 feet","About 5,000 feet","About 22,000 feet"],"quick":true,"stem":"The surface temperature is 70 °F and the dew point is 48 °F. About how high above the ground is the cloud base?","why":"The spread is 22 °F. 22 divided by 4.4 is 5, so the base is about 5,000 feet above the ground."},{"at":"s3","el":["PA.I.C.K3d"],"id":"q-27071dcfa6","no":["","A shrinking spread means the air is closer to saturation, not drier.","The surface spread has little bearing on rain, which needs thick saturated layers aloft."],"ok":0,"opts":["Fog may form near the ground","Clear skies and better visibility","Heavy rain within the hour"],"stem":"The gap between the surface temperature and dew point has been shrinking all evening. What should you expect?","why":"As the spread shrinks, relative humidity rises. A narrow surface spread warns of fog."},{"at":"s4","el":["PA.I.C.K3f"],"id":"q-ca7dcb59df","no":["Stratus are low clouds that bring low ceilings and poor visibility.","Altostratus are middle clouds that can produce turbulence and moderate icing.",""],"ok":2,"opts":["Stratus","Altostratus","Cirrus"],"quick":true,"stem":"Which clouds are made of ice crystals and pose no real threat of turbulence or icing?","why":"Cirrus are high clouds that form above 20,000 feet AGL from ice crystals."},{"at":"s4","el":["PA.I.C.K3d"],"id":"q-d68b0091bf","no":["Snow falls when the air stays below freezing all the way down.","","Significant precipitation usually needs clouds at least 4,000 feet thick."],"ok":1,"opts":["Below freezing all the way up","An inversion, with freezing rain higher up","Clouds less than 4,000 feet thick"],"stem":"Ice pellets are falling at the surface. What do they tell you about the air above?","why":"Ice pellets show a temperature inversion, with freezing rain at a higher altitude."}],"segs":[{"cap":"Warmed to 30 °C, the same 17 g of water vapor gives 56 percent relative humidity. Cooled to 10 °C, 8 g of it condenses and the air stays at 100 percent.","fig":{"kind":"mv_hum"},"h":"Water vapor, relative humidity and dew point","p":["Water is in the air in three states: liquid, solid and gas.","Water vapor gets into the air only by evaporation and sublimation.","Saturated air holds all the water vapor it can at its temperature and pressure.","Every 20 °F of warming doubles how much moisture the air can hold, and 20 °F of cooling halves it.","Relative humidity compares the moisture in the air with the most it could hold at that temperature.","It shows how close the air is to saturation, not how much water vapor it holds.","Cool air to its dew point, and it can hold no more moisture. Then fog, dew, frost, clouds, rain or snow can form.","The dew point shows the real amount of water vapor, and the gap to the temperature is the spread."],"quick":"q-11b0562cbb","table":{"head":["Air temperature","Most water vapor it can hold"],"note":"These amounts are at sea level pressure. As the spread shrinks, relative humidity rises until the air is saturated at zero.","rows":[["10 °C","About 9 g per cubic meter"],["20 °C","About 17 g per cubic meter"],["30 °C","About 30 g per cubic meter"]]}},{"cap":"There are four ways air can reach its saturation point.","fig":{"kind":"mv_air","mode":"saturate"},"h":"Changes of state, and four ways air reaches saturation","p":["Evaporation turns liquid water into water vapor.","Sublimation turns ice straight into water vapor, with no liquid stage.","Condensation turns water vapor into liquid. Deposition turns it straight into a solid, without the liquid stage.","Melting, evaporation and sublimation take in heat, and freezing, condensation and deposition give heat back.","Air saturates when warm air moves over a cold surface, or when cold and warm air mix.","It also saturates when it cools against the cooler ground at night, or when it is lifted.","Moist, stable air pushed up sloping land, such as a mountain range, forms upslope fog.","Clouds also need tiny particles of dust, salt or smoke, called condensation nuclei, for the vapor to condense on."],"quick":"q-47c6179517"},{"cap":"A lifted parcel colder than the air around it sinks back, and a warmer one keeps rising.","fig":{"kind":"mv_air","mode":"stability"},"h":"Stable and unstable air","p":["Stability is the ability of the air to resist vertical motion.","In stable air, small vertical movements die out. In unstable air they grow into turbulence and convection.","Rising air expands and cools as the pressure drops, and sinking air is compressed and warms.","Dry, unsaturated air cools 3 °C, or 5.4 °F, per 1,000 feet as it rises.","Saturated air cools only 1.1 °C to 2.8 °C per 1,000 feet, because condensation releases heat.","A lifted parcel colder than the air around it is denser, so it sinks back to its starting level.","A lifted parcel warmer than the air around it keeps rising on its own until it matches that air.","Daytime heating of the ground makes the air less stable, and nighttime cooling makes it more stable."],"quick":"q-f07f03351e","table":{"head":["What you see","Stable air","Unstable air"],"note":"Water vapor is lighter than air, and moist air cools more slowly as it rises. That is why warm, moist air is the least stable of all. Cool, dry air is very stable and usually brings clear weather.","rows":[["Clouds","Stratus and fog","Cumulus"],["Ride","Smooth","Turbulent"],["Visibility","Poor, with smoke and dust trapped","Good at the surface"],["Precipitation","Drizzle","Showers"]]}},{"cap":"Divide the surface spread by 4.4, then multiply by 1,000 feet.","fig":{"kind":"mv_air","mode":"base"},"h":"Estimating the cloud base","p":["As moist, unstable air rises, clouds often form where the temperature and dew point become equal.","Rising unsaturated air cools 5.4 °F per 1,000 feet, while its dew point drops only 1 °F. So the two close in by about 4.4 °F for every 1,000 feet.","With 85 °F and a dew point of 71 °F at the surface, the spread is 14 °F.","14 divided by 4.4 is 3.18, so the cloud base is about 3,180 feet above the ground.","The answer is a height above the ground. Add the field elevation when you need the base above sea level.","In Celsius, dry air cools about 3 °C per 1,000 feet and the dew point drops about 0.5 °C. So the spread closes about 2.5 °C every 1,000 feet, or about 400 feet for each degree.","A METAR, the routine aviation weather report, gives temperature and dew point in whole degrees Celsius, such as 18/13. That air reaches saturation at about 2,000 feet. An M means below zero, so 04/M02 is 4 °C with a dew point of minus 2 °C.","A narrow spread at the surface warns of fog, but it says little about rain or snow."],"quick":"q-0ae35c5e64"},{"cap":"Clouds are grouped by height, and some build up through every level.","fig":{"kind":"mv_air","mode":"clouds"},"h":"Cloud types, their hazards and precipitation","p":["Cloud names describe their shape. Cumulus are heaped, stratus form in layers and nimbus bring rain.","Low clouds form near the surface and reach up to about 6,500 feet AGL. Fog counts as a low cloud.","Low clouds bring low ceilings and poor visibility, change quickly and can make VFR flight impossible.","Middle clouds sit from about 6,500 to 20,000 feet AGL, and altostratus can hold moderate icing.","High clouds form above 20,000 feet AGL from ice crystals, with no real threat of turbulence or icing.","Towering cumulus mark unstable air, and the air in and around them is turbulent.","Cumulonimbus can bring lightning, hail, wind shear and drafts over 3,000 feet per minute. They are perhaps the most dangerous cloud type.","Significant precipitation usually needs clouds at least 4,000 feet thick."],"quick":"q-ca7dcb59df","table":{"head":["Family","Height above the ground","Examples"],"note":"Ice pellets at the surface mean a temperature inversion, with freezing rain falling higher up. Rain at the surface does not rule out hail aloft.","rows":[["Low","Surface to about 6,500 ft","Stratus, stratocumulus, nimbostratus, fog"],["Middle","About 6,500 to 20,000 ft","Altostratus, altocumulus"],["High","Above 20,000 ft","Cirrus, cirrostratus, cirrocumulus"],["Vertical","Low or middle bases, tops up high","Towering cumulus, cumulonimbus"]]}}],"task":["PA.I.C","Weather Information"],"title":"Moisture, stability and clouds","trap":{"h":"Smooth air does not mean good visibility","kind":"mv_air","p":"Stable air gives a smooth ride, but smoke, dust and haze stay trapped near the surface. Unstable air usually has good surface visibility, but it brings cumulus, showers and turbulence.","rows":[["Stable air","Smooth ride, but stratus, fog and poor visibility"],["Unstable air","Good visibility, but cumulus, showers and turbulence"]],"src":"Source: PHAK chapter 12 and AWH chapter 11."},"why":[["On the checkride","The examiner can ask what weather stable and unstable air each bring. Be ready to estimate a cloud base from temperature and dew point too."],["In the airplane","A shrinking gap between temperature and dew point at the surface warns of fog. Towering cumulus tell you the air is unstable and turbulent. Low clouds can make VFR flight impossible."]]},"lesson_count":7,"lesson_num":3,"mins":8,"mod_title":"Weather theory","module":{"id":"m08-weather-theory","num":9,"slug":"weather-theory","title":"Weather theory"},"num":"9.3","r1":null,"rules":{"flight":{"r":[["Private Pilot ACS · Appendix 1: Practical Test Roles, Responsibilities, and Outcomes","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=75","Opens at p. 67","Private Pilot ACS p. 67"]],"s":"The examiner tests each skill element by watching you perform it."},"oral":{"r":[["Private Pilot ACS · Use of the ACS During a Practical Test","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=74","Opens at p. 66","Private Pilot ACS p. 66"]],"s":"The examiner tests every code you missed, plus at least one knowledge and one risk element per Task."},"test":{"r":[["Private Pilot ACS · Appendix 1: Practical Test Roles, Responsibilities, and Outcomes","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=75","Opens at p. 67","Private Pilot ACS p. 67"],["Private Pilot ACS · Use of the ACS During a Practical Test","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=74","Opens at p. 66","Private Pilot ACS p. 66"]],"s":"The knowledge test covers the knowledge (K) and risk (R) elements, and its report lists any codes you miss."}},"rv":{"c":["PA.I.C.K3a","PA.I.C.K3d","PA.I.C.K3f"],"f":{"g":"mvground","h":null,"w":[],"x":{"r":[["Private Pilot ACS · Area of Operation I. Preflight Preparation","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=12","Opens at p. 4","Private Pilot ACS p. 4"]],"s":"On the ground you analyze three weather conditions and make a go or no-go call, with nothing flown."}},"k":"moisture-stability-and-clouds","o":{"a":false,"g":"mvbase2","k":{"r":[["PHAK ch. 12 · Temperature/Dew Point Relationship","https://www.faa.gov/sites/faa.gov/files/14_phak_ch12.pdf#page=14","Opens at p. 12-14","PHAK p. 12-14"]],"s":"Sketch temperature and dew point against height, and mark where the two lines meet as the cloud base."},"m":false,"q":[{"a":"With 85 °F and a dew point of 71 °F at the surface, about how high is the cloud base?","c":["PA.I.C.K3d","PA.I.C.K3f"],"r":[["PHAK ch. 12 · Temperature/Dew Point Relationship","https://www.faa.gov/sites/faa.gov/files/14_phak_ch12.pdf#page=14","Opens at p. 12-14","PHAK p. 12-14"]],"s":"The spread is 14 °F, and temperature and dew point close in by 4.4 °F per 1,000 feet. Fourteen divided by 4.4 is about 3.2, so the base sits near 3,180 feet above the ground."},{"a":"Why does a narrowing temperature and dew point spread at the surface warn a pilot about fog?","c":["PA.I.C.K3d"],"r":[["AWH ch. 6 · Temperature-Dewpoint Spread (Dewpoint Depression)","https://www.faa.gov/sites/faa.gov/files/FAA-H-8083-28B.pdf#page=84","Opens at p. 6-5","AWH p. 6-5"],["PHAK ch. 12 · Methods by Which Air Reaches the Saturation Point","https://www.faa.gov/sites/faa.gov/files/14_phak_ch12.pdf#page=14","Opens at p. 12-14","PHAK p. 12-14"],["PHAK ch. 12 · Temperature/Dew Point Relationship","https://www.faa.gov/sites/faa.gov/files/14_phak_ch12.pdf#page=13","Opens at p. 12-13","PHAK p. 12-13"]],"s":"As the spread shrinks, relative humidity rises and the air gets closer to saturation. When the air cools to its dew point at night, its moisture condenses into fog near the ground."}]},"p":[{"f":[],"n":"Humidity and dew point","o":["PA.I.C.K3d"],"r":[["AWH ch. 6 · Relative Humidity","https://www.faa.gov/sites/faa.gov/files/FAA-H-8083-28B.pdf#page=83","Opens at p. 6-4","AWH p. 6-4"],["AWH ch. 6 · Temperature-Dewpoint Spread (Dewpoint Depression)","https://www.faa.gov/sites/faa.gov/files/FAA-H-8083-28B.pdf#page=84","Opens at p. 6-5","AWH p. 6-5"]],"s":"Relative humidity shows how close air is to saturation, and the dew point shows its real moisture.","t":["PA.I.C.K3d"]},{"f":[],"n":"Stable and unstable air","o":["PA.I.C.K3a","PA.I.C.K3f"],"r":[["PHAK ch. 12 · Air Masses","https://www.faa.gov/sites/faa.gov/files/14_phak_ch12.pdf#page=18","Opens at p. 12-18","PHAK p. 12-18"]],"s":"Stable air brings stratus, fog and poor visibility, while unstable air brings cumulus, showers and turbulence.","t":["PA.I.C.K3a","PA.I.C.K3f"]},{"f":[],"n":"Estimating the cloud base","o":["PA.I.C.K3d","PA.I.C.K3f"],"r":[["PHAK ch. 12 · Temperature/Dew Point Relationship","https://www.faa.gov/sites/faa.gov/files/14_phak_ch12.pdf#page=14","Opens at p. 12-14","PHAK p. 12-14"]],"s":"Divide the surface spread in °F by 4.4, then multiply by 1,000 to estimate the cloud base.","t":["PA.I.C.K3d","PA.I.C.K3f"]},{"f":[],"n":"Cloud families","o":["PA.I.C.K3f"],"r":[["PHAK ch. 12 · Clouds","https://www.faa.gov/sites/faa.gov/files/14_phak_ch12.pdf#page=15","Opens at p. 12-15","PHAK p. 12-15"]],"s":"Low clouds reach about 6,500 feet AGL, high clouds sit above 20,000, and cumulonimbus are the most dangerous.","t":["PA.I.C.K3f"]}],"t":{"a":{"r":[["Private Pilot ACS · Task C. Weather Information","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=11","Opens at p. 3","Private Pilot ACS p. 3"],["Private Pilot ACS · Area of Operation I. Preflight Preparation","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=12","Opens at p. 4","Private Pilot ACS p. 4"]],"s":"Expect questions on stability and humidity, on dew point and precipitation, and on the cloud types."},"c":["PA.I.C.K3a","PA.I.C.K3d","PA.I.C.K3f"],"q":{"k":0,"o":["Stratiform clouds, fog and drizzle","Cumulus clouds, showers and turbulence","Clear skies and good surface visibility"],"r":[["AWH ch. 11 · Air Mass Modification","https://www.faa.gov/sites/faa.gov/files/FAA-H-8083-28B.pdf#page=136","Opens at p. 11-3","AWH p. 11-3"],["PHAK ch. 12 · Air Masses","https://www.faa.gov/sites/faa.gov/files/14_phak_ch12.pdf#page=18","Opens at p. 12-18","PHAK p. 12-18"]],"s":"What weather does a warm, moist air mass usually bring when it moves over a cold surface?","w":"Cooling from below makes the air stable, so it brings stratiform clouds, fog, drizzle and poor visibility."}}},"schema":1,"title":"Moisture, stability and clouds","ui":{"card_eb":"Try one, test style","card_tag":"Not scored","flight_fig_cap":"The examiner watches you perform each numbered skill. In this task all three happen on the ground, with nothing flown.","flight_fig_eb":"What the examiner watches","flight_fig_route":"Your route","flight_stand":"Your instructor signs off the flying.","mx_cols":["Point","Test","Oral","Flight"],"mx_legend":["Tested there","Flight: only if your route meets it","Not tested there"],"mx_vals":{"always":"Every flight","no":"No","route":"If your route meets it","yes":"Yes"},"oral_asks":"The examiner asks:","oral_fig_eb":"Be ready to sketch","oral_fig_note":"Draw it the way you would for the examiner","oral_hide":"Hide the strong answer","oral_main_eb":"The examiner's question","oral_more_eb":"More oral questions","oral_rate":["Nailed it","Partly","Missed it"],"oral_rate_eb":"How did you do?","oral_say_first":"Say your answer out loud first. Then compare.","oral_show":"Show a strong answer","rv_each_h":"Each place on its own","rv_eyebrow":"Test, oral and checkride","rv_h":"Where this is tested","rv_intro":"Points asked in more than one place come first, then each place on its own.","rv_mx_h":"Asked in more than one place","rv_tabs":["Knowledge test","Oral","Checkride flight"],"stand_eb":"Where you stand","stand_oral":"Add the codes from your test report on the Readiness tab. Any from this lesson show here.","stand_test_note":"From your answers in this lesson and in Practice.","test_asks_eb":"What the test asks","test_fig_cap":"A code you miss on the test comes back on the oral.","test_fig_eb":"From the test to the oral","test_more":"The questions in Check yourself are test style too, and they count in your readiness.","test_more_btn":"Go to Check yourself"},"where":"members"}</script>
 <script src="../fig.js"></script>
 <script>
 /* The ground school's lesson page (src/school/page/lesson.js), inlined into every lesson page by src/school/build.py.
@@ -584,7 +1077,9 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
        "paper" | "dark" | "night", spacing: 1..3}) restyles the page (defaults 4, system, auto, 1);
      - "#step=N" (and size=, font=, theme=, spacing=) in the address opens the page there;
      - with the bridge it keeps no state of its own; without it, the step is kept in localStorage, inside try/catch.
-   Figures come from fig.js (window.FDFig), loaded beside the page by relative path. */
+   Figures come from fig.js (window.FDFig), loaded beside the page by relative path. So do Practice (lesson.practice,
+   a step after "Back to your guess"), the app boxes (lesson.app) and the E6-B dock: window.FDCalc, src/school/fig/_calc.js.
+   A chart figure (FIG.chart) opens full screen on a tap, in the chart viewer below; "E6-B" never breaks at its hyphen. */
 (function () {
   'use strict';
   const root = document.getElementById('gs');
@@ -593,6 +1088,9 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
   const D = JSON.parse(dataEl.textContent);
   const L = D.lesson, U = D.ui || {}, RV = D.rv || null, KEY = D.id;
   const F = window.FDFig || null;
+  const C = window.FDCalc && window.FDCalc.ready ? window.FDCalc : null;   // Practice, the app boxes, the E6-B dock (fig.js)
+  const PR = !!(C && L.practice && (L.practice.items || []).length);
+  const appBox = at => C ? C.appHTML(at) : '';
   const HP = {};
   String(location.hash || '').replace(/^#/, '').split('&').forEach(kv => {
     if (!kv) return;
@@ -671,7 +1169,9 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
   const STEPS = (() => {
     const s = [['why', 'Why it matters'], ['objs', 'By the end you can'], ['guess', 'Guess first']];
     (L.segs || []).forEach((g, i) => s.push(['s' + i, g.h]));
-    s.push(['back', 'Back to your guess'], ['trap', 'The trap']);
+    s.push(['back', 'Back to your guess']);
+    if (PR) s.push(['practice', L.practice.h]);
+    s.push(['trap', 'The trap']);
     s.push(RV ? ['rv', 'Where this is tested'] : ['oral', 'The examiner’s question']);
     s.push(['keys', 'Key points']);
     return s;
@@ -682,10 +1182,13 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
   };
 
   /* ---------- figures ---------- */
+  // what this page can do with a figure: it has the chart viewer (ZV below), so a chart comes with its Enlarge button
+  // and opens on a tap (a page built before the viewer passes nothing, and the shared fig.js leaves both out there)
+  const FOPT = Object.freeze({ zoom: true });
   function figHTML(spec, cap, fl) {
     if (!spec || !F || !F.has(spec.kind)) return '';
     let r;
-    try { r = F.fig(spec, L, U); } catch (e) { later(e); return ''; }
+    try { r = F.fig(spec, L, U, FOPT); } catch (e) { later(e); return ''; }
     if (!r) return '';
     const capH = cap ? `<figcaption>${rich(cap)}</figcaption>` : '', lab = fl ? ` data-fl="${fl}"` : '';
     if (r.html) return `<figure class="fx" data-kind="${esc(spec.kind)}"${lab}>${r.html}${capH}</figure>`;
@@ -914,8 +1417,9 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
     if (m) {
       const i = +m[1], s = L.segs[i];
       return `<h2 class="a-h2">${esc(s.h)}</h2>${figHTML(s.fig, s.cap, figNum(i))}${s.p.map(t => `<p class="a-p">${rich(t)}</p>`).join('')}${s.table ? tableHTML(s.table) : ''}`
-        + calloutHTML(s) + (s.quick && QBY[s.quick] ? `<div style="margin-top:16px">${qHTML(QBY[s.quick], 'Quick check')}</div>` : '');
+        + calloutHTML(s) + (s.quick && QBY[s.quick] ? `<div style="margin-top:16px">${qHTML(QBY[s.quick], 'Quick check')}</div>` : '') + appBox(id);
     }
+    if (id === 'practice' && PR) return C.practiceHTML('phone') + appBox('practice');
     if (id === 'back') return `<h2 class="a-h2">Back to your guess</h2>${figHTML(L.back.fig, L.back.cap, 'F' + (nSegs() + 2))}<p class="a-p"><b>${esc(L.guess.ask)}</b></p><div data-backbox></div><p class="a-p" style="margin-top:12px">${rich(L.back.p)}</p>`;
     if (id === 'trap') return `<p class="a-eyebrow">The trap</p><h2 class="a-h2">${esc(L.trap.h)}</h2><p class="a-p">${rich(L.trap.p)}</p>${figHTML(L.trap, '', 'F' + (nSegs() + 3))}${trapExtra()}`;
     if (id === 'rv') return `<p class="a-eyebrow">${esc(U.rv_eyebrow)}</p><h2 class="a-h2">${esc(U.rv_h)}</h2>${rvBlock('phone')}`;
@@ -975,6 +1479,7 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
     (L.segs || []).forEach((s, i) => add(figNum(i), s.h, figHTML(s.fig, s.cap, figNum(i)), 'a-body'));
     add('F' + (n + 2), 'Back to your guess', figHTML(L.back.fig, L.back.cap, 'F' + (n + 2)), 'a-body');
     add('F' + (n + 3), 'The trap', figHTML(L.trap, '', 'F' + (n + 3)), 'a-body');
+    if (PR) L.practice.items.forEach((it, i) => { if (it.fig) add('P' + (i + 1), 'Practice ' + (i + 1), figHTML(it.fig, it.cap || '', 'P' + (i + 1)), 'a-body'); });
     if (RV) {
       add('R1', U.rv_mx_h, `<div class="rv">${rvMx()}</div>`, 'a-body');
       add('R2', U.test_fig_eb, `<div class="rv">${rvFig(testFig(), U.test_fig_cap, '', 'rv_test', 'R2')}</div>`, 'a-body');
@@ -992,7 +1497,9 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
   function webHTML() {
     const parts = [['why', 'Why it matters'], ['objs', 'By the end you can'], ['guess', 'Guess first']];
     (L.segs || []).forEach((s, i) => parts.push(['s' + i, s.h]));
-    parts.push(['back', 'Back to your guess'], ['trap', 'The trap'], ['check', 'Check yourself'], RV ? ['rv', 'Where this is tested'] : ['oral', 'The examiner’s question'], ['deeper', 'Go deeper']);
+    parts.push(['back', 'Back to your guess']);
+    if (PR) parts.push(['practice', L.practice.h]);
+    parts.push(['trap', 'The trap'], ['check', 'Check yourself'], RV ? ['rv', 'Where this is tested'] : ['oral', 'The examiner’s question'], ['deeper', 'Go deeper']);
     if (CARDS.length) parts.push(['cards', 'Flashcards']);
     parts.push(['keys', 'Key points']);
     if ((L.cites || []).length) parts.push(['sources', 'Sources']);
@@ -1000,9 +1507,10 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
     h += whySec() + objsSec();
     h += sec('guess', `<h2 class="eyebrow" id="h-guess">Guess first</h2>${figHTML(L.guess.fig, L.guess.cap, 'F1')}<div style="height:14px"></div>${guessHTML()}`);
     (L.segs || []).forEach((s, i) => {
-      h += sec('s' + i, `<div class="seghead"><span class="n" aria-hidden="true">${i + 1}</span><h2 id="h-s${i}">${esc(s.h)}</h2></div>${figHTML(s.fig, s.cap, figNum(i))}${s.p.map(t => `<p>${rich(t)}</p>`).join('')}${s.table ? tableHTML(s.table) : ''}${calloutHTML(s)}${s.quick && QBY[s.quick] ? qHTML(QBY[s.quick], 'Quick check') : ''}`);
+      h += sec('s' + i, `<div class="seghead"><span class="n" aria-hidden="true">${i + 1}</span><h2 id="h-s${i}">${esc(s.h)}</h2></div>${figHTML(s.fig, s.cap, figNum(i))}${s.p.map(t => `<p>${rich(t)}</p>`).join('')}${s.table ? tableHTML(s.table) : ''}${calloutHTML(s)}${s.quick && QBY[s.quick] ? qHTML(QBY[s.quick], 'Quick check') : ''}${appBox('s' + i)}`);
     });
     h += sec('back', `<h2 class="eyebrow" id="h-back">Back to your guess</h2>${figHTML(L.back.fig, L.back.cap, 'F' + (nSegs() + 2))}<p class="stem" style="margin-top:16px">${esc(L.guess.ask)}</p><div data-backbox></div><p style="margin-top:14px">${rich(L.back.p)}</p>`);
+    if (PR) h += sec('practice', C.practiceHTML('web') + appBox('practice'));
     h += sec('trap', `<p class="eyebrow">The trap</p><h2 id="h-trap">${esc(L.trap.h)}</h2><p>${rich(L.trap.p)}</p>${figHTML(L.trap, '', 'F' + (nSegs() + 3))}${trapExtra()}`);
     const cq = checkOf(), ch = L.check || {};
     h += sec('check', `<p class="eyebrow">Check yourself</p><h2 id="h-check">${esc(ch.h || `${NUMW[cq.length] || cq.length} questions, FAA style`)}</h2>${ch.p ? `<p class="small">${esc(ch.p)}</p>` : ''}${cq.map((q, i) => qHTML(q, `Question ${i + 1} of ${cq.length}`)).join('')}<p class="score" data-score aria-live="polite"></p>`);
@@ -1023,6 +1531,236 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
   }
   const previewHTML = () => whySec() + objsSec() + rvSec('preview');
 
+  /* ---------- "E6-B" never breaks at its hyphen ----------
+     (12-21, lesson 73 at 390 px: "then on the E6-" with "B." on the next line.) Every "E6-B" the page draws is
+     put in a <span class="nb"> that does not wrap, by a MutationObserver on the root, so it holds for every way a part
+     is drawn (render, a repainted question, Practice's steps). The words stay the lesson's own: textContent is
+     unchanged, and G1, search and the review read the same "E6-B". */
+  const NB = 'E6-B';
+  function nbText(t) {
+    const p = t.parentNode;
+    if (!p || p.nodeType !== 1 || t.nodeValue.indexOf(NB) < 0 || p.closest('svg, script, style, textarea, .nb')) return;
+    // one wrapper for the whole run of text: in a flex or grid parent (a button) the run stays one item, its spaces kept
+    const w = p.classList.contains('nbw') ? document.createDocumentFragment() : document.createElement('span');
+    if (w.nodeType === 1) w.className = 'nbw';
+    t.nodeValue.split(NB).forEach((s, i) => {
+      if (i) { const sp = document.createElement('span'); sp.className = 'nb'; sp.style.whiteSpace = 'nowrap'; sp.textContent = NB; w.appendChild(sp); }
+      if (s) w.appendChild(document.createTextNode(s));
+    });
+    p.replaceChild(w, t);
+  }
+  function nobr(n) {
+    if (!n) return;
+    if (n.nodeType === 3) { nbText(n); return; }
+    if (n.nodeType !== 1 || (n.textContent || '').indexOf(NB) < 0) return;
+    const w = document.createTreeWalker(n, NodeFilter.SHOW_TEXT), list = [];
+    for (let x = w.nextNode(); x; x = w.nextNode()) if (x.nodeValue.indexOf(NB) >= 0) list.push(x);
+    list.forEach(nbText);
+  }
+  if (window.MutationObserver) {
+    new MutationObserver(ms => ms.forEach(m => { if (m.type === 'characterData') nobr(m.target); else m.addedNodes.forEach(n => { nobr(n); armZoom(n); }); }))
+      .observe(root, { childList: true, subtree: true, characterData: true });
+  }
+
+  /* ---------- the chart viewer ----------
+     A chart (FIG.chart's .chartbox: tap it, or the Enlarge button under it) opens full screen, so a student can read a
+     chart's small print as on paper: a copy of the picture with its marks as they stand, on a dark layer above everything; on a
+     phone pinch to zoom and drag to move, on a computer the wheel, + and - (the buttons or the keys) and the arrow keys;
+     a double tap zooms in, and back out. It opens at least 1.25 times the area the page draws the chart at (open() below).
+     The close button and Escape close it. The Enlarge button is one toggle, as a disclosure is (aria-expanded,
+     aria-controls zv): while the viewer is open it is the viewer's close button, the x in its bar ("Close the chart"),
+     an empty box its size keeping its place under the chart, and a second tap on it closes the viewer and puts it back
+     (12-22: left open by a tap, the viewer stayed over the page, the site's WebKit check found). The picture is resized, not scaled, so
+     it is drawn sharp at every zoom (the crop's own pixels at about 4x on a phone). It sends no bridge event, keeps
+     nothing, and adds no history entry; while it is open the page's own navigation (FDSchool.go and tab(), the step and
+     tab buttons, which it covers) does nothing. It is built on the first tap, inside the page's .gs (its tokens and the
+     figures' styles: calc.css). */
+  const ZV = (() => {
+    let el = null, stage = null, pic = null, svg = null, back = null, ar = 1, vw = 0, vh = 0, fw = 0, fh = 0, s = 1, x = 0, y = 0;
+    let g = null, tap = null;
+    const MAX = 8, pts = new Map();
+    const isOpen = () => !!el && !el.hidden;
+    const IX = '<svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M5 5l10 10M15 5 5 15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
+    function build() {
+      if (el) return;
+      el = document.createElement('div');
+      el.className = 'zv'; el.id = 'zv'; el.hidden = true;
+      el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'zv-t');
+      el.innerHTML = '<div class="zv-bar"><p class="zv-t" id="zv-t"></p>'
+        + '<button type="button" class="zv-b" data-zv="out" aria-label="Zoom out">\u2212</button>'
+        + '<button type="button" class="zv-b" data-zv="in" aria-label="Zoom in">+</button>'
+        + `<button type="button" class="zv-b zv-x" data-zv="close" aria-label="Close the chart">${IX}</button></div>`
+        + '<div class="zv-stage"><div class="zv-pic fx"></div></div>'
+        + '<p class="zv-hint">Pinch or use + and \u2212 to zoom. Drag to move. Double-tap to zoom in or out.</p>';
+      stage = el.querySelector('.zv-stage'); pic = el.querySelector('.zv-pic');
+      (root.parentElement || document.body).appendChild(el);
+      el.addEventListener('click', e => {
+        const b = e.target.closest ? e.target.closest('[data-zv]') : null;
+        if (!b) return;
+        const a = b.getAttribute('data-zv');
+        if (a === 'close') { e.stopPropagation(); close(); }   // the Enlarge button, home again, is not tapped by it
+        else zoomAt(a === 'in' ? 1.6 : 1 / 1.6, vw / 2, vh / 2);
+      });
+      stage.addEventListener('pointerdown', down);
+      stage.addEventListener('pointermove', move);
+      stage.addEventListener('pointerup', up);
+      stage.addEventListener('pointercancel', up);
+      stage.addEventListener('wheel', e => { e.preventDefault(); const p = at(e); zoomAt(Math.exp(-e.deltaY * 0.0015), p.x, p.y); }, { passive: false });
+      el.addEventListener('touchmove', e => { e.preventDefault(); }, { passive: false });   // no page scroll or swipe under it
+      window.addEventListener('resize', () => { if (isOpen()) { fit(); clamp(); draw(); } });
+    }
+    const at = e => { const r = stage.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+    function fit() {
+      vw = stage.clientWidth; vh = stage.clientHeight;
+      fw = Math.max(1, Math.min(vw, vh * ar)); fh = fw / ar;
+    }
+    function clamp() {
+      const cw = fw * s, ch = fh * s;
+      x = cw <= vw ? (vw - cw) / 2 : Math.min(0, Math.max(vw - cw, x));
+      y = ch <= vh ? (vh - ch) / 2 : Math.min(0, Math.max(vh - ch, y));
+    }
+    function draw() {
+      if (!svg) return;
+      svg.style.width = (fw * s) + 'px'; svg.style.height = (fh * s) + 'px';
+      svg.style.left = x + 'px'; svg.style.top = y + 'px';
+      el.setAttribute('data-zoom', String(Math.round(s * 100) / 100));
+    }
+    function zoomAt(f, cx, cy) {
+      const ns = Math.max(1, Math.min(MAX, s * f)), k = ns / s;
+      x = cx - (cx - x) * k; y = cy - (cy - y) * k; s = ns;
+      clamp(); draw();
+    }
+    function two() { const v = Array.from(pts.values()); return { d: Math.hypot(v[0].x - v[1].x, v[0].y - v[1].y) || 1, m: { x: (v[0].x + v[1].x) / 2, y: (v[0].y + v[1].y) / 2 } }; }
+    function start() {
+      if (pts.size >= 2) { const t2 = two(); g = { k: 'pinch', d0: t2.d, m0: t2.m, s0: s, x0: x, y0: y }; }
+      else if (pts.size === 1) { const p = pts.values().next().value; g = { k: 'pan', p0: p, x0: x, y0: y, moved: false, t0: Date.now() }; }
+      else g = null;
+    }
+    function down(e) {
+      try { stage.setPointerCapture(e.pointerId); } catch (err) { /* capture is a nicety */ }
+      pts.set(e.pointerId, at(e));
+      if (pts.size > 1) tap = null;
+      start();
+      e.preventDefault();
+    }
+    function move(e) {
+      if (!pts.has(e.pointerId) || !g) return;
+      pts.set(e.pointerId, at(e));
+      if (g.k === 'pinch' && pts.size >= 2) {
+        const t2 = two(), ns = Math.max(1, Math.min(MAX, g.s0 * t2.d / g.d0)), k = ns / g.s0;
+        s = ns; x = t2.m.x - (g.m0.x - g.x0) * k; y = t2.m.y - (g.m0.y - g.y0) * k;
+      } else if (g.k === 'pan') {
+        const p = pts.get(e.pointerId), dx = p.x - g.p0.x, dy = p.y - g.p0.y;
+        if (Math.abs(dx) + Math.abs(dy) > 6) g.moved = true;
+        x = g.x0 + dx; y = g.y0 + dy;
+      }
+      clamp(); draw();
+    }
+    function up(e) {
+      if (!pts.has(e.pointerId)) return;
+      const p = pts.get(e.pointerId), was = g;
+      pts.delete(e.pointerId);
+      if (was && was.k === 'pan' && !was.moved && pts.size === 0 && Date.now() - was.t0 < 400) {
+        const now = Date.now();
+        if (tap && now - tap.t < 350 && Math.abs(p.x - tap.x) + Math.abs(p.y - tap.y) < 30) {   // a double tap
+          tap = null;
+          if (s > 1.01) { s = 1; clamp(); draw(); } else zoomAt(2.5, p.x, p.y);
+        } else tap = { t: now, x: p.x, y: p.y };
+      }
+      start();
+    }
+    function keys(e) {
+      if (!isOpen()) return;
+      const k = e.key;
+      if (k === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); return; }
+      if (k === 'Tab') {                                 // the focus stays in the viewer
+        const bs = Array.from(el.querySelectorAll('button')), i = bs.indexOf(document.activeElement);
+        e.preventDefault(); e.stopPropagation();
+        bs[(i + (e.shiftKey ? bs.length - 1 : 1) + bs.length) % bs.length].focus();
+        return;
+      }
+      const pan = { ArrowLeft: [60, 0], ArrowRight: [-60, 0], ArrowUp: [0, 60], ArrowDown: [0, -60] }[k];
+      if (k === '+' || k === '=') zoomAt(1.6, vw / 2, vh / 2);
+      else if (k === '-' || k === '_') zoomAt(1 / 1.6, vw / 2, vh / 2);
+      else if (k === '0') { s = 1; clamp(); draw(); }
+      else if (pan) { x += pan[0]; y += pan[1]; clamp(); draw(); }
+      else return;                                       // any other key (Enter on a button) as usual
+      e.preventDefault(); e.stopPropagation();
+    }
+    function open(fig, from) {
+      const src = fig && fig.querySelector('.chartbox svg.chartsvg');
+      if (!src || isOpen()) return;
+      const pw = src.getBoundingClientRect().width;   // the width the page draws it at, read before the page is covered
+      build();
+      svg = src.cloneNode(true);
+      svg.setAttribute('class', 'zv-svg');
+      pic.innerHTML = ''; pic.appendChild(svg);
+      const vb = String(src.getAttribute('viewBox') || '0 0 1 1').split(/[\s,]+/).map(Number);
+      ar = vb[2] > 0 && vb[3] > 0 ? vb[2] / vb[3] : 1;
+      const cap = fig.querySelector('figcaption'), cs = fig.querySelector('.chartsrc');
+      el.querySelector('.zv-t').textContent = ((cap && cap.textContent) || (cs && cs.textContent) || 'Chart').trim();
+      back = fig.querySelector('.chartzoom') || from || null;
+      if (back && back.classList.contains('chartzoom')) lend(back);
+      el.hidden = false;
+      document.documentElement.classList.add('zv-open');
+      document.addEventListener('keydown', keys, true);
+      // it opens larger than the page draws it, never about the same size: fitted to the screen (1x, the whole chart)
+      // when that is at least 1.25 times the page's picture by area, as on a phone; otherwise, where the page already
+      // draws a tall chart nearly the screen's height (the app on a computer or a tablet), zoomed in to 1.25 times the
+      // page's width and height, centred, ready to drag. 0, a pinch out or a double tap show it whole, as before.
+      s = 1; fit();
+      const k = pw > 0 ? fw / pw : 2;
+      if (k * k < 1.25) s = Math.min(MAX, 1.25 / k);
+      x = (vw - fw * s) / 2; y = (vh - fh * s) / 2;
+      clamp(); draw();
+      try { el.querySelector('.zv-x').focus({ preventScroll: true }); } catch (err) { /* focus is a nicety */ }
+    }
+    /* the Enlarge button as the viewer's x: its words and class lent, the bar's own x out meanwhile, a place-holder of
+       its size under the chart (sized inline); home again on close, as it was (if its chart was drawn again meanwhile,
+       the new chart has its own) */
+    let lent = null;
+    function lend(b) {
+      const r = b.getBoundingClientRect(), ph = document.createElement('span'), x0 = el.querySelector('.zv-bar > .zv-x');
+      ph.className = 'zv-ph'; ph.setAttribute('aria-hidden', 'true');
+      ph.style.display = 'inline-block'; ph.style.flex = 'none'; ph.style.visibility = 'hidden'; ph.style.pointerEvents = 'none';
+      if (r.width > 0) { ph.style.width = r.width + 'px'; ph.style.height = r.height + 'px'; }
+      lent = { b: b, ph: ph, x0: x0, cls: b.className, html: b.innerHTML, label: b.getAttribute('aria-label') };
+      if (b.parentNode) b.parentNode.replaceChild(ph, b);
+      b.className = 'zv-b zv-x'; b.innerHTML = IX; b.removeAttribute('data-act'); b.setAttribute('data-zv', 'close');
+      b.setAttribute('aria-label', 'Close the chart'); b.setAttribute('aria-expanded', 'true');
+      x0.parentNode.replaceChild(b, x0);
+    }
+    function giveBack() {
+      const t = lent;
+      if (!t) return;
+      lent = null;
+      const b = t.b;
+      b.className = t.cls; b.innerHTML = t.html; b.removeAttribute('data-zv'); b.setAttribute('data-act', 'zoom');
+      if (t.label == null) b.removeAttribute('aria-label'); else b.setAttribute('aria-label', t.label);
+      b.setAttribute('aria-expanded', 'false');
+      if (b.parentNode) b.parentNode.replaceChild(t.x0, b);
+      if (t.ph.parentNode && document.contains(t.ph)) t.ph.parentNode.replaceChild(b, t.ph);
+      else if (t.ph.parentNode) t.ph.parentNode.removeChild(t.ph);
+    }
+    function close() {
+      if (!isOpen()) return;
+      el.hidden = true; pic.innerHTML = ''; svg = null; pts.clear(); g = null; tap = null;
+      giveBack();
+      document.documentElement.classList.remove('zv-open');
+      document.removeEventListener('keydown', keys, true);
+      if (back && document.contains(back)) { try { back.focus({ preventScroll: true }); } catch (err) { /* nicety */ } }
+      back = null;
+    }
+    return { open: open, close: close, isOpen: isOpen, zoom: f => zoomAt(f, vw / 2, vh / 2), scale: () => s };
+  })();
+  /* every Enlarge button is that toggle from the start, the viewer shut: armZoom on each one the page draws */
+  function armZoom(n) {
+    if (!n || n.nodeType !== 1) return;
+    (n.matches('.chartzoom') ? [n] : Array.from(n.querySelectorAll('.chartzoom'))).forEach(b => {
+      if (!b.hasAttribute('aria-expanded')) { b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-controls', 'zv'); }
+    });
+  }
+
   /* ---------- painting ---------- */
   function paintBlocks(r) {
     $$('.q[data-q]', r).forEach(paintHost);
@@ -1036,6 +1774,7 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
   function render() {
     root.innerHTML = MODE === 'phone' ? phoneHTML() : MODE === 'web' ? webHTML() : MODE === 'preview' ? previewHTML() : sheetHTML();
     refresh();
+    if (C) C.paint(root);
   }
   function repaintDeck() {
     if (MODE === 'web') { const d = $('[data-deck]', root); if (d) d.innerHTML = deckWeb(); } else render();
@@ -1043,6 +1782,7 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
   const focusEl = el => { if (!el) return; if (!el.matches('button, a, [tabindex]')) el.setAttribute('tabindex', '-1'); try { el.focus({ preventScroll: true }); } catch (e) { /* focus is a nicety */ } };
   const topOf = el => el.getBoundingClientRect().top + window.scrollY;
   function goStep(n) {
+    if (ZV.isOpen()) return;                           // the chart viewer is open: the page stays where it is
     if (!Number.isInteger(n) || n < 0 || n >= STEPS.length || n === S.step) return;   // FDSchool.go("x") is NaN: ignored
     S.step = n; S.tab = 'lesson'; keepStep(); render();
     const st = $('#a-steps', root);
@@ -1051,6 +1791,7 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
     post('step');
   }
   function goTab(v) {
+    if (ZV.isOpen()) return;
     if (MODE !== 'phone') { const el = document.getElementById('p-' + v); if (el) el.scrollIntoView(); return; }
     if (!['lesson', 'check', 'cards'].includes(v)) return;
     S.tab = v; if (v === 'check') S.aq = null; render();
@@ -1090,7 +1831,8 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
     dreset: () => { S.known = {}; S.deck = CARDS.map(c => c.id); S.flip = false; repaintDeck(); focusEl($('[data-act="dflip"]', root)); },
     rvtab: t => { S.rv.tab = t.dataset.v; repaintRv(); focusEl($(`#rv-tab-${t.dataset.v}`, root)); },
     rvcard: t => { if (S.rv.card != null) return; S.rv.card = +t.dataset.j; rvPaint(); focusEl($('#rv-card .fb', root)); },
-    rvshow: t => { const i = t.dataset.i; S.rv.open[i] = !S.rv.open[i]; repaintRv(); focusEl($(`[data-act="rvshow"][data-i="${i}"]`, root)); }
+    rvshow: t => { const i = t.dataset.i; S.rv.open[i] = !S.rv.open[i]; repaintRv(); focusEl($(`[data-act="rvshow"][data-i="${i}"]`, root)); },
+    zoom: t => ZV.open(t.closest('figure'), t)
   };
   root.addEventListener('click', e => {
     const t = e.target.closest('[data-act]');
@@ -1107,7 +1849,9 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
     const want = HP.step != null ? parseInt(HP.step, 10) : keptStep();
     if (want != null && want >= 0 && want < STEPS.length) S.step = want;
   }
+  if (C) C.init({ root: root, D: D, L: L, esc: esc, rich: rich, figHTML: figHTML, mode: MODE, bridge: bridge });
   render();
+  armZoom(root);
   window.FDSchool = Object.freeze({
     version: 1, lesson: KEY, mode: MODE,
     setReader: setReader,
