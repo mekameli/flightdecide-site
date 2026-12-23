@@ -8275,9 +8275,9 @@ FIG.eg_air = f => {
     b += T(224, 32, 'Class E', 'am z15 w8 k-smag') + T(224, 76, 'Class A', 'am z16 w8');
     b += T(160, 172, 'Class E', 'am z16 w8 k-smag') + T(160, 254, 'Class G', 'am z14 w8');
     b += T(292, 130, 'Class E', 'am z16 w8 k-smag') + T(292, 212, 'Class G', 'am z16 w8');
-    b += T(160, 284, 'Most areas', 'am z14 w7') + T(292, 284, 'No base shown', 'am z14 w7');
+    b += T(160, 284, 'Most areas', 'am z14 w7') + T(292, 284, f.colR || 'No base shown', 'am z14 w7');
     b += T(8, 284, 'Not to scale', 'z14 k-muted');
-    return { vb: [360, 294], body: b, alt: 'Two side-view columns of airspace, not to scale. In most areas Class G runs from the surface to 1,200 feet above the ground, and Class E from there up to 18,000 feet MSL. Where the chart shows no Class E base, Class G reaches up to 14,500 feet MSL and Class E starts there. Class A runs from 18,000 feet MSL to FL 600, and above FL 600 it is Class E again.' };
+    return { vb: [360, 294], body: b, alt: 'Two side-view columns of airspace, not to scale. In most areas Class G runs from the surface to 1,200 feet above the ground, and Class E from there up to 18,000 feet MSL. ' + (f.colR ? 'Where no lower Class E floor is designated' : 'Where the chart shows no Class E base') + ', Class G reaches up to 14,500 feet MSL and Class E starts there. Class A runs from 18,000 feet MSL to FL 600, and above FL 600 it is Class E again.' };
   }
   if (mode === 'chart') {
     const arc = (y, r) => { const k = r / 60, cy = y + 12 + 45.6; return `M${f1(57 - 39 * k)} ${f1(cy - 45.6 * k)} A${r} ${r} 0 0 1 ${f1(57 + 39 * k)} ${f1(cy - 45.6 * k)}`; };
