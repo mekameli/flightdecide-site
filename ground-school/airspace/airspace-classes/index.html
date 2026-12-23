@@ -593,6 +593,499 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
 .gs-ex-list a:hover{border-color:rgba(59,130,246,.45);background:var(--bg-card-hover);color:var(--text)}
 .gs-ex-list a:focus-visible{outline:2px solid var(--link);outline-offset:-2px}
 @media (prefers-reduced-motion:reduce){.gs-ex-list a{transition:none}}
+
+/* Vendored for the ground school's E6-B dock (src/school/vendor/VENDOR.md): the website's
+   website/assets/classic-e6b.css, upstream sha256 a53b9d4044014e223d8d810a32562abf7a496877a47e3235491244206bb79b6e,
+   last changed upstream in cefe3614e6d74dc8f1b75b1de37a358c7f5179b0 (2026-12-04, FD-1094). No local change:
+   page/calc.css sizes the face inside the dock. Inlined only in pages that carry the dock. */
+/* FlightDecide Classic E6-B face (assets/classic-e6b.js). Everything is scoped under .fdc, the container
+   FDClassic.mount() renders into. Colours are the app's ClassicPalette (three LCD themes) and its dark keypad. */
+
+.fdc {
+  --fdc-lcd-bg: #0A0F14;
+  --fdc-text: #F2F5FA;
+  --fdc-dim: #9EABBF;
+  --fdc-hi: #14803D;
+  --fdc-hi-text: #FFFFFF;
+  --fdc-status-bg: #212B3D;
+  --fdc-status-text: #F2F5FA;
+  --fdc-good: #21C45E;
+  --fdc-missing: #F59E0A;
+  --fdc-global: #61A6FA;
+  --fdc-alert: #F77070;
+  --fdc-ink: var(--fdc-lcd-bg);
+  --fdc-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  --fdc-keyfont: ui-rounded, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --fdc-key-h: 48px;
+  --fdc-row-h: 44px;
+  /* Everything on screen but the LCD's lines: the nav (60), the status bar and
+     hint (76), the bezel (12), the keypad (7 keys and 6 gaps, 10 above), margins. */
+  --fdc-chrome: calc(60px + 76px + 12px + 10px + 7 * var(--fdc-key-h) + 36px + 24px);
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  max-width: 440px;
+  margin: 0 auto;
+  color: var(--fdc-text);
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: manipulation;
+  outline: none;
+}
+.fdc *, .fdc *::before, .fdc *::after { box-sizing: border-box; }
+@media (pointer: fine) { .fdc:focus-visible { outline: 2px solid #6EA8FA; outline-offset: 4px; border-radius: 18px; } }
+
+.fdc[data-theme="night"] {
+  --fdc-lcd-bg: #030805;
+  --fdc-text: #4ADE80;
+  --fdc-dim: #29944F;
+  --fdc-hi: #14542E;
+  --fdc-hi-text: #BAF7D1;
+  --fdc-status-bg: #0A1F12;
+  --fdc-status-text: #4ADE80;
+  --fdc-good: #4ADE80;
+  --fdc-missing: #EBB333;
+  --fdc-global: #73B3F2;
+  --fdc-alert: #F77070;
+}
+.fdc[data-theme="daylight"] {
+  --fdc-lcd-bg: #F5F7F0;
+  --fdc-text: #0F1729;
+  --fdc-dim: #475469;
+  --fdc-hi: #14803D;
+  --fdc-hi-text: #FFFFFF;
+  --fdc-status-bg: #0F1729;
+  --fdc-status-text: #FFFFFF;
+  --fdc-good: #14803D;
+  --fdc-missing: #B5540A;
+  --fdc-global: #1C4FD9;
+  --fdc-alert: #DB2626;
+}
+
+/* ---- LCD */
+.fdc .fdc-bezel {
+  background: #050505;
+  border-radius: 16px;
+  padding: 6px;
+}
+.fdc .fdc-lcd {
+  display: flex;
+  flex-direction: column;
+  background: var(--fdc-lcd-bg);
+  border-radius: 12px;
+  overflow: hidden;
+  font-family: var(--fdc-mono);
+}
+.fdc .fdc-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 30px;
+  padding: 6px 10px;
+  background: var(--fdc-status-bg);
+  color: var(--fdc-status-text);
+  border-bottom: 1px solid rgba(158, 171, 191, 0.35);
+  font: 700 11px/1.2 var(--fdc-mono);
+  letter-spacing: 0.02em;
+}
+.fdc .fdc-menu { flex: none; }
+.fdc .fdc-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.fdc .fdc-mflag {
+  flex: none;
+  padding: 0 4px;
+  border: 1px solid currentColor;
+  border-radius: 3px;
+}
+.fdc .fdc-mflag[hidden] { display: none; }
+.fdc .fdc-clock { flex: none; font-variant-numeric: tabular-nums; }
+
+/* The LCD's lines take the height the keypad leaves under the site's nav, so the
+   whole computer fits one screen (UX review r1 F1): at least 3 lines, at most 7. */
+.fdc .fdc-rows {
+  height: clamp(132px, calc(100vh - var(--fdc-chrome)), 312px);
+  height: clamp(132px, calc(100svh - var(--fdc-chrome)), 312px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 3px 0;
+  scrollbar-width: none;
+}
+.fdc .fdc-rows::-webkit-scrollbar { display: none; }
+
+.fdc .fdc-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: var(--fdc-row-h);
+  margin: 0 4px;
+  padding: 0 8px;
+  border-radius: 6px;
+  color: var(--fdc-text);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.fdc .fdc-row.is-sel { background: var(--fdc-hi); color: var(--fdc-hi-text); --fdc-ink: var(--fdc-hi); }
+.fdc .fdc-row.is-header { min-height: 28px; cursor: default; }
+.fdc .fdc-row.is-calc { cursor: default; min-height: 34px; }
+.fdc .fdc-row.is-calc .fdc-label { font-size: 15px; color: var(--fdc-text); }
+.fdc .fdc-row.is-entry { min-height: 48px; }
+.fdc .fdc-row.is-entry .fdc-val { font-size: 22px; }
+
+.fdc .fdc-ico {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  font: 800 10px/1 var(--fdc-mono);
+  color: var(--fdc-lcd-bg);
+}
+.fdc .fdc-ico svg { display: block; }
+.fdc .fdc-ico-q { background: var(--fdc-missing); }
+.fdc .fdc-ico-eq { background: var(--fdc-good); }
+.fdc .fdc-ico-ok { color: var(--fdc-good); }
+.fdc .is-sel .fdc-ico-ok { color: var(--fdc-hi-text); }
+.fdc .fdc-ico-dot::before {
+  content: "";
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--fdc-global);
+}
+.fdc .fdc-ico-act { color: var(--fdc-dim); border-radius: 0; font-size: 10px; }
+.fdc .is-sel .fdc-ico-act { color: var(--fdc-hi-text); }
+.fdc .fdc-ico-none { width: 2px; }
+
+.fdc .fdc-lab {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.fdc .fdc-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: pre;
+  font: 500 15px/1.25 var(--fdc-mono);
+}
+.fdc .is-header .fdc-label { font-size: 12px; font-weight: 700; color: var(--fdc-dim); letter-spacing: 0.03em; }
+.fdc .is-sel.is-header .fdc-label { color: var(--fdc-hi-text); }
+.fdc .fdc-detail {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 400 11px/1.2 var(--fdc-mono);
+  color: var(--fdc-dim);
+}
+.fdc .is-sel .fdc-detail { color: var(--fdc-hi-text); }
+.fdc .fdc-val {
+  flex: none;
+  max-width: 58%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: clip;
+  font: 600 17px/1.2 var(--fdc-mono);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.fdc .fdc-val.is-editing { box-shadow: inset 0 -2px 0 currentColor; }
+.fdc .fdc-val.is-remembered { color: var(--fdc-dim); }
+.fdc .is-sel .fdc-val.is-remembered { color: var(--fdc-hi-text); opacity: 0.85; }
+.fdc .fdc-val.is-alert { color: var(--fdc-alert); }
+.fdc .fdc-unit {
+  flex: none;
+  width: 50px;
+  overflow: hidden;
+  white-space: nowrap;
+  font: 500 10.5px/1 var(--fdc-mono);
+  color: var(--fdc-dim);
+}
+.fdc .is-sel .fdc-unit { color: var(--fdc-hi-text); }
+.fdc .fdc-chev { flex: none; width: 12px; font: 700 16px/1 var(--fdc-mono); color: var(--fdc-dim); text-align: right; }
+.fdc .is-sel .fdc-chev { color: var(--fdc-hi-text); }
+
+.fdc .fdc-hint {
+  height: 44px;
+  padding: 5px 10px 0;
+  border-top: 1px solid rgba(158, 171, 191, 0.35);
+  color: var(--fdc-dim);
+}
+.fdc .fdc-hint.is-msg { color: var(--fdc-text); }
+.fdc .fdc-hint-text {
+  font: 500 12px/1.35 var(--fdc-mono);
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+/* ---- keypad */
+.fdc .fdc-keys {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 10px;
+}
+.fdc .fdc-key {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  height: var(--fdc-key-h);
+  min-height: 44px;
+  margin: 0;
+  padding: 0 2px;
+  border: 1px solid rgba(0, 0, 0, 0.25);
+  border-radius: 12px;
+  background: #334160;
+  color: #FFFFFF;
+  font-family: var(--fdc-keyfont);
+  font-weight: 700;
+  text-align: center;
+  line-height: 1.05;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: manipulation;
+  transition: transform 0.06s ease-out, filter 0.06s ease-out;
+}
+.fdc .fdc-key:focus { outline: none; }
+.fdc .fdc-key:focus-visible { outline: 2px solid #6EA8FA; outline-offset: 2px; }
+.fdc .fdc-key.is-pressed,
+.fdc .fdc-key:active { transform: scale(0.95); filter: brightness(1.25); }
+.fdc .fdc-k-menu { background: #465880; }
+.fdc .fdc-k-fn { background: #334160; }
+.fdc .fdc-k-digit { background: #1C2540; }
+.fdc .fdc-k-op {
+  background: linear-gradient(rgba(30, 195, 94, 0.16), rgba(30, 195, 94, 0.16)), #0F172A;
+  color: #1EC35E;
+}
+.fdc .fdc-k-enter { background: #15803D; }
+.fdc .fdc-s-big { font-size: 22px; font-weight: 600; }
+.fdc .fdc-s-mid { font-size: 19px; }
+.fdc .fdc-s-small { font-size: 13px; letter-spacing: 0.02em; }
+.fdc .fdc-s-tiny { font-size: 10px; letter-spacing: 0.03em; }
+
+@media (pointer: fine) {
+  .fdc { --fdc-row-h: 40px; --fdc-key-h: 46px; }
+  .fdc .fdc-key:hover { filter: brightness(1.12); }
+}
+@media (max-width: 359px) {
+  .fdc .fdc-keys { gap: 5px; }
+  .fdc .fdc-s-small { font-size: 12px; letter-spacing: 0; }
+  .fdc .fdc-s-tiny { font-size: 9px; letter-spacing: 0; }
+  .fdc .fdc-label { font-size: 14px; }
+  .fdc .fdc-val { font-size: 16px; }
+  .fdc .fdc-unit { width: 44px; }
+}
+/* A short screen (a phone with the browser's bars showing): 44 px keys, a
+   tighter status bar, hint and bezel, and shorter LCD lines, so 4 or 5 lines
+   show above the keypad (UX review r2 R2-2). */
+@media (max-height: 760px) {
+  .fdc {
+    --fdc-key-h: 44px;
+    --fdc-row-h: 36px;
+    --fdc-chrome: calc(60px + 26px + 34px + 8px + 8px + 7 * 44px + 30px + 14px);
+  }
+  .fdc .fdc-bezel { padding: 4px; }
+  .fdc .fdc-status { min-height: 26px; padding: 4px 10px; }
+  .fdc .fdc-hint { height: 34px; padding-top: 3px; }
+  .fdc .fdc-hint-text { font-size: 10.5px; line-height: 1.3; }
+  .fdc .fdc-keys { gap: 5px; margin-top: 8px; }
+}
+/* The smallest phones (320 x 568): two and a half LCD lines, so the whole
+   keypad, its bottom row too, stays on screen (UX review r2 R2-1). */
+@media (max-height: 600px) {
+  .fdc .fdc-keys { gap: 4px; margin-top: 6px; }
+  .fdc .fdc-rows { height: clamp(88px, calc(100vh - var(--fdc-chrome)), 312px); height: clamp(88px, calc(100svh - var(--fdc-chrome)), 312px); }
+}
+/* The face takes focus for the keyboard; show where it is. */
+.fdc:focus { outline: none; }
+@media (pointer: fine) { .fdc:focus-visible { outline: 2px solid #6EA8FA; outline-offset: 4px; border-radius: 18px; } }
+@media (prefers-reduced-motion: reduce) {
+  .fdc .fdc-key { transition: none; }
+  .fdc .fdc-key.is-pressed,
+  .fdc .fdc-key:active { transform: none; }
+}
+/* The ground school's calculation parts (src/school/page/calc.css): Practice, the app boxes, the E6-B dock and its
+   button, and the real charts (FIG.chart) with their full-screen viewer. build.py inlines it, after lesson.css and the
+   vendored Classic face (src/school/vendor/classic-e6b.css), only in a lesson with lesson.practice, lesson.app,
+   lesson.e6b or a chart figure (calc.needs_calc). Practice, the app boxes, the button and the charts sit inside .gs
+   and use its tokens; the dock sits on body, so it carries its own colours: the Classic's face is dark in every theme,
+   and its panel matches it. */
+
+/* ---------- Practice ---------- */
+.gs .practice{margin-top:8px}
+.gs .pq .pact{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+/* a phone: the three buttons (Use the E6-B, Show the steps, New numbers) in one row, a little smaller; on a phone too
+   narrow for that, a label takes two lines in its button rather than a button going to a row of its own */
+@media (max-width:420px){.gs .pq .pact{flex-wrap:nowrap;gap:6px}.gs .pq .pact .btn.small{flex:0 1 auto;min-width:0;padding-left:8px;padding-right:8px;font-size:calc(13px*var(--rs))}.gs .pq .pact .btn.ghost{padding-left:4px;padding-right:4px}}
+.gs .psteps{list-style:none;margin:14px 0 0;padding:0;counter-reset:ps}
+.gs .pstep{position:relative;margin:0 0 10px;padding:12px 14px 10px 46px;border:1px solid var(--border);border-radius:12px;background:var(--bg-card);counter-increment:ps}
+.gs .pstep::before{content:counter(ps);position:absolute;left:12px;top:12px;width:24px;height:24px;border-radius:50%;background:var(--green-tint);color:var(--green-ink);font-weight:800;font-size:13px;line-height:24px;text-align:center}
+.gs .pstep.new{border-color:var(--green-line)}
+.gs .psh{margin:0 0 4px;font-weight:700;font-size:calc(15px*var(--rs));line-height:calc(1.4*var(--ls))}
+.gs .pstep p{margin:0 0 6px;font-size:calc(15px*var(--rs));line-height:calc(1.55*var(--ls));overflow-wrap:anywhere}
+.gs .e6keys{margin:8px 0 4px;padding:10px 12px;border-radius:10px;background:var(--code-bg)}
+.gs .klist{margin:6px 0;padding-left:22px}
+.gs .klist li{margin:0 0 4px;font-size:calc(14px*var(--rs));line-height:calc(1.6*var(--ls))}
+.gs .klist .kl{display:inline-block;min-width:4.5em;font-family:var(--mono);font-size:.9em;color:var(--muted)}
+.gs kbd{display:inline-block;font-family:var(--mono);font-size:.86em;line-height:1.5;padding:0 6px;border-radius:6px;border:1px solid var(--border-bright);background:var(--bg-card);color:var(--text);white-space:nowrap}
+.gs .ksub{margin:4px 0;font-size:calc(14px*var(--rs));line-height:calc(1.5*var(--ls))}
+.gs .e6keys .btn{margin-top:8px}
+.gs .ppager{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0 0}
+.gs .ppager .pn{color:var(--muted);font-size:calc(14px*var(--rs));white-space:nowrap}
+.gs .pq .fx .cmk{transition:opacity .25s}
+.gs .pq .fx .cmk-off{opacity:0}
+.gs .pq .fx .cmk-on .cmk-ring{stroke-width:4}
+.gs .nb{white-space:nowrap}
+
+/* ---------- the app boxes ---------- */
+.gs .appbox{display:flex;gap:14px;align-items:flex-start;margin:18px 0;padding:14px;border-radius:var(--radius);border:1px solid var(--green-line);background:var(--green-tint)}
+.gs .appbox .ab-shot{flex:none;width:96px;height:auto;border-radius:12px;border:1px solid var(--border)}
+.gs .appbox .ab-text{min-width:0;flex:1 1 auto}
+.gs .appbox .ab-eb{margin:0 0 2px;font-size:calc(12px*var(--rs));font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--green-ink)}
+.gs .appbox .ab-t{margin:0 0 6px;font-size:calc(17px*var(--rs));line-height:calc(1.35*var(--ls))}
+.gs .appbox .ab-p{margin:0 0 6px;font-size:calc(15px*var(--rs));line-height:calc(1.5*var(--ls))}
+.gs .appbox .ab-where{margin:8px 0 0;font-size:calc(14px*var(--rs));font-weight:600;color:var(--muted)}
+.gs .appbox .ab-link{display:inline-flex;align-items:center;min-height:40px;margin-top:8px;padding:8px 14px;border-radius:10px;background:var(--green);color:var(--btn-ink);font-weight:700;font-size:calc(14px*var(--rs));text-decoration:none}
+.gs .appbox .ab-link:hover{filter:brightness(1.08)}
+@media (max-width:420px){.gs .appbox{gap:12px;padding:12px}.gs .appbox .ab-shot{width:72px}}
+
+/* ---------- the real charts (FIG.chart) ----------
+   The picture, with its credit and Enlarge line and its caption's first line, is never taller than the screen between
+   the page's bars: its width is capped from its ratio (--ar, width over height, set by FIG.chart), so a tall test
+   figure shows whole, centred, and a chart centred on the screen keeps its Enlarge button on it. --chart-room is what
+   the bars and the figure's own frame take: on the website the 60 px menu bar, the Practice strip and the App Store bar,
+   in the app only the frame. --chart-below is what the figure puts under the picture: the credit and Enlarge line (8 px
+   and the 44 px button), a sectional's "Not for navigation" and the caption's first line, at the reader's text size. */
+.gs{--chart-room:56px}
+.gs-web{--chart-room:210px}
+.gs figure.fx{--chart-nav:0px;--chart-cap:0px;--chart-below:calc(52px + var(--chart-nav) + var(--chart-cap))}
+.gs figure.fx:has(.chartnav){--chart-nav:calc(2px + 21px * var(--rs) * var(--ls))}
+.gs figure.fx:has(> figcaption){--chart-cap:calc(10px + 22px * var(--rs) * var(--ls))}
+.gs .chartbox{max-width:520px;margin:0 auto;cursor:zoom-in}
+.gs .chartbox .chartsvg{display:block;width:100%;height:auto;max-width:calc((100vh - var(--chart-room) - var(--chart-below, 52px)) * var(--ar, 1));margin:0 auto}
+@supports (height:100svh){.gs .chartbox .chartsvg{max-width:calc((100svh - var(--chart-room) - var(--chart-below, 52px)) * var(--ar, 1))}}
+/* under the picture: the credit and the edition (page text at the caption's size, never scaled with the picture), and
+   the Enlarge button beside it, so nothing sits over the chart's own print */
+.gs figure.fx .chartfoot{display:flex;align-items:center;justify-content:space-between;gap:10px;max-width:520px;margin:8px auto 0;padding:0 2px}
+.gs figure.fx .chartsrc,.gs figure.fx .chartnav{font-size:calc(14px*var(--rs));line-height:calc(1.5*var(--ls));color:var(--muted);margin:0;overflow-wrap:anywhere}
+.gs figure.fx .chartfoot .chartsrc{flex:1 1 auto;min-width:0}
+.gs figure.fx .chartnav{max-width:520px;margin:2px auto 0;padding:0 2px;font-weight:700;color:var(--amber-ink)}
+.gs .a-stage figure.fx .chartsrc,.gs .a-stage figure.fx .chartnav{font-size:calc(13px*var(--rs))}
+.gs .a-stage figure.fx .chartsrc{color:var(--app-muted)}
+.gs .chartzoom{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;margin:0;padding:0 14px;border:1px solid var(--border-bright);border-radius:999px;background:var(--bg-card);color:var(--text);font-family:inherit;font-size:calc(14px*var(--rs));font-weight:700;line-height:1;white-space:nowrap;cursor:pointer}
+.gs .chartzoom svg{width:16px;height:16px;flex:none}
+.gs .chartzoom:hover{filter:brightness(1.08)}
+.gs .chartzoom:focus-visible{outline:3px solid #FBBF24;outline-offset:2px}
+.gs .a-stage .chartzoom{border-color:var(--app-line);background:var(--app-card-2);color:var(--app-fg)}
+.gs .sheet .chartzoom{display:none}
+
+/* ---------- the chart viewer (lesson.js): a chart full screen, pinch-zoom and drag ---------- */
+.gs .zv{position:fixed;inset:0;z-index:9700;display:flex;flex-direction:column;background:#05080F;color:#F2F5FA;font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;touch-action:none;overscroll-behavior:contain;padding:env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px)}
+.gs .zv[hidden]{display:none !important}
+.gs .zv-bar{flex:none;display:flex;align-items:center;gap:8px;min-height:56px;padding:6px 10px 6px 16px;border-bottom:1px solid rgba(255,255,255,.12)}
+.gs .zv-t{flex:1 1 auto;min-width:0;margin:0;font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gs .zv-b{flex:none;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.10);color:#F2F5FA;font:700 24px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;cursor:pointer}
+.gs .zv-b svg{width:20px;height:20px}
+.gs .zv-x{background:rgba(255,255,255,.18)}
+.gs .zv-b:focus-visible{outline:3px solid #FBBF24;outline-offset:2px}
+.gs .zv-stage{position:relative;flex:1 1 auto;min-height:0;overflow:hidden;touch-action:none;cursor:grab}
+.gs .zv-stage:active{cursor:grabbing}
+.gs .zv-pic{position:absolute;inset:0}
+.gs .zv-svg{position:absolute;left:0;top:0;display:block;max-width:none}
+.gs .zv .cmk-off{opacity:0}
+.gs .zv .cmk-on .cmk-ring{stroke-width:4}
+.gs .zv-hint{flex:none;margin:0;padding:8px 16px;font-size:13px;line-height:1.4;color:#9EABBF;text-align:center}
+html.zv-open,html.zv-open body{overflow:hidden}
+
+/* ---------- the E6-B button: in the page, never floating over it ----------
+   On the phone page it is the middle of the pager row at the foot of every step (Back, E6-B, Next); on the web page it
+   sits in the Practice strip, which stays under the site's menu bar while the problems are on screen (dock.seat in
+   fig/_calc.js). While the dock is open the button that opened it (this one, or a problem's) is the dock's close
+   control, the x in its bar (.e6b-x below), and an empty box its size (.e6b-ph, sized inline by fig/_calc.js) keeps
+   its place, so nothing moves; while a problem's opener is the x, this button keeps its place, unseen. */
+.gs .e6b-fab{display:inline-flex;align-items:center;justify-content:center;flex:none;box-sizing:border-box;margin:0;border:0;cursor:pointer;white-space:nowrap;font-family:inherit;font-weight:800;letter-spacing:.02em;line-height:1}
+.gs .e6b-fab:hover{filter:brightness(1.08)}
+.gs .e6b-fab:focus-visible{outline:3px solid #FBBF24;outline-offset:3px}
+.gs .a-nav.has-e6b{grid-template-columns:minmax(0,1fr) auto minmax(0,1.6fr)}
+.gs .a-nav.has-e6b .a-big{padding:0 10px}
+.gs .a-nav .e6b-fab{height:54px;min-width:64px;padding:0 14px;border-radius:27px;background:var(--app-card-2);color:var(--app-fg);box-shadow:inset 0 0 0 2px var(--app-green);font-size:calc(16px*var(--rs))}
+.gs .e6b-strip{position:sticky;top:60px;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;margin:0 0 14px;padding:6px 0;box-sizing:border-box;background:var(--bg);border-bottom:1px solid var(--border);box-shadow:-20px 0 0 var(--bg), 20px 0 0 var(--bg)}
+.gs .e6b-strip .e6b-sl{margin:0;min-width:0;font-size:calc(15px*var(--rs));line-height:calc(1.3*var(--ls));color:var(--muted)}
+.gs .e6b-strip .e6b-sl b{color:var(--text)}
+.gs .e6b-slot{flex:none;display:flex}
+.gs .e6b-slot .e6b-fab{height:44px;min-width:76px;padding:0 18px;border-radius:999px;background:#15803D;color:#FFFFFF;font-size:15px}
+.gs .a-nav .e6b-fab[hidden],.gs .e6b-slot .e6b-fab[hidden]{display:inline-flex !important;visibility:hidden}
+.gs .a-nav .e6b-ph{height:54px;min-width:64px}
+.gs .e6b-slot .e6b-ph{height:44px;min-width:76px}
+html.e6b-sheet .gs .e6b-strip,html.e6b-side .gs .e6b-strip{visibility:hidden}
+
+/* ---------- the E6-B dock (on body) ---------- */
+.e6b-dock{position:fixed;z-index:61;left:0;right:0;bottom:0;height:min(72vh, 600px);display:flex;flex-direction:column;box-sizing:border-box;padding:0 10px calc(8px + env(safe-area-inset-bottom, 0px));background:#0B1220;color:#F2F5FA;border-top:1px solid rgba(255,255,255,.14);border-radius:18px 18px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.45);font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif}
+.e6b-dock[hidden]{display:none}
+.e6b-dock *,.e6b-dock *::before,.e6b-dock *::after{box-sizing:border-box}
+.e6b-bar{flex:none;display:flex;align-items:center;gap:10px;min-height:44px;padding:2px 2px 2px 6px}
+.e6b-t{margin:0;font-weight:800;font-size:15px;letter-spacing:.02em;white-space:nowrap}
+.e6b-for{flex:1 1 auto;min-width:0;margin:0;color:#9EABBF;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.e6b-x{flex:none;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.08);color:#F2F5FA;cursor:pointer}
+.e6b-x svg{display:block;width:18px;height:18px}
+.e6b-x:focus-visible{outline:3px solid #FBBF24;outline-offset:2px}
+.e6b-face{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.e6b-dock .fdc{--fdc-key-h:44px;--fdc-row-h:36px;max-width:420px}
+/* a phone's sheet, compact: 44 px keys (a finger's size), a slim status line and hint, and the LCD's lines in the
+   height left over (fit() in fig/_calc.js sets it to the room under the problem's answer choices) */
+.e6b-dock .fdc .fdc-key{min-height:44px}
+.e6b-dock .fdc .fdc-keys{gap:4px;margin-top:6px}
+.e6b-dock .fdc .fdc-bezel{padding:4px}
+.e6b-dock .fdc .fdc-status{min-height:24px;padding:3px 10px}
+.e6b-dock .fdc .fdc-rows{height:clamp(44px, calc(72vh - 450px), 186px)}
+.e6b-dock .fdc .fdc-row.is-entry{min-height:38px}
+.e6b-dock .fdc .fdc-hint{height:30px;padding-top:3px}
+.e6b-dock .fdc .fdc-hint-text{font-size:10.5px;line-height:1.3}
+@media (max-height:700px){html:not(.e6b-side) .e6b-bar{min-height:40px;padding:0 2px 0 6px}html:not(.e6b-side) .e6b-dock .fdc .fdc-hint{height:26px;padding-top:2px}html:not(.e6b-side) .e6b-dock .fdc .fdc-keys{gap:3px;margin-top:2px}}
+html.e6b-sheet body{padding-bottom:min(72vh, 600px) !important}   /* over the site's App Store bar's inline padding (learn-app-bar.js), only while the sheet is open */
+/* while the sheet is open the answer choices sit a little closer, so they and the question fit above it */
+html.e6b-sheet .gs .pq .opts{gap:6px}
+html.e6b-sheet .gs .pq .opt{min-height:44px;padding:8px 12px}
+/* wide screens: a panel on the right, the lesson beside it */
+html.e6b-side .e6b-dock{left:auto;top:0;width:392px;height:auto;padding:0 14px 14px;border-top:0;border-left:1px solid rgba(255,255,255,.14);border-radius:0;box-shadow:-10px 0 30px rgba(0,0,0,.35)}
+html.e6b-side .e6b-dock .fdc{--fdc-key-h:44px;--fdc-row-h:40px}
+html.e6b-side .e6b-dock .fdc .fdc-row.is-entry{min-height:48px}
+html.e6b-side .e6b-dock .fdc .fdc-hint{height:38px}
+html.e6b-side .e6b-dock .fdc .fdc-rows{height:clamp(132px, calc(100vh - 520px), 312px)}
+html.e6b-side body{padding-right:392px}
+@media (prefers-reduced-motion:no-preference){.e6b-dock{animation:e6b-in .18s ease-out}html.e6b-side .e6b-dock{animation:none}}
+@keyframes e6b-in{from{transform:translateY(24px);opacity:.6}to{transform:none;opacity:1}}
+/* the web page: the dock above the site's bars (the sticky menu bar is z 100, the App Store bar at the bottom z 9000,
+   an open site menu z 9500); a problem scrolled to clear the 60 px menu bar and the 56 px Practice strip under it */
+html.e6b-web .e6b-dock{z-index:9200}
+.pq .stem{scroll-margin-top:12px}
+html.e6b-web .pq .stem{scroll-margin-top:128px}
+/* the web page at phone width: while the sheet is open the site's sticky menu bar is moved up out of the way (and the
+   Practice strip with it), so the problem and its choices get the room above the sheet, and both are back the moment
+   the sheet closes. Only a transform and visibility, no transition (a frame that is not painting never runs one): the
+   nav stays first in <body>, where the site's iOS top-bar fill needs it. */
+html.e6b-web.e6b-sheet nav.site-nav{transform:translateY(calc(-100% - 2px));visibility:hidden}
+html.e6b-web.e6b-sheet .pq .stem{scroll-margin-top:8px}
+@media print{.e6b-fab,.e6b-dock,.e6b-strip,.chartzoom,.zv{display:none}}
 </style>
 <script type="application/ld+json">
 {
@@ -883,7 +1376,7 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
     <div class="gs gs-web">
       <div id="gs" data-mode="web">
 <div class="gs-ssr">
-<details class="contents"><summary>In this lesson</summary><ol class="olist"><li><a href="#p-why">Why it matters</a></li><li><a href="#p-objs">By the end you can</a></li><li><a href="#p-guess">Guess first</a></li><li><a href="#p-s0">The layer cake</a></li><li><a href="#p-s1">What you need to get in</a></li><li><a href="#p-s2">How far from clouds</a></li><li><a href="#p-s3">Read it on the chart</a></li><li><a href="#p-back">Back to your guess</a></li><li><a href="#p-trap">The trap</a></li><li><a href="#p-check">Check yourself</a></li><li><a href="#p-rv">Where this is tested</a></li><li><a href="#p-deeper">Go deeper</a></li><li><a href="#p-keys">Key points</a></li><li><a href="#p-sources">Sources</a></li></ol></details>
+<details class="contents"><summary>In this lesson</summary><ol class="olist"><li><a href="#p-why">Why it matters</a></li><li><a href="#p-objs">By the end you can</a></li><li><a href="#p-guess">Guess first</a></li><li><a href="#p-s0">The layer cake</a></li><li><a href="#p-s1">What you need to get in</a></li><li><a href="#p-s2">How far from clouds</a></li><li><a href="#p-s3">Read it on the chart</a></li><li><a href="#p-s4">Find where Class E begins</a></li><li><a href="#p-back">Back to your guess</a></li><li><a href="#p-practice">Read it like the test</a></li><li><a href="#p-trap">The trap</a></li><li><a href="#p-check">Check yourself</a></li><li><a href="#p-rv">Where this is tested</a></li><li><a href="#p-deeper">Go deeper</a></li><li><a href="#p-keys">Key points</a></li><li><a href="#p-sources">Sources</a></li></ol></details>
 <section class="ls" id="p-why" aria-labelledby="h-why">
 <h2 class="eyebrow" id="h-why">Why it matters</h2>
 <div class="why2"><div class="card"><h3>On the checkride</h3><p class="small">The examiner opens a sectional, points at a spot and asks what airspace it is and what you need to fly there. In one examiner&#x27;s record of 157 checkrides, airspace was the top reason for failing the oral.</p></div><div class="card"><h3>In the air</h3><p class="small">Enter Class B or C without the clearance or contact it needs, and ATC may give you a possible pilot deviation notice. It comes with a phone number to call. The FAA then reviews what happened.</p></div></div>
@@ -910,11 +1403,19 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
 </section>
 <section class="ls" id="p-s3" aria-labelledby="h-s3">
 <div class="seghead"><span class="n" aria-hidden="true">4</span><h2 id="h-s3">Read it on the chart</h2></div>
-<p class="figcap">Blue is B or D. Magenta is C or E. Solid lines are B and C, dashed lines are D and E surface areas.</p><p>A solid line means Class B (blue) or C (magenta). A dashed line means Class D (blue) or an E surface area (magenta). A fading magenta band marks where Class E drops to 700 ft AGL. Its sharp edge is the boundary, and on the faded side E starts at 700 ft.</p><p>The numbers are the ceiling over the floor in hundreds of feet MSL. 48 over 20 means 2,000 to 4,800 ft MSL. SFC means the surface.</p>
+<p class="figcap">The FAA&#x27;s chart key for Class B, C and D. Solid blue is B, solid magenta is C and dashed blue is D.</p><p>A solid line means Class B (blue) or C (magenta). A dashed line means Class D (blue) or an E surface area (magenta). A fading magenta band marks where Class E drops to 700 ft AGL. Its sharp edge is the boundary, and on the faded side E starts at 700 ft.</p><p>The numbers are the ceiling over the floor in hundreds of feet MSL. 48 over 20 means 2,000 to 4,800 ft MSL. SFC means the surface.</p><p>A T over SFC means the Class C stops just below the floor of the Class B above it. A minus in front of a Class D ceiling means up to, but not including, that altitude.</p>
+</section>
+<section class="ls" id="p-s4" aria-labelledby="h-s4">
+<div class="seghead"><span class="n" aria-hidden="true">5</span><h2 id="h-s4">Find where Class E begins</h2></div>
+<p class="figcap">The FAA&#x27;s chart key for Class E and G. The faded bands show where the Class E floor changes.</p><p>Away from any band, Class E begins at 1,200 ft AGL. Class G is the airspace below it.</p><p>A magenta band lowers that floor to 700 ft AGL on its faded side. A blue band marks the edge of a 1,200 ft floor, with Class G beyond it.</p><p>Any other floor above 700 ft is printed beside its band as a number. Class G usually stops at 14,500 ft MSL, where Class E takes over. Over high mountains, Class G still reaches up to 1,500 ft above the ground.</p>
 </section>
 <section class="ls" id="p-back" aria-labelledby="h-back">
 <h2 class="eyebrow" id="h-back">Back to your guess</h2>
 <p class="figcap">The ring 2 NM ahead is the start of the Class C shelf, 2,000 to 4,800 ft MSL. At 3,500 ft you&#x27;re inside its altitudes.</p><p class="stem">You&#x27;re 12 NM west of a Class C airport, inbound at 3,500 ft MSL. Do you need to be talking to approach yet?</p><p>The answer is “Yes, call now”.</p><p>The outer ring reads 48 over 20, so that shelf is Class C from 2,000 to 4,800 ft MSL. You&#x27;re at 3,500 ft, inside those altitudes. The ring is 10 NM from the airport and you&#x27;re at 12, inbound, so you need two-way radio contact before you cross it. At 100 knots, 2 NM takes about 72 seconds. <b>Call now.</b></p>
+</section>
+<section class="ls" id="p-practice" aria-labelledby="h-practice">
+<p class="eyebrow">Practice</p><h2 id="h-practice">Read it like the test</h2>
+<p>Ten problems like the ones on the knowledge test, on real sectional charts and FAA test figures. Find each answer on the chart first, then open the steps to see where it is read.</p><div class="practice"><div class="q pq"><p class="qlab">Problem 1 of 10</p><p class="figcap">The Seattle sectional south of Seattle-Tacoma Intl. Solid blue lines and labels mark the Class B shelves.</p><p class="stem">On the Seattle sectional, a blue Class B label next to Kent reads 100 over 30. What are that shelf&#x27;s floor and ceiling?</p><ol class="ssr-opts" type="A"><li>3,000 to 10,000 feet MSL</li><li>300 to 1,000 feet MSL</li><li>3,000 to 10,000 feet AGL</li></ol><details class="ssr-ans"><summary>Show the answer and the steps</summary><p><b>The answer is A: 3,000 to 10,000 feet MSL</b></p><p>Class B labels are in hundreds of feet MSL. This shelf&#x27;s floor is 3,000 feet and its ceiling is 10,000 feet.</p><ol class="psteps"><li class="pstep"><p class="psh">Find the label</p><p>The blue numbers 100 over 30 sit inside the shelf just east of Kent.</p></li><li class="pstep"><p class="psh">Add the two zeros</p><p>Class B figures drop their last two zeros. So 100 means 10,000 feet and 30 means 3,000 feet.</p></li><li class="pstep"><p class="psh">Top over bottom</p><p>The top number is the ceiling and the bottom number is the floor. Both are altitudes above sea level.</p></li><li class="pstep"><p class="psh">The answer</p><p>This shelf runs from 3,000 to 10,000 feet MSL. Adding one zero or reading AGL gives the two traps.</p></li></ol></details></div><div class="q pq"><p class="qlab">Problem 2 of 10</p><p class="figcap">The Seattle sectional around Seattle-Tacoma Intl. The sector over the airport runs from the surface to 10,000 feet MSL.</p><p class="stem">Seattle-Tacoma Intl sits inside a Class B sector labeled 100 over SFC. What do you need before you fly into that sector?</p><ol class="ssr-opts" type="A"><li>An ATC clearance into the Class B</li><li>Two-way radio contact with approach</li><li>A Mode C transponder and nothing more</li></ol><details class="ssr-ans"><summary>Show the answer and the steps</summary><p><b>The answer is A: An ATC clearance into the Class B</b></p><p>Every Class B needs an ATC clearance before you enter. Hearing your call sign alone is not enough.</p><ol class="psteps"><li class="pstep"><p class="psh">Find the sector</p><p>The blue 100 over SFC label sits just south of the airport&#x27;s runways.</p></li><li class="pstep"><p class="psh">Read the numbers</p><p>SFC means the surface, and 100 means 10,000 feet MSL. The sector covers the airport from the ground up.</p></li><li class="pstep"><p class="psh">Apply the rule</p><p>Class B needs an ATC clearance from the controlling facility before you cross its line.</p></li><li class="pstep"><p class="psh">The answer</p><p>Wait to hear that you are cleared into the Class Bravo. Radio contact or a transponder alone does not let you in.</p></li></ol></details></div><div class="q pq"><p class="qlab">Problem 3 of 10</p><p class="figcap">The Seattle sectional between Boeing Field and Auburn, with Class B shelves overhead.</p><p class="stem">West of Kent on the Seattle sectional, a dashed blue Class D box reads minus 30. What are that Class D&#x27;s vertical limits?</p><ol class="ssr-opts" type="A"><li>Surface up to, but not including, 3,000 feet MSL</li><li>3,000 feet MSL up to the Class B above</li><li>Surface to 3,000 feet AGL</li></ol><details class="ssr-ans"><summary>Show the answer and the steps</summary><p><b>The answer is A: Surface up to, but not including, 3,000 feet MSL</b></p><p>A Class D box gives its ceiling, and the minus means not including it. This Class D stops just below 3,000 feet MSL.</p><ol class="psteps"><li class="pstep"><p class="psh">Find the box</p><p>The dashed blue box with minus 30 sits just west of Kent. Dashed blue means Class D.</p></li><li class="pstep"><p class="psh">Read the number</p><p>The box shows the Class D ceiling in hundreds of feet, charted in MSL. So 30 means 3,000 feet MSL.</p></li><li class="pstep"><p class="psh">Read the minus</p><p>A minus in front means the Class D stops just below that altitude. It still starts at the surface.</p></li><li class="pstep"><p class="psh">The answer</p><p>This Class D reaches from the surface to just below 3,000 feet MSL.</p></li></ol></details></div><div class="q pq"><p class="qlab">Problem 4 of 10</p><p class="figcap">The Seattle sectional around Portland Intl. Solid magenta rings and labels mark the Portland Class C.</p><p class="stem">East of Portland Intl, a magenta Class C label reads 40 over 20. What are the floor and ceiling of that part of the Class C?</p><ol class="ssr-opts" type="A"><li>2,000 to 4,000 feet MSL</li><li>Surface to 4,000 feet MSL</li><li>2,000 to 4,000 feet AGL</li></ol><details class="ssr-ans"><summary>Show the answer and the steps</summary><p><b>The answer is A: 2,000 to 4,000 feet MSL</b></p><p>Class C labels are in hundreds of feet MSL. The shelf here starts at 2,000 feet and tops out at 4,000 feet.</p><ol class="psteps"><li class="pstep"><p class="psh">Find the label</p><p>The 40 over 20 sits between the inner and outer magenta rings, east of the airport.</p></li><li class="pstep"><p class="psh">Add the two zeros</p><p>Class C figures drop their last two zeros too. So 40 is 4,000 feet and 20 is 2,000 feet.</p></li><li class="pstep"><p class="psh">Core or shelf</p><p>The core label near the runways reads 40 over SFC. Only the core reaches down to the surface.</p></li><li class="pstep"><p class="psh">The answer</p><p>This shelf runs from 2,000 to 4,000 feet MSL. Under 2,000 feet you are below the Class C.</p></li></ol></details></div><div class="q pq"><p class="qlab">Problem 5 of 10</p><p class="figcap">The Seattle sectional around Portland Intl. A magenta box at upper right gives the approach frequency.</p><p class="stem">You cruise at 1,500 feet MSL, about 8 NM east of Portland Intl. Above you is a Class C shelf labeled 40 over 20. Must you contact approach?</p><ol class="ssr-opts" type="A"><li>No, the Class C there starts at 2,000 feet MSL</li><li>Yes, anywhere within 10 NM of the airport</li><li>Yes, the magenta call box covers 20 NM</li></ol><details class="ssr-ans"><summary>Show the answer and the steps</summary><p><b>The answer is A: No, the Class C there starts at 2,000 feet MSL</b></p><p>Contact is needed before you enter Class C. At 1,500 feet you pass under the shelf, outside the Class C.</p><ol class="psteps"><li class="pstep"><p class="psh">Find your spot</p><p>About 8 NM east of the airport puts you under the 40 over 20 label.</p></li><li class="pstep"><p class="psh">Compare altitudes</p><p>The shelf floor is 2,000 feet MSL. Your 1,500 feet is 500 feet below it.</p></li><li class="pstep"><p class="psh">Apply the rule</p><p>Two-way radio contact is needed before you enter Class C. Passing under the shelf is not entering it.</p></li><li class="pstep"><p class="psh">The call box</p><p>The magenta box gives approach&#x27;s frequency for arriving VFR traffic. It is not the edge of the Class C.</p></li><li class="pstep"><p class="psh">The answer</p><p>No contact is required at 1,500 feet. Climb to 2,000 feet or higher and you need it first.</p></li></ol></details></div><div class="q pq"><p class="qlab">Problem 6 of 10</p><p class="figcap">The Seattle sectional at the mouth of the Columbia River. A fading magenta band wraps the area around Astoria.</p><p class="stem">Near Astoria on the Seattle sectional, a magenta band fades inward around the EEL A MOA label. On its faded side, where does Class E begin?</p><ol class="ssr-opts" type="A"><li>700 feet AGL</li><li>1,200 feet AGL</li><li>At the surface</li></ol><details class="ssr-ans"><summary>Show the answer and the steps</summary><p><b>The answer is A: 700 feet AGL</b></p><p>A magenta band marks a 700 foot floor. On its faded side, Class E begins 700 feet above the ground.</p><ol class="psteps"><li class="pstep"><p class="psh">Find the band</p><p>The sharp magenta edge runs offshore, west of the MOA label, and fades toward Astoria.</p></li><li class="pstep"><p class="psh">Pick the side</p><p>The faded side is inside the band, where point A sits.</p></li><li class="pstep"><p class="psh">Read the floor</p><p>A magenta band means the controlled airspace starts 700 feet above the ground.</p></li><li class="pstep"><p class="psh">The answer</p><p>At point A, Class E starts at 700 feet AGL. Class G lies below it.</p></li></ol></details></div><div class="q pq"><p class="qlab">Problem 7 of 10</p><p class="figcap">The Seattle sectional at the mouth of the Columbia River. Cape Disappointment sits north of the magenta band.</p><p class="stem">Cape Disappointment lies outside the magenta band near Astoria, and no other floor is printed there. Where does Class E begin over the cape?</p><ol class="ssr-opts" type="A"><li>1,200 feet AGL</li><li>700 feet AGL</li><li>14,500 feet MSL</li></ol><details class="ssr-ans"><summary>Show the answer and the steps</summary><p><b>The answer is A: 1,200 feet AGL</b></p><p>Class E begins at 1,200 feet AGL unless the chart shows another floor. Outside the band, nothing lowers it.</p><ol class="psteps"><li class="pstep"><p class="psh">Find the cape</p><p>Cape Disappointment sits north of the band&#x27;s top edge, on the Washington side of the river.</p></li><li class="pstep"><p class="psh">Pick the side</p><p>The band fades south, toward Astoria. The cape is on its sharp, outer side.</p></li><li class="pstep"><p class="psh">Use the default</p><p>Where no band or number changes it, Class E starts at 1,200 feet AGL.</p></li><li class="pstep"><p class="psh">The answer</p><p>Class E begins 1,200 feet above the cape. Below that is Class G.</p></li></ol></details></div><div class="q pq"><p class="qlab">Problem 8 of 10</p><p class="figcap">FAA test Figure 26, eastern North Dakota. A magenta band rings the Cooperstown airport.</p><p class="stem">On FAA test Figure 26, area 2 lies inside the faded magenta ring near Cooperstown. By day at 500 feet AGL, what are the VFR minimums?</p><ol class="ssr-opts" type="A"><li>1 SM and clear of clouds</li><li>3 SM, 500 below, 1,000 above and 2,000 sideways</li><li>3 SM and clear of clouds</li></ol><details class="ssr-ans"><summary>Show the answer and the steps</summary><p><b>The answer is A: 1 SM and clear of clouds</b></p><p>At 500 feet AGL you are below the 700 foot floor, in Class G. By day that needs 1 SM and clear of clouds.</p><ol class="psteps"><li class="pstep"><p class="psh">Find area 2</p><p>Area 2 sits inside the magenta ring, southwest of the Cooperstown airport.</p></li><li class="pstep"><p class="psh">Read the floor</p><p>Inside the ring, the magenta band sets the Class E floor at 700 feet AGL.</p></li><li class="pstep"><p class="psh">Place yourself</p><p>At 500 feet AGL you are 200 feet below that floor. That is Class G.</p></li><li class="pstep"><p class="psh">Use the table</p><p>Class G at 1,200 feet or less above the surface, by day, needs 1 SM and clear of clouds.</p></li><li class="pstep"><p class="psh">The answer</p><p>1 SM and clear of clouds. Climb above 700 feet AGL and the Class E minimums apply.</p></li></ol></details></div><div class="q pq"><p class="qlab">Problem 9 of 10</p><p class="figcap">FAA test Figure 25, north of Dallas. A dashed blue line circles the Class D at McKinney.</p><p class="stem">On FAA test Figure 25, the dashed blue ceiling box at McKinney (TKI) reads 29. What are the vertical limits of that Class D?</p><ol class="ssr-opts" type="A"><li>Surface to 2,900 feet MSL</li><li>Surface to 2,500 feet above the airport</li><li>2,900 feet MSL up to the Class B floor</li></ol><details class="ssr-ans"><summary>Show the answer and the steps</summary><p><b>The answer is A: Surface to 2,900 feet MSL</b></p><p>A Class D box gives the ceiling in hundreds of feet MSL. This Class D runs from the surface to 2,900 feet MSL.</p><ol class="psteps"><li class="pstep"><p class="psh">Find the box</p><p>The dashed box reads 29, just southwest of the McKinney airport name.</p></li><li class="pstep"><p class="psh">Read the number</p><p>29 in hundreds of feet is 2,900 feet MSL. There is no minus, so 2,900 feet is included.</p></li><li class="pstep"><p class="psh">The answer</p><p>Surface to 2,900 feet MSL. The printed box wins over the usual 2,500 feet above the airport.</p></li></ol></details></div><div class="q pq"><p class="qlab">Problem 10 of 10</p><p class="figcap">FAA test Figure 20, Norfolk, Virginia. Solid magenta rings mark the Norfolk Class C.</p><p class="stem">On FAA test Figure 20, Norfolk&#x27;s Class C has a sector labeled 40 over 12. You will fly into it at 2,500 feet MSL. What must happen first?</p><ol class="ssr-opts" type="A"><li>Approach must answer with your call sign</li><li>You need an ATC clearance</li><li>Nothing, since the shelf starts at 4,000 feet</li></ol><details class="ssr-ans"><summary>Show the answer and the steps</summary><p><b>The answer is A: Approach must answer with your call sign</b></p><p>The sector runs from 1,200 to 4,000 feet MSL, so 2,500 feet is inside it. Establish two-way radio contact first.</p><ol class="psteps"><li class="pstep"><p class="psh">Find the sector</p><p>The magenta 40 over 12 is printed north of Norfolk Intl, in its own sector.</p></li><li class="pstep"><p class="psh">Read the label</p><p>The top is the ceiling, 4,000 feet MSL. The bottom is the floor, 1,200 feet MSL.</p></li><li class="pstep"><p class="psh">Place yourself</p><p>At 2,500 feet MSL you are between the two, inside the Class C.</p></li><li class="pstep"><p class="psh">Apply the rule</p><p>Before you enter, call approach on the frequency in the magenta box. Contact means they answer with your call sign.</p></li><li class="pstep"><p class="psh">The answer</p><p>Approach must answer with your call sign before you cross into the sector.</p></li></ol></details></div></div>
 </section>
 <section class="ls" id="p-trap" aria-labelledby="h-trap">
 <p class="eyebrow">The trap</p><h2 id="h-trap">&quot;Standby&quot; can mean go, or stay out</h2>
@@ -938,7 +1439,7 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
 <ol class="rvpts"><li><p class="rvn">Radio contact first</p><p class="rvs">Class C and D need two-way radio contact before you enter, and ATC must use your call sign.</p><p class="rvbads"><span class="rvbad"><b>Test</b> <code>PA.I.E.K1</code></span> <span class="rvbad"><b>Oral</b> <code>PA.I.E.K1</code></span> <span class="rvbad"><b>Flight</b> <code>PA.I.E.S2</code> if your route enters Class C or D</span></p><p class="rvsrc"><span class="dsrc"><span class="dl">Sources</span><a class="deep" href="https://www.ecfr.gov/current/title-14/section-91.130#p-91.130(c)(1):~:text=Each%20person%20must%20establish,with%20the%20ATC%20facility" target="_blank" rel="noopener" title="14 CFR 91.130(c)(1) · Operations in Class C airspace">14 CFR 91.130(c)(1)</a> · <a class="deep" href="https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap3_section_2.html#3-2-4:~:text=If%20the%20controller%20responds,the%20Class%20C%20airspace" target="_blank" rel="noopener" title="AIM 3-2-4 · Class C Airspace">AIM 3-2-4</a></span></p></li><li><p class="rvn">Naming the airspace</p><p class="rvs">The line&#x27;s color and style name the class, and its numbers give the ceiling and floor in MSL.</p><p class="rvbads"><span class="rvbad"><b>Test</b> <code>PA.I.E.K2</code></span> <span class="rvbad"><b>Oral</b> <code>PA.I.E.K2</code></span> <span class="rvbad"><b>Flight</b> <code>PA.I.E.S2</code> every flight</span></p><p class="rvsrc"><span class="dsrc"><span class="dl">Sources</span><a class="deep" href="https://aeronav.faa.gov/user_guide/cug-complete_20260709.pdf#page=16" target="_blank" rel="noopener" title="Chart Users&#x27; Guide · Class B Airspace">Chart Users&#x27; Guide p. 16</a> · <a class="deep" href="https://aeronav.faa.gov/user_guide/cug-complete_20260709.pdf#page=17" target="_blank" rel="noopener" title="Chart Users&#x27; Guide · Class E Surface (SFC) Airspace">Chart Users&#x27; Guide p. 17</a></span></p></li><li><p class="rvn">Weather minimums by class</p><p class="rvs">VFR visibility and cloud distances change with the class and your altitude, so name the class first.</p><p class="rvbads"><span class="rvbad"><b>Test</b> <code>PA.I.E.K1</code></span> <span class="rvbad"><b>Oral</b> <code>PA.I.E.K1</code></span> <span class="rvbad"><b>Flight</b> <code>PA.I.E.S1</code> every flight</span></p><p class="rvsrc"><span class="dsrc"><span class="dl">Source</span><a class="deep" href="https://www.ecfr.gov/current/title-14/section-91.155#p-91.155(a):~:text=Class%20B,Clear%20of%20Clouds" target="_blank" rel="noopener" title="14 CFR 91.155(a) · Basic VFR weather minimums">14 CFR 91.155(a)</a></span></p></li><li><p class="rvn">Routing around airspace</p><p class="rvs">Plan where you will call, climb, descend or go around each airspace, before you reach it.</p><p class="rvbads"><span class="rvbad"><b>Test</b> <code>PA.I.E.R1</code></span> <span class="rvbad"><b>Oral</b> <code>PA.I.E.R1</code></span></p><p class="rvsrc"><span class="dsrc"><span class="dl">Sources</span><a class="deep" href="https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=14" target="_blank" rel="noopener" title="Private Pilot ACS · Area of Operation I. Preflight Preparation">Private Pilot ACS p. 6</a> · <a class="deep" href="https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap3_section_2.html#3-2-4:~:text=Radio%20contact%20should%20be,radio%20communications%20are%20established" target="_blank" rel="noopener" title="AIM 3-2-4 · Class C Airspace">AIM 3-2-4</a></span></p></li></ol>
 <h3 class="a-h3 rvh">Each place on its own</h3>
 <div class="rvp"><h4>Knowledge test</h4><p class="a-eyebrow grey">From the test to the oral</p><p class="figcap">A code you miss on the test comes back on the oral.</p><p class="a-p">The knowledge test covers the knowledge (K) and risk (R) elements, and its report lists any codes you miss.</p><p class="rvsrc"><span class="dsrc"><span class="dl">Sources</span><a class="deep" href="https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=75" target="_blank" rel="noopener" title="Private Pilot ACS · Appendix 1: Practical Test Roles, Responsibilities, and Outcomes">Private Pilot ACS p. 67</a> · <a class="deep" href="https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=74" target="_blank" rel="noopener" title="Private Pilot ACS · Use of the ACS During a Practical Test">Private Pilot ACS p. 66</a></span></p><div class="rvblk"><p class="a-eyebrow grey">What the test asks</p><p class="a-p">Expect questions on what each class needs for entry, its weather minimums, speed limits and chart symbols.</p><p class="rvsrc"><span class="dsrc"><span class="dl">Source</span><a class="deep" href="https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=14" target="_blank" rel="noopener" title="Private Pilot ACS · Area of Operation I. Preflight Preparation">Private Pilot ACS p. 6</a></span></p></div><div class="rvst"><p class="a-eyebrow grey">Where you stand</p><p class="a-small"><code>PA.I.E.K1</code> <code>PA.I.E.K2</code> <code>PA.I.E.R1</code></p><p class="a-small">From your answers in the sample lesson and in Practice.</p></div><div class="q rvcard"><p class="qlab">Try one, test style <span class="qtag">Not scored</span></p><p class="stem">What is the speed limit at or below 2,500 ft AGL within 4 NM of a Class C primary airport?</p><ol class="ssr-opts" type="A"><li>200 knots</li><li>230 knots</li><li>250 knots</li></ol><details class="ssr-ans"><summary>Show the answer</summary><p><b>The answer is A: 200 knots</b></p><p>Near a Class C or D primary airport, within 4 NM and 2,500 ft AGL, the limit is 200 knots. 230 is the same limit in miles per hour, and 250 knots is the limit below 10,000 ft MSL.</p><p class="rvsrc"><span class="dsrc"><span class="dl">Sources</span><a class="deep" href="https://www.ecfr.gov/current/title-14/section-91.117#p-91.117(b):~:text=ATC%2C-,no%20person%20may%20operate,more%20than%20200%20knots" target="_blank" rel="noopener" title="14 CFR 91.117(b) · Aircraft speed">14 CFR 91.117(b)</a> · <a class="deep" href="https://www.ecfr.gov/current/title-14/section-91.117#p-91.117(a):~:text=no%20person%20may%20operate,more%20than%20250%20knots" target="_blank" rel="noopener" title="14 CFR 91.117(a) · Aircraft speed">14 CFR 91.117(a)</a></span></p></details></div><div class="rvblk"><p class="a-small">The six questions in Check yourself are test style too, and they count in your readiness.</p><p><a class="a-pill" href="#p-check">Go to Check yourself</a></p></div></div>
-<div class="rvp"><h4>Oral</h4><p class="a-eyebrow grey">Be ready to sketch</p><p class="figcap">Class C usually has a 5 NM surface core and a 10 NM shelf from 1,200 ft above the airport.</p><p class="rvsrc"><span class="dsrc"><span class="dl">Source</span><a class="deep" href="https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap3_section_2.html#3-2-4:~:text=the%20airspace%20usually%20consists,above%20the%20airport%20elevation" target="_blank" rel="noopener" title="AIM 3-2-4 · Class C Airspace">AIM 3-2-4</a></span></p><p class="a-p">The examiner tests every code you missed, plus at least one knowledge and one risk element per Task. R1 is always asked, because it is the only risk element in the airspace Task, PA.I.E.</p><p class="rvsrc"><span class="dsrc"><span class="dl">Sources</span><a class="deep" href="https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=74" target="_blank" rel="noopener" title="Private Pilot ACS · Use of the ACS During a Practical Test">Private Pilot ACS p. 66</a> · <a class="deep" href="https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=14" target="_blank" rel="noopener" title="Private Pilot ACS · Area of Operation I. Preflight Preparation">Private Pilot ACS p. 6</a> · <a class="deep" href="https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=76" target="_blank" rel="noopener" title="Private Pilot ACS · Appendix 1: Practical Test Roles, Responsibilities, and Outcomes">Private Pilot ACS p. 68</a></span></p><div class="rvst"><p class="a-eyebrow grey">Where you stand</p><p class="a-small">Add the codes from your test report on the Readiness tab. Any from this lesson show here.</p></div><div class="rvblk"><p class="a-eyebrow grey">The examiner&#x27;s question</p><div class="oral"><p class="say">The examiner asks:</p><p class="ask">“We&#x27;ll cruise at 3,000 ft MSL. Our route clips the outer ring of a Class C marked 48 over 20, but stays clear of the inner ring. Can we fly through without talking to anyone?”</p><p class="hint">Say your answer out loud first. Then compare.</p><details class="ssr-ans"><summary>Show a strong answer</summary><p>“No. At 3,000 ft we&#x27;d be inside the shelf, which runs from 2,000 to 4,800 ft MSL. I&#x27;d call approach before the ring and wait for them to answer with our call sign. Without talking to them, we&#x27;d have to stay under 2,000 ft MSL below the shelf, or route around it. We could also climb over it, but above Class C, up to 10,000 ft MSL, we&#x27;d still need Mode C and ADS-B Out.”</p><p class="where">Where it’s written: 14 CFR 91.130 (radio contact), 91.215 and 91.225 (transponder and ADS-B Out), AIM 3-2-4.</p></details><div class="foll"><p><b>The follow-up:</b> “Approach says: remain outside Class Charlie airspace. Now what?”</p><details class="ssr-ans"><summary>Show the answer</summary><p>“Stay out until they say otherwise. They used your call sign, so you&#x27;re in contact, but &quot;remain outside&quot; still holds. Hold outside, go under or route around.”</p></details></div><div class="q findq"><p class="qlab">Find it</p><p class="stem">Where would you find the rule that you need radio contact before entering Class C?</p><ol class="ssr-opts" type="A"><li>14 CFR 91.130</li><li>14 CFR 61.109</li><li>The POH, section 2</li></ol><details class="ssr-ans"><summary>Show the answer</summary><p><b>The answer is A: 14 CFR 91.130</b></p><p>91.130 is the Class C rule. On the checkride, being able to open it beats reciting it.</p></details></div></div></div><div class="rvblk"><p class="a-eyebrow grey">More oral questions</p><div class="oral rvq"><p class="say">The examiner asks: <span class="tags"><code>PA.I.E.K2</code> <code>PA.I.E.K1</code></span></p><p class="ask">“Here is a dashed blue circle around a towered airport. What airspace is it, and what do you need before you fly into it?”</p><details class="ssr-ans"><summary>Show a strong answer</summary><p>“That&#x27;s Class D, around an airport with an operating control tower. Before I enter, the tower has to answer my call with my call sign. Inside, VFR needs 3 SM and 500 below, 1,000 above and 2,000 sideways from clouds.”</p><p class="rvsrc"><span class="dsrc"><span class="dl">Sources</span><a class="deep" href="https://aeronav.faa.gov/user_guide/cug-complete_20260709.pdf#page=16" target="_blank" rel="noopener" title="Chart Users&#x27; Guide · Class D Airspace">Chart Users&#x27; Guide p. 16</a> · <a class="deep" href="https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap3_section_2.html#3-2-5:~:text=If%20the%20controller%20responds%20to%20a%20radio%20call%20with%2C%20%E2%80%9C%5Baircraft,the%20Class%20D%20airspace" target="_blank" rel="noopener" title="AIM 3-2-5 · Class D Airspace">AIM 3-2-5</a> · <a class="deep" href="https://www.ecfr.gov/current/title-14/section-91.155#p-91.155(a):~:text=Class%20D,2%2C000%20feet%20horizontal" target="_blank" rel="noopener" title="14 CFR 91.155(a) · Basic VFR weather minimums">14 CFR 91.155(a)</a></span></p></details></div><div class="oral rvq"><p class="say">The examiner asks: <span class="tags"><code>PA.I.E.R1</code> <code>PA.I.E.K1</code></span></p><p class="ask">“You call approach twice and hear nothing back, and the Class C shelf is two miles ahead. What do you do in the next minute, before you reach it?”</p><details class="ssr-ans"><summary>Show a strong answer</summary><p>“I turn away, or descend below the shelf&#x27;s floor if terrain allows, before I reach the boundary. Without two-way contact I can&#x27;t enter, so I hold outside and keep calling. Silence on the frequency is not permission to enter the Class C.”</p><p class="rvsrc"><span class="dsrc"><span class="dl">Sources</span><a class="deep" href="https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap3_section_2.html#3-2-4:~:text=Radio%20contact%20should%20be,radio%20communications%20are%20established" target="_blank" rel="noopener" title="AIM 3-2-4 · Class C Airspace">AIM 3-2-4</a> · <a class="deep" href="https://www.ecfr.gov/current/title-14/section-91.130#p-91.130(c)(1):~:text=Each%20person%20must%20establish,with%20the%20ATC%20facility" target="_blank" rel="noopener" title="14 CFR 91.130(c)(1) · Operations in Class C airspace">14 CFR 91.130(c)(1)</a></span></p></details></div></div></div>
+<div class="rvp"><h4>Oral</h4><p class="a-eyebrow grey">Be ready to sketch</p><p class="figcap">Class C usually has a 5 NM surface core and a 10 NM shelf from 1,200 ft above the airport.</p><p class="rvsrc"><span class="dsrc"><span class="dl">Source</span><a class="deep" href="https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap3_section_2.html#3-2-4:~:text=the%20airspace%20usually%20consists,above%20the%20airport%20elevation" target="_blank" rel="noopener" title="AIM 3-2-4 · Class C Airspace">AIM 3-2-4</a></span></p><p class="a-p">The examiner tests every code you missed, plus at least one knowledge and one risk element per Task. R1 is always asked, because it is the only risk element in the airspace Task, PA.I.E.</p><p class="rvsrc"><span class="dsrc"><span class="dl">Sources</span><a class="deep" href="https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=74" target="_blank" rel="noopener" title="Private Pilot ACS · Use of the ACS During a Practical Test">Private Pilot ACS p. 66</a> · <a class="deep" href="https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=14" target="_blank" rel="noopener" title="Private Pilot ACS · Area of Operation I. Preflight Preparation">Private Pilot ACS p. 6</a> · <a class="deep" href="https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=76" target="_blank" rel="noopener" title="Private Pilot ACS · Appendix 1: Practical Test Roles, Responsibilities, and Outcomes">Private Pilot ACS p. 68</a></span></p><div class="rvst"><p class="a-eyebrow grey">Where you stand</p><p class="a-small">Add the codes from your test report on the Readiness tab. Any from this lesson show here.</p></div><div class="rvblk"><p class="a-eyebrow grey">The examiner&#x27;s question</p><div class="oral"><p class="say">The examiner asks:</p><p class="ask">“We&#x27;ll cruise at 3,000 ft MSL. Our route clips the outer ring of a Class C marked 48 over 20, but stays clear of the inner ring. Can we fly through without talking to anyone?”</p><p class="hint">Say your answer out loud first. Then compare.</p><details class="ssr-ans"><summary>Show a strong answer</summary><p>“No. At 3,000 ft we&#x27;d be inside the shelf, which runs from 2,000 to 4,800 ft MSL. I&#x27;d call approach before the ring and wait for them to answer with our call sign. Without talking to them, we&#x27;d have to stay under 2,000 ft MSL below the shelf, or route around it. We could also climb over it, but above Class C, up to 10,000 ft MSL, we&#x27;d still need Mode C and ADS-B Out.”</p><p class="where">Where it’s written: 14 CFR 91.130 (radio contact), 91.215 and 91.225 (transponder and ADS-B Out), AIM 3-2-4.</p></details><div class="foll"><p><b>The follow-up:</b> “Approach answers with your call sign and says: remain outside Class Charlie airspace. Now what?”</p><details class="ssr-ans"><summary>Show the answer</summary><p>“Stay out until they say otherwise. They used your call sign, so you&#x27;re in contact, but &quot;remain outside&quot; still holds. Hold outside, go under or route around.”</p></details></div><div class="q findq"><p class="qlab">Find it</p><p class="stem">Where would you find the rule that you need radio contact before entering Class C?</p><ol class="ssr-opts" type="A"><li>14 CFR 91.130</li><li>14 CFR 61.109</li><li>The POH, section 2</li></ol><details class="ssr-ans"><summary>Show the answer</summary><p><b>The answer is A: 14 CFR 91.130</b></p><p>91.130 is the Class C rule. On the checkride, being able to open it beats reciting it.</p></details></div></div></div><div class="rvblk"><p class="a-eyebrow grey">More oral questions</p><div class="oral rvq"><p class="say">The examiner asks: <span class="tags"><code>PA.I.E.K2</code> <code>PA.I.E.K1</code></span></p><p class="ask">“Here is a dashed blue circle around a towered airport. What airspace is it, and what do you need before you fly into it?”</p><details class="ssr-ans"><summary>Show a strong answer</summary><p>“That&#x27;s Class D, around an airport with an operating control tower. Before I enter, the tower has to answer my call with my call sign. Inside, VFR needs 3 SM and 500 below, 1,000 above and 2,000 sideways from clouds.”</p><p class="rvsrc"><span class="dsrc"><span class="dl">Sources</span><a class="deep" href="https://aeronav.faa.gov/user_guide/cug-complete_20260709.pdf#page=16" target="_blank" rel="noopener" title="Chart Users&#x27; Guide · Class D Airspace">Chart Users&#x27; Guide p. 16</a> · <a class="deep" href="https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap3_section_2.html#3-2-5:~:text=If%20the%20controller%20responds%20to%20a%20radio%20call%20with%2C%20%E2%80%9C%5Baircraft,the%20Class%20D%20airspace" target="_blank" rel="noopener" title="AIM 3-2-5 · Class D Airspace">AIM 3-2-5</a> · <a class="deep" href="https://www.ecfr.gov/current/title-14/section-91.155#p-91.155(a):~:text=Class%20D,2%2C000%20feet%20horizontal" target="_blank" rel="noopener" title="14 CFR 91.155(a) · Basic VFR weather minimums">14 CFR 91.155(a)</a></span></p></details></div><div class="oral rvq"><p class="say">The examiner asks: <span class="tags"><code>PA.I.E.R1</code> <code>PA.I.E.K1</code></span></p><p class="ask">“You call approach twice and hear nothing back, and the Class C shelf is two miles ahead. What do you do in the next minute, before you reach it?”</p><details class="ssr-ans"><summary>Show a strong answer</summary><p>“I turn away, or descend below the shelf&#x27;s floor if terrain allows, before I reach the boundary. Without two-way contact I can&#x27;t enter, so I hold outside and keep calling. Silence on the frequency is not permission to enter the Class C.”</p><p class="rvsrc"><span class="dsrc"><span class="dl">Sources</span><a class="deep" href="https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap3_section_2.html#3-2-4:~:text=Radio%20contact%20should%20be,radio%20communications%20are%20established" target="_blank" rel="noopener" title="AIM 3-2-4 · Class C Airspace">AIM 3-2-4</a> · <a class="deep" href="https://www.ecfr.gov/current/title-14/section-91.130#p-91.130(c)(1):~:text=Each%20person%20must%20establish,with%20the%20ATC%20facility" target="_blank" rel="noopener" title="14 CFR 91.130(c)(1) · Operations in Class C airspace">14 CFR 91.130(c)(1)</a></span></p></details></div></div></div>
 <div class="rvp"><h4>Checkride flight</h4><p class="a-eyebrow grey">What the examiner watches</p><p class="figcap">Each numbered mark is a moment the examiner watches. Hollow ones count only if your route meets them.</p><p class="a-p">The examiner tests each skill element by watching you perform it.</p><p class="rvsrc"><span class="dsrc"><span class="dl">Source</span><a class="deep" href="https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=75" target="_blank" rel="noopener" title="Private Pilot ACS · Appendix 1: Practical Test Roles, Responsibilities, and Outcomes">Private Pilot ACS p. 67</a></span></p><ol class="rvwatch"><li><div class="rvblk"><p class="a-small"><code>PA.I.E.S2</code> <b>Every flight</b></p><p class="a-p">The examiner watches you name each airspace before you reach it and meet its radio and equipment rules.</p><p class="rvsrc"><span class="dsrc"><span class="dl">Source</span><a class="deep" href="https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=14" target="_blank" rel="noopener" title="Private Pilot ACS · Area of Operation I. Preflight Preparation">Private Pilot ACS p. 6</a></span></p></div></li><li><div class="rvblk"><p class="a-small"><code>PA.I.E.S1</code> <b>Every flight</b></p><p class="a-p">You keep the visibility and cloud distances of the class you&#x27;re in, from takeoff to landing.</p><p class="rvsrc"><span class="dsrc"><span class="dl">Sources</span><a class="deep" href="https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=14" target="_blank" rel="noopener" title="Private Pilot ACS · Area of Operation I. Preflight Preparation">Private Pilot ACS p. 6</a> · <a class="deep" href="https://www.ecfr.gov/current/title-14/section-91.155#p-91.155(a):~:text=no%20person%20may%20operate,and%20class%20of%20airspace" target="_blank" rel="noopener" title="14 CFR 91.155(a) · Basic VFR weather minimums">14 CFR 91.155(a)</a></span></p></div></li><li><div class="rvblk"><p class="a-small"><code>PA.I.E.S2</code> <b>If your route meets Class C or D</b></p><p class="a-p">Call before the boundary, and cross it only after ATC answers with your call sign.</p><p class="rvsrc"><span class="dsrc"><span class="dl">Source</span><a class="deep" href="https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap3_section_2.html#3-2-4:~:text=If%20the%20controller%20responds,the%20Class%20C%20airspace" target="_blank" rel="noopener" title="AIM 3-2-4 · Class C Airspace">AIM 3-2-4</a></span></p></div></li></ol><div class="rvst"><p class="a-eyebrow grey">Where you stand</p><p class="a-small">Your instructor signs off the flying.</p></div></div>
 </div>
 </section>
@@ -1027,7 +1528,7 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
     <!-- social-links:end -->
     <p class="footer-copy">2026 FlightDecide. All rights reserved.</p>
   </footer>
-<script type="application/json" id="fd-lesson">{"acs":{"PA.I.E.K1":"Airspace classes and associated requirements and limitations.","PA.I.E.K2":"Chart symbols.","PA.I.E.R1":"Various classes and types of airspace.","PA.I.E.S1":"Identify and comply with the requirements for basic VFR weather minimums and flying in particular classes of airspace.","PA.I.E.S2":"Correctly identify airspace and operate in accordance with associated communication and equipment requirements."},"free":true,"id":"airspace-classes","lesson":{"back":{"cap":"The ring 2 NM ahead is the start of the Class C shelf, 2,000 to 4,800 ft MSL. At 3,500 ft you're inside its altitudes.","fig":{"kind":"as_hook","solved":true},"nos":["","The 5 NM ring is the core. The shelf starts at the 10 NM ring, 2 NM ahead of you.","The shelf tops out at 4,800 ft MSL, so at 3,500 ft you are inside its altitudes."],"p":"The outer ring reads 48 over 20, so that shelf is Class C from 2,000 to 4,800 ft MSL. You're at 3,500 ft, inside those altitudes. The ring is 10 NM from the airport and you're at 12, inbound, so you need two-way radio contact before you cross it. At 100 knots, 2 NM takes about 72 seconds. \u003cb>Call now.\u003c/b>"},"check":{"h":"Six questions, FAA style","p":"Tap an answer, then lock it in as Sure or Guess. Wrong answers you were sure of come back first."},"cites":[{"cite":"Pilot's Handbook of Aeronautical Knowledge, chapter 15","link":"https://www.faa.gov/sites/faa.gov/files/17_phak_ch15.pdf#page=1"},{"cite":"AIM 3-2-4","link":"https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap3_section_2.html#3-2-4"},{"cite":"14 CFR 91.117","link":"https://www.ecfr.gov/current/title-14/section-91.117"},{"cite":"14 CFR 91.129","link":"https://www.ecfr.gov/current/title-14/section-91.129"},{"cite":"14 CFR 91.130","link":"https://www.ecfr.gov/current/title-14/section-91.130"},{"cite":"14 CFR 91.131","link":"https://www.ecfr.gov/current/title-14/section-91.131"},{"cite":"14 CFR 91.155","link":"https://www.ecfr.gov/current/title-14/section-91.155"},{"cite":"14 CFR 91.215","link":"https://www.ecfr.gov/current/title-14/section-91.215"},{"cite":"14 CFR 91.225","link":"https://www.ecfr.gov/current/title-14/section-91.225"},{"cite":"FAA Aeronautical Chart Users' Guide, pages 26 and 27","link":"https://aeronav.faa.gov/user_guide/cug-complete_20260709.pdf#page=26"}],"deeper":[{"hint":"Opens at p. 15-1, through p. 15-2","label":"PHAK ch. 15 · Airspace","url":"https://www.faa.gov/sites/faa.gov/files/17_phak_ch15.pdf#page=1","what":"The airspace classes, with Figure 15-1."},{"hint":"Opens at p. 15-8","label":"PHAK ch. 15 · Basic VFR Weather Minimums","url":"https://www.faa.gov/sites/faa.gov/files/17_phak_ch15.pdf#page=8","what":"VFR weather minimums, in Figure 15-8."},{"hint":"Opens at p. 15-9","label":"PHAK ch. 15 · Operating Rules and Pilot/Equipment Requirements","url":"https://www.faa.gov/sites/faa.gov/files/17_phak_ch15.pdf#page=9","what":"Entry requirements, in Figure 15-9."},{"hint":"","label":"AIM 3-2-3 · Class B Airspace","url":"https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap3_section_2.html#3-2-3","what":"3-2-3 to 3-2-6: Classes B, C, D and E."},{"hint":"","label":"AIM 3-2-4 · Class C Airspace","url":"https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap3_section_2.html#3-2-4","what":"It has the \"standby\" rule."},{"hint":"","label":"14 CFR 91.155 · Basic VFR weather minimums","url":"https://www.ecfr.gov/current/title-14/section-91.155","what":"The full table, plus the ceiling and ground visibility rules."},{"hint":"","label":"14 CFR 91.129 · Operations in Class D airspace","url":"https://www.ecfr.gov/current/title-14/section-91.129","what":""},{"hint":"","label":"14 CFR 91.130 · Operations in Class C airspace","url":"https://www.ecfr.gov/current/title-14/section-91.130","what":""},{"hint":"","label":"14 CFR 91.131 · Operations in Class B airspace","url":"https://www.ecfr.gov/current/title-14/section-91.131","what":""},{"hint":"","label":"14 CFR 91.117 · Aircraft speed","url":"https://www.ecfr.gov/current/title-14/section-91.117","what":""},{"hint":"","label":"14 CFR 91.215 · ATC transponder and altitude reporting equipment and use","url":"https://www.ecfr.gov/current/title-14/section-91.215","what":""},{"hint":"","label":"14 CFR 91.225 · Automatic Dependent Surveillance-Broadcast (ADS-B) Out equipment and use","url":"https://www.ecfr.gov/current/title-14/section-91.225","what":""},{"hint":"Opens at p. 26, through p. 27","label":"Chart Users' Guide · Airspace Information","url":"https://aeronav.faa.gov/user_guide/cug-complete_20260709.pdf#page=26","what":"VFR chart symbols: every airspace line and band."}],"guess":{"ask":"You're 12 NM west of a Class C airport, inbound at 3,500 ft MSL. Do you need to be talking to approach yet?","cap":"A Class C airport on a sectional. The magenta numbers are the top and bottom of each ring, in hundreds of feet MSL.","fig":{"kind":"as_hook","solved":false},"ok":0,"opts":["Yes, call now","No, wait until 5 NM","No, I'm above it"]},"key":"airspace-classes","keys":["Blue is B or D, magenta is C or E. Solid is B or C, dashed is D or an E surface area.","B needs a clearance. C and D need ATC to answer with your call sign. E and G need only the weather minimums.","3-152 covers C, D and E below 10,000 ft MSL. Class B is 3 SM and clear of clouds.","On the faded side of a magenta band, Class E starts at 700 ft AGL.","No call sign, no contact."],"mins":12,"objs":[["Identify","the airspace class from its chart symbol.",["PA.I.E.K2"]],["Determine","what you need to enter each class, and how far to stay from clouds.",["PA.I.E.K1","PA.I.E.S1"]],["Decide","when to call ATC on a real route, and when their reply lets you in.",["PA.I.E.R1","PA.I.E.S2"]]],"oral":{"ask":"We'll cruise at 3,000 ft MSL. Our route clips the outer ring of a Class C marked 48 over 20, but stays clear of the inner ring. Can we fly through without talking to anyone?","el":["PA.I.E.R1","PA.I.E.S2","PA.I.E.K1"],"find":{"el":["PA.I.E.K1"],"nos":["","61.109 is flight experience for the certificate, and POH section 2 is the airplane's limitations.","61.109 is flight experience for the certificate, and POH section 2 is the airplane's limitations."],"ok":0,"opts":["14 CFR 91.130","14 CFR 61.109","The POH, section 2"],"stem":"Where would you find the rule that you need radio contact before entering Class C?","wrong":"Not quite. It's 91.130.","yes":"91.130 is the Class C rule. On the checkride, being able to open it beats reciting it."},"follow":["Approach says: remain outside Class Charlie airspace. Now what?","Stay out until they say otherwise. They used your call sign, so you're in contact, but \"remain outside\" still holds. Hold outside, go under or route around."],"strong":"No. At 3,000 ft we'd be inside the shelf, which runs from 2,000 to 4,800 ft MSL. I'd call approach before the ring and wait for them to answer with our call sign. Without talking to them, we'd have to stay under 2,000 ft MSL below the shelf, or route around it. We could also climb over it, but above Class C, up to 10,000 ft MSL, we'd still need Mode C and ADS-B Out.","where":"14 CFR 91.130 (radio contact), 91.215 and 91.225 (transponder and ADS-B Out), AIM 3-2-4."},"qs":[{"at":"s1","el":["PA.I.E.K1","PA.I.E.S2"],"id":"q-6323433305","no":["A clearance is the Class B rule.","","Class D has no transponder rule of its own."],"ok":1,"opts":["An ATC clearance","Two-way radio communication with the tower","A Mode C transponder"],"quick":true,"stem":"What do you need before you enter Class D airspace?","why":"Class D needs two-way radio communication before you enter. The tower has to answer with your call sign."},{"at":"s3","el":["PA.I.E.K2","PA.I.E.K1"],"id":"q-2f7015ca64","no":["Class G is only the bottom 700 ft here.","","Class D would be a dashed blue line around a towered airport."],"ok":1,"opts":["Class G","Class E","Class D"],"stem":"You're over a farm at 1,000 ft AGL, on the faded side of a magenta band on the sectional. What airspace are you in?","why":"On the faded side of the magenta band, Class E starts at 700 ft AGL. At 1,000 ft AGL you are in E."},{"at":"s2","el":["PA.I.E.S1","PA.I.E.K1"],"id":"q-42920ef455","no":["That is Class G near the ground in daytime.","That is Class E at 10,000 ft MSL and above.",""],"ok":2,"opts":["1 SM and clear of clouds","5 SM, 1,000 ft below, 1,000 ft above, 1 SM sideways","3 SM, 500 ft below, 1,000 ft above, 2,000 ft sideways"],"stem":"You're VFR in Class E at 6,500 ft MSL. What visibility and cloud clearance do you need?","why":"Below 10,000 ft MSL, Class E uses 3-152."},{"at":"s3","el":["PA.I.E.K2"],"id":"q-0559063bc8","no":["","Class B is a solid blue line.","An E surface area is dashed magenta."],"ok":0,"opts":["Class D airspace","Class B airspace","Class E airspace to the surface"],"stem":"On a sectional, a dashed blue line around an airport shows","why":"Dashed blue is Class D."},{"at":"s3","el":["PA.I.E.K2","PA.I.E.S2"],"id":"q-d2bae2a826","no":["The numbers are MSL, not AGL.","Those are the AGL heights, labeled as MSL.",""],"ok":2,"opts":["2,000 to 4,800 ft AGL","1,200 to 4,000 ft MSL","2,000 to 4,800 ft MSL"],"stem":"The outer ring of a Class C is labeled 48 over 20, and the airport sits at 800 ft. That shelf runs from","why":"Chart numbers are hundreds of feet MSL. Over this airport that is 1,200 to 4,000 ft AGL."},{"at":"s1","el":["PA.I.E.R1","PA.I.E.S2"],"id":"q-3adaa1e0e3","no":["","Hearing ATC is not enough. They have to use your call sign.","No altitude inside the Class C makes entry legal without contact."],"ok":0,"opts":["Stay outside the Class C","Go in, since you've heard from ATC","Go in, but stay below 2,500 ft AGL"],"stem":"You call approach before a Class C. The reply: \"Aircraft calling Lakeside Approach, standby.\" What now?","why":"No call sign means no contact yet."},{"at":"s2","el":["PA.I.E.S1"],"id":"q-947d155e4d","no":["3 SM and clear of clouds is the Class B rule.","","That is Class G at night."],"ok":1,"opts":["3 SM and clear of clouds","1 SM and clear of clouds","3 SM, 500 ft below, 1,000 ft above, 2,000 ft sideways"],"stem":"You're in Class G at 1,000 ft AGL in daytime. What's the VFR minimum?","why":"Class G at or below 1,200 ft AGL in daytime: 1 SM and clear of clouds."}],"segs":[{"cap":"Each class has a floor and a ceiling. Where you are in the stack decides the rules.","fig":{"bly":123,"bs":[130,158],"kind":"as_profile"},"h":"The layer cake","p":["Class A starts at 18,000 ft MSL. It's for IFR flights only, so VFR flights stay below it.","Class B wraps the busiest airports, usually from the surface to 10,000 ft MSL. It's shaped like an upside-down wedding cake, and each shelf has its own floor, printed on the chart.","Class C surrounds busy airports with radar approach control. Its core usually runs 5 NM out, from the surface to about 4,000 ft above the airport. Its shelf runs out to 10 NM and starts about 1,200 ft above the airport. Class D is a towered airport's cylinder, usually up to 2,500 ft above it.","Class E is the controlled airspace everywhere else. Class G is what's left underneath, usually up to 700 or 1,200 ft AGL."]},{"cap":"The line on the chart tells you which rule applies. Contact means ATC used your call sign. Mode C means your transponder reports your altitude, and ADS-B Out broadcasts your position.","fig":{"cards":[{"cls":"Class B","li":["Mode C and ADS-B Out","Also within 30 NM","Solo students need an endorsement"],"p":"You must hear \"cleared into the Class Bravo\" before you cross the line.","rule":"A clearance","sw":"blue"},{"cls":"Class C","li":["Mode C and ADS-B Out","Also above it, to 10,000 MSL"],"p":"Approach answers you with your call sign before you enter.","rule":"Radio contact","sw":"mag"},{"cls":"Class D","li":["No transponder rule of its own"],"p":"The tower answers you with your call sign before you enter.","rule":"Radio contact","sw":"blue-dash"},{"cls":"Class E and G","li":["No call needed","At 10,000 MSL and up, above 2,500 AGL: Mode C","Plus ADS-B Out in Class E"],"p":"For VFR you need only the weather minimums.","rule":"Nothing extra","sw":"vignette"}],"kind":"as_entry"},"h":"What you need to get in","p":["Speed limits come with the airspace too. Below 10,000 ft MSL the limit is 250 knots. It's 200 knots under a Class B shelf or in a VFR corridor through one. Within 4 NM of a Class C or D primary airport, it's 200 knots at or below 2,500 ft AGL."],"quick":"q-6323433305"},{"cap":"The 3-152 rule: 3 SM visibility, then 1,000 ft above, 500 ft below and 2,000 ft sideways.","fig":{"kind":"as_clouds","la":"1,000 ft above clouds","lay":133,"lb":"500 ft below clouds"},"h":"How far from clouds","p":["3-152 covers Class C, D and E below 10,000 ft MSL. Class B is simpler: 3 SM and clear of clouds. High up and close to the ground the numbers change."],"table":{"head":["Where","Visibility","Distance from clouds"],"hl":[1,2],"note":"*At night you may fly a traffic pattern within half a mile of the runway with 1 SM, clear of clouds. Inside a Class B, C, D or E surface area, VFR below a cloud ceiling needs a 1,000 ft ceiling. Taking off, landing or entering the pattern needs 3 SM ground visibility. Special VFR is the exception, in lesson 6. All of this is in 14 CFR 91.155.","rows":[["Class B","3 SM","Clear of clouds"],["Class C and D","3 SM","500 below, 1,000 above, 2,000 sideways"],["Class E below 10,000 MSL","3 SM","500 below, 1,000 above, 2,000 sideways"],["Class E at or above 10,000 MSL","5 SM","1,000 below, 1,000 above, 1 SM sideways"],["Class G, 1,200 AGL or lower, day","1 SM","Clear of clouds"],["Class G, 1,200 AGL or lower, night","3 SM","500 below, 1,000 above, 2,000 sideways*"],["Class G, above 1,200 AGL, below 10,000 MSL",["1 SM day","3 SM night"],"500 below, 1,000 above, 2,000 sideways"],["Class G, above 1,200 AGL, at or above 10,000 MSL","5 SM","1,000 below, 1,000 above, 1 SM sideways"]]}},{"cap":"Blue is B or D. Magenta is C or E. Solid lines are B and C, dashed lines are D and E surface areas.","fig":{"kind":"as_symbols"},"h":"Read it on the chart","p":["A solid line means Class B (blue) or C (magenta). A dashed line means Class D (blue) or an E surface area (magenta). A fading magenta band marks where Class E drops to 700 ft AGL. Its sharp edge is the boundary, and on the faded side E starts at 700 ft.","The numbers are the ceiling over the floor in hundreds of feet MSL. 48 over 20 means 2,000 to 4,800 ft MSL. SFC means the surface."]}],"task":["PA.I.E","National Airspace System"],"task_title":"National Airspace System","title":"Airspace classes","trap":{"h":"\"Standby\" can mean go, or stay out","kind":"as_radio","p":"Contact means ATC answers with your call sign. A reply without it isn't contact, even if they told you to stand by.","radio":[{"label":"You","t":"Lakeside Approach, Cessna One Two Three Four X-ray, 12 miles west, 3,500, inbound for landing with Alpha.","who":"you"},{"label":"Approach","t":"Cessna One Two Three Four X-ray, standby.","who":"atc"},{"t":"Your call sign: contact. You may enter.","verdict":"ok"},{"label":"Approach","t":"Aircraft calling Lakeside Approach, standby.","who":"atc"},{"t":"No call sign: no contact. Stay out.","verdict":"no"},{"label":"Approach","t":"Cessna One Two Three Four X-ray, remain outside Class Charlie airspace, standby.","who":"atc"},{"t":"Contact, but you're told to stay out. Stay out until they say otherwise.","verdict":"no"}],"src":"Source: AIM 3-2-4."},"why":[["On the checkride","The examiner opens a sectional, points at a spot and asks what airspace it is and what you need to fly there. In one examiner's record of 157 checkrides, airspace was the top reason for failing the oral."],["In the air","Enter Class B or C without the clearance or contact it needs, and ATC may give you a possible pilot deviation notice. It comes with a phone number to call. The FAA then reviews what happened."]]},"lesson_count":7,"lesson_num":1,"mins":12,"mod_title":"Airspace","module":{"id":"m07-airspace","num":8,"slug":"airspace","title":"Airspace"},"num":"8.1","r1":{"r":[["Private Pilot ACS · Use of the ACS During a Practical Test","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=74","Opens at p. 66","Private Pilot ACS p. 66"],["Private Pilot ACS · Area of Operation I. Preflight Preparation","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=14","Opens at p. 6","Private Pilot ACS p. 6"],["Private Pilot ACS · Appendix 1: Practical Test Roles, Responsibilities, and Outcomes","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=76","Opens at p. 68","Private Pilot ACS p. 68"]],"s":"R1 is always asked, because it is the only risk element in the airspace Task, PA.I.E."},"rules":{"flight":{"r":[["Private Pilot ACS · Appendix 1: Practical Test Roles, Responsibilities, and Outcomes","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=75","Opens at p. 67","Private Pilot ACS p. 67"]],"s":"The examiner tests each skill element by watching you perform it."},"oral":{"r":[["Private Pilot ACS · Use of the ACS During a Practical Test","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=74","Opens at p. 66","Private Pilot ACS p. 66"]],"s":"The examiner tests every code you missed, plus at least one knowledge and one risk element per Task."},"test":{"r":[["Private Pilot ACS · Appendix 1: Practical Test Roles, Responsibilities, and Outcomes","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=75","Opens at p. 67","Private Pilot ACS p. 67"],["Private Pilot ACS · Use of the ACS During a Practical Test","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=74","Opens at p. 66","Private Pilot ACS p. 66"]],"s":"The knowledge test covers the knowledge (K) and risk (R) elements, and its report lists any codes you miss."}},"rv":{"c":["PA.I.E.K1","PA.I.E.K2","PA.I.E.R1","PA.I.E.S1","PA.I.E.S2"],"f":{"g":"classc","h":null,"w":[{"c":"PA.I.E.S2","m":"always","r":[["Private Pilot ACS · Area of Operation I. Preflight Preparation","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=14","Opens at p. 6","Private Pilot ACS p. 6"]],"s":"The examiner watches you name each airspace before you reach it and meet its radio and equipment rules.","w":""},{"c":"PA.I.E.S1","m":"always","r":[["Private Pilot ACS · Area of Operation I. Preflight Preparation","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=14","Opens at p. 6","Private Pilot ACS p. 6"],["14 CFR 91.155(a) · Basic VFR weather minimums","https://www.ecfr.gov/current/title-14/section-91.155#p-91.155(a):~:text=no%20person%20may%20operate,and%20class%20of%20airspace","Opens at the cited lines in (a)","14 CFR 91.155(a)"]],"s":"You keep the visibility and cloud distances of the class you're in, from takeoff to landing.","w":""},{"c":"PA.I.E.S2","m":"route","r":[["AIM 3-2-4 · Class C Airspace","https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap3_section_2.html#3-2-4:~:text=If%20the%20controller%20responds,the%20Class%20C%20airspace","Opens at the cited lines in 3-2-4","AIM 3-2-4"]],"s":"Call before the boundary, and cross it only after ATC answers with your call sign.","w":"If your route meets Class C or D"}],"x":null},"k":"sample","o":{"a":true,"g":"classc","k":{"r":[["AIM 3-2-4 · Class C Airspace","https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap3_section_2.html#3-2-4:~:text=the%20airspace%20usually%20consists,above%20the%20airport%20elevation","Opens at the cited lines in 3-2-4","AIM 3-2-4"]],"s":"Class C usually has a 5 NM surface core and a 10 NM shelf from 1,200 ft above the airport."},"m":true,"q":[{"a":"Here is a dashed blue circle around a towered airport. What airspace is it, and what do you need before you fly into it?","c":["PA.I.E.K2","PA.I.E.K1"],"r":[["Chart Users' Guide · Class D Airspace","https://aeronav.faa.gov/user_guide/cug-complete_20260709.pdf#page=16","Opens at p. 16","Chart Users' Guide p. 16"],["AIM 3-2-5 · Class D Airspace","https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap3_section_2.html#3-2-5:~:text=If%20the%20controller%20responds%20to%20a%20radio%20call%20with%2C%20%E2%80%9C%5Baircraft,the%20Class%20D%20airspace","Opens at the cited lines in 3-2-5","AIM 3-2-5"],["14 CFR 91.155(a) · Basic VFR weather minimums","https://www.ecfr.gov/current/title-14/section-91.155#p-91.155(a):~:text=Class%20D,2%2C000%20feet%20horizontal","Opens at the cited lines in (a)","14 CFR 91.155(a)"]],"s":"That's Class D, around an airport with an operating control tower. Before I enter, the tower has to answer my call with my call sign. Inside, VFR needs 3 SM and 500 below, 1,000 above and 2,000 sideways from clouds."},{"a":"You call approach twice and hear nothing back, and the Class C shelf is two miles ahead. What do you do in the next minute, before you reach it?","c":["PA.I.E.R1","PA.I.E.K1"],"r":[["AIM 3-2-4 · Class C Airspace","https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap3_section_2.html#3-2-4:~:text=Radio%20contact%20should%20be,radio%20communications%20are%20established","Opens at the cited lines in 3-2-4","AIM 3-2-4"],["14 CFR 91.130(c)(1) · Operations in Class C airspace","https://www.ecfr.gov/current/title-14/section-91.130#p-91.130(c)(1):~:text=Each%20person%20must%20establish,with%20the%20ATC%20facility","Opens at the cited lines in (c)(1)","14 CFR 91.130(c)(1)"]],"s":"I turn away, or descend below the shelf's floor if terrain allows, before I reach the boundary. Without two-way contact I can't enter, so I hold outside and keep calling. Silence on the frequency is not permission to enter the Class C."}]},"p":[{"f":[["PA.I.E.S2","route","if your route enters Class C or D"]],"n":"Radio contact first","o":["PA.I.E.K1"],"r":[["14 CFR 91.130(c)(1) · Operations in Class C airspace","https://www.ecfr.gov/current/title-14/section-91.130#p-91.130(c)(1):~:text=Each%20person%20must%20establish,with%20the%20ATC%20facility","Opens at the cited lines in (c)(1)","14 CFR 91.130(c)(1)"],["AIM 3-2-4 · Class C Airspace","https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap3_section_2.html#3-2-4:~:text=If%20the%20controller%20responds,the%20Class%20C%20airspace","Opens at the cited lines in 3-2-4","AIM 3-2-4"]],"s":"Class C and D need two-way radio contact before you enter, and ATC must use your call sign.","t":["PA.I.E.K1"]},{"f":[["PA.I.E.S2","always",""]],"n":"Naming the airspace","o":["PA.I.E.K2"],"r":[["Chart Users' Guide · Class B Airspace","https://aeronav.faa.gov/user_guide/cug-complete_20260709.pdf#page=16","Opens at p. 16","Chart Users' Guide p. 16"],["Chart Users' Guide · Class E Surface (SFC) Airspace","https://aeronav.faa.gov/user_guide/cug-complete_20260709.pdf#page=17","Opens at p. 17","Chart Users' Guide p. 17"]],"s":"The line's color and style name the class, and its numbers give the ceiling and floor in MSL.","t":["PA.I.E.K2"]},{"f":[["PA.I.E.S1","always",""]],"n":"Weather minimums by class","o":["PA.I.E.K1"],"r":[["14 CFR 91.155(a) · Basic VFR weather minimums","https://www.ecfr.gov/current/title-14/section-91.155#p-91.155(a):~:text=Class%20B,Clear%20of%20Clouds","Opens at the cited lines in (a)","14 CFR 91.155(a)"]],"s":"VFR visibility and cloud distances change with the class and your altitude, so name the class first.","t":["PA.I.E.K1"]},{"f":[],"n":"Routing around airspace","o":["PA.I.E.R1"],"r":[["Private Pilot ACS · Area of Operation I. Preflight Preparation","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=14","Opens at p. 6","Private Pilot ACS p. 6"],["AIM 3-2-4 · Class C Airspace","https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap3_section_2.html#3-2-4:~:text=Radio%20contact%20should%20be,radio%20communications%20are%20established","Opens at the cited lines in 3-2-4","AIM 3-2-4"]],"s":"Plan where you will call, climb, descend or go around each airspace, before you reach it.","t":["PA.I.E.R1"]}],"t":{"a":{"r":[["Private Pilot ACS · Area of Operation I. Preflight Preparation","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=14","Opens at p. 6","Private Pilot ACS p. 6"]],"s":"Expect questions on what each class needs for entry, its weather minimums, speed limits and chart symbols."},"c":["PA.I.E.K1","PA.I.E.K2","PA.I.E.R1"],"q":{"k":0,"o":["200 knots","230 knots","250 knots"],"r":[["14 CFR 91.117(b) · Aircraft speed","https://www.ecfr.gov/current/title-14/section-91.117#p-91.117(b):~:text=ATC%2C-,no%20person%20may%20operate,more%20than%20200%20knots","Opens at the cited lines in (b)","14 CFR 91.117(b)"],["14 CFR 91.117(a) · Aircraft speed","https://www.ecfr.gov/current/title-14/section-91.117#p-91.117(a):~:text=no%20person%20may%20operate,more%20than%20250%20knots","Opens at the cited lines in (a)","14 CFR 91.117(a)"]],"s":"What is the speed limit at or below 2,500 ft AGL within 4 NM of a Class C primary airport?","w":"Near a Class C or D primary airport, within 4 NM and 2,500 ft AGL, the limit is 200 knots. 230 is the same limit in miles per hour, and 250 knots is the limit below 10,000 ft MSL."}}},"schema":1,"title":"Airspace classes","ui":{"card_eb":"Try one, test style","card_tag":"Not scored","flight_fig_cap":"Each numbered mark is a moment the examiner watches. Hollow ones count only if your route meets them.","flight_fig_eb":"What the examiner watches","flight_fig_route":"Your route","flight_stand":"Your instructor signs off the flying.","mx_cols":["Point","Test","Oral","Flight"],"mx_legend":["Tested there","Flight: only if your route meets it","Not tested there"],"mx_vals":{"always":"Every flight","no":"No","route":"If your route meets it","yes":"Yes"},"oral_asks":"The examiner asks:","oral_fig_eb":"Be ready to sketch","oral_fig_note":"Heights above the airport, stretched","oral_hide":"Hide the strong answer","oral_main_eb":"The examiner's question","oral_more_eb":"More oral questions","oral_rate":["Nailed it","Partly","Missed it"],"oral_rate_eb":"How did you do?","oral_say_first":"Say your answer out loud first. Then compare.","oral_show":"Show a strong answer","rv_each_h":"Each place on its own","rv_eyebrow":"Test, oral and checkride","rv_h":"Where this is tested","rv_intro":"Points asked in more than one place come first, then each place on its own.","rv_mx_h":"Asked in more than one place","rv_tabs":["Knowledge test","Oral","Checkride flight"],"stand_eb":"Where you stand","stand_oral":"Add the codes from your test report on the Readiness tab. Any from this lesson show here.","stand_test_note":"From your answers in the sample lesson and in Practice.","test_asks_eb":"What the test asks","test_fig_cap":"A code you miss on the test comes back on the oral.","test_fig_eb":"From the test to the oral","test_more":"The six questions in Check yourself are test style too, and they count in your readiness.","test_more_btn":"Go to Check yourself"},"where":"public"}</script>
+<script type="application/json" id="fd-lesson">{"acs":{"PA.I.E.K1":"Airspace classes and associated requirements and limitations.","PA.I.E.K2":"Chart symbols.","PA.I.E.R1":"Various classes and types of airspace.","PA.I.E.S1":"Identify and comply with the requirements for basic VFR weather minimums and flying in particular classes of airspace.","PA.I.E.S2":"Correctly identify airspace and operate in accordance with associated communication and equipment requirements."},"free":true,"id":"airspace-classes","lesson":{"back":{"cap":"The ring 2 NM ahead is the start of the Class C shelf, 2,000 to 4,800 ft MSL. At 3,500 ft you're inside its altitudes.","fig":{"kind":"as_hook","solved":true},"nos":["","The 5 NM ring is the core. The shelf starts at the 10 NM ring, 2 NM ahead of you.","The shelf tops out at 4,800 ft MSL, so at 3,500 ft you are inside its altitudes."],"p":"The outer ring reads 48 over 20, so that shelf is Class C from 2,000 to 4,800 ft MSL. You're at 3,500 ft, inside those altitudes. The ring is 10 NM from the airport and you're at 12, inbound, so you need two-way radio contact before you cross it. At 100 knots, 2 NM takes about 72 seconds. \u003cb>Call now.\u003c/b>"},"chart_meta":{"cug-airspace-bcd":{"credit":"FAA Aeronautical Chart Users' Guide (Jul 2026)","edition":"Aeronautical Chart Users' Guide, complete, July 9 2026 edition","h":1316,"nav":false,"title":"Chart Users' Guide: controlled airspace, Class B, C and D symbols","w":1600},"cug-airspace-efg-sua":{"credit":"FAA Aeronautical Chart Users' Guide (Jul 2026)","edition":"Aeronautical Chart Users' Guide, complete, July 9 2026 edition","h":1325,"nav":false,"title":"Chart Users' Guide: Class E, Class G and special use airspace","w":1600},"sec-portland-classc":{"credit":"FAA Seattle Sectional Aeronautical Chart (Oct 29 2026)","edition":"Seattle Sectional, 99th Edition, effective Oct 29 2026","h":1200,"nav":true,"title":"Portland Class C","w":1600},"sec-seattle-classb":{"credit":"FAA Seattle Sectional Aeronautical Chart (Oct 29 2026)","edition":"Seattle Sectional, 99th Edition, effective Oct 29 2026","h":1200,"nav":true,"title":"Seattle Class B and the Seattle VORTAC","w":1600},"sec-seattle-classd-bfi":{"credit":"FAA Seattle Sectional Aeronautical Chart (Oct 29 2026)","edition":"Seattle Sectional, 99th Edition, effective Oct 29 2026","h":1201,"nav":true,"title":"Class D airspace at Boeing Field and Renton","w":1600},"sec-seattle-vignettes-astoria":{"credit":"FAA Seattle Sectional Aeronautical Chart (Oct 29 2026)","edition":"Seattle Sectional, 99th Edition, effective Oct 29 2026","h":1200,"nav":true,"title":"Class E vignettes near Astoria","w":1600},"t8080-fig20":{"credit":"FAA-CT-8080-2H, Figure 20","edition":"FAA-CT-8080-2H (2018)","h":1600,"nav":true,"title":"Sectional chart excerpt, Norfolk VA (Figure 20)","w":1150},"t8080-fig25":{"credit":"FAA-CT-8080-2H, Figure 25","edition":"FAA-CT-8080-2H (2018)","h":1600,"nav":true,"title":"Sectional chart excerpt, Dallas-Fort Worth Class B (Figure 25)","w":1147},"t8080-fig26":{"credit":"FAA-CT-8080-2H, Figure 26","edition":"FAA-CT-8080-2H (2018)","h":1600,"nav":true,"title":"Sectional chart excerpt, North Dakota: Jamestown, restricted areas, Class E and G (Figure 26)","w":1146}},"check":{"h":"Six questions, FAA style","p":"Tap an answer, then lock it in as Sure or Guess. Wrong answers you were sure of come back first."},"cites":[{"cite":"Pilot's Handbook of Aeronautical Knowledge, chapter 15","link":"https://www.faa.gov/sites/faa.gov/files/17_phak_ch15.pdf#page=1"},{"cite":"AIM 3-2-4","link":"https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap3_section_2.html#3-2-4"},{"cite":"14 CFR 91.117","link":"https://www.ecfr.gov/current/title-14/section-91.117"},{"cite":"14 CFR 91.129","link":"https://www.ecfr.gov/current/title-14/section-91.129"},{"cite":"14 CFR 91.130","link":"https://www.ecfr.gov/current/title-14/section-91.130"},{"cite":"14 CFR 91.131","link":"https://www.ecfr.gov/current/title-14/section-91.131"},{"cite":"14 CFR 91.155","link":"https://www.ecfr.gov/current/title-14/section-91.155"},{"cite":"14 CFR 91.215","link":"https://www.ecfr.gov/current/title-14/section-91.215"},{"cite":"14 CFR 91.225","link":"https://www.ecfr.gov/current/title-14/section-91.225"},{"cite":"FAA Aeronautical Chart Users' Guide, pages 26 and 27","link":"https://aeronav.faa.gov/user_guide/cug-complete_20260709.pdf#page=26"}],"deeper":[{"hint":"Opens at p. 15-1, through p. 15-2","label":"PHAK ch. 15 · Airspace","url":"https://www.faa.gov/sites/faa.gov/files/17_phak_ch15.pdf#page=1","what":"The airspace classes, with Figure 15-1."},{"hint":"Opens at p. 15-8","label":"PHAK ch. 15 · Basic VFR Weather Minimums","url":"https://www.faa.gov/sites/faa.gov/files/17_phak_ch15.pdf#page=8","what":"VFR weather minimums, in Figure 15-8."},{"hint":"Opens at p. 15-9","label":"PHAK ch. 15 · Operating Rules and Pilot/Equipment Requirements","url":"https://www.faa.gov/sites/faa.gov/files/17_phak_ch15.pdf#page=9","what":"Entry requirements, in Figure 15-9."},{"hint":"","label":"AIM 3-2-3 · Class B Airspace","url":"https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap3_section_2.html#3-2-3","what":"3-2-3 to 3-2-6: Classes B, C, D and E."},{"hint":"","label":"AIM 3-2-4 · Class C Airspace","url":"https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap3_section_2.html#3-2-4","what":"It has the \"standby\" rule."},{"hint":"","label":"14 CFR 91.155 · Basic VFR weather minimums","url":"https://www.ecfr.gov/current/title-14/section-91.155","what":"The full table, plus the ceiling and ground visibility rules."},{"hint":"","label":"14 CFR 91.129 · Operations in Class D airspace","url":"https://www.ecfr.gov/current/title-14/section-91.129","what":""},{"hint":"","label":"14 CFR 91.130 · Operations in Class C airspace","url":"https://www.ecfr.gov/current/title-14/section-91.130","what":""},{"hint":"","label":"14 CFR 91.131 · Operations in Class B airspace","url":"https://www.ecfr.gov/current/title-14/section-91.131","what":""},{"hint":"","label":"14 CFR 91.117 · Aircraft speed","url":"https://www.ecfr.gov/current/title-14/section-91.117","what":""},{"hint":"","label":"14 CFR 91.215 · ATC transponder and altitude reporting equipment and use","url":"https://www.ecfr.gov/current/title-14/section-91.215","what":""},{"hint":"","label":"14 CFR 91.225 · Automatic Dependent Surveillance-Broadcast (ADS-B) Out equipment and use","url":"https://www.ecfr.gov/current/title-14/section-91.225","what":""},{"hint":"Opens at p. 26, through p. 27","label":"Chart Users' Guide · Airspace Information","url":"https://aeronav.faa.gov/user_guide/cug-complete_20260709.pdf#page=26","what":"VFR chart symbols: every airspace line and band."}],"guess":{"ask":"You're 12 NM west of a Class C airport, inbound at 3,500 ft MSL. Do you need to be talking to approach yet?","cap":"A Class C airport on a sectional. The magenta numbers are the top and bottom of each ring, in hundreds of feet MSL.","fig":{"kind":"as_hook","solved":false},"ok":0,"opts":["Yes, call now","No, wait until 5 NM","No, I'm above it"]},"key":"airspace-classes","keys":["Blue is B or D, magenta is C or E. Solid is B or C, dashed is D or an E surface area.","B needs a clearance. C and D need ATC to answer with your call sign. E and G need only the weather minimums.","3-152 covers C, D and E below 10,000 ft MSL. Class B is 3 SM and clear of clouds.","On the faded side of a magenta band, Class E starts at 700 ft AGL.","No call sign, no contact."],"mins":12,"objs":[["Identify","the airspace class from its chart symbol.",["PA.I.E.K2"]],["Determine","what you need to enter each class, and how far to stay from clouds.",["PA.I.E.K1","PA.I.E.S1"]],["Decide","when to call ATC on a real route, and when their reply lets you in.",["PA.I.E.R1","PA.I.E.S2"]]],"oral":{"ask":"We'll cruise at 3,000 ft MSL. Our route clips the outer ring of a Class C marked 48 over 20, but stays clear of the inner ring. Can we fly through without talking to anyone?","el":["PA.I.E.R1","PA.I.E.S2","PA.I.E.K1"],"find":{"el":["PA.I.E.K1"],"nos":["","61.109 is flight experience for the certificate, and POH section 2 is the airplane's limitations.","61.109 is flight experience for the certificate, and POH section 2 is the airplane's limitations."],"ok":0,"opts":["14 CFR 91.130","14 CFR 61.109","The POH, section 2"],"stem":"Where would you find the rule that you need radio contact before entering Class C?","wrong":"Not quite. It's 91.130.","yes":"91.130 is the Class C rule. On the checkride, being able to open it beats reciting it."},"follow":["Approach answers with your call sign and says: remain outside Class Charlie airspace. Now what?","Stay out until they say otherwise. They used your call sign, so you're in contact, but \"remain outside\" still holds. Hold outside, go under or route around."],"strong":"No. At 3,000 ft we'd be inside the shelf, which runs from 2,000 to 4,800 ft MSL. I'd call approach before the ring and wait for them to answer with our call sign. Without talking to them, we'd have to stay under 2,000 ft MSL below the shelf, or route around it. We could also climb over it, but above Class C, up to 10,000 ft MSL, we'd still need Mode C and ADS-B Out.","where":"14 CFR 91.130 (radio contact), 91.215 and 91.225 (transponder and ADS-B Out), AIM 3-2-4."},"practice":{"h":"Read it like the test","items":[{"at":"s3","calc":{"find":"shelf floor and ceiling","fn":"none","given":{},"read":"figure","steps":[{"h":"Find the label","marks":[0,1],"p":["The blue numbers 100 over 30 sit inside the shelf just east of Kent."]},{"h":"Add the two zeros","p":["Class B figures drop their last two zeros. So 100 means 10,000 feet and 30 means 3,000 feet."]},{"h":"Top over bottom","p":["The top number is the ceiling and the bottom number is the floor. Both are altitudes above sea level."]},{"h":"The answer","p":["This shelf runs from 3,000 to 10,000 feet MSL. Adding one zero or reading AGL gives the two traps."]}]},"cap":"The Seattle sectional south of Seattle-Tacoma Intl. Solid blue lines and labels mark the Class B shelves.","el":["PA.I.E.K2"],"fig":{"id":"sec-seattle-classb","kind":"chart","marks":[{"label":"100/30","r":44,"x":1040,"y":710},{"label":"Kent","r":36,"x":965,"y":710}],"zoom":[880,440,1600,920]},"id":"c-65faa3068b","no":["","That adds only one zero, but every Class B figure drops two zeros.","Class B figures are MSL altitudes, not heights above the ground."],"ok":0,"opts":["3,000 to 10,000 feet MSL","300 to 1,000 feet MSL","3,000 to 10,000 feet AGL"],"stem":"On the Seattle sectional, a blue Class B label next to Kent reads 100 over 30. What are that shelf's floor and ceiling?","why":"Class B labels are in hundreds of feet MSL. This shelf's floor is 3,000 feet and its ceiling is 10,000 feet."},{"at":"s1","calc":{"find":"what you need to enter","fn":"none","given":{},"read":"figure","steps":[{"h":"Find the sector","marks":[0,1],"p":["The blue 100 over SFC label sits just south of the airport's runways."]},{"h":"Read the numbers","p":["SFC means the surface, and 100 means 10,000 feet MSL. The sector covers the airport from the ground up."]},{"h":"Apply the rule","p":["Class B needs an ATC clearance from the controlling facility before you cross its line."]},{"h":"The answer","p":["Wait to hear that you are cleared into the Class Bravo. Radio contact or a transponder alone does not let you in."]}]},"cap":"The Seattle sectional around Seattle-Tacoma Intl. The sector over the airport runs from the surface to 10,000 feet MSL.","el":["PA.I.E.K1","PA.I.E.S2"],"fig":{"id":"sec-seattle-classb","kind":"chart","marks":[{"label":"100/SFC","r":44,"x":790,"y":755},{"label":"SEA","r":40,"x":820,"y":600}],"zoom":[700,420,1600,900]},"id":"c-5bcf8d5b5e","no":["","Contact is the Class C and Class D rule. Class B asks for a clearance.","A Mode C transponder is required here. The clearance is still what lets you in."],"ok":0,"opts":["An ATC clearance into the Class B","Two-way radio contact with approach","A Mode C transponder and nothing more"],"stem":"Seattle-Tacoma Intl sits inside a Class B sector labeled 100 over SFC. What do you need before you fly into that sector?","why":"Every Class B needs an ATC clearance before you enter. Hearing your call sign alone is not enough."},{"at":"s3","calc":{"find":"Class D vertical limits","fn":"none","given":{},"read":"figure","steps":[{"h":"Find the box","marks":[0],"p":["The dashed blue box with minus 30 sits just west of Kent. Dashed blue means Class D."]},{"h":"Read the number","p":["The box shows the Class D ceiling in hundreds of feet, charted in MSL. So 30 means 3,000 feet MSL."]},{"h":"Read the minus","p":["A minus in front means the Class D stops just below that altitude. It still starts at the surface."]},{"h":"The answer","marks":[0,1],"p":["This Class D reaches from the surface to just below 3,000 feet MSL."]}]},"cap":"The Seattle sectional between Boeing Field and Auburn, with Class B shelves overhead.","el":["PA.I.E.K2"],"fig":{"id":"sec-seattle-classd-bfi","kind":"chart","marks":[{"label":"-30","r":46,"x":705,"y":1002},{"label":"100/30","r":46,"x":1070,"y":1035}],"zoom":[620,800,1600,1200]},"id":"c-245557e738","no":["","That reads the box as a floor. A Class D box always gives the ceiling.","Class D ceilings are charted in MSL, not as heights above the ground."],"ok":0,"opts":["Surface up to, but not including, 3,000 feet MSL","3,000 feet MSL up to the Class B above","Surface to 3,000 feet AGL"],"stem":"West of Kent on the Seattle sectional, a dashed blue Class D box reads minus 30. What are that Class D's vertical limits?","why":"A Class D box gives its ceiling, and the minus means not including it. This Class D stops just below 3,000 feet MSL."},{"at":"s3","calc":{"find":"shelf floor and ceiling","fn":"none","given":{},"read":"figure","steps":[{"h":"Find the label","marks":[0],"p":["The 40 over 20 sits between the inner and outer magenta rings, east of the airport."]},{"h":"Add the two zeros","p":["Class C figures drop their last two zeros too. So 40 is 4,000 feet and 20 is 2,000 feet."]},{"h":"Core or shelf","marks":[1],"p":["The core label near the runways reads 40 over SFC. Only the core reaches down to the surface."]},{"h":"The answer","p":["This shelf runs from 2,000 to 4,000 feet MSL. Under 2,000 feet you are below the Class C."]}]},"cap":"The Seattle sectional around Portland Intl. Solid magenta rings and labels mark the Portland Class C.","el":["PA.I.E.K2"],"fig":{"id":"sec-portland-classc","kind":"chart","marks":[{"label":"40/20","r":46,"x":1065,"y":460},{"label":"40/SFC","r":42,"x":810,"y":545}],"zoom":[740,300,1600,800]},"id":"c-007499de74","no":["","That is the inner core, labeled 40 over SFC. This label sits in the outer shelf.","Class C figures are MSL altitudes, not heights above the ground."],"ok":0,"opts":["2,000 to 4,000 feet MSL","Surface to 4,000 feet MSL","2,000 to 4,000 feet AGL"],"stem":"East of Portland Intl, a magenta Class C label reads 40 over 20. What are the floor and ceiling of that part of the Class C?","why":"Class C labels are in hundreds of feet MSL. The shelf here starts at 2,000 feet and tops out at 4,000 feet."},{"at":"s3","calc":{"find":"whether contact is required","fn":"none","given":{},"read":"figure","steps":[{"h":"Find your spot","marks":[0],"p":["About 8 NM east of the airport puts you under the 40 over 20 label."]},{"h":"Compare altitudes","p":["The shelf floor is 2,000 feet MSL. Your 1,500 feet is 500 feet below it."]},{"h":"Apply the rule","p":["Two-way radio contact is needed before you enter Class C. Passing under the shelf is not entering it."]},{"h":"The call box","marks":[1],"p":["The magenta box gives approach's frequency for arriving VFR traffic. It is not the edge of the Class C."]},{"h":"The answer","p":["No contact is required at 1,500 feet. Climb to 2,000 feet or higher and you need it first."]}]},"cap":"The Seattle sectional around Portland Intl. A magenta box at upper right gives the approach frequency.","el":["PA.I.E.R1","PA.I.E.S2"],"fig":{"id":"sec-portland-classc","kind":"chart","marks":[{"label":"40/20","r":46,"x":1065,"y":460},{"label":"CTC box","r":60,"x":1445,"y":185}],"zoom":[600,100,1600,800]},"id":"c-e48dac4ae6","no":["","The Class C is not one cylinder. Below the shelf's 2,000 foot floor you are outside it.","The call box gives the frequency to use before you enter. It is not the edge of the Class C."],"ok":0,"opts":["No, the Class C there starts at 2,000 feet MSL","Yes, anywhere within 10 NM of the airport","Yes, the magenta call box covers 20 NM"],"stem":"You cruise at 1,500 feet MSL, about 8 NM east of Portland Intl. Above you is a Class C shelf labeled 40 over 20. Must you contact approach?","why":"Contact is needed before you enter Class C. At 1,500 feet you pass under the shelf, outside the Class C."},{"at":"s4","calc":{"find":"Class E floor","fn":"none","given":{},"read":"figure","steps":[{"h":"Find the band","marks":[0],"p":["The sharp magenta edge runs offshore, west of the MOA label, and fades toward Astoria."]},{"h":"Pick the side","marks":[1],"p":["The faded side is inside the band, where point A sits."]},{"h":"Read the floor","p":["A magenta band means the controlled airspace starts 700 feet above the ground."]},{"h":"The answer","p":["At point A, Class E starts at 700 feet AGL. Class G lies below it."]}]},"cap":"The Seattle sectional at the mouth of the Columbia River. A fading magenta band wraps the area around Astoria.","el":["PA.I.E.K2"],"fig":{"id":"sec-seattle-vignettes-astoria","kind":"chart","marks":[{"label":"Band","r":40,"x":422,"y":470},{"label":"A","r":40,"x":540,"y":480}],"zoom":[360,40,1600,700]},"id":"c-69e504e7b4","no":["","1,200 feet is the floor where no band changes it. This band lowers it.","A dashed magenta line marks Class E from the surface. A faded band does not."],"ok":0,"opts":["700 feet AGL","1,200 feet AGL","At the surface"],"stem":"Near Astoria on the Seattle sectional, a magenta band fades inward around the EEL A MOA label. On its faded side, where does Class E begin?","why":"A magenta band marks a 700 foot floor. On its faded side, Class E begins 700 feet above the ground."},{"at":"s4","calc":{"find":"Class E floor","fn":"none","given":{},"read":"figure","steps":[{"h":"Find the cape","marks":[0],"p":["Cape Disappointment sits north of the band's top edge, on the Washington side of the river."]},{"h":"Pick the side","marks":[1],"p":["The band fades south, toward Astoria. The cape is on its sharp, outer side."]},{"h":"Use the default","p":["Where no band or number changes it, Class E starts at 1,200 feet AGL."]},{"h":"The answer","p":["Class E begins 1,200 feet above the cape. Below that is Class G."]}]},"cap":"The Seattle sectional at the mouth of the Columbia River. Cape Disappointment sits north of the magenta band.","el":["PA.I.E.K2"],"fig":{"id":"sec-seattle-vignettes-astoria","kind":"chart","marks":[{"label":"Cape","r":44,"x":500,"y":160},{"label":"Band","r":36,"x":540,"y":268}],"zoom":[360,40,1600,700]},"id":"c-dd06812fc7","no":["","That is the floor on the band's faded side, around Astoria. The cape sits outside it.","Class G usually tops out at 14,500 feet MSL, away from high mountains. Here Class E starts much lower."],"ok":0,"opts":["1,200 feet AGL","700 feet AGL","14,500 feet MSL"],"stem":"Cape Disappointment lies outside the magenta band near Astoria, and no other floor is printed there. Where does Class E begin over the cape?","why":"Class E begins at 1,200 feet AGL unless the chart shows another floor. Outside the band, nothing lowers it."},{"at":"s2","calc":{"find":"VFR weather minimums","fn":"none","given":{},"read":"figure","steps":[{"h":"Find area 2","marks":[0,1],"p":["Area 2 sits inside the magenta ring, southwest of the Cooperstown airport."]},{"h":"Read the floor","p":["Inside the ring, the magenta band sets the Class E floor at 700 feet AGL."]},{"h":"Place yourself","p":["At 500 feet AGL you are 200 feet below that floor. That is Class G."]},{"h":"Use the table","p":["Class G at 1,200 feet or less above the surface, by day, needs 1 SM and clear of clouds."]},{"h":"The answer","p":["1 SM and clear of clouds. Climb above 700 feet AGL and the Class E minimums apply."]}]},"cap":"FAA test Figure 26, eastern North Dakota. A magenta band rings the Cooperstown airport.","el":["PA.I.E.S1","PA.I.E.K2"],"fig":{"id":"t8080-fig26","kind":"chart","marks":[{"label":"2","r":34,"x":887,"y":530},{"label":"Cooperstown","r":30,"x":960,"y":470}],"zoom":[600,300,1146,750]},"id":"c-e203ad6fad","no":["","Those are the Class E minimums. Inside the ring Class E starts at 700 feet AGL, above you.","That is the Class B rule. There is no Class B here."],"ok":0,"opts":["1 SM and clear of clouds","3 SM, 500 below, 1,000 above and 2,000 sideways","3 SM and clear of clouds"],"stem":"On FAA test Figure 26, area 2 lies inside the faded magenta ring near Cooperstown. By day at 500 feet AGL, what are the VFR minimums?","why":"At 500 feet AGL you are below the 700 foot floor, in Class G. By day that needs 1 SM and clear of clouds."},{"at":"s3","calc":{"find":"Class D vertical limits","fn":"none","given":{},"read":"figure","steps":[{"h":"Find the box","marks":[0,1],"p":["The dashed box reads 29, just southwest of the McKinney airport name."]},{"h":"Read the number","p":["29 in hundreds of feet is 2,900 feet MSL. There is no minus, so 2,900 feet is included."]},{"h":"The answer","p":["Surface to 2,900 feet MSL. The printed box wins over the usual 2,500 feet above the airport."]}]},"cap":"FAA test Figure 25, north of Dallas. A dashed blue line circles the Class D at McKinney.","el":["PA.I.E.K2"],"fig":{"id":"t8080-fig25","kind":"chart","marks":[{"label":"29","r":30,"x":222,"y":402},{"label":"TKI","r":28,"x":265,"y":340}],"zoom":[180,260,1147,700]},"id":"c-a61636f2ca","no":["","2,500 feet above the airport is the usual size. The box prints this one's real ceiling.","That reads the box as a floor. A Class D box always gives the ceiling."],"ok":0,"opts":["Surface to 2,900 feet MSL","Surface to 2,500 feet above the airport","2,900 feet MSL up to the Class B floor"],"stem":"On FAA test Figure 25, the dashed blue ceiling box at McKinney (TKI) reads 29. What are the vertical limits of that Class D?","why":"A Class D box gives the ceiling in hundreds of feet MSL. This Class D runs from the surface to 2,900 feet MSL."},{"at":"s1","calc":{"find":"what you need to enter","fn":"none","given":{},"read":"figure","steps":[{"h":"Find the sector","marks":[0],"p":["The magenta 40 over 12 is printed north of Norfolk Intl, in its own sector."]},{"h":"Read the label","p":["The top is the ceiling, 4,000 feet MSL. The bottom is the floor, 1,200 feet MSL."]},{"h":"Place yourself","p":["At 2,500 feet MSL you are between the two, inside the Class C."]},{"h":"Apply the rule","marks":[1],"p":["Before you enter, call approach on the frequency in the magenta box. Contact means they answer with your call sign."]},{"h":"The answer","p":["Approach must answer with your call sign before you cross into the sector."]}]},"cap":"FAA test Figure 20, Norfolk, Virginia. Solid magenta rings mark the Norfolk Class C.","el":["PA.I.E.K1","PA.I.E.S2"],"fig":{"id":"t8080-fig20","kind":"chart","marks":[{"label":"40/12","r":34,"x":408,"y":468},{"label":"CTC box","r":40,"x":640,"y":478}],"zoom":[360,380,1150,800]},"id":"c-8cca0009ad","no":["","A clearance is the Class B rule. Class C needs two-way radio contact.","That reads the label upside down. The top number is the ceiling, so this sector starts at 1,200 feet."],"ok":0,"opts":["Approach must answer with your call sign","You need an ATC clearance","Nothing, since the shelf starts at 4,000 feet"],"stem":"On FAA test Figure 20, Norfolk's Class C has a sector labeled 40 over 12. You will fly into it at 2,500 feet MSL. What must happen first?","why":"The sector runs from 1,200 to 4,000 feet MSL, so 2,500 feet is inside it. Establish two-way radio contact first."}],"p":"Ten problems like the ones on the knowledge test, on real sectional charts and FAA test figures. Find each answer on the chart first, then open the steps to see where it is read."},"qs":[{"at":"s1","el":["PA.I.E.K1","PA.I.E.S2"],"id":"q-6323433305","no":["A clearance is the Class B rule.","","Class D has no transponder rule of its own."],"ok":1,"opts":["An ATC clearance","Two-way radio communication with the tower","A Mode C transponder"],"quick":true,"stem":"What do you need before you enter Class D airspace?","why":"Class D needs two-way radio communication before you enter. The tower has to answer with your call sign."},{"at":"s3","el":["PA.I.E.K2","PA.I.E.K1"],"id":"q-2f7015ca64","no":["Class G is only the bottom 700 ft here.","","Class D would be a dashed blue line around a towered airport."],"ok":1,"opts":["Class G","Class E","Class D"],"stem":"You're over a farm at 1,000 ft AGL, on the faded side of a magenta band on the sectional. What airspace are you in?","why":"On the faded side of the magenta band, Class E starts at 700 ft AGL. At 1,000 ft AGL you are in E."},{"at":"s2","el":["PA.I.E.S1","PA.I.E.K1"],"id":"q-42920ef455","no":["That is Class G near the ground in daytime.","That is Class E at 10,000 ft MSL and above.",""],"ok":2,"opts":["1 SM and clear of clouds","5 SM, 1,000 ft below, 1,000 ft above, 1 SM sideways","3 SM, 500 ft below, 1,000 ft above, 2,000 ft sideways"],"stem":"You're VFR in Class E at 6,500 ft MSL. What visibility and cloud clearance do you need?","why":"Below 10,000 ft MSL, Class E uses 3-152."},{"at":"s3","el":["PA.I.E.K2"],"id":"q-0559063bc8","no":["","Class B is a solid blue line.","An E surface area is dashed magenta."],"ok":0,"opts":["Class D airspace","Class B airspace","Class E airspace to the surface"],"stem":"On a sectional, a dashed blue line around an airport shows","why":"Dashed blue is Class D."},{"at":"s3","el":["PA.I.E.K2","PA.I.E.S2"],"id":"q-d2bae2a826","no":["The numbers are MSL, not AGL.","Those are the AGL heights, labeled as MSL.",""],"ok":2,"opts":["2,000 to 4,800 ft AGL","1,200 to 4,000 ft MSL","2,000 to 4,800 ft MSL"],"stem":"The outer ring of a Class C is labeled 48 over 20, and the airport sits at 800 ft. That shelf runs from","why":"Chart numbers are hundreds of feet MSL. Over this airport that is 1,200 to 4,000 ft AGL."},{"at":"s1","el":["PA.I.E.R1","PA.I.E.S2"],"id":"q-3adaa1e0e3","no":["","Hearing ATC is not enough. They have to use your call sign.","No altitude inside the Class C makes entry legal without contact."],"ok":0,"opts":["Stay outside the Class C","Go in, since you've heard from ATC","Go in, but stay below 2,500 ft AGL"],"stem":"You call approach before a Class C. The reply: \"Aircraft calling Lakeside Approach, standby.\" What now?","why":"No call sign means no contact yet."},{"at":"s2","el":["PA.I.E.S1"],"id":"q-947d155e4d","no":["3 SM and clear of clouds is the Class B rule.","","That is Class G at night."],"ok":1,"opts":["3 SM and clear of clouds","1 SM and clear of clouds","3 SM, 500 ft below, 1,000 ft above, 2,000 ft sideways"],"stem":"You're in Class G at 1,000 ft AGL in daytime. What's the VFR minimum?","why":"Class G at or below 1,200 ft AGL in daytime: 1 SM and clear of clouds."}],"segs":[{"cap":"Each class has a floor and a ceiling. Where you are in the stack decides the rules.","fig":{"bly":123,"bs":[130,158],"kind":"as_profile"},"h":"The layer cake","p":["Class A starts at 18,000 ft MSL. It's for IFR flights only, so VFR flights stay below it.","Class B wraps the busiest airports, usually from the surface to 10,000 ft MSL. It's shaped like an upside-down wedding cake, and each shelf has its own floor, printed on the chart.","Class C surrounds busy airports with radar approach control. Its core usually runs 5 NM out, from the surface to about 4,000 ft above the airport. Its shelf runs out to 10 NM and starts about 1,200 ft above the airport. Class D is a towered airport's cylinder, usually up to 2,500 ft above it.","Class E is the controlled airspace everywhere else. Class G is what's left underneath, usually up to 700 or 1,200 ft AGL."]},{"cap":"The line on the chart tells you which rule applies. Contact means ATC used your call sign. Mode C means your transponder reports your altitude, and ADS-B Out broadcasts your position.","fig":{"cards":[{"cls":"Class B","li":["Mode C and ADS-B Out","Also within 30 NM","Solo students need an endorsement"],"p":"You must hear \"cleared into the Class Bravo\" before you cross the line.","rule":"A clearance","sw":"blue"},{"cls":"Class C","li":["Mode C and ADS-B Out","Also above it, to 10,000 MSL"],"p":"Approach answers you with your call sign before you enter.","rule":"Radio contact","sw":"mag"},{"cls":"Class D","li":["No transponder rule of its own"],"p":"The tower answers you with your call sign before you enter.","rule":"Radio contact","sw":"blue-dash"},{"cls":"Class E and G","li":["No call needed","At 10,000 MSL and up, above 2,500 AGL: Mode C","Plus ADS-B Out in Class E"],"p":"For VFR you need only the weather minimums.","rule":"Nothing extra","sw":"vignette"}],"kind":"as_entry"},"h":"What you need to get in","p":["Speed limits come with the airspace too. Below 10,000 ft MSL the limit is 250 knots. It's 200 knots under a Class B shelf or in a VFR corridor through one. Within 4 NM of a Class C or D primary airport, it's 200 knots at or below 2,500 ft AGL."],"quick":"q-6323433305"},{"cap":"The 3-152 rule: 3 SM visibility, then 1,000 ft above, 500 ft below and 2,000 ft sideways.","fig":{"kind":"as_clouds","la":"1,000 ft above clouds","lay":133,"lb":"500 ft below clouds"},"h":"How far from clouds","p":["3-152 covers Class C, D and E below 10,000 ft MSL. Class B is simpler: 3 SM and clear of clouds. High up and close to the ground the numbers change."],"table":{"head":["Where","Visibility","Distance from clouds"],"hl":[1,2],"note":"*At night you may fly a traffic pattern within half a mile of the runway with 1 SM, clear of clouds. Inside a Class B, C, D or E surface area, VFR below a cloud ceiling needs a 1,000 ft ceiling. Taking off, landing or entering the pattern needs 3 SM ground visibility. Special VFR is the exception, in lesson 6. All of this is in 14 CFR 91.155.","rows":[["Class B","3 SM","Clear of clouds"],["Class C and D","3 SM","500 below, 1,000 above, 2,000 sideways"],["Class E below 10,000 MSL","3 SM","500 below, 1,000 above, 2,000 sideways"],["Class E at or above 10,000 MSL","5 SM","1,000 below, 1,000 above, 1 SM sideways"],["Class G, 1,200 AGL or lower, day","1 SM","Clear of clouds"],["Class G, 1,200 AGL or lower, night","3 SM","500 below, 1,000 above, 2,000 sideways*"],["Class G, above 1,200 AGL, below 10,000 MSL",["1 SM day","3 SM night"],"500 below, 1,000 above, 2,000 sideways"],["Class G, above 1,200 AGL, at or above 10,000 MSL","5 SM","1,000 below, 1,000 above, 1 SM sideways"]]}},{"cap":"The FAA's chart key for Class B, C and D. Solid blue is B, solid magenta is C and dashed blue is D.","fig":{"id":"cug-airspace-bcd","kind":"chart","zoom":[0,330,1600,1316]},"h":"Read it on the chart","p":["A solid line means Class B (blue) or C (magenta). A dashed line means Class D (blue) or an E surface area (magenta). A fading magenta band marks where Class E drops to 700 ft AGL. Its sharp edge is the boundary, and on the faded side E starts at 700 ft.","The numbers are the ceiling over the floor in hundreds of feet MSL. 48 over 20 means 2,000 to 4,800 ft MSL. SFC means the surface.","A T over SFC means the Class C stops just below the floor of the Class B above it. A minus in front of a Class D ceiling means up to, but not including, that altitude."]},{"cap":"The FAA's chart key for Class E and G. The faded bands show where the Class E floor changes.","fig":{"id":"cug-airspace-efg-sua","kind":"chart","zoom":[0,0,1600,740]},"h":"Find where Class E begins","p":["Away from any band, Class E begins at 1,200 ft AGL. Class G is the airspace below it.","A magenta band lowers that floor to 700 ft AGL on its faded side. A blue band marks the edge of a 1,200 ft floor, with Class G beyond it.","Any other floor above 700 ft is printed beside its band as a number. Class G usually stops at 14,500 ft MSL, where Class E takes over. Over high mountains, Class G still reaches up to 1,500 ft above the ground."]}],"task":["PA.I.E","National Airspace System"],"task_title":"National Airspace System","title":"Airspace classes","trap":{"h":"\"Standby\" can mean go, or stay out","kind":"as_radio","p":"Contact means ATC answers with your call sign. A reply without it isn't contact, even if they told you to stand by.","radio":[{"label":"You","t":"Lakeside Approach, Cessna One Two Three Four X-ray, 12 miles west, 3,500, inbound for landing with Alpha.","who":"you"},{"label":"Approach","t":"Cessna One Two Three Four X-ray, standby.","who":"atc"},{"t":"Your call sign: contact. You may enter.","verdict":"ok"},{"label":"Approach","t":"Aircraft calling Lakeside Approach, standby.","who":"atc"},{"t":"No call sign: no contact. Stay out.","verdict":"no"},{"label":"Approach","t":"Cessna One Two Three Four X-ray, remain outside Class Charlie airspace, standby.","who":"atc"},{"t":"Contact, but you're told to stay out. Stay out until they say otherwise.","verdict":"no"}],"src":"Source: AIM 3-2-4."},"why":[["On the checkride","The examiner opens a sectional, points at a spot and asks what airspace it is and what you need to fly there. In one examiner's record of 157 checkrides, airspace was the top reason for failing the oral."],["In the air","Enter Class B or C without the clearance or contact it needs, and ATC may give you a possible pilot deviation notice. It comes with a phone number to call. The FAA then reviews what happened."]]},"lesson_count":7,"lesson_num":1,"mins":12,"mod_title":"Airspace","module":{"id":"m07-airspace","num":8,"slug":"airspace","title":"Airspace"},"num":"8.1","r1":{"r":[["Private Pilot ACS · Use of the ACS During a Practical Test","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=74","Opens at p. 66","Private Pilot ACS p. 66"],["Private Pilot ACS · Area of Operation I. Preflight Preparation","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=14","Opens at p. 6","Private Pilot ACS p. 6"],["Private Pilot ACS · Appendix 1: Practical Test Roles, Responsibilities, and Outcomes","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=76","Opens at p. 68","Private Pilot ACS p. 68"]],"s":"R1 is always asked, because it is the only risk element in the airspace Task, PA.I.E."},"rules":{"flight":{"r":[["Private Pilot ACS · Appendix 1: Practical Test Roles, Responsibilities, and Outcomes","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=75","Opens at p. 67","Private Pilot ACS p. 67"]],"s":"The examiner tests each skill element by watching you perform it."},"oral":{"r":[["Private Pilot ACS · Use of the ACS During a Practical Test","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=74","Opens at p. 66","Private Pilot ACS p. 66"]],"s":"The examiner tests every code you missed, plus at least one knowledge and one risk element per Task."},"test":{"r":[["Private Pilot ACS · Appendix 1: Practical Test Roles, Responsibilities, and Outcomes","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=75","Opens at p. 67","Private Pilot ACS p. 67"],["Private Pilot ACS · Use of the ACS During a Practical Test","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=74","Opens at p. 66","Private Pilot ACS p. 66"]],"s":"The knowledge test covers the knowledge (K) and risk (R) elements, and its report lists any codes you miss."}},"rv":{"c":["PA.I.E.K1","PA.I.E.K2","PA.I.E.R1","PA.I.E.S1","PA.I.E.S2"],"f":{"g":"classc","h":null,"w":[{"c":"PA.I.E.S2","m":"always","r":[["Private Pilot ACS · Area of Operation I. Preflight Preparation","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=14","Opens at p. 6","Private Pilot ACS p. 6"]],"s":"The examiner watches you name each airspace before you reach it and meet its radio and equipment rules.","w":""},{"c":"PA.I.E.S1","m":"always","r":[["Private Pilot ACS · Area of Operation I. Preflight Preparation","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=14","Opens at p. 6","Private Pilot ACS p. 6"],["14 CFR 91.155(a) · Basic VFR weather minimums","https://www.ecfr.gov/current/title-14/section-91.155#p-91.155(a):~:text=no%20person%20may%20operate,and%20class%20of%20airspace","Opens at the cited lines in (a)","14 CFR 91.155(a)"]],"s":"You keep the visibility and cloud distances of the class you're in, from takeoff to landing.","w":""},{"c":"PA.I.E.S2","m":"route","r":[["AIM 3-2-4 · Class C Airspace","https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap3_section_2.html#3-2-4:~:text=If%20the%20controller%20responds,the%20Class%20C%20airspace","Opens at the cited lines in 3-2-4","AIM 3-2-4"]],"s":"Call before the boundary, and cross it only after ATC answers with your call sign.","w":"If your route meets Class C or D"}],"x":null},"k":"sample","o":{"a":true,"g":"classc","k":{"r":[["AIM 3-2-4 · Class C Airspace","https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap3_section_2.html#3-2-4:~:text=the%20airspace%20usually%20consists,above%20the%20airport%20elevation","Opens at the cited lines in 3-2-4","AIM 3-2-4"]],"s":"Class C usually has a 5 NM surface core and a 10 NM shelf from 1,200 ft above the airport."},"m":true,"q":[{"a":"Here is a dashed blue circle around a towered airport. What airspace is it, and what do you need before you fly into it?","c":["PA.I.E.K2","PA.I.E.K1"],"r":[["Chart Users' Guide · Class D Airspace","https://aeronav.faa.gov/user_guide/cug-complete_20260709.pdf#page=16","Opens at p. 16","Chart Users' Guide p. 16"],["AIM 3-2-5 · Class D Airspace","https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap3_section_2.html#3-2-5:~:text=If%20the%20controller%20responds%20to%20a%20radio%20call%20with%2C%20%E2%80%9C%5Baircraft,the%20Class%20D%20airspace","Opens at the cited lines in 3-2-5","AIM 3-2-5"],["14 CFR 91.155(a) · Basic VFR weather minimums","https://www.ecfr.gov/current/title-14/section-91.155#p-91.155(a):~:text=Class%20D,2%2C000%20feet%20horizontal","Opens at the cited lines in (a)","14 CFR 91.155(a)"]],"s":"That's Class D, around an airport with an operating control tower. Before I enter, the tower has to answer my call with my call sign. Inside, VFR needs 3 SM and 500 below, 1,000 above and 2,000 sideways from clouds."},{"a":"You call approach twice and hear nothing back, and the Class C shelf is two miles ahead. What do you do in the next minute, before you reach it?","c":["PA.I.E.R1","PA.I.E.K1"],"r":[["AIM 3-2-4 · Class C Airspace","https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap3_section_2.html#3-2-4:~:text=Radio%20contact%20should%20be,radio%20communications%20are%20established","Opens at the cited lines in 3-2-4","AIM 3-2-4"],["14 CFR 91.130(c)(1) · Operations in Class C airspace","https://www.ecfr.gov/current/title-14/section-91.130#p-91.130(c)(1):~:text=Each%20person%20must%20establish,with%20the%20ATC%20facility","Opens at the cited lines in (c)(1)","14 CFR 91.130(c)(1)"]],"s":"I turn away, or descend below the shelf's floor if terrain allows, before I reach the boundary. Without two-way contact I can't enter, so I hold outside and keep calling. Silence on the frequency is not permission to enter the Class C."}]},"p":[{"f":[["PA.I.E.S2","route","if your route enters Class C or D"]],"n":"Radio contact first","o":["PA.I.E.K1"],"r":[["14 CFR 91.130(c)(1) · Operations in Class C airspace","https://www.ecfr.gov/current/title-14/section-91.130#p-91.130(c)(1):~:text=Each%20person%20must%20establish,with%20the%20ATC%20facility","Opens at the cited lines in (c)(1)","14 CFR 91.130(c)(1)"],["AIM 3-2-4 · Class C Airspace","https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap3_section_2.html#3-2-4:~:text=If%20the%20controller%20responds,the%20Class%20C%20airspace","Opens at the cited lines in 3-2-4","AIM 3-2-4"]],"s":"Class C and D need two-way radio contact before you enter, and ATC must use your call sign.","t":["PA.I.E.K1"]},{"f":[["PA.I.E.S2","always",""]],"n":"Naming the airspace","o":["PA.I.E.K2"],"r":[["Chart Users' Guide · Class B Airspace","https://aeronav.faa.gov/user_guide/cug-complete_20260709.pdf#page=16","Opens at p. 16","Chart Users' Guide p. 16"],["Chart Users' Guide · Class E Surface (SFC) Airspace","https://aeronav.faa.gov/user_guide/cug-complete_20260709.pdf#page=17","Opens at p. 17","Chart Users' Guide p. 17"]],"s":"The line's color and style name the class, and its numbers give the ceiling and floor in MSL.","t":["PA.I.E.K2"]},{"f":[["PA.I.E.S1","always",""]],"n":"Weather minimums by class","o":["PA.I.E.K1"],"r":[["14 CFR 91.155(a) · Basic VFR weather minimums","https://www.ecfr.gov/current/title-14/section-91.155#p-91.155(a):~:text=Class%20B,Clear%20of%20Clouds","Opens at the cited lines in (a)","14 CFR 91.155(a)"]],"s":"VFR visibility and cloud distances change with the class and your altitude, so name the class first.","t":["PA.I.E.K1"]},{"f":[],"n":"Routing around airspace","o":["PA.I.E.R1"],"r":[["Private Pilot ACS · Area of Operation I. Preflight Preparation","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=14","Opens at p. 6","Private Pilot ACS p. 6"],["AIM 3-2-4 · Class C Airspace","https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap3_section_2.html#3-2-4:~:text=Radio%20contact%20should%20be,radio%20communications%20are%20established","Opens at the cited lines in 3-2-4","AIM 3-2-4"]],"s":"Plan where you will call, climb, descend or go around each airspace, before you reach it.","t":["PA.I.E.R1"]}],"t":{"a":{"r":[["Private Pilot ACS · Area of Operation I. Preflight Preparation","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=14","Opens at p. 6","Private Pilot ACS p. 6"]],"s":"Expect questions on what each class needs for entry, its weather minimums, speed limits and chart symbols."},"c":["PA.I.E.K1","PA.I.E.K2","PA.I.E.R1"],"q":{"k":0,"o":["200 knots","230 knots","250 knots"],"r":[["14 CFR 91.117(b) · Aircraft speed","https://www.ecfr.gov/current/title-14/section-91.117#p-91.117(b):~:text=ATC%2C-,no%20person%20may%20operate,more%20than%20200%20knots","Opens at the cited lines in (b)","14 CFR 91.117(b)"],["14 CFR 91.117(a) · Aircraft speed","https://www.ecfr.gov/current/title-14/section-91.117#p-91.117(a):~:text=no%20person%20may%20operate,more%20than%20250%20knots","Opens at the cited lines in (a)","14 CFR 91.117(a)"]],"s":"What is the speed limit at or below 2,500 ft AGL within 4 NM of a Class C primary airport?","w":"Near a Class C or D primary airport, within 4 NM and 2,500 ft AGL, the limit is 200 knots. 230 is the same limit in miles per hour, and 250 knots is the limit below 10,000 ft MSL."}}},"schema":1,"title":"Airspace classes","ui":{"card_eb":"Try one, test style","card_tag":"Not scored","flight_fig_cap":"Each numbered mark is a moment the examiner watches. Hollow ones count only if your route meets them.","flight_fig_eb":"What the examiner watches","flight_fig_route":"Your route","flight_stand":"Your instructor signs off the flying.","mx_cols":["Point","Test","Oral","Flight"],"mx_legend":["Tested there","Flight: only if your route meets it","Not tested there"],"mx_vals":{"always":"Every flight","no":"No","route":"If your route meets it","yes":"Yes"},"oral_asks":"The examiner asks:","oral_fig_eb":"Be ready to sketch","oral_fig_note":"Heights above the airport, stretched","oral_hide":"Hide the strong answer","oral_main_eb":"The examiner's question","oral_more_eb":"More oral questions","oral_rate":["Nailed it","Partly","Missed it"],"oral_rate_eb":"How did you do?","oral_say_first":"Say your answer out loud first. Then compare.","oral_show":"Show a strong answer","rv_each_h":"Each place on its own","rv_eyebrow":"Test, oral and checkride","rv_h":"Where this is tested","rv_intro":"Points asked in more than one place come first, then each place on its own.","rv_mx_h":"Asked in more than one place","rv_tabs":["Knowledge test","Oral","Checkride flight"],"stand_eb":"Where you stand","stand_oral":"Add the codes from your test report on the Readiness tab. Any from this lesson show here.","stand_test_note":"From your answers in the sample lesson and in Practice.","test_asks_eb":"What the test asks","test_fig_cap":"A code you miss on the test comes back on the oral.","test_fig_eb":"From the test to the oral","test_more":"The six questions in Check yourself are test style too, and they count in your readiness.","test_more_btn":"Go to Check yourself"},"where":"public"}</script>
 <script src="/assets/ground-school/v1/fig.js"></script>
 <script>
 /* The ground school's lesson page (src/school/page/lesson.js), inlined into every lesson page by src/school/build.py.
@@ -1048,7 +1549,9 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
        "paper" | "dark" | "night", spacing: 1..3}) restyles the page (defaults 4, system, auto, 1);
      - "#step=N" (and size=, font=, theme=, spacing=) in the address opens the page there;
      - with the bridge it keeps no state of its own; without it, the step is kept in localStorage, inside try/catch.
-   Figures come from fig.js (window.FDFig), loaded beside the page by relative path. */
+   Figures come from fig.js (window.FDFig), loaded beside the page by relative path. So do Practice (lesson.practice,
+   a step after "Back to your guess"), the app boxes (lesson.app) and the E6-B dock: window.FDCalc, src/school/fig/_calc.js.
+   A chart figure (FIG.chart) opens full screen on a tap, in the chart viewer below; "E6-B" never breaks at its hyphen. */
 (function () {
   'use strict';
   const root = document.getElementById('gs');
@@ -1057,6 +1560,9 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
   const D = JSON.parse(dataEl.textContent);
   const L = D.lesson, U = D.ui || {}, RV = D.rv || null, KEY = D.id;
   const F = window.FDFig || null;
+  const C = window.FDCalc && window.FDCalc.ready ? window.FDCalc : null;   // Practice, the app boxes, the E6-B dock (fig.js)
+  const PR = !!(C && L.practice && (L.practice.items || []).length);
+  const appBox = at => C ? C.appHTML(at) : '';
   const HP = {};
   String(location.hash || '').replace(/^#/, '').split('&').forEach(kv => {
     if (!kv) return;
@@ -1135,7 +1641,9 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
   const STEPS = (() => {
     const s = [['why', 'Why it matters'], ['objs', 'By the end you can'], ['guess', 'Guess first']];
     (L.segs || []).forEach((g, i) => s.push(['s' + i, g.h]));
-    s.push(['back', 'Back to your guess'], ['trap', 'The trap']);
+    s.push(['back', 'Back to your guess']);
+    if (PR) s.push(['practice', L.practice.h]);
+    s.push(['trap', 'The trap']);
     s.push(RV ? ['rv', 'Where this is tested'] : ['oral', 'The examiner’s question']);
     s.push(['keys', 'Key points']);
     return s;
@@ -1146,10 +1654,13 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
   };
 
   /* ---------- figures ---------- */
+  // what this page can do with a figure: it has the chart viewer (ZV below), so a chart comes with its Enlarge button
+  // and opens on a tap (a page built before the viewer passes nothing, and the shared fig.js leaves both out there)
+  const FOPT = Object.freeze({ zoom: true });
   function figHTML(spec, cap, fl) {
     if (!spec || !F || !F.has(spec.kind)) return '';
     let r;
-    try { r = F.fig(spec, L, U); } catch (e) { later(e); return ''; }
+    try { r = F.fig(spec, L, U, FOPT); } catch (e) { later(e); return ''; }
     if (!r) return '';
     const capH = cap ? `<figcaption>${rich(cap)}</figcaption>` : '', lab = fl ? ` data-fl="${fl}"` : '';
     if (r.html) return `<figure class="fx" data-kind="${esc(spec.kind)}"${lab}>${r.html}${capH}</figure>`;
@@ -1378,8 +1889,9 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
     if (m) {
       const i = +m[1], s = L.segs[i];
       return `<h2 class="a-h2">${esc(s.h)}</h2>${figHTML(s.fig, s.cap, figNum(i))}${s.p.map(t => `<p class="a-p">${rich(t)}</p>`).join('')}${s.table ? tableHTML(s.table) : ''}`
-        + calloutHTML(s) + (s.quick && QBY[s.quick] ? `<div style="margin-top:16px">${qHTML(QBY[s.quick], 'Quick check')}</div>` : '');
+        + calloutHTML(s) + (s.quick && QBY[s.quick] ? `<div style="margin-top:16px">${qHTML(QBY[s.quick], 'Quick check')}</div>` : '') + appBox(id);
     }
+    if (id === 'practice' && PR) return C.practiceHTML('phone') + appBox('practice');
     if (id === 'back') return `<h2 class="a-h2">Back to your guess</h2>${figHTML(L.back.fig, L.back.cap, 'F' + (nSegs() + 2))}<p class="a-p"><b>${esc(L.guess.ask)}</b></p><div data-backbox></div><p class="a-p" style="margin-top:12px">${rich(L.back.p)}</p>`;
     if (id === 'trap') return `<p class="a-eyebrow">The trap</p><h2 class="a-h2">${esc(L.trap.h)}</h2><p class="a-p">${rich(L.trap.p)}</p>${figHTML(L.trap, '', 'F' + (nSegs() + 3))}${trapExtra()}`;
     if (id === 'rv') return `<p class="a-eyebrow">${esc(U.rv_eyebrow)}</p><h2 class="a-h2">${esc(U.rv_h)}</h2>${rvBlock('phone')}`;
@@ -1439,6 +1951,7 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
     (L.segs || []).forEach((s, i) => add(figNum(i), s.h, figHTML(s.fig, s.cap, figNum(i)), 'a-body'));
     add('F' + (n + 2), 'Back to your guess', figHTML(L.back.fig, L.back.cap, 'F' + (n + 2)), 'a-body');
     add('F' + (n + 3), 'The trap', figHTML(L.trap, '', 'F' + (n + 3)), 'a-body');
+    if (PR) L.practice.items.forEach((it, i) => { if (it.fig) add('P' + (i + 1), 'Practice ' + (i + 1), figHTML(it.fig, it.cap || '', 'P' + (i + 1)), 'a-body'); });
     if (RV) {
       add('R1', U.rv_mx_h, `<div class="rv">${rvMx()}</div>`, 'a-body');
       add('R2', U.test_fig_eb, `<div class="rv">${rvFig(testFig(), U.test_fig_cap, '', 'rv_test', 'R2')}</div>`, 'a-body');
@@ -1456,7 +1969,9 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
   function webHTML() {
     const parts = [['why', 'Why it matters'], ['objs', 'By the end you can'], ['guess', 'Guess first']];
     (L.segs || []).forEach((s, i) => parts.push(['s' + i, s.h]));
-    parts.push(['back', 'Back to your guess'], ['trap', 'The trap'], ['check', 'Check yourself'], RV ? ['rv', 'Where this is tested'] : ['oral', 'The examiner’s question'], ['deeper', 'Go deeper']);
+    parts.push(['back', 'Back to your guess']);
+    if (PR) parts.push(['practice', L.practice.h]);
+    parts.push(['trap', 'The trap'], ['check', 'Check yourself'], RV ? ['rv', 'Where this is tested'] : ['oral', 'The examiner’s question'], ['deeper', 'Go deeper']);
     if (CARDS.length) parts.push(['cards', 'Flashcards']);
     parts.push(['keys', 'Key points']);
     if ((L.cites || []).length) parts.push(['sources', 'Sources']);
@@ -1464,9 +1979,10 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
     h += whySec() + objsSec();
     h += sec('guess', `<h2 class="eyebrow" id="h-guess">Guess first</h2>${figHTML(L.guess.fig, L.guess.cap, 'F1')}<div style="height:14px"></div>${guessHTML()}`);
     (L.segs || []).forEach((s, i) => {
-      h += sec('s' + i, `<div class="seghead"><span class="n" aria-hidden="true">${i + 1}</span><h2 id="h-s${i}">${esc(s.h)}</h2></div>${figHTML(s.fig, s.cap, figNum(i))}${s.p.map(t => `<p>${rich(t)}</p>`).join('')}${s.table ? tableHTML(s.table) : ''}${calloutHTML(s)}${s.quick && QBY[s.quick] ? qHTML(QBY[s.quick], 'Quick check') : ''}`);
+      h += sec('s' + i, `<div class="seghead"><span class="n" aria-hidden="true">${i + 1}</span><h2 id="h-s${i}">${esc(s.h)}</h2></div>${figHTML(s.fig, s.cap, figNum(i))}${s.p.map(t => `<p>${rich(t)}</p>`).join('')}${s.table ? tableHTML(s.table) : ''}${calloutHTML(s)}${s.quick && QBY[s.quick] ? qHTML(QBY[s.quick], 'Quick check') : ''}${appBox('s' + i)}`);
     });
     h += sec('back', `<h2 class="eyebrow" id="h-back">Back to your guess</h2>${figHTML(L.back.fig, L.back.cap, 'F' + (nSegs() + 2))}<p class="stem" style="margin-top:16px">${esc(L.guess.ask)}</p><div data-backbox></div><p style="margin-top:14px">${rich(L.back.p)}</p>`);
+    if (PR) h += sec('practice', C.practiceHTML('web') + appBox('practice'));
     h += sec('trap', `<p class="eyebrow">The trap</p><h2 id="h-trap">${esc(L.trap.h)}</h2><p>${rich(L.trap.p)}</p>${figHTML(L.trap, '', 'F' + (nSegs() + 3))}${trapExtra()}`);
     const cq = checkOf(), ch = L.check || {};
     h += sec('check', `<p class="eyebrow">Check yourself</p><h2 id="h-check">${esc(ch.h || `${NUMW[cq.length] || cq.length} questions, FAA style`)}</h2>${ch.p ? `<p class="small">${esc(ch.p)}</p>` : ''}${cq.map((q, i) => qHTML(q, `Question ${i + 1} of ${cq.length}`)).join('')}<p class="score" data-score aria-live="polite"></p>`);
@@ -1487,6 +2003,236 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
   }
   const previewHTML = () => whySec() + objsSec() + rvSec('preview');
 
+  /* ---------- "E6-B" never breaks at its hyphen ----------
+     (12-21, lesson 73 at 390 px: "then on the E6-" with "B." on the next line.) Every "E6-B" the page draws is
+     put in a <span class="nb"> that does not wrap, by a MutationObserver on the root, so it holds for every way a part
+     is drawn (render, a repainted question, Practice's steps). The words stay the lesson's own: textContent is
+     unchanged, and G1, search and the review read the same "E6-B". */
+  const NB = 'E6-B';
+  function nbText(t) {
+    const p = t.parentNode;
+    if (!p || p.nodeType !== 1 || t.nodeValue.indexOf(NB) < 0 || p.closest('svg, script, style, textarea, .nb')) return;
+    // one wrapper for the whole run of text: in a flex or grid parent (a button) the run stays one item, its spaces kept
+    const w = p.classList.contains('nbw') ? document.createDocumentFragment() : document.createElement('span');
+    if (w.nodeType === 1) w.className = 'nbw';
+    t.nodeValue.split(NB).forEach((s, i) => {
+      if (i) { const sp = document.createElement('span'); sp.className = 'nb'; sp.style.whiteSpace = 'nowrap'; sp.textContent = NB; w.appendChild(sp); }
+      if (s) w.appendChild(document.createTextNode(s));
+    });
+    p.replaceChild(w, t);
+  }
+  function nobr(n) {
+    if (!n) return;
+    if (n.nodeType === 3) { nbText(n); return; }
+    if (n.nodeType !== 1 || (n.textContent || '').indexOf(NB) < 0) return;
+    const w = document.createTreeWalker(n, NodeFilter.SHOW_TEXT), list = [];
+    for (let x = w.nextNode(); x; x = w.nextNode()) if (x.nodeValue.indexOf(NB) >= 0) list.push(x);
+    list.forEach(nbText);
+  }
+  if (window.MutationObserver) {
+    new MutationObserver(ms => ms.forEach(m => { if (m.type === 'characterData') nobr(m.target); else m.addedNodes.forEach(n => { nobr(n); armZoom(n); }); }))
+      .observe(root, { childList: true, subtree: true, characterData: true });
+  }
+
+  /* ---------- the chart viewer ----------
+     A chart (FIG.chart's .chartbox: tap it, or the Enlarge button under it) opens full screen, so a student can read a
+     chart's small print as on paper: a copy of the picture with its marks as they stand, on a dark layer above everything; on a
+     phone pinch to zoom and drag to move, on a computer the wheel, + and - (the buttons or the keys) and the arrow keys;
+     a double tap zooms in, and back out. It opens at least 1.25 times the area the page draws the chart at (open() below).
+     The close button and Escape close it. The Enlarge button is one toggle, as a disclosure is (aria-expanded,
+     aria-controls zv): while the viewer is open it is the viewer's close button, the x in its bar ("Close the chart"),
+     an empty box its size keeping its place under the chart, and a second tap on it closes the viewer and puts it back
+     (12-22: left open by a tap, the viewer stayed over the page, the site's WebKit check found). The picture is resized, not scaled, so
+     it is drawn sharp at every zoom (the crop's own pixels at about 4x on a phone). It sends no bridge event, keeps
+     nothing, and adds no history entry; while it is open the page's own navigation (FDSchool.go and tab(), the step and
+     tab buttons, which it covers) does nothing. It is built on the first tap, inside the page's .gs (its tokens and the
+     figures' styles: calc.css). */
+  const ZV = (() => {
+    let el = null, stage = null, pic = null, svg = null, back = null, ar = 1, vw = 0, vh = 0, fw = 0, fh = 0, s = 1, x = 0, y = 0;
+    let g = null, tap = null;
+    const MAX = 8, pts = new Map();
+    const isOpen = () => !!el && !el.hidden;
+    const IX = '<svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M5 5l10 10M15 5 5 15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
+    function build() {
+      if (el) return;
+      el = document.createElement('div');
+      el.className = 'zv'; el.id = 'zv'; el.hidden = true;
+      el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'zv-t');
+      el.innerHTML = '<div class="zv-bar"><p class="zv-t" id="zv-t"></p>'
+        + '<button type="button" class="zv-b" data-zv="out" aria-label="Zoom out">\u2212</button>'
+        + '<button type="button" class="zv-b" data-zv="in" aria-label="Zoom in">+</button>'
+        + `<button type="button" class="zv-b zv-x" data-zv="close" aria-label="Close the chart">${IX}</button></div>`
+        + '<div class="zv-stage"><div class="zv-pic fx"></div></div>'
+        + '<p class="zv-hint">Pinch or use + and \u2212 to zoom. Drag to move. Double-tap to zoom in or out.</p>';
+      stage = el.querySelector('.zv-stage'); pic = el.querySelector('.zv-pic');
+      (root.parentElement || document.body).appendChild(el);
+      el.addEventListener('click', e => {
+        const b = e.target.closest ? e.target.closest('[data-zv]') : null;
+        if (!b) return;
+        const a = b.getAttribute('data-zv');
+        if (a === 'close') { e.stopPropagation(); close(); }   // the Enlarge button, home again, is not tapped by it
+        else zoomAt(a === 'in' ? 1.6 : 1 / 1.6, vw / 2, vh / 2);
+      });
+      stage.addEventListener('pointerdown', down);
+      stage.addEventListener('pointermove', move);
+      stage.addEventListener('pointerup', up);
+      stage.addEventListener('pointercancel', up);
+      stage.addEventListener('wheel', e => { e.preventDefault(); const p = at(e); zoomAt(Math.exp(-e.deltaY * 0.0015), p.x, p.y); }, { passive: false });
+      el.addEventListener('touchmove', e => { e.preventDefault(); }, { passive: false });   // no page scroll or swipe under it
+      window.addEventListener('resize', () => { if (isOpen()) { fit(); clamp(); draw(); } });
+    }
+    const at = e => { const r = stage.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+    function fit() {
+      vw = stage.clientWidth; vh = stage.clientHeight;
+      fw = Math.max(1, Math.min(vw, vh * ar)); fh = fw / ar;
+    }
+    function clamp() {
+      const cw = fw * s, ch = fh * s;
+      x = cw <= vw ? (vw - cw) / 2 : Math.min(0, Math.max(vw - cw, x));
+      y = ch <= vh ? (vh - ch) / 2 : Math.min(0, Math.max(vh - ch, y));
+    }
+    function draw() {
+      if (!svg) return;
+      svg.style.width = (fw * s) + 'px'; svg.style.height = (fh * s) + 'px';
+      svg.style.left = x + 'px'; svg.style.top = y + 'px';
+      el.setAttribute('data-zoom', String(Math.round(s * 100) / 100));
+    }
+    function zoomAt(f, cx, cy) {
+      const ns = Math.max(1, Math.min(MAX, s * f)), k = ns / s;
+      x = cx - (cx - x) * k; y = cy - (cy - y) * k; s = ns;
+      clamp(); draw();
+    }
+    function two() { const v = Array.from(pts.values()); return { d: Math.hypot(v[0].x - v[1].x, v[0].y - v[1].y) || 1, m: { x: (v[0].x + v[1].x) / 2, y: (v[0].y + v[1].y) / 2 } }; }
+    function start() {
+      if (pts.size >= 2) { const t2 = two(); g = { k: 'pinch', d0: t2.d, m0: t2.m, s0: s, x0: x, y0: y }; }
+      else if (pts.size === 1) { const p = pts.values().next().value; g = { k: 'pan', p0: p, x0: x, y0: y, moved: false, t0: Date.now() }; }
+      else g = null;
+    }
+    function down(e) {
+      try { stage.setPointerCapture(e.pointerId); } catch (err) { /* capture is a nicety */ }
+      pts.set(e.pointerId, at(e));
+      if (pts.size > 1) tap = null;
+      start();
+      e.preventDefault();
+    }
+    function move(e) {
+      if (!pts.has(e.pointerId) || !g) return;
+      pts.set(e.pointerId, at(e));
+      if (g.k === 'pinch' && pts.size >= 2) {
+        const t2 = two(), ns = Math.max(1, Math.min(MAX, g.s0 * t2.d / g.d0)), k = ns / g.s0;
+        s = ns; x = t2.m.x - (g.m0.x - g.x0) * k; y = t2.m.y - (g.m0.y - g.y0) * k;
+      } else if (g.k === 'pan') {
+        const p = pts.get(e.pointerId), dx = p.x - g.p0.x, dy = p.y - g.p0.y;
+        if (Math.abs(dx) + Math.abs(dy) > 6) g.moved = true;
+        x = g.x0 + dx; y = g.y0 + dy;
+      }
+      clamp(); draw();
+    }
+    function up(e) {
+      if (!pts.has(e.pointerId)) return;
+      const p = pts.get(e.pointerId), was = g;
+      pts.delete(e.pointerId);
+      if (was && was.k === 'pan' && !was.moved && pts.size === 0 && Date.now() - was.t0 < 400) {
+        const now = Date.now();
+        if (tap && now - tap.t < 350 && Math.abs(p.x - tap.x) + Math.abs(p.y - tap.y) < 30) {   // a double tap
+          tap = null;
+          if (s > 1.01) { s = 1; clamp(); draw(); } else zoomAt(2.5, p.x, p.y);
+        } else tap = { t: now, x: p.x, y: p.y };
+      }
+      start();
+    }
+    function keys(e) {
+      if (!isOpen()) return;
+      const k = e.key;
+      if (k === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); return; }
+      if (k === 'Tab') {                                 // the focus stays in the viewer
+        const bs = Array.from(el.querySelectorAll('button')), i = bs.indexOf(document.activeElement);
+        e.preventDefault(); e.stopPropagation();
+        bs[(i + (e.shiftKey ? bs.length - 1 : 1) + bs.length) % bs.length].focus();
+        return;
+      }
+      const pan = { ArrowLeft: [60, 0], ArrowRight: [-60, 0], ArrowUp: [0, 60], ArrowDown: [0, -60] }[k];
+      if (k === '+' || k === '=') zoomAt(1.6, vw / 2, vh / 2);
+      else if (k === '-' || k === '_') zoomAt(1 / 1.6, vw / 2, vh / 2);
+      else if (k === '0') { s = 1; clamp(); draw(); }
+      else if (pan) { x += pan[0]; y += pan[1]; clamp(); draw(); }
+      else return;                                       // any other key (Enter on a button) as usual
+      e.preventDefault(); e.stopPropagation();
+    }
+    function open(fig, from) {
+      const src = fig && fig.querySelector('.chartbox svg.chartsvg');
+      if (!src || isOpen()) return;
+      const pw = src.getBoundingClientRect().width;   // the width the page draws it at, read before the page is covered
+      build();
+      svg = src.cloneNode(true);
+      svg.setAttribute('class', 'zv-svg');
+      pic.innerHTML = ''; pic.appendChild(svg);
+      const vb = String(src.getAttribute('viewBox') || '0 0 1 1').split(/[\s,]+/).map(Number);
+      ar = vb[2] > 0 && vb[3] > 0 ? vb[2] / vb[3] : 1;
+      const cap = fig.querySelector('figcaption'), cs = fig.querySelector('.chartsrc');
+      el.querySelector('.zv-t').textContent = ((cap && cap.textContent) || (cs && cs.textContent) || 'Chart').trim();
+      back = fig.querySelector('.chartzoom') || from || null;
+      if (back && back.classList.contains('chartzoom')) lend(back);
+      el.hidden = false;
+      document.documentElement.classList.add('zv-open');
+      document.addEventListener('keydown', keys, true);
+      // it opens larger than the page draws it, never about the same size: fitted to the screen (1x, the whole chart)
+      // when that is at least 1.25 times the page's picture by area, as on a phone; otherwise, where the page already
+      // draws a tall chart nearly the screen's height (the app on a computer or a tablet), zoomed in to 1.25 times the
+      // page's width and height, centred, ready to drag. 0, a pinch out or a double tap show it whole, as before.
+      s = 1; fit();
+      const k = pw > 0 ? fw / pw : 2;
+      if (k * k < 1.25) s = Math.min(MAX, 1.25 / k);
+      x = (vw - fw * s) / 2; y = (vh - fh * s) / 2;
+      clamp(); draw();
+      try { el.querySelector('.zv-x').focus({ preventScroll: true }); } catch (err) { /* focus is a nicety */ }
+    }
+    /* the Enlarge button as the viewer's x: its words and class lent, the bar's own x out meanwhile, a place-holder of
+       its size under the chart (sized inline); home again on close, as it was (if its chart was drawn again meanwhile,
+       the new chart has its own) */
+    let lent = null;
+    function lend(b) {
+      const r = b.getBoundingClientRect(), ph = document.createElement('span'), x0 = el.querySelector('.zv-bar > .zv-x');
+      ph.className = 'zv-ph'; ph.setAttribute('aria-hidden', 'true');
+      ph.style.display = 'inline-block'; ph.style.flex = 'none'; ph.style.visibility = 'hidden'; ph.style.pointerEvents = 'none';
+      if (r.width > 0) { ph.style.width = r.width + 'px'; ph.style.height = r.height + 'px'; }
+      lent = { b: b, ph: ph, x0: x0, cls: b.className, html: b.innerHTML, label: b.getAttribute('aria-label') };
+      if (b.parentNode) b.parentNode.replaceChild(ph, b);
+      b.className = 'zv-b zv-x'; b.innerHTML = IX; b.removeAttribute('data-act'); b.setAttribute('data-zv', 'close');
+      b.setAttribute('aria-label', 'Close the chart'); b.setAttribute('aria-expanded', 'true');
+      x0.parentNode.replaceChild(b, x0);
+    }
+    function giveBack() {
+      const t = lent;
+      if (!t) return;
+      lent = null;
+      const b = t.b;
+      b.className = t.cls; b.innerHTML = t.html; b.removeAttribute('data-zv'); b.setAttribute('data-act', 'zoom');
+      if (t.label == null) b.removeAttribute('aria-label'); else b.setAttribute('aria-label', t.label);
+      b.setAttribute('aria-expanded', 'false');
+      if (b.parentNode) b.parentNode.replaceChild(t.x0, b);
+      if (t.ph.parentNode && document.contains(t.ph)) t.ph.parentNode.replaceChild(b, t.ph);
+      else if (t.ph.parentNode) t.ph.parentNode.removeChild(t.ph);
+    }
+    function close() {
+      if (!isOpen()) return;
+      el.hidden = true; pic.innerHTML = ''; svg = null; pts.clear(); g = null; tap = null;
+      giveBack();
+      document.documentElement.classList.remove('zv-open');
+      document.removeEventListener('keydown', keys, true);
+      if (back && document.contains(back)) { try { back.focus({ preventScroll: true }); } catch (err) { /* nicety */ } }
+      back = null;
+    }
+    return { open: open, close: close, isOpen: isOpen, zoom: f => zoomAt(f, vw / 2, vh / 2), scale: () => s };
+  })();
+  /* every Enlarge button is that toggle from the start, the viewer shut: armZoom on each one the page draws */
+  function armZoom(n) {
+    if (!n || n.nodeType !== 1) return;
+    (n.matches('.chartzoom') ? [n] : Array.from(n.querySelectorAll('.chartzoom'))).forEach(b => {
+      if (!b.hasAttribute('aria-expanded')) { b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-controls', 'zv'); }
+    });
+  }
+
   /* ---------- painting ---------- */
   function paintBlocks(r) {
     $$('.q[data-q]', r).forEach(paintHost);
@@ -1500,6 +2246,7 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
   function render() {
     root.innerHTML = MODE === 'phone' ? phoneHTML() : MODE === 'web' ? webHTML() : MODE === 'preview' ? previewHTML() : sheetHTML();
     refresh();
+    if (C) C.paint(root);
   }
   function repaintDeck() {
     if (MODE === 'web') { const d = $('[data-deck]', root); if (d) d.innerHTML = deckWeb(); } else render();
@@ -1507,6 +2254,7 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
   const focusEl = el => { if (!el) return; if (!el.matches('button, a, [tabindex]')) el.setAttribute('tabindex', '-1'); try { el.focus({ preventScroll: true }); } catch (e) { /* focus is a nicety */ } };
   const topOf = el => el.getBoundingClientRect().top + window.scrollY;
   function goStep(n) {
+    if (ZV.isOpen()) return;                           // the chart viewer is open: the page stays where it is
     if (!Number.isInteger(n) || n < 0 || n >= STEPS.length || n === S.step) return;   // FDSchool.go("x") is NaN: ignored
     S.step = n; S.tab = 'lesson'; keepStep(); render();
     const st = $('#a-steps', root);
@@ -1515,6 +2263,7 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
     post('step');
   }
   function goTab(v) {
+    if (ZV.isOpen()) return;
     if (MODE !== 'phone') { const el = document.getElementById('p-' + v); if (el) el.scrollIntoView(); return; }
     if (!['lesson', 'check', 'cards'].includes(v)) return;
     S.tab = v; if (v === 'check') S.aq = null; render();
@@ -1554,7 +2303,8 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
     dreset: () => { S.known = {}; S.deck = CARDS.map(c => c.id); S.flip = false; repaintDeck(); focusEl($('[data-act="dflip"]', root)); },
     rvtab: t => { S.rv.tab = t.dataset.v; repaintRv(); focusEl($(`#rv-tab-${t.dataset.v}`, root)); },
     rvcard: t => { if (S.rv.card != null) return; S.rv.card = +t.dataset.j; rvPaint(); focusEl($('#rv-card .fb', root)); },
-    rvshow: t => { const i = t.dataset.i; S.rv.open[i] = !S.rv.open[i]; repaintRv(); focusEl($(`[data-act="rvshow"][data-i="${i}"]`, root)); }
+    rvshow: t => { const i = t.dataset.i; S.rv.open[i] = !S.rv.open[i]; repaintRv(); focusEl($(`[data-act="rvshow"][data-i="${i}"]`, root)); },
+    zoom: t => ZV.open(t.closest('figure'), t)
   };
   root.addEventListener('click', e => {
     const t = e.target.closest('[data-act]');
@@ -1571,7 +2321,9 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
     const want = HP.step != null ? parseInt(HP.step, 10) : keptStep();
     if (want != null && want >= 0 && want < STEPS.length) S.step = want;
   }
+  if (C) C.init({ root: root, D: D, L: L, esc: esc, rich: rich, figHTML: figHTML, mode: MODE, bridge: bridge });
   render();
+  armZoom(root);
   window.FDSchool = Object.freeze({
     version: 1, lesson: KEY, mode: MODE,
     setReader: setReader,

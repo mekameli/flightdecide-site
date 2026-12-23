@@ -12439,6 +12439,25 @@ FIG.mo_xc = f => {
     return { vb: [360, 244], body: b, alt: 'Your own trip, one question at a time: weather, route, altitude, airspace, performance and fuel. After each choice the examiner can ask why. Under them all sits the last question: where is it written?' };
   }
 
+  if (mode === 'brief' && f.span) {
+    /* span: the standard briefing reaches from 6 h out to departure, and inside 2 h it adds current conditions
+       (PHAK 13-5: a standard briefing should be obtained before any flight; more than 2 h out, no current conditions) */
+    const X = h => 340 - h * 40;
+    b += T(180, 20, 'Hours before departure', 'am z14 w8 k-muted');
+    b += L(X(8), 44, X(0), 44, 's-line', 1.6);
+    for (let h = 0; h <= 8; h += 2) b += L(X(h), 39, X(h), 49, 's-muted', 1.4) + T(X(h), 66, h ? String(h) : 'Go', 'am z14 k-muted');
+    b += R(X(8), 82, X(6) - X(8), 40, 'k-bluelo s-sblue', 8, ' stroke-width="1.4"') + T((X(8) + X(6)) / 2, 107, 'Outlook', 'am z14 w8 k-sblue');
+    b += T(60, 142, '6 h or more out', 'am z14 k-muted');
+    b += R(X(6) + 6, 82, X(0) - X(6) - 6, 40, 'k-greenlo s-green', 8, ' stroke-width="1.4"') + T((X(6) + 6 + X(0)) / 2, 107, 'Standard', 'am z14 w8 k-green');
+    b += L(X(2), 76, X(2), 128, 's-green', 1.4, ' stroke-dasharray="4 3"');
+    b += T(223, 142, 'Most complete', 'am z14 k-muted');
+    b += T(200, 164, 'Inside 2 h it adds current conditions', 'am z14 k-green');
+    b += card(6, 180, 348, 60, 'k-none s-amber');
+    b += T(180, 204, 'Abbreviated: a short update', 'am z14 w8 k-amber');
+    b += T(180, 226, 'After a delay, or to refresh one', 'am z14');
+    return { vb: [360, 250], body: b, alt: 'A time line of the hours before departure. An outlook briefing fits 6 hours or more out. A standard briefing, the most complete, can be had any time from about 6 hours out to departure. Inside 2 hours it also gives the current conditions. An abbreviated briefing is a short update, after a delay or to refresh an earlier briefing.' };
+  }
+
   if (mode === 'brief') {
     const X = h => 340 - h * 40;
     b += T(180, 20, 'Hours before departure', 'am z14 w8 k-muted');
@@ -21521,6 +21540,11 @@ FIG.xc_plan = f => {
     b += T(cx - 40, cy - 6, 'Even', 'am z15 w8 k-sblue') + T(cx - 40, cy + 14, '+ 500', 'am z15 w8 k-sblue');
     ['3,500', '5,500', '7,500'].forEach((t, i) => { b += T(cx + r + 12, cy - 18 + i * 20, t, 'z14 w7 k-green'); });
     ['4,500', '6,500', '8,500'].forEach((t, i) => { b += T(cx - r - 12, cy - 18 + i * 20, t, 'ae z14 w7 k-sblue'); });
+    if (f.msl) {
+      /* msl: the cruising altitudes are MSL (14 CFR 91.159: "any odd thousand foot MSL altitude + 500 feet") */
+      b += T(cx, 248, 'Cruising altitudes in feet MSL', 'am z14 w7 k-muted');
+      return { vb: [360, 258], body: b, alt: 'A circle split down the middle by magnetic course, for level cruise more than 3,000 feet above the surface. The right half, 000 to 179 degrees, flies odd thousands plus 500: 3,500, 5,500 or 7,500 feet MSL. The left half, 180 to 359 degrees, flies even thousands plus 500: 4,500, 6,500 or 8,500 feet MSL. The cruising altitudes are in feet MSL.' };
+    }
     return { vb: [360, 232], body: b, alt: 'A circle split down the middle by magnetic course, for level cruise more than 3,000 feet above the surface. The right half, 000 to 179 degrees, flies odd thousands plus 500: 3,500, 5,500 or 7,500 feet. The left half, 180 to 359 degrees, flies even thousands plus 500: 4,500, 6,500 or 8,500 feet.' };
   }
 

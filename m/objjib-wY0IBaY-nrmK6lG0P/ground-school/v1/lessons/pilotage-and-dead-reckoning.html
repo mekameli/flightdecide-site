@@ -559,11 +559,504 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
 .gs-web .gs-meta{color:var(--muted);font-size:calc(15px*var(--rs));margin:0 0 20px}
 .gs-web .gs-noscript{border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px 16px;color:var(--muted)}
 .gs-cta{margin:40px 0 0}
+
+/* Vendored for the ground school's E6-B dock (src/school/vendor/VENDOR.md): the website's
+   website/assets/classic-e6b.css, upstream sha256 a53b9d4044014e223d8d810a32562abf7a496877a47e3235491244206bb79b6e,
+   last changed upstream in cefe3614e6d74dc8f1b75b1de37a358c7f5179b0 (2026-12-04, FD-1094). No local change:
+   page/calc.css sizes the face inside the dock. Inlined only in pages that carry the dock. */
+/* FlightDecide Classic E6-B face (assets/classic-e6b.js). Everything is scoped under .fdc, the container
+   FDClassic.mount() renders into. Colours are the app's ClassicPalette (three LCD themes) and its dark keypad. */
+
+.fdc {
+  --fdc-lcd-bg: #0A0F14;
+  --fdc-text: #F2F5FA;
+  --fdc-dim: #9EABBF;
+  --fdc-hi: #14803D;
+  --fdc-hi-text: #FFFFFF;
+  --fdc-status-bg: #212B3D;
+  --fdc-status-text: #F2F5FA;
+  --fdc-good: #21C45E;
+  --fdc-missing: #F59E0A;
+  --fdc-global: #61A6FA;
+  --fdc-alert: #F77070;
+  --fdc-ink: var(--fdc-lcd-bg);
+  --fdc-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  --fdc-keyfont: ui-rounded, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --fdc-key-h: 48px;
+  --fdc-row-h: 44px;
+  /* Everything on screen but the LCD's lines: the nav (60), the status bar and
+     hint (76), the bezel (12), the keypad (7 keys and 6 gaps, 10 above), margins. */
+  --fdc-chrome: calc(60px + 76px + 12px + 10px + 7 * var(--fdc-key-h) + 36px + 24px);
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  max-width: 440px;
+  margin: 0 auto;
+  color: var(--fdc-text);
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: manipulation;
+  outline: none;
+}
+.fdc *, .fdc *::before, .fdc *::after { box-sizing: border-box; }
+@media (pointer: fine) { .fdc:focus-visible { outline: 2px solid #6EA8FA; outline-offset: 4px; border-radius: 18px; } }
+
+.fdc[data-theme="night"] {
+  --fdc-lcd-bg: #030805;
+  --fdc-text: #4ADE80;
+  --fdc-dim: #29944F;
+  --fdc-hi: #14542E;
+  --fdc-hi-text: #BAF7D1;
+  --fdc-status-bg: #0A1F12;
+  --fdc-status-text: #4ADE80;
+  --fdc-good: #4ADE80;
+  --fdc-missing: #EBB333;
+  --fdc-global: #73B3F2;
+  --fdc-alert: #F77070;
+}
+.fdc[data-theme="daylight"] {
+  --fdc-lcd-bg: #F5F7F0;
+  --fdc-text: #0F1729;
+  --fdc-dim: #475469;
+  --fdc-hi: #14803D;
+  --fdc-hi-text: #FFFFFF;
+  --fdc-status-bg: #0F1729;
+  --fdc-status-text: #FFFFFF;
+  --fdc-good: #14803D;
+  --fdc-missing: #B5540A;
+  --fdc-global: #1C4FD9;
+  --fdc-alert: #DB2626;
+}
+
+/* ---- LCD */
+.fdc .fdc-bezel {
+  background: #050505;
+  border-radius: 16px;
+  padding: 6px;
+}
+.fdc .fdc-lcd {
+  display: flex;
+  flex-direction: column;
+  background: var(--fdc-lcd-bg);
+  border-radius: 12px;
+  overflow: hidden;
+  font-family: var(--fdc-mono);
+}
+.fdc .fdc-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 30px;
+  padding: 6px 10px;
+  background: var(--fdc-status-bg);
+  color: var(--fdc-status-text);
+  border-bottom: 1px solid rgba(158, 171, 191, 0.35);
+  font: 700 11px/1.2 var(--fdc-mono);
+  letter-spacing: 0.02em;
+}
+.fdc .fdc-menu { flex: none; }
+.fdc .fdc-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.fdc .fdc-mflag {
+  flex: none;
+  padding: 0 4px;
+  border: 1px solid currentColor;
+  border-radius: 3px;
+}
+.fdc .fdc-mflag[hidden] { display: none; }
+.fdc .fdc-clock { flex: none; font-variant-numeric: tabular-nums; }
+
+/* The LCD's lines take the height the keypad leaves under the site's nav, so the
+   whole computer fits one screen (UX review r1 F1): at least 3 lines, at most 7. */
+.fdc .fdc-rows {
+  height: clamp(132px, calc(100vh - var(--fdc-chrome)), 312px);
+  height: clamp(132px, calc(100svh - var(--fdc-chrome)), 312px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 3px 0;
+  scrollbar-width: none;
+}
+.fdc .fdc-rows::-webkit-scrollbar { display: none; }
+
+.fdc .fdc-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: var(--fdc-row-h);
+  margin: 0 4px;
+  padding: 0 8px;
+  border-radius: 6px;
+  color: var(--fdc-text);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.fdc .fdc-row.is-sel { background: var(--fdc-hi); color: var(--fdc-hi-text); --fdc-ink: var(--fdc-hi); }
+.fdc .fdc-row.is-header { min-height: 28px; cursor: default; }
+.fdc .fdc-row.is-calc { cursor: default; min-height: 34px; }
+.fdc .fdc-row.is-calc .fdc-label { font-size: 15px; color: var(--fdc-text); }
+.fdc .fdc-row.is-entry { min-height: 48px; }
+.fdc .fdc-row.is-entry .fdc-val { font-size: 22px; }
+
+.fdc .fdc-ico {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  font: 800 10px/1 var(--fdc-mono);
+  color: var(--fdc-lcd-bg);
+}
+.fdc .fdc-ico svg { display: block; }
+.fdc .fdc-ico-q { background: var(--fdc-missing); }
+.fdc .fdc-ico-eq { background: var(--fdc-good); }
+.fdc .fdc-ico-ok { color: var(--fdc-good); }
+.fdc .is-sel .fdc-ico-ok { color: var(--fdc-hi-text); }
+.fdc .fdc-ico-dot::before {
+  content: "";
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--fdc-global);
+}
+.fdc .fdc-ico-act { color: var(--fdc-dim); border-radius: 0; font-size: 10px; }
+.fdc .is-sel .fdc-ico-act { color: var(--fdc-hi-text); }
+.fdc .fdc-ico-none { width: 2px; }
+
+.fdc .fdc-lab {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.fdc .fdc-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: pre;
+  font: 500 15px/1.25 var(--fdc-mono);
+}
+.fdc .is-header .fdc-label { font-size: 12px; font-weight: 700; color: var(--fdc-dim); letter-spacing: 0.03em; }
+.fdc .is-sel.is-header .fdc-label { color: var(--fdc-hi-text); }
+.fdc .fdc-detail {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 400 11px/1.2 var(--fdc-mono);
+  color: var(--fdc-dim);
+}
+.fdc .is-sel .fdc-detail { color: var(--fdc-hi-text); }
+.fdc .fdc-val {
+  flex: none;
+  max-width: 58%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: clip;
+  font: 600 17px/1.2 var(--fdc-mono);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.fdc .fdc-val.is-editing { box-shadow: inset 0 -2px 0 currentColor; }
+.fdc .fdc-val.is-remembered { color: var(--fdc-dim); }
+.fdc .is-sel .fdc-val.is-remembered { color: var(--fdc-hi-text); opacity: 0.85; }
+.fdc .fdc-val.is-alert { color: var(--fdc-alert); }
+.fdc .fdc-unit {
+  flex: none;
+  width: 50px;
+  overflow: hidden;
+  white-space: nowrap;
+  font: 500 10.5px/1 var(--fdc-mono);
+  color: var(--fdc-dim);
+}
+.fdc .is-sel .fdc-unit { color: var(--fdc-hi-text); }
+.fdc .fdc-chev { flex: none; width: 12px; font: 700 16px/1 var(--fdc-mono); color: var(--fdc-dim); text-align: right; }
+.fdc .is-sel .fdc-chev { color: var(--fdc-hi-text); }
+
+.fdc .fdc-hint {
+  height: 44px;
+  padding: 5px 10px 0;
+  border-top: 1px solid rgba(158, 171, 191, 0.35);
+  color: var(--fdc-dim);
+}
+.fdc .fdc-hint.is-msg { color: var(--fdc-text); }
+.fdc .fdc-hint-text {
+  font: 500 12px/1.35 var(--fdc-mono);
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+/* ---- keypad */
+.fdc .fdc-keys {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 10px;
+}
+.fdc .fdc-key {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  height: var(--fdc-key-h);
+  min-height: 44px;
+  margin: 0;
+  padding: 0 2px;
+  border: 1px solid rgba(0, 0, 0, 0.25);
+  border-radius: 12px;
+  background: #334160;
+  color: #FFFFFF;
+  font-family: var(--fdc-keyfont);
+  font-weight: 700;
+  text-align: center;
+  line-height: 1.05;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: manipulation;
+  transition: transform 0.06s ease-out, filter 0.06s ease-out;
+}
+.fdc .fdc-key:focus { outline: none; }
+.fdc .fdc-key:focus-visible { outline: 2px solid #6EA8FA; outline-offset: 2px; }
+.fdc .fdc-key.is-pressed,
+.fdc .fdc-key:active { transform: scale(0.95); filter: brightness(1.25); }
+.fdc .fdc-k-menu { background: #465880; }
+.fdc .fdc-k-fn { background: #334160; }
+.fdc .fdc-k-digit { background: #1C2540; }
+.fdc .fdc-k-op {
+  background: linear-gradient(rgba(30, 195, 94, 0.16), rgba(30, 195, 94, 0.16)), #0F172A;
+  color: #1EC35E;
+}
+.fdc .fdc-k-enter { background: #15803D; }
+.fdc .fdc-s-big { font-size: 22px; font-weight: 600; }
+.fdc .fdc-s-mid { font-size: 19px; }
+.fdc .fdc-s-small { font-size: 13px; letter-spacing: 0.02em; }
+.fdc .fdc-s-tiny { font-size: 10px; letter-spacing: 0.03em; }
+
+@media (pointer: fine) {
+  .fdc { --fdc-row-h: 40px; --fdc-key-h: 46px; }
+  .fdc .fdc-key:hover { filter: brightness(1.12); }
+}
+@media (max-width: 359px) {
+  .fdc .fdc-keys { gap: 5px; }
+  .fdc .fdc-s-small { font-size: 12px; letter-spacing: 0; }
+  .fdc .fdc-s-tiny { font-size: 9px; letter-spacing: 0; }
+  .fdc .fdc-label { font-size: 14px; }
+  .fdc .fdc-val { font-size: 16px; }
+  .fdc .fdc-unit { width: 44px; }
+}
+/* A short screen (a phone with the browser's bars showing): 44 px keys, a
+   tighter status bar, hint and bezel, and shorter LCD lines, so 4 or 5 lines
+   show above the keypad (UX review r2 R2-2). */
+@media (max-height: 760px) {
+  .fdc {
+    --fdc-key-h: 44px;
+    --fdc-row-h: 36px;
+    --fdc-chrome: calc(60px + 26px + 34px + 8px + 8px + 7 * 44px + 30px + 14px);
+  }
+  .fdc .fdc-bezel { padding: 4px; }
+  .fdc .fdc-status { min-height: 26px; padding: 4px 10px; }
+  .fdc .fdc-hint { height: 34px; padding-top: 3px; }
+  .fdc .fdc-hint-text { font-size: 10.5px; line-height: 1.3; }
+  .fdc .fdc-keys { gap: 5px; margin-top: 8px; }
+}
+/* The smallest phones (320 x 568): two and a half LCD lines, so the whole
+   keypad, its bottom row too, stays on screen (UX review r2 R2-1). */
+@media (max-height: 600px) {
+  .fdc .fdc-keys { gap: 4px; margin-top: 6px; }
+  .fdc .fdc-rows { height: clamp(88px, calc(100vh - var(--fdc-chrome)), 312px); height: clamp(88px, calc(100svh - var(--fdc-chrome)), 312px); }
+}
+/* The face takes focus for the keyboard; show where it is. */
+.fdc:focus { outline: none; }
+@media (pointer: fine) { .fdc:focus-visible { outline: 2px solid #6EA8FA; outline-offset: 4px; border-radius: 18px; } }
+@media (prefers-reduced-motion: reduce) {
+  .fdc .fdc-key { transition: none; }
+  .fdc .fdc-key.is-pressed,
+  .fdc .fdc-key:active { transform: none; }
+}
+/* The ground school's calculation parts (src/school/page/calc.css): Practice, the app boxes, the E6-B dock and its
+   button, and the real charts (FIG.chart) with their full-screen viewer. build.py inlines it, after lesson.css and the
+   vendored Classic face (src/school/vendor/classic-e6b.css), only in a lesson with lesson.practice, lesson.app,
+   lesson.e6b or a chart figure (calc.needs_calc). Practice, the app boxes, the button and the charts sit inside .gs
+   and use its tokens; the dock sits on body, so it carries its own colours: the Classic's face is dark in every theme,
+   and its panel matches it. */
+
+/* ---------- Practice ---------- */
+.gs .practice{margin-top:8px}
+.gs .pq .pact{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+/* a phone: the three buttons (Use the E6-B, Show the steps, New numbers) in one row, a little smaller; on a phone too
+   narrow for that, a label takes two lines in its button rather than a button going to a row of its own */
+@media (max-width:420px){.gs .pq .pact{flex-wrap:nowrap;gap:6px}.gs .pq .pact .btn.small{flex:0 1 auto;min-width:0;padding-left:8px;padding-right:8px;font-size:calc(13px*var(--rs))}.gs .pq .pact .btn.ghost{padding-left:4px;padding-right:4px}}
+.gs .psteps{list-style:none;margin:14px 0 0;padding:0;counter-reset:ps}
+.gs .pstep{position:relative;margin:0 0 10px;padding:12px 14px 10px 46px;border:1px solid var(--border);border-radius:12px;background:var(--bg-card);counter-increment:ps}
+.gs .pstep::before{content:counter(ps);position:absolute;left:12px;top:12px;width:24px;height:24px;border-radius:50%;background:var(--green-tint);color:var(--green-ink);font-weight:800;font-size:13px;line-height:24px;text-align:center}
+.gs .pstep.new{border-color:var(--green-line)}
+.gs .psh{margin:0 0 4px;font-weight:700;font-size:calc(15px*var(--rs));line-height:calc(1.4*var(--ls))}
+.gs .pstep p{margin:0 0 6px;font-size:calc(15px*var(--rs));line-height:calc(1.55*var(--ls));overflow-wrap:anywhere}
+.gs .e6keys{margin:8px 0 4px;padding:10px 12px;border-radius:10px;background:var(--code-bg)}
+.gs .klist{margin:6px 0;padding-left:22px}
+.gs .klist li{margin:0 0 4px;font-size:calc(14px*var(--rs));line-height:calc(1.6*var(--ls))}
+.gs .klist .kl{display:inline-block;min-width:4.5em;font-family:var(--mono);font-size:.9em;color:var(--muted)}
+.gs kbd{display:inline-block;font-family:var(--mono);font-size:.86em;line-height:1.5;padding:0 6px;border-radius:6px;border:1px solid var(--border-bright);background:var(--bg-card);color:var(--text);white-space:nowrap}
+.gs .ksub{margin:4px 0;font-size:calc(14px*var(--rs));line-height:calc(1.5*var(--ls))}
+.gs .e6keys .btn{margin-top:8px}
+.gs .ppager{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0 0}
+.gs .ppager .pn{color:var(--muted);font-size:calc(14px*var(--rs));white-space:nowrap}
+.gs .pq .fx .cmk{transition:opacity .25s}
+.gs .pq .fx .cmk-off{opacity:0}
+.gs .pq .fx .cmk-on .cmk-ring{stroke-width:4}
+.gs .nb{white-space:nowrap}
+
+/* ---------- the app boxes ---------- */
+.gs .appbox{display:flex;gap:14px;align-items:flex-start;margin:18px 0;padding:14px;border-radius:var(--radius);border:1px solid var(--green-line);background:var(--green-tint)}
+.gs .appbox .ab-shot{flex:none;width:96px;height:auto;border-radius:12px;border:1px solid var(--border)}
+.gs .appbox .ab-text{min-width:0;flex:1 1 auto}
+.gs .appbox .ab-eb{margin:0 0 2px;font-size:calc(12px*var(--rs));font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--green-ink)}
+.gs .appbox .ab-t{margin:0 0 6px;font-size:calc(17px*var(--rs));line-height:calc(1.35*var(--ls))}
+.gs .appbox .ab-p{margin:0 0 6px;font-size:calc(15px*var(--rs));line-height:calc(1.5*var(--ls))}
+.gs .appbox .ab-where{margin:8px 0 0;font-size:calc(14px*var(--rs));font-weight:600;color:var(--muted)}
+.gs .appbox .ab-link{display:inline-flex;align-items:center;min-height:40px;margin-top:8px;padding:8px 14px;border-radius:10px;background:var(--green);color:var(--btn-ink);font-weight:700;font-size:calc(14px*var(--rs));text-decoration:none}
+.gs .appbox .ab-link:hover{filter:brightness(1.08)}
+@media (max-width:420px){.gs .appbox{gap:12px;padding:12px}.gs .appbox .ab-shot{width:72px}}
+
+/* ---------- the real charts (FIG.chart) ----------
+   The picture, with its credit and Enlarge line and its caption's first line, is never taller than the screen between
+   the page's bars: its width is capped from its ratio (--ar, width over height, set by FIG.chart), so a tall test
+   figure shows whole, centred, and a chart centred on the screen keeps its Enlarge button on it. --chart-room is what
+   the bars and the figure's own frame take: on the website the 60 px menu bar, the Practice strip and the App Store bar,
+   in the app only the frame. --chart-below is what the figure puts under the picture: the credit and Enlarge line (8 px
+   and the 44 px button), a sectional's "Not for navigation" and the caption's first line, at the reader's text size. */
+.gs{--chart-room:56px}
+.gs-web{--chart-room:210px}
+.gs figure.fx{--chart-nav:0px;--chart-cap:0px;--chart-below:calc(52px + var(--chart-nav) + var(--chart-cap))}
+.gs figure.fx:has(.chartnav){--chart-nav:calc(2px + 21px * var(--rs) * var(--ls))}
+.gs figure.fx:has(> figcaption){--chart-cap:calc(10px + 22px * var(--rs) * var(--ls))}
+.gs .chartbox{max-width:520px;margin:0 auto;cursor:zoom-in}
+.gs .chartbox .chartsvg{display:block;width:100%;height:auto;max-width:calc((100vh - var(--chart-room) - var(--chart-below, 52px)) * var(--ar, 1));margin:0 auto}
+@supports (height:100svh){.gs .chartbox .chartsvg{max-width:calc((100svh - var(--chart-room) - var(--chart-below, 52px)) * var(--ar, 1))}}
+/* under the picture: the credit and the edition (page text at the caption's size, never scaled with the picture), and
+   the Enlarge button beside it, so nothing sits over the chart's own print */
+.gs figure.fx .chartfoot{display:flex;align-items:center;justify-content:space-between;gap:10px;max-width:520px;margin:8px auto 0;padding:0 2px}
+.gs figure.fx .chartsrc,.gs figure.fx .chartnav{font-size:calc(14px*var(--rs));line-height:calc(1.5*var(--ls));color:var(--muted);margin:0;overflow-wrap:anywhere}
+.gs figure.fx .chartfoot .chartsrc{flex:1 1 auto;min-width:0}
+.gs figure.fx .chartnav{max-width:520px;margin:2px auto 0;padding:0 2px;font-weight:700;color:var(--amber-ink)}
+.gs .a-stage figure.fx .chartsrc,.gs .a-stage figure.fx .chartnav{font-size:calc(13px*var(--rs))}
+.gs .a-stage figure.fx .chartsrc{color:var(--app-muted)}
+.gs .chartzoom{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;margin:0;padding:0 14px;border:1px solid var(--border-bright);border-radius:999px;background:var(--bg-card);color:var(--text);font-family:inherit;font-size:calc(14px*var(--rs));font-weight:700;line-height:1;white-space:nowrap;cursor:pointer}
+.gs .chartzoom svg{width:16px;height:16px;flex:none}
+.gs .chartzoom:hover{filter:brightness(1.08)}
+.gs .chartzoom:focus-visible{outline:3px solid #FBBF24;outline-offset:2px}
+.gs .a-stage .chartzoom{border-color:var(--app-line);background:var(--app-card-2);color:var(--app-fg)}
+.gs .sheet .chartzoom{display:none}
+
+/* ---------- the chart viewer (lesson.js): a chart full screen, pinch-zoom and drag ---------- */
+.gs .zv{position:fixed;inset:0;z-index:9700;display:flex;flex-direction:column;background:#05080F;color:#F2F5FA;font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;touch-action:none;overscroll-behavior:contain;padding:env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px)}
+.gs .zv[hidden]{display:none !important}
+.gs .zv-bar{flex:none;display:flex;align-items:center;gap:8px;min-height:56px;padding:6px 10px 6px 16px;border-bottom:1px solid rgba(255,255,255,.12)}
+.gs .zv-t{flex:1 1 auto;min-width:0;margin:0;font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gs .zv-b{flex:none;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.10);color:#F2F5FA;font:700 24px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;cursor:pointer}
+.gs .zv-b svg{width:20px;height:20px}
+.gs .zv-x{background:rgba(255,255,255,.18)}
+.gs .zv-b:focus-visible{outline:3px solid #FBBF24;outline-offset:2px}
+.gs .zv-stage{position:relative;flex:1 1 auto;min-height:0;overflow:hidden;touch-action:none;cursor:grab}
+.gs .zv-stage:active{cursor:grabbing}
+.gs .zv-pic{position:absolute;inset:0}
+.gs .zv-svg{position:absolute;left:0;top:0;display:block;max-width:none}
+.gs .zv .cmk-off{opacity:0}
+.gs .zv .cmk-on .cmk-ring{stroke-width:4}
+.gs .zv-hint{flex:none;margin:0;padding:8px 16px;font-size:13px;line-height:1.4;color:#9EABBF;text-align:center}
+html.zv-open,html.zv-open body{overflow:hidden}
+
+/* ---------- the E6-B button: in the page, never floating over it ----------
+   On the phone page it is the middle of the pager row at the foot of every step (Back, E6-B, Next); on the web page it
+   sits in the Practice strip, which stays under the site's menu bar while the problems are on screen (dock.seat in
+   fig/_calc.js). While the dock is open the button that opened it (this one, or a problem's) is the dock's close
+   control, the x in its bar (.e6b-x below), and an empty box its size (.e6b-ph, sized inline by fig/_calc.js) keeps
+   its place, so nothing moves; while a problem's opener is the x, this button keeps its place, unseen. */
+.gs .e6b-fab{display:inline-flex;align-items:center;justify-content:center;flex:none;box-sizing:border-box;margin:0;border:0;cursor:pointer;white-space:nowrap;font-family:inherit;font-weight:800;letter-spacing:.02em;line-height:1}
+.gs .e6b-fab:hover{filter:brightness(1.08)}
+.gs .e6b-fab:focus-visible{outline:3px solid #FBBF24;outline-offset:3px}
+.gs .a-nav.has-e6b{grid-template-columns:minmax(0,1fr) auto minmax(0,1.6fr)}
+.gs .a-nav.has-e6b .a-big{padding:0 10px}
+.gs .a-nav .e6b-fab{height:54px;min-width:64px;padding:0 14px;border-radius:27px;background:var(--app-card-2);color:var(--app-fg);box-shadow:inset 0 0 0 2px var(--app-green);font-size:calc(16px*var(--rs))}
+.gs .e6b-strip{position:sticky;top:60px;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;margin:0 0 14px;padding:6px 0;box-sizing:border-box;background:var(--bg);border-bottom:1px solid var(--border);box-shadow:-20px 0 0 var(--bg), 20px 0 0 var(--bg)}
+.gs .e6b-strip .e6b-sl{margin:0;min-width:0;font-size:calc(15px*var(--rs));line-height:calc(1.3*var(--ls));color:var(--muted)}
+.gs .e6b-strip .e6b-sl b{color:var(--text)}
+.gs .e6b-slot{flex:none;display:flex}
+.gs .e6b-slot .e6b-fab{height:44px;min-width:76px;padding:0 18px;border-radius:999px;background:#15803D;color:#FFFFFF;font-size:15px}
+.gs .a-nav .e6b-fab[hidden],.gs .e6b-slot .e6b-fab[hidden]{display:inline-flex !important;visibility:hidden}
+.gs .a-nav .e6b-ph{height:54px;min-width:64px}
+.gs .e6b-slot .e6b-ph{height:44px;min-width:76px}
+html.e6b-sheet .gs .e6b-strip,html.e6b-side .gs .e6b-strip{visibility:hidden}
+
+/* ---------- the E6-B dock (on body) ---------- */
+.e6b-dock{position:fixed;z-index:61;left:0;right:0;bottom:0;height:min(72vh, 600px);display:flex;flex-direction:column;box-sizing:border-box;padding:0 10px calc(8px + env(safe-area-inset-bottom, 0px));background:#0B1220;color:#F2F5FA;border-top:1px solid rgba(255,255,255,.14);border-radius:18px 18px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.45);font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif}
+.e6b-dock[hidden]{display:none}
+.e6b-dock *,.e6b-dock *::before,.e6b-dock *::after{box-sizing:border-box}
+.e6b-bar{flex:none;display:flex;align-items:center;gap:10px;min-height:44px;padding:2px 2px 2px 6px}
+.e6b-t{margin:0;font-weight:800;font-size:15px;letter-spacing:.02em;white-space:nowrap}
+.e6b-for{flex:1 1 auto;min-width:0;margin:0;color:#9EABBF;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.e6b-x{flex:none;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.08);color:#F2F5FA;cursor:pointer}
+.e6b-x svg{display:block;width:18px;height:18px}
+.e6b-x:focus-visible{outline:3px solid #FBBF24;outline-offset:2px}
+.e6b-face{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.e6b-dock .fdc{--fdc-key-h:44px;--fdc-row-h:36px;max-width:420px}
+/* a phone's sheet, compact: 44 px keys (a finger's size), a slim status line and hint, and the LCD's lines in the
+   height left over (fit() in fig/_calc.js sets it to the room under the problem's answer choices) */
+.e6b-dock .fdc .fdc-key{min-height:44px}
+.e6b-dock .fdc .fdc-keys{gap:4px;margin-top:6px}
+.e6b-dock .fdc .fdc-bezel{padding:4px}
+.e6b-dock .fdc .fdc-status{min-height:24px;padding:3px 10px}
+.e6b-dock .fdc .fdc-rows{height:clamp(44px, calc(72vh - 450px), 186px)}
+.e6b-dock .fdc .fdc-row.is-entry{min-height:38px}
+.e6b-dock .fdc .fdc-hint{height:30px;padding-top:3px}
+.e6b-dock .fdc .fdc-hint-text{font-size:10.5px;line-height:1.3}
+@media (max-height:700px){html:not(.e6b-side) .e6b-bar{min-height:40px;padding:0 2px 0 6px}html:not(.e6b-side) .e6b-dock .fdc .fdc-hint{height:26px;padding-top:2px}html:not(.e6b-side) .e6b-dock .fdc .fdc-keys{gap:3px;margin-top:2px}}
+html.e6b-sheet body{padding-bottom:min(72vh, 600px) !important}   /* over the site's App Store bar's inline padding (learn-app-bar.js), only while the sheet is open */
+/* while the sheet is open the answer choices sit a little closer, so they and the question fit above it */
+html.e6b-sheet .gs .pq .opts{gap:6px}
+html.e6b-sheet .gs .pq .opt{min-height:44px;padding:8px 12px}
+/* wide screens: a panel on the right, the lesson beside it */
+html.e6b-side .e6b-dock{left:auto;top:0;width:392px;height:auto;padding:0 14px 14px;border-top:0;border-left:1px solid rgba(255,255,255,.14);border-radius:0;box-shadow:-10px 0 30px rgba(0,0,0,.35)}
+html.e6b-side .e6b-dock .fdc{--fdc-key-h:44px;--fdc-row-h:40px}
+html.e6b-side .e6b-dock .fdc .fdc-row.is-entry{min-height:48px}
+html.e6b-side .e6b-dock .fdc .fdc-hint{height:38px}
+html.e6b-side .e6b-dock .fdc .fdc-rows{height:clamp(132px, calc(100vh - 520px), 312px)}
+html.e6b-side body{padding-right:392px}
+@media (prefers-reduced-motion:no-preference){.e6b-dock{animation:e6b-in .18s ease-out}html.e6b-side .e6b-dock{animation:none}}
+@keyframes e6b-in{from{transform:translateY(24px);opacity:.6}to{transform:none;opacity:1}}
+/* the web page: the dock above the site's bars (the sticky menu bar is z 100, the App Store bar at the bottom z 9000,
+   an open site menu z 9500); a problem scrolled to clear the 60 px menu bar and the 56 px Practice strip under it */
+html.e6b-web .e6b-dock{z-index:9200}
+.pq .stem{scroll-margin-top:12px}
+html.e6b-web .pq .stem{scroll-margin-top:128px}
+/* the web page at phone width: while the sheet is open the site's sticky menu bar is moved up out of the way (and the
+   Practice strip with it), so the problem and its choices get the room above the sheet, and both are back the moment
+   the sheet closes. Only a transform and visibility, no transition (a frame that is not painting never runs one): the
+   nav stays first in <body>, where the site's iOS top-bar fill needs it. */
+html.e6b-web.e6b-sheet nav.site-nav{transform:translateY(calc(-100% - 2px));visibility:hidden}
+html.e6b-web.e6b-sheet .pq .stem{scroll-margin-top:8px}
+@media print{.e6b-fab,.e6b-dock,.e6b-strip,.chartzoom,.zv{display:none}}
 </style>
 </head>
 <body class="gs gs-phone">
 <main id="gs" data-mode="phone"></main>
-<script type="application/json" id="fd-lesson">{"acs":{"PA.VI.A.K1":"Pilotage and dead reckoning.","PA.VI.A.K4c":"Checkpoints","PA.VI.A.K7":"Planned calculations versus actual results and required corrections.","PA.VI.A.R1":"Collision hazards.","PA.VI.A.R2":"Distractions, task prioritization, loss of situational awareness, or disorientation.","PA.VI.A.S2":"Navigate by pilotage.","PA.VI.A.S3":"Navigate by means of pre-computed headings, groundspeeds, elapsed time, and reference to landmarks or checkpoints.","PA.VI.A.S6":"Arrive at the en route checkpoints within five minutes of the initial or revised estimated time of arrival (ETA) and provide a destination estimate.","PA.VI.D.R3":"Recording times over waypoints."},"free":false,"id":"pilotage-and-dead-reckoning","lesson":{"back":{"cap":"Same heading. The railroad across the course is the next checkpoint.","fig":{"kind":"pk_nav","mode":"hook","solved":true},"nos":["Turning toward a guess throws away the heading that keeps you on course, and it is easy to become lost.","","Circling throws away your heading, and it brings the next checkpoint no closer."],"p":"No single checkpoint deserves all your trust. \u003cb>When one is missed, hold your heading and look for the next checkpoint.\u003c/b> Turn away from it and you can easily become lost."},"check":{"h":"Six questions, FAA style","p":"Tap an answer, then lock it in as Sure or Guess. Wrong answers you were sure of come back first."},"cites":[{"cite":"PHAK chapter 16","link":"https://www.faa.gov/sites/faa.gov/files/18_phak_ch16.pdf#page=12"}],"deeper":[{"hint":"Opens at p. 16-12, through p. 16-13","label":"PHAK ch. 16 · Pilotage","url":"https://www.faa.gov/sites/faa.gov/files/18_phak_ch16.pdf#page=12","what":"How to choose checkpoints and brackets, and why antennas need room."},{"hint":"Opens at p. 16-13","label":"PHAK ch. 16 · Wind Triangle or Vector Analysis","url":"https://www.faa.gov/sites/faa.gov/files/18_phak_ch16.pdf#page=13","what":"Dead reckoning, and the wind triangle it rests on."},{"hint":"Opens at p. 16-21","label":"PHAK ch. 16 · Filing a VFR Flight Plan","url":"https://www.faa.gov/sites/faa.gov/files/18_phak_ch16.pdf#page=21","what":"The end of the Chickasha to Guthrie example: note headings and times as you fly."},{"hint":"Opens at p. 16-34","label":"PHAK ch. 16 · Lost Procedures","url":"https://www.faa.gov/sites/faa.gov/files/18_phak_ch16.pdf#page=34","what":"What to do when you can't find yourself on the chart."},{"hint":"Opens at paragraph 4-4-15","label":"AIM 4-4-15 · Use of Visual Clearing Procedures and Scanning Techniques","url":"https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap4_section_4.html#4-4-15","what":"Traffic at VORs, and the limits on your scan from instruments and tablets."},{"hint":"Opens at paragraph 8-1-8","label":"AIM 8-1-8 · Judgment Aspects of Collision Avoidance","url":"https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap8_section_1.html#8-1-8","what":"Collision course targets, high hazard areas and cockpit management."}],"guess":{"ask":"The checkpoint you expected never shows up. What do you do?","cap":"You passed the lake 6 minutes ago. The town you planned as your next checkpoint is not in sight.","fig":{"kind":"pk_nav","mode":"hook"},"ok":1,"opts":["Turn toward where the town should be","Hold your heading and look for the next checkpoint","Circle here until you spot the town"]},"key":"pilotage-and-dead-reckoning","keys":["Pilotage uses prominent checkpoints, with brackets on each side of the course to keep you from drifting.","Dead reckoning computes heading and groundspeed from time, airspeed, distance and direction, corrected for the wind.","Record the time over each checkpoint in your flight log and compare it with the plan.","Correct the heading, groundspeed and times when actual results differ, and revise your estimates ahead.","If a checkpoint is missed, hold the heading and look for the next one.","Keep each look at the chart short, and keep your traffic scan going near VORs and airports."],"mins":12,"objs":[["Choose","checkpoints and brackets, then navigate from one checkpoint to the next by pilotage.",["PA.VI.A.K1","PA.VI.A.K4c"]],["Navigate","by dead reckoning, and record your time over each checkpoint in a flight log.",["PA.VI.A.K1","PA.VI.D.R3"]],["Correct","your heading, groundspeed and times when the actual results differ from the plan.",["PA.VI.A.K7"]],["Keep","a traffic scan going while the chart and the log pull your eyes inside.",["PA.VI.A.R1","PA.VI.A.R2"]]],"oral":{"ask":"Walk me through how you'll navigate the first leg of your cross-country.","el":["PA.VI.A.K1","PA.VI.A.K7"],"find":{"nos":["VI.A's knowledge elements cover pilotage, checkpoints and planned versus actual results, not this one.","","VI.A's skills ask you to prepare and use a flight log, but this risk sits in Task VI.D."],"ok":1,"opts":["Task VI.A, Pilotage and Dead Reckoning, as a knowledge element","Task VI.D, Lost Procedures, as a risk management element","Task VI.A, Pilotage and Dead Reckoning, as a skill element"],"stem":"Where does the ACS list recording times over waypoints as a risk to manage?","yes":"Task VI.D lists recording times over waypoints among the risks of lost procedures."},"follow":["Your second checkpoint comes 3 minutes late. What now?","My groundspeed is lower than planned. I work out the real groundspeed from the distance and the time. Then I revise each time ahead and my destination estimate."],"strong":"I've picked prominent checkpoints, with a highway and a river as brackets on either side of the course. My heading and groundspeed are worked out for the wind, and the log holds the planned minutes to each checkpoint. Over each one I note the time and compare it. If I'm running late, I work out the new groundspeed from the distance and time, then revise every estimate ahead. If I miss a checkpoint, I hold my heading and look for the next one.","where":"PHAK pages 16-12 to 16-13 and 16-19 to 16-21, and the ACS, Tasks VI.A and VI.D."},"qs":[{"at":"s0","el":["PA.VI.A.K4c"],"id":"q-2a76cf3c13","no":["4 SM is half an inch on a sectional.","","16 SM would be 2 inches on a sectional."],"ok":1,"opts":["About 4 SM","About 8 SM","About 16 SM"],"quick":true,"stem":"On a sectional chart, a checkpoint sits 1 inch to the side of your course line. How far off your course is it?","why":"A sectional's scale is 1 inch to 8 SM, or 6.86 NM."},{"at":"s0","el":["PA.VI.A.K4c"],"id":"q-f73d83d251","no":["","Roads that look alike are easy to mix up, and small ones may not be on the chart at all.","A lone barn is small and easy to miss, with nothing nearby to confirm it."],"ok":0,"opts":["A large lake with a railroad along its shore","One farm road among many that look alike","A single barn in open fields"],"stem":"Which of these makes the best checkpoint for pilotage?","why":"Pick prominent features that you can confirm by what lies around them, such as roads, rivers, railroads and lakes."},{"at":"s0","el":["PA.VI.A.K1","PA.VI.A.K4c"],"id":"q-3240a7d621","no":["","Never rely on a single checkpoint. Choose plenty of them along the way.","A bracket runs beside your course, so you keep it in view rather than fly over it."],"ok":0,"opts":["As a bracket: don't cross it and you can't drift far","As your only checkpoint for the whole leg","As a line to follow directly above it"],"stem":"A highway runs along one side of your course for 40 miles. How do you use it?","why":"A long feature along each side of the course is a bracket. Stay between your brackets and you won't drift far off course."},{"at":"s1","el":["PA.VI.A.K1"],"id":"q-d480434a3d","no":["","That is pilotage, navigation by landmarks or checkpoints.","A GPS is a radio aid. Dead reckoning needs only time, airspeed, distance and direction."],"ok":0,"opts":["Working out heading and groundspeed from time, airspeed, distance and direction","Flying from one landmark to the next one you can see","Following the course line that a GPS displays"],"stem":"What is dead reckoning?","why":"Dead reckoning is navigation by computation alone. Pilotage is the method that uses landmarks."},{"at":"s2","el":["PA.VI.A.K7"],"id":"q-0c3f643523","no":["","106 knots was the plan. You took longer, so you were slower.","Arriving late means a slower groundspeed, not a faster one."],"ok":0,"opts":["90 knots","106 knots","120 knots"],"quick":true,"stem":"Checkpoint 2 is 21 NM out, planned at 12 minutes. You reach it at 14 minutes. What is your actual groundspeed?","why":"21 NM in 14 minutes is 1.5 NM a minute. Times 60, that is 90 knots."},{"at":"s2","el":["PA.VI.A.K7"],"id":"q-ea0ab411c0","no":["","The plan was built on a forecast. Your actual times show what the wind is doing now.","Your checkpoint times are judged against a revised estimate too, so revise it as you go."],"ok":0,"opts":["Work out the new groundspeed and revise the times ahead","Keep the old times, since the forecast wind should return","Leave the log until you reach the destination"],"stem":"You reach your last two checkpoints 2 minutes late each time. What do you do with the rest of the log?","why":"Compare planned with actual results, then correct. A new groundspeed gives new times and a new destination estimate."},{"at":"s3","el":["PA.VI.A.R1"],"id":"q-287ad505b5","no":["","Traffic clusters near VORs, airways and busy airspace, not over open country.","Most collisions happen on days when the weather is good."],"ok":0,"opts":["Near VORs and airway intersections","Over open country between the airways","At night, when most collisions happen"],"stem":"On a cross-country flight, where should you watch hardest for other traffic?","why":"Traffic converges near VORs and airway intersections. Most collisions happen by day in good weather."},{"at":"s3","el":["PA.VI.A.R2"],"id":"q-6829b56e2e","no":["","A chart on the glare shield blocks part of your view. Stow it.","Your eyes can't be inside and outside at once. Keep each look inside short."],"ok":0,"opts":["Study the route and note the frequencies before the flight","Keep the chart open on the glare shield for quick looks","Do the navigation sums while you scan outside"],"stem":"On a cross-country flight, how do you keep chart work from stealing your scan time?","why":"Preparing on the ground cuts the time your eyes spend inside, which leaves more time to scan."}],"segs":[{"cap":"A highway and a river bracket the course. The town, the lake and the power line are checkpoints.","fig":{"kind":"pk_nav","mode":"brackets"},"h":"Pilotage: choose your checkpoints","p":["Pilotage is navigation by landmarks, called checkpoints. It works on any course with enough of them, but most pilots pair it with dead reckoning.","Pick prominent features common to the area. A good checkpoint is easy to confirm by what lies around it, such as roads, rivers, railroads or lakes.","Where you can, pick brackets too. These are long features along each side of the course, such as highways, rivers, railroads and mountains. Don't cross them and you can't drift far.","Never rely on one checkpoint alone. Choose plenty of them, so a missed one only means looking for the next.","On a sectional chart, 1 inch is 8 SM or 6.86 NM. So a checkpoint half an inch from the course line is 4 SM from your course.","The chart shows mainly the busy roads you can see from the air. New roads and buildings may not appear until the next edition comes out."],"quick":"q-2a76cf3c13"},{"cap":"The FAA's own example, Chickasha to Guthrie. The minutes for each leg come from the planned groundspeed.","fig":{"kind":"pk_nav","mode":"log"},"h":"Dead reckoning: heading, groundspeed and time","p":["Dead reckoning is navigation by computation alone, from time, airspeed, distance and direction. Corrected for the wind, those give you a heading and a groundspeed.","The heading takes you along the course. The groundspeed tells you when you should reach each checkpoint and the destination.","With no wind, your track would match your heading and your groundspeed would equal your true airspeed. That rarely happens, so the wind triangle is the basis of dead reckoning.","Except over water, you usually use the two methods together. You fly the planned heading and check it against each checkpoint as it passes.","In the FAA's example the course from Chickasha to Guthrie is 53 NM. Before the flight you measure the total and the distance between checkpoints.","At a groundspeed of 106 knots, the log gives the minutes for each leg. The five legs take 30 minutes, plus 5 for the climb.","Leave a column on the log for the actual times. You fill it in as you fly."]},{"cap":"Checkpoint 2 came 2 minutes late. The new groundspeed moves every time after it.","fig":{"kind":"pk_nav","mode":"correct"},"h":"Log your times and correct the plan","p":["Write the time in the log as you pass each checkpoint. The ACS counts recording those times as part of managing the risk of getting lost.","Then compare the actual times with the planned ones. The difference tells you what to correct.","Say checkpoint 2, 21 NM out, was planned at 12 minutes and you reach it at 14. You covered 21 NM in 14 minutes, a groundspeed of 90 knots instead of 106.","The 32 NM still to go then take about 21 minutes instead of 18. With the 2 minutes already lost, you revise your estimate for Guthrie to about 5 minutes later.","On the checkride you reach each checkpoint within 5 minutes of your estimate, the first one or a revised one. You also give the examiner a destination estimate.","Heading works the same way. If a checkpoint passes off to one side, correct your heading to get back on course.","If a checkpoint never shows, hold the heading and look for the next one. In busy areas the chart leaves some small features out. Turn away from your heading and you can easily become lost."],"quick":"q-0c3f643523"},{"cap":"Look inside in short glances. Pass a group of antennas at least 500 feet above the tallest one.","fig":{"kind":"pk_nav","mode":"scan"},"h":"Eyes outside: traffic and towers","p":["Navigation pulls your eyes inside, to the chart, the log and maybe a tablet. Every second spent there is a second you're not scanning for traffic.","So prepare on the ground. Study the chart, note the radio frequencies and organize the cockpit before the flight, and you need fewer looks inside.","Limit the time you spend on the instruments or a tablet. Never leave a chart on the glare shield, where it blocks part of your view.","Traffic converges near VORs and airway intersections, and in the surface areas of Class B, C, D and E airspace. Most collisions happen on days when the weather is good.","A target that holds one spot in your windshield and grows is likely on a collision course. Take evasive action.","Sometimes antennas stand in a group near a town, held up by guy wires you can hardly see. Never approach them less than 500 feet above the tallest one.","Charts show the best information at the time they were printed. So watch for new towers and other structures built since."]}],"task":["PA.VI.A","Pilotage and dead reckoning"],"title":"Pilotage and dead reckoning","trap":{"h":"When the GPS and the ground disagree","kind":"pk_nav","p":"A handheld GPS can lose its signal and show a wrong position, with no warning to you. So cross-check it against your checkpoints and your dead reckoning. Where they disagree, be suspicious of the GPS.","rows":[["The trap","The map shows you on course. The town below doesn't match the chart. You follow the map."],["Instead","Doubt a GPS that disagrees with your checkpoints or dead reckoning. Find yourself on the chart."]],"src":"Source: PHAK chapter 16."},"why":[["On the checkride","You navigate by landmarks and by the headings, groundspeeds and times you worked out before the flight. The examiner expects your position within 3 NM of the planned route. Each checkpoint should come within 5 minutes of your estimate."],["In the air","A handheld GPS can lose its signal and show a wrong position, with no warning to you. Your checkpoints and your log are how you catch it. Only the pilot can navigate the airplane."]]},"lesson_count":10,"lesson_num":5,"mins":12,"mod_title":"Navigation and cross-country planning","module":{"id":"m11-navigation-and-cross-country","num":12,"slug":"navigation-and-cross-country","title":"Navigation and cross-country planning"},"num":"12.5","r1":null,"rules":{"flight":{"r":[["Private Pilot ACS · Appendix 1: Practical Test Roles, Responsibilities, and Outcomes","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=75","Opens at p. 67","Private Pilot ACS p. 67"]],"s":"The examiner tests each skill element by watching you perform it."},"oral":{"r":[["Private Pilot ACS · Use of the ACS During a Practical Test","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=74","Opens at p. 66","Private Pilot ACS p. 66"]],"s":"The examiner tests every code you missed, plus at least one knowledge and one risk element per Task."},"test":{"r":[["Private Pilot ACS · Appendix 1: Practical Test Roles, Responsibilities, and Outcomes","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=75","Opens at p. 67","Private Pilot ACS p. 67"],["Private Pilot ACS · Use of the ACS During a Practical Test","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=74","Opens at p. 66","Private Pilot ACS p. 66"]],"s":"The knowledge test covers the knowledge (K) and risk (R) elements, and its report lists any codes you miss."}},"rv":{"c":["PA.VI.A.K1","PA.VI.A.K4c","PA.VI.A.K7","PA.VI.A.R1","PA.VI.A.R2","PA.VI.D.R3"],"f":{"g":"pkflight","h":null,"w":[{"c":"PA.VI.A.S2","m":"always","r":[["Private Pilot ACS · Task A. Pilotage and Dead Reckoning","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=46","Opens at p. 38","Private Pilot ACS p. 38"]],"s":"The examiner watches you find each checkpoint on the ground as you fly the route.","w":""},{"c":"PA.VI.A.S3","m":"always","r":[["Private Pilot ACS · Task A. Pilotage and Dead Reckoning","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=46","Opens at p. 38","Private Pilot ACS p. 38"]],"s":"You fly the headings, groundspeeds and times you worked out before the flight.","w":""},{"c":"PA.VI.A.S5","m":"always","r":[["Private Pilot ACS · Task A. Pilotage and Dead Reckoning","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=46","Opens at p. 38","Private Pilot ACS p. 38"]],"s":"You verify your position within three nautical miles of the planned route.","w":""},{"c":"PA.VI.A.S6","m":"always","r":[["Private Pilot ACS · Area of Operation VI. Navigation","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=47","Opens at p. 39","Private Pilot ACS p. 39"]],"s":"You reach each checkpoint within five minutes of your estimate and give a destination estimate.","w":""}],"x":null},"k":"pilotage-and-dead-reckoning","o":{"a":false,"g":"pknav","k":{"r":[["PHAK ch. 16 · Pilotage","https://www.faa.gov/sites/faa.gov/files/18_phak_ch16.pdf#page=12","Opens at p. 16-12","PHAK p. 16-12"],["PHAK ch. 16 · Steps in Charting the Course","https://www.faa.gov/sites/faa.gov/files/18_phak_ch16.pdf#page=20","Opens at p. 16-20","PHAK p. 16-20"]],"s":"Sketch your course with its brackets, then mark each checkpoint with its distance and planned time."},"m":false,"q":[{"a":"The checkpoint you were expecting never shows up below you on the route, so what do you do about it?","c":["PA.VI.A.K1","PA.VI.A.K4c"],"r":[["PHAK ch. 16 · Pilotage","https://www.faa.gov/sites/faa.gov/files/18_phak_ch16.pdf#page=12","Opens at p. 16-12","PHAK p. 16-12"]],"s":"I hold my heading and look for the next checkpoint. Small features can be left off the chart in busy areas, and turning away is how pilots get lost."},{"a":"Your checkpoints keep coming a couple of minutes later than your log says, so how do you correct the plan?","c":["PA.VI.A.K7"],"r":[["Private Pilot ACS · Task A. Pilotage and Dead Reckoning","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=46","Opens at p. 38","Private Pilot ACS p. 38"],["Private Pilot ACS · Area of Operation VI. Navigation","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=47","Opens at p. 39","Private Pilot ACS p. 39"]],"s":"I work out the real groundspeed from the distance and time between checkpoints. Then I revise the time to each checkpoint ahead and give a new destination estimate."},{"a":"How do you keep up your traffic scan while you navigate?","c":["PA.VI.A.R1","PA.VI.A.R2"],"r":[["AIM 8-1-8 · Judgment Aspects of Collision Avoidance","https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap8_section_1.html#8-1-8:~:text=noting%20necessary%20radio%20frequencies%20and%20organizing%20cockpit%20materials","Opens at the cited lines in 8-1-8","AIM 8-1-8"],["AIM 4-4-15 · Use of Visual Clearing Procedures and Scanning Techniques","https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap4_section_4.html#4-4-15:~:text=Limit%20the%20amount%20of,flight%20instruments%20or%20tablets","Opens at the cited lines in 4-4-15","AIM 4-4-15"]],"s":"I study the chart and note frequencies before the flight, so I need fewer looks inside. I keep those looks short and watch hardest near VORs and airway intersections."}]},"p":[{"f":[["PA.VI.A.S2","always",""]],"n":"Checkpoints and brackets","o":["PA.VI.A.K1","PA.VI.A.K4c"],"r":[["PHAK ch. 16 · Pilotage","https://www.faa.gov/sites/faa.gov/files/18_phak_ch16.pdf#page=12","Opens at p. 16-12","PHAK p. 16-12"]],"s":"Pick prominent checkpoints you can confirm by nearby features, with long brackets along each side of the course.","t":["PA.VI.A.K4c"]},{"f":[["PA.VI.A.S3","always",""]],"n":"Dead reckoning","o":["PA.VI.A.K1"],"r":[["PHAK ch. 16 · Dead Reckoning","https://www.faa.gov/sites/faa.gov/files/18_phak_ch16.pdf#page=13","Opens at p. 16-13","PHAK p. 16-13"]],"s":"Time, airspeed, distance and direction, corrected for the wind, give the heading and groundspeed you fly.","t":["PA.VI.A.K1"]},{"f":[["PA.VI.A.S6","always",""]],"n":"Planned versus actual","o":["PA.VI.A.K7"],"r":[["Private Pilot ACS · Task A. Pilotage and Dead Reckoning","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=46","Opens at p. 38","Private Pilot ACS p. 38"],["PHAK ch. 16 · Steps in Charting the Course","https://www.faa.gov/sites/faa.gov/files/18_phak_ch16.pdf#page=21","Opens at p. 16-21","PHAK p. 16-21"]],"s":"Compare each checkpoint time with the plan, then correct the heading, groundspeed and times ahead.","t":["PA.VI.A.K7"]},{"f":[["PA.VI.A.S6","always",""]],"n":"Time over checkpoints","o":["PA.VI.D.R3"],"r":[["Private Pilot ACS · Task D. Lost Procedures","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=48","Opens at p. 40","Private Pilot ACS p. 40"],["Private Pilot ACS · Task A. Pilotage and Dead Reckoning","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=46","Opens at p. 38","Private Pilot ACS p. 38"]],"s":"Write the time over each checkpoint in the log, so you always know where you were last.","t":["PA.VI.D.R3"]},{"f":[],"n":"Eyes outside","o":["PA.VI.A.R1","PA.VI.A.R2"],"r":[["AIM 4-4-15 · Use of Visual Clearing Procedures and Scanning Techniques","https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap4_section_4.html#4-4-15:~:text=sustained%20vigilance%20in%20the,the%20convergence%20of%20traffic","Opens at the cited lines in 4-4-15","AIM 4-4-15"],["AIM 8-1-8 · Judgment Aspects of Collision Avoidance","https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap8_section_1.html#8-1-8:~:text=can%20reduce%20the%20amount,permitting%20more%20scan%20time","Opens at the cited lines in 8-1-8","AIM 8-1-8"],["PHAK ch. 16 · Tips for Using GPS for VFR Operations","https://www.faa.gov/sites/faa.gov/files/18_phak_ch16.pdf#page=33","Opens at p. 16-33","PHAK p. 16-33"],["PHAK ch. 16 · Pilotage","https://www.faa.gov/sites/faa.gov/files/18_phak_ch16.pdf#page=12","Opens at p. 16-12","PHAK p. 16-12"]],"s":"Prepare on the ground so looks inside stay short, and watch hardest near VORs and airway intersections.","t":["PA.VI.A.R1","PA.VI.A.R2"]}],"t":{"a":{"r":[["Private Pilot ACS · Task A. Pilotage and Dead Reckoning","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=46","Opens at p. 38","Private Pilot ACS p. 38"],["Private Pilot ACS · Task D. Lost Procedures","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=48","Opens at p. 40","Private Pilot ACS p. 40"]],"s":"Expect questions on pilotage and dead reckoning, and on how you pick checkpoints and correct the plan. Risk questions cover traffic and distraction in the cockpit, plus why you log each checkpoint time."},"c":["PA.VI.A.K1","PA.VI.A.K4c","PA.VI.A.K7","PA.VI.A.R1","PA.VI.A.R2","PA.VI.D.R3"],"q":{"k":0,"o":["About 4 SM","About 8 SM","About 1 SM"],"r":[["PHAK ch. 16 · Pilotage","https://www.faa.gov/sites/faa.gov/files/18_phak_ch16.pdf#page=12","Opens at p. 16-12","PHAK p. 16-12"]],"s":"On a sectional chart, a checkpoint sits about half an inch from the course line on the chart. How far off your course is it on the ground?","w":"A sectional's scale is 1 inch to 8 SM, so half an inch is about 4 SM, or 3.43 NM."}}},"schema":1,"title":"Pilotage and dead reckoning","ui":{"card_eb":"Try one, test style","card_tag":"Not scored","flight_fig_cap":"Each numbered mark is a moment the examiner watches. Hollow ones count only if your route meets them.","flight_fig_eb":"What the examiner watches","flight_fig_route":"Your route","flight_stand":"Your instructor signs off the flying.","mx_cols":["Point","Test","Oral","Flight"],"mx_legend":["Tested there","Flight: only if your route meets it","Not tested there"],"mx_vals":{"always":"Every flight","no":"No","route":"If your route meets it","yes":"Yes"},"oral_asks":"The examiner asks:","oral_fig_eb":"Be ready to sketch","oral_fig_note":"Draw it the way you would for the examiner","oral_hide":"Hide the strong answer","oral_main_eb":"The examiner's question","oral_more_eb":"More oral questions","oral_rate":["Nailed it","Partly","Missed it"],"oral_rate_eb":"How did you do?","oral_say_first":"Say your answer out loud first. Then compare.","oral_show":"Show a strong answer","rv_each_h":"Each place on its own","rv_eyebrow":"Test, oral and checkride","rv_h":"Where this is tested","rv_intro":"Points asked in more than one place come first, then each place on its own.","rv_mx_h":"Asked in more than one place","rv_tabs":["Knowledge test","Oral","Checkride flight"],"stand_eb":"Where you stand","stand_oral":"Add the codes from your test report on the Readiness tab. Any from this lesson show here.","stand_test_note":"From your answers in this lesson and in Practice.","test_asks_eb":"What the test asks","test_fig_cap":"A code you miss on the test comes back on the oral.","test_fig_eb":"From the test to the oral","test_more":"The questions in Check yourself are test style too, and they count in your readiness.","test_more_btn":"Go to Check yourself"},"where":"members"}</script>
+<script type="application/json" id="fd-lesson">{"acs":{"PA.VI.A.K1":"Pilotage and dead reckoning.","PA.VI.A.K4c":"Checkpoints","PA.VI.A.K7":"Planned calculations versus actual results and required corrections.","PA.VI.A.R1":"Collision hazards.","PA.VI.A.R2":"Distractions, task prioritization, loss of situational awareness, or disorientation.","PA.VI.A.S2":"Navigate by pilotage.","PA.VI.A.S3":"Navigate by means of pre-computed headings, groundspeeds, elapsed time, and reference to landmarks or checkpoints.","PA.VI.A.S6":"Arrive at the en route checkpoints within five minutes of the initial or revised estimated time of arrival (ETA) and provide a destination estimate.","PA.VI.D.R3":"Recording times over waypoints."},"apps":{"tools-trip-planner":{"lines":["The Tools tab has a Trip Planner under Time, fuel and loading.","On the Classic, PLAN builds trip legs.","Both faces work offline."],"shot":null,"title":"Plan the trip","where":"In the app: Tools, then Visual, then Trip Planner."}},"free":false,"id":"pilotage-and-dead-reckoning","lesson":{"app":[{"at":"s1","tool":"tools-trip-planner"}],"back":{"cap":"Same heading. The railroad across the course is the next checkpoint.","fig":{"kind":"pk_nav","mode":"hook","solved":true},"nos":["Turning toward a guess throws away the heading that keeps you on course, and it is easy to become lost.","","Circling throws away your heading, and it brings the next checkpoint no closer."],"p":"No single checkpoint deserves all your trust. \u003cb>When one is missed, hold your heading and look for the next checkpoint.\u003c/b> Turn away from it and you can easily become lost."},"chart_meta":{"sec-seattle-isogonic-route":{"credit":"FAA Seattle Sectional Aeronautical Chart (Oct 29 2026)","edition":"Seattle Sectional, 99th Edition, effective Oct 29 2026","h":1200,"nav":true,"title":"Route Wenatchee to Ephrata with an isogonic line (14 30' E)","w":1600},"t8080-fig22":{"credit":"FAA-CT-8080-2H, Figure 22","edition":"FAA-CT-8080-2H (2018)","h":1600,"nav":true,"title":"Sectional chart excerpt, northern Idaho: Coeur d'Alene (Figure 22)","w":1146}},"check":{"h":"Six questions, FAA style","p":"Tap an answer, then lock it in as Sure or Guess. Wrong answers you were sure of come back first."},"cites":[{"cite":"PHAK chapter 16","link":"https://www.faa.gov/sites/faa.gov/files/18_phak_ch16.pdf#page=12"}],"deeper":[{"hint":"Opens at p. 16-12, through p. 16-13","label":"PHAK ch. 16 · Pilotage","url":"https://www.faa.gov/sites/faa.gov/files/18_phak_ch16.pdf#page=12","what":"How to choose checkpoints and brackets, and why antennas need room."},{"hint":"Opens at p. 16-13","label":"PHAK ch. 16 · Wind Triangle or Vector Analysis","url":"https://www.faa.gov/sites/faa.gov/files/18_phak_ch16.pdf#page=13","what":"Dead reckoning, and the wind triangle it rests on."},{"hint":"Opens at p. 16-21","label":"PHAK ch. 16 · Filing a VFR Flight Plan","url":"https://www.faa.gov/sites/faa.gov/files/18_phak_ch16.pdf#page=21","what":"The end of the Chickasha to Guthrie example: note headings and times as you fly."},{"hint":"Opens at p. 16-34","label":"PHAK ch. 16 · Lost Procedures","url":"https://www.faa.gov/sites/faa.gov/files/18_phak_ch16.pdf#page=34","what":"What to do when you can't find yourself on the chart."},{"hint":"Opens at paragraph 4-4-15","label":"AIM 4-4-15 · Use of Visual Clearing Procedures and Scanning Techniques","url":"https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap4_section_4.html#4-4-15","what":"Traffic at VORs, and the limits on your scan from instruments and tablets."},{"hint":"Opens at paragraph 8-1-8","label":"AIM 8-1-8 · Judgment Aspects of Collision Avoidance","url":"https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap8_section_1.html#8-1-8","what":"Collision course targets, high hazard areas and cockpit management."}],"guess":{"ask":"The checkpoint you expected never shows up. What do you do?","cap":"You passed the lake 6 minutes ago. The town you planned as your next checkpoint is not in sight.","fig":{"kind":"pk_nav","mode":"hook"},"ok":1,"opts":["Turn toward where the town should be","Hold your heading and look for the next checkpoint","Circle here until you spot the town"]},"key":"pilotage-and-dead-reckoning","keys":["Pilotage uses prominent checkpoints, with brackets on each side of the course to keep you from drifting.","Dead reckoning computes heading and groundspeed from time, airspeed, distance and direction, corrected for the wind.","Record the time over each checkpoint in your flight log and compare it with the plan.","Correct the heading, groundspeed and times when actual results differ, and revise your estimates ahead.","If a checkpoint is missed, hold the heading and look for the next one.","Keep each look at the chart short, and keep your traffic scan going near VORs and airports."],"mins":12,"objs":[["Choose","checkpoints and brackets, then navigate from one checkpoint to the next by pilotage.",["PA.VI.A.K1","PA.VI.A.K4c"]],["Navigate","by dead reckoning, and record your time over each checkpoint in a flight log.",["PA.VI.A.K1","PA.VI.D.R3"]],["Correct","your heading, groundspeed and times when the actual results differ from the plan.",["PA.VI.A.K7"]],["Keep","a traffic scan going while the chart and the log pull your eyes inside.",["PA.VI.A.R1","PA.VI.A.R2"]]],"oral":{"ask":"Walk me through how you'll navigate the first leg of your cross-country.","el":["PA.VI.A.K1","PA.VI.A.K7"],"find":{"nos":["VI.A's knowledge elements cover pilotage, checkpoints and planned versus actual results, not this one.","","VI.A's skills ask you to prepare and use a flight log, but this risk sits in Task VI.D."],"ok":1,"opts":["Task VI.A, Pilotage and Dead Reckoning, as a knowledge element","Task VI.D, Lost Procedures, as a risk management element","Task VI.A, Pilotage and Dead Reckoning, as a skill element"],"stem":"Where does the ACS list recording times over waypoints as a risk to manage?","yes":"Task VI.D lists recording times over waypoints among the risks of lost procedures."},"follow":["Your second checkpoint comes 3 minutes late. What now?","My groundspeed is lower than planned. I work out the real groundspeed from the distance and the time. Then I revise each time ahead and my destination estimate."],"strong":"I've picked prominent checkpoints, with a highway and a river as brackets on either side of the course. My heading and groundspeed are worked out for the wind, and the log holds the planned minutes to each checkpoint. Over each one I note the time and compare it. If I'm running late, I work out the new groundspeed from the distance and time, then revise every estimate ahead. If I miss a checkpoint, I hold my heading and look for the next one.","where":"PHAK pages 16-12 to 16-13 and 16-19 to 16-21, and the ACS, Tasks VI.A and VI.D."},"practice":{"h":"Work it like the test","items":[{"at":"s1","calc":{"find":"dur","fn":"ground-speed","gen":"tsd-time","given":{"dist":38,"gs":95},"steps":[{"h":"What you know","p":["Distance 38 NM. Groundspeed 95 knots. The 115 knots is true airspeed, so it stays out of the sum."]},{"h":"Time is distance over groundspeed","p":["38 ÷ 95 = 0.4 hour."]},{"h":"Hours to minutes","p":["0.4 × 60 = 24 minutes."]},{"e6b":true,"h":"On the E6-B","p":["Open Ground Speed under FLT. Type the distance and the groundspeed. Dur shows the time."]},{"h":"The answer","p":["24 minutes. Using 115 knots would put you over the checkpoint 4 minutes later than your log says."]}]},"el":["PA.VI.A.K1"],"id":"c-8eecb7728c","no":["","That uses the true airspeed of 115 knots as the groundspeed. The headwind slows you.","That reads 0.40 hour as 40 minutes. Multiply the hours by 60."],"ok":0,"opts":["24 minutes","20 minutes","40 minutes"],"stem":"You plan 115 knots true airspeed, but the headwind leaves a groundspeed of 95 knots. The next checkpoint is 38 NM away. How long will the leg take?","why":"38 NM at 95 knots is 0.4 hour, and 0.4 × 60 gives 24 minutes."},{"at":"s2","calc":{"find":"dur","fn":"ground-speed","gen":"tsd-time","given":{"dist":35,"gs":84},"steps":[{"h":"What you know","p":["Distance 35 NM. Actual groundspeed 84 knots. The planned 100 knots no longer counts."]},{"h":"Time is distance over groundspeed","p":["35 ÷ 84 is about 0.42 hour."]},{"h":"Hours to minutes","p":["0.42 × 60 is about 25 minutes."]},{"e6b":true,"h":"On the E6-B","p":["Open Ground Speed under FLT. Type the distance and the groundspeed. Dur shows the time."]},{"h":"The answer","p":["About 25 minutes. Revise your destination estimate now, 4 minutes later than the plan."]}]},"el":["PA.VI.A.K7"],"id":"c-1d95642c62","no":["That keeps the planned 100 knots. Your checkpoints already show you are slower.","","That reads 0.42 hour as 42 minutes. Multiply the hours by 60."],"ok":1,"opts":["21 minutes","25 minutes","42 minutes"],"stem":"Your checkpoint times show a groundspeed of 84 knots, not the 100 knots you planned. The destination is 35 NM ahead. How long until you arrive?","why":"Use the groundspeed you actually have. 35 NM at 84 knots is about 0.42 hour, or 25 minutes."},{"at":"s0","calc":{"find":"dur","fn":"ground-speed","given":{"dist":20.58,"gs":96},"steps":[{"h":"What you know","p":["3 inches on a sectional. Groundspeed 96 knots, in nautical miles an hour."]},{"h":"Inches to nautical miles","p":["One inch on a sectional is 6.86 NM. 3 × 6.86 is about 20.6 NM."]},{"h":"Time is distance over groundspeed","p":["20.6 ÷ 96 is about 0.21 hour, and 0.21 × 60 is about 13 minutes."]},{"e6b":true,"h":"On the E6-B","p":["Open Ground Speed under FLT. Type the distance and the groundspeed. Dur shows the time."]},{"h":"The answer","p":["About 13 minutes. Taking 8 per inch as nautical miles gives 24 NM and 15 minutes."]}]},"el":["PA.VI.A.K4c"],"id":"c-cf58b87cb7","no":["That takes 8 per inch as nautical miles. 8 is statute miles. In nautical miles an inch is 6.86.","That reads 0.21 hour as 21 minutes. Multiply the hours by 60.",""],"ok":2,"opts":["15 minutes","21 minutes","13 minutes"],"stem":"On a sectional chart your next checkpoint is 3 inches along the course line. Your groundspeed is 96 knots. How long until you reach it?","why":"3 inches is about 20.6 NM. At 96 knots that takes about 0.21 hour, or 13 minutes."},{"at":"s1","calc":{"find":"thdg","fn":"heading-gs","gen":"wind-correction","given":{"tas":115,"tcrs":31,"wdir":360,"wspd":10},"steps":[{"h":"What you know","p":["True course 031°. True airspeed 115 knots. Wind from 360° at 10 knots."]},{"h":"Which side is the wind on?","p":["The wind blows from 31° to the left of your course. It pushes you right, so you turn left and subtract the angle."]},{"h":"By hand or on the flight computer","p":["A wind triangle drawn to scale gives a correction of about 3° to the left."]},{"e6b":true,"h":"On the E6-B","p":["Open Heading & GS under FLT. Type each number and press ENTER. THdg shows the true heading."]},{"h":"The answer","p":["031° − 3 gives 028°. Adding the 3° instead gives 034°, and the wind then pushes you further right."]}]},"el":["PA.VI.A.K1"],"id":"c-a64e390fd8","no":["That turns 3° away from the wind, the correction on the wrong side. Turn the nose toward the wind.","","That is the course with no correction. The wind would push you right of your line."],"ok":1,"opts":["034°","028°","031°"],"stem":"Your true course is 031° at 115 knots true airspeed. The wind is from 360° at 10 knots. What true heading do you fly?","why":"The wind comes from the left, so you turn about 3° to the left and fly 028°."},{"at":"s1","calc":{"find":"gs","fn":"heading-gs","given":{"tas":115,"tcrs":31,"wdir":360,"wspd":10},"steps":[{"h":"What you know","p":["True course 031°. True airspeed 115 knots. Wind from 360° at 10 knots, 31° left of the nose."]},{"h":"Head or tail?","p":["A wind from ahead of the wing has a part against you. So the groundspeed comes out below 115 knots."]},{"e6b":true,"h":"On the E6-B","p":["Open Heading & GS under FLT. Type each number and press ENTER. GS shows the groundspeed."]},{"h":"The answer","p":["About 106 knots, the groundspeed in the FAA's own log for this leg."]}]},"el":["PA.VI.A.K1"],"id":"c-c8d4f22b01","no":["That uses the true airspeed as the groundspeed. It holds only with no wind.","That adds the wind's push. A wind from ahead of the wing slows you down.",""],"ok":2,"opts":["115 knots","124 knots","106 knots"],"stem":"You fly a true course of 031° at 115 knots true airspeed, with the wind from 360° at 10 knots. What is your groundspeed?","why":"The wind has a large part blowing against you, so the groundspeed drops to about 106 knots."},{"at":"s1","calc":{"find":"thdg","fn":"heading-gs","gen":"wind-correction","given":{"tas":100,"tcrs":125,"wdir":80,"wspd":20},"steps":[{"h":"What you know","p":["True course 125°. True airspeed 100 knots. Wind from 080° at 20 knots."]},{"h":"Which side is the wind on?","p":["The wind blows from 45° to the left of your course. It pushes you right, so you turn left and subtract the angle."]},{"h":"By hand or on the flight computer","p":["A wind triangle drawn to scale gives a correction of about 8° to the left."]},{"e6b":true,"h":"On the E6-B","p":["Open Heading & GS under FLT. Type each number and press ENTER. THdg shows the true heading."]},{"h":"The answer","p":["125° − 8 gives 117°. Adding the 8° instead gives 133°, and you drift twice as fast."]}]},"el":["PA.VI.A.K1"],"id":"c-fb6bf37c54","no":["","That turns 8° away from the wind, the correction on the wrong side. Turn the nose toward the wind.","That is the course with no correction. The wind would push you right of your line."],"ok":0,"opts":["117°","133°","125°"],"stem":"You plan a true course of 125° at 100 knots true airspeed. The wind is from 080° at 20 knots. What true heading do you fly?","why":"The wind comes from the left, so you turn about 8° to the left and fly 117°."},{"at":"s2","calc":{"find":"gs","fn":"ground-speed","given":{"dist":26,"dur":13},"steps":[{"h":"What you know","p":["Distance 26 NM. Time 13 minutes. The 110 knots was only the plan."]},{"h":"Minutes to hours","p":["13 ÷ 60 is about 0.217 hour."]},{"h":"Groundspeed is distance over time","p":["26 ÷ 0.217 = 120 knots."]},{"e6b":true,"h":"On the E6-B","p":["Open Ground Speed under FLT. Type the distance and the time as hours:minutes. GS shows the groundspeed."]},{"h":"The answer","p":["120 knots. Rework the times ahead at 120 knots, so each checkpoint comes a little early on the old log."]}]},"el":["PA.VI.A.K7"],"id":"c-b30269eb24","no":["That is the plan. Your checkpoint times show the groundspeed you really have.","","That divides by 0.13, reading 13 minutes as a decimal hour. Divide the minutes by 60 first."],"ok":1,"opts":["110 knots","120 knots","200 knots"],"stem":"You planned 110 knots. Two checkpoints 26 NM apart pass 13 minutes apart. What groundspeed do you use for the rest of the log?","why":"13 minutes is about 0.22 hour, and 26 NM in that time is 120 knots."},{"at":"s1","calc":{"find":"time en route","fn":"none","given":{},"read":"figure","steps":[{"h":"What you know","marks":[0,1],"p":["The leg runs from COE southeast to S83. Groundspeed 87 knots."]},{"h":"Measure the distance","marks":[2],"p":["Lay a straight edge from COE to S83. Compare its length with the nautical mile scale at the top.","The leg measures about 29 NM."]},{"h":"Time is distance over groundspeed","p":["29 ÷ 87 is about 0.33 hour, and 0.33 × 60 is about 20 minutes."]},{"h":"The answer","p":["About 20 minutes. The 105 knots gives 17 minutes, and the statute scale gives 23."]}]},"cap":"FAA test Figure 22, a sectional excerpt. Coeur d'Alene (COE) at lower left, Shoshone County (S83) at lower right.","el":["PA.VI.A.K1"],"fig":{"id":"t8080-fig22","kind":"chart","marks":[{"label":"COE","r":34,"x":189,"y":888},{"label":"S83","r":34,"x":728,"y":1208},{"label":"Scale","r":30,"x":590,"y":37}],"zoom":[0,20,1146,1260]},"id":"c-a3179ac360","no":["That uses the true airspeed of 105 knots as the groundspeed.","","That reads the leg on the statute mile scale, about 33, as if it were nautical miles."],"ok":1,"opts":["17 minutes","20 minutes","23 minutes"],"stem":"Use FAA test Figure 22. You fly from Coeur d'Alene (COE) to Shoshone County (S83) at 105 knots true airspeed and 87 knots groundspeed. What is the time en route?","why":"The leg measures about 29 NM on the nautical mile scale. At 87 knots that is about 20 minutes."}],"p":"Eight problems like the ones on the knowledge test. Work each one by hand first, then on the E6-B. Open the steps whenever you want to see how each answer comes out."},"qs":[{"at":"s0","el":["PA.VI.A.K4c"],"id":"q-2a76cf3c13","no":["4 SM is half an inch on a sectional.","","16 SM would be 2 inches on a sectional."],"ok":1,"opts":["About 4 SM","About 8 SM","About 16 SM"],"quick":true,"stem":"On a sectional chart, a checkpoint sits 1 inch to the side of your course line. How far off your course is it?","why":"A sectional's scale is 1 inch to 8 SM, or 6.86 NM."},{"at":"s0","el":["PA.VI.A.K4c"],"id":"q-f73d83d251","no":["","Roads that look alike are easy to mix up, and small ones may not be on the chart at all.","A lone barn is small and easy to miss, with nothing nearby to confirm it."],"ok":0,"opts":["A large lake with a railroad along its shore","One farm road among many that look alike","A single barn in open fields"],"stem":"Which of these makes the best checkpoint for pilotage?","why":"Pick prominent features that you can confirm by what lies around them, such as roads, rivers, railroads and lakes."},{"at":"s0","el":["PA.VI.A.K1","PA.VI.A.K4c"],"id":"q-3240a7d621","no":["","Never rely on a single checkpoint. Choose plenty of them along the way.","A bracket runs beside your course, so you keep it in view rather than fly over it."],"ok":0,"opts":["As a bracket: don't cross it and you can't drift far","As your only checkpoint for the whole leg","As a line to follow directly above it"],"stem":"A highway runs along one side of your course for 40 miles. How do you use it?","why":"A long feature along each side of the course is a bracket. Stay between your brackets and you won't drift far off course."},{"at":"s1","el":["PA.VI.A.K1"],"id":"q-d480434a3d","no":["","That is pilotage, navigation by landmarks or checkpoints.","A GPS is a radio aid. Dead reckoning needs only time, airspeed, distance and direction."],"ok":0,"opts":["Working out heading and groundspeed from time, airspeed, distance and direction","Flying from one landmark to the next one you can see","Following the course line that a GPS displays"],"stem":"What is dead reckoning?","why":"Dead reckoning is navigation by computation alone. Pilotage is the method that uses landmarks."},{"at":"s2","el":["PA.VI.A.K7"],"id":"q-0c3f643523","no":["","106 knots was the plan. You took longer, so you were slower.","Arriving late means a slower groundspeed, not a faster one."],"ok":0,"opts":["90 knots","106 knots","120 knots"],"quick":true,"stem":"Checkpoint 2 is 21 NM out, planned at 12 minutes. You reach it at 14 minutes. What is your actual groundspeed?","why":"21 NM in 14 minutes is 1.5 NM a minute. Times 60, that is 90 knots."},{"at":"s2","el":["PA.VI.A.K7"],"id":"q-ea0ab411c0","no":["","The plan was built on a forecast. Your actual times show what the wind is doing now.","Your checkpoint times are judged against a revised estimate too, so revise it as you go."],"ok":0,"opts":["Work out the new groundspeed and revise the times ahead","Keep the old times, since the forecast wind should return","Leave the log until you reach the destination"],"stem":"You reach your last two checkpoints 2 minutes late each time. What do you do with the rest of the log?","why":"Compare planned with actual results, then correct. A new groundspeed gives new times and a new destination estimate."},{"at":"s3","el":["PA.VI.A.R1"],"id":"q-287ad505b5","no":["","Traffic clusters near VORs, airways and busy airspace, not over open country.","Most collisions happen on days when the weather is good."],"ok":0,"opts":["Near VORs and airway intersections","Over open country between the airways","At night, when most collisions happen"],"stem":"On a cross-country flight, where should you watch hardest for other traffic?","why":"Traffic converges near VORs and airway intersections. Most collisions happen by day in good weather."},{"at":"s3","el":["PA.VI.A.R2"],"id":"q-6829b56e2e","no":["","A chart on the glare shield blocks part of your view. Stow it.","Your eyes can't be inside and outside at once. Keep each look inside short."],"ok":0,"opts":["Study the route and note the frequencies before the flight","Keep the chart open on the glare shield for quick looks","Do the navigation sums while you scan outside"],"stem":"On a cross-country flight, how do you keep chart work from stealing your scan time?","why":"Preparing on the ground cuts the time your eyes spend inside, which leaves more time to scan."}],"segs":[{"cap":"Seattle sectional, from Pangborn Memorial (EAT) to Ephrata Municipal (EPH). The microwave towers just south of the line make a checkpoint. The power line running beside the course to the south serves as a bracket.","fig":{"id":"sec-seattle-isogonic-route","kind":"chart","marks":[{"label":"EAT","r":34,"x":258,"y":519},{"label":"Towers","r":34,"x":902,"y":684},{"label":"Power line","r":30,"x":950,"y":768},{"label":"EPH","r":34,"x":1338,"y":711}],"zoom":[150,360,1600,920]},"h":"Pilotage: choose your checkpoints","p":["Pilotage is navigation by landmarks, called checkpoints. It works on any course with enough of them, but most pilots pair it with dead reckoning.","Pick prominent features common to the area. A good checkpoint is easy to confirm by nearby roads, rivers, railroads, lakes or power lines.","Where you can, pick brackets too. These are long features along each side of the course, such as highways, rivers, railroads and mountains. Don't cross them and you can't drift far.","Never rely on one checkpoint alone. Choose plenty of them, so a missed one only means looking for the next.","On a sectional chart, 1 inch is 8 SM or 6.86 NM. So a checkpoint half an inch from the course line is 4 SM from your course.","The chart shows mainly the busy roads you can see from the air. New roads and buildings may not appear until the next edition comes out."],"quick":"q-2a76cf3c13"},{"cap":"The FAA's own example, Chickasha to Guthrie. The minutes for each leg come from the planned groundspeed.","fig":{"kind":"pk_nav","mode":"log"},"h":"Dead reckoning: heading, groundspeed and time","p":["Dead reckoning is navigation by computation alone, from time, airspeed, distance and direction. Corrected for the wind, those give you a heading and a groundspeed.","The heading takes you along the course. The groundspeed tells you when you should reach each checkpoint and the destination.","With no wind, your track would match your heading and your groundspeed would equal your true airspeed. That rarely happens, so the wind triangle is the basis of dead reckoning.","Except over water, you usually use the two methods together. You fly the planned heading and check it against each checkpoint as it passes.","In the FAA's example the course from Chickasha to Guthrie is 53 NM. Before the flight you measure the total and the distance between checkpoints.","Measured on the chart, the true course from Chickasha to Guthrie is 031°. A wind from 360° at 10 knots needs 3° of correction to the left, for a true heading of 028°.","At a groundspeed of 106 knots, the log gives the minutes for each leg. The five legs take 30 minutes, plus 5 for the climb.","Leave a column on the log for the actual times. You fill it in as you fly."]},{"cap":"Checkpoint 2 came 2 minutes late. The new groundspeed moves every time after it.","fig":{"kind":"pk_nav","mode":"correct"},"h":"Log your times and correct the plan","p":["Write the time in the log as you pass each checkpoint. The ACS counts recording those times as part of managing the risk of getting lost.","Then compare the actual times with the planned ones. The difference tells you what to correct.","Say checkpoint 2, 21 NM out, was planned at 12 minutes and you reach it at 14. You covered 21 NM in 14 minutes, a groundspeed of 90 knots instead of 106.","The 32 NM still to go then take about 21 minutes instead of 18. With the 2 minutes already lost, you revise your estimate for Guthrie to about 5 minutes later.","On the checkride you reach each checkpoint within 5 minutes of your estimate, the first one or a revised one. You also give the examiner a destination estimate.","Heading works the same way. If a checkpoint passes off to one side, correct your heading to get back on course.","If a checkpoint never shows, hold the heading and look for the next one. In busy areas the chart leaves some small features out. Turn away from your heading and you can easily become lost."],"quick":"q-0c3f643523"},{"cap":"Look inside in short glances. Pass a group of antennas at least 500 feet above the tallest one.","fig":{"kind":"pk_nav","mode":"scan"},"h":"Eyes outside: traffic and towers","p":["Navigation pulls your eyes inside, to the chart, the log and maybe a tablet. Every second spent there is a second you're not scanning for traffic.","So prepare on the ground. Study the chart, note the radio frequencies and organize the cockpit before the flight, and you need fewer looks inside.","Limit the time you spend on the instruments or a tablet. Never leave a chart on the glare shield, where it blocks part of your view.","Traffic converges near VORs and airway intersections, and in the surface areas of Class B, C, D and E airspace. Most collisions happen on days when the weather is good.","A target that holds one spot in your windshield and grows is likely on a collision course. Take evasive action.","Sometimes antennas stand in a group near a town, held up by guy wires you can hardly see. Never approach them less than 500 feet above the tallest one.","Charts show the best information at the time they were printed. So watch for new towers and other structures built since."]}],"task":["PA.VI.A","Pilotage and dead reckoning"],"title":"Pilotage and dead reckoning","trap":{"h":"When the GPS and the ground disagree","kind":"pk_nav","p":"A handheld GPS can lose its signal and show a wrong position, with no warning to you. So cross-check it against your checkpoints and your dead reckoning. Where they disagree, be suspicious of the GPS.","rows":[["The trap","The GPS shows you on course. The town below doesn't match the chart. You follow the GPS."],["Instead","Doubt a GPS that disagrees with your checkpoints or dead reckoning. Find yourself on the chart."]],"src":"Source: PHAK chapter 16."},"why":[["On the checkride","You navigate by landmarks and by the headings, groundspeeds and times you worked out before the flight. The examiner expects your position within 3 NM of the planned route. Each checkpoint should come within 5 minutes of your estimate."],["In the air","A handheld GPS can lose its signal and show a wrong position, with no warning to you. Your checkpoints and your log are how you catch it. Only the pilot can navigate the airplane."]]},"lesson_count":10,"lesson_num":5,"mins":12,"mod_title":"Navigation and cross-country planning","module":{"id":"m11-navigation-and-cross-country","num":12,"slug":"navigation-and-cross-country","title":"Navigation and cross-country planning"},"num":"12.5","r1":null,"rules":{"flight":{"r":[["Private Pilot ACS · Appendix 1: Practical Test Roles, Responsibilities, and Outcomes","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=75","Opens at p. 67","Private Pilot ACS p. 67"]],"s":"The examiner tests each skill element by watching you perform it."},"oral":{"r":[["Private Pilot ACS · Use of the ACS During a Practical Test","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=74","Opens at p. 66","Private Pilot ACS p. 66"]],"s":"The examiner tests every code you missed, plus at least one knowledge and one risk element per Task."},"test":{"r":[["Private Pilot ACS · Appendix 1: Practical Test Roles, Responsibilities, and Outcomes","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=75","Opens at p. 67","Private Pilot ACS p. 67"],["Private Pilot ACS · Use of the ACS During a Practical Test","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=74","Opens at p. 66","Private Pilot ACS p. 66"]],"s":"The knowledge test covers the knowledge (K) and risk (R) elements, and its report lists any codes you miss."}},"rv":{"c":["PA.VI.A.K1","PA.VI.A.K4c","PA.VI.A.K7","PA.VI.A.R1","PA.VI.A.R2","PA.VI.D.R3"],"f":{"g":"pkflight","h":null,"w":[{"c":"PA.VI.A.S2","m":"always","r":[["Private Pilot ACS · Task A. Pilotage and Dead Reckoning","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=46","Opens at p. 38","Private Pilot ACS p. 38"]],"s":"The examiner watches you find each checkpoint on the ground as you fly the route.","w":""},{"c":"PA.VI.A.S3","m":"always","r":[["Private Pilot ACS · Task A. Pilotage and Dead Reckoning","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=46","Opens at p. 38","Private Pilot ACS p. 38"]],"s":"You fly the headings, groundspeeds and times you worked out before the flight.","w":""},{"c":"PA.VI.A.S5","m":"always","r":[["Private Pilot ACS · Task A. Pilotage and Dead Reckoning","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=46","Opens at p. 38","Private Pilot ACS p. 38"]],"s":"You verify your position within three nautical miles of the planned route.","w":""},{"c":"PA.VI.A.S6","m":"always","r":[["Private Pilot ACS · Area of Operation VI. Navigation","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=47","Opens at p. 39","Private Pilot ACS p. 39"]],"s":"You reach each checkpoint within five minutes of your estimate and give a destination estimate.","w":""}],"x":null},"k":"pilotage-and-dead-reckoning","o":{"a":false,"g":"pknav","k":{"r":[["PHAK ch. 16 · Pilotage","https://www.faa.gov/sites/faa.gov/files/18_phak_ch16.pdf#page=12","Opens at p. 16-12","PHAK p. 16-12"],["PHAK ch. 16 · Steps in Charting the Course","https://www.faa.gov/sites/faa.gov/files/18_phak_ch16.pdf#page=20","Opens at p. 16-20","PHAK p. 16-20"]],"s":"Sketch your course with its brackets, then mark each checkpoint with its distance and planned time."},"m":false,"q":[{"a":"The checkpoint you were expecting never shows up below you on the route, so what do you do about it?","c":["PA.VI.A.K1","PA.VI.A.K4c"],"r":[["PHAK ch. 16 · Pilotage","https://www.faa.gov/sites/faa.gov/files/18_phak_ch16.pdf#page=12","Opens at p. 16-12","PHAK p. 16-12"]],"s":"I hold my heading and look for the next checkpoint. Small features can be left off the chart in busy areas, and turning away is how pilots get lost."},{"a":"Your checkpoints keep coming a couple of minutes later than your log says, so how do you correct the plan?","c":["PA.VI.A.K7"],"r":[["Private Pilot ACS · Task A. Pilotage and Dead Reckoning","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=46","Opens at p. 38","Private Pilot ACS p. 38"],["Private Pilot ACS · Area of Operation VI. Navigation","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=47","Opens at p. 39","Private Pilot ACS p. 39"]],"s":"I work out the real groundspeed from the distance and time between checkpoints. Then I revise the time to each checkpoint ahead and give a new destination estimate."},{"a":"How do you keep up your traffic scan while you navigate?","c":["PA.VI.A.R1","PA.VI.A.R2"],"r":[["AIM 8-1-8 · Judgment Aspects of Collision Avoidance","https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap8_section_1.html#8-1-8:~:text=noting%20necessary%20radio%20frequencies%20and%20organizing%20cockpit%20materials","Opens at the cited lines in 8-1-8","AIM 8-1-8"],["AIM 4-4-15 · Use of Visual Clearing Procedures and Scanning Techniques","https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap4_section_4.html#4-4-15:~:text=Limit%20the%20amount%20of,flight%20instruments%20or%20tablets","Opens at the cited lines in 4-4-15","AIM 4-4-15"]],"s":"I study the chart and note frequencies before the flight, so I need fewer looks inside. I keep those looks short and watch hardest near VORs and airway intersections."}]},"p":[{"f":[["PA.VI.A.S2","always",""]],"n":"Checkpoints and brackets","o":["PA.VI.A.K1","PA.VI.A.K4c"],"r":[["PHAK ch. 16 · Pilotage","https://www.faa.gov/sites/faa.gov/files/18_phak_ch16.pdf#page=12","Opens at p. 16-12","PHAK p. 16-12"]],"s":"Pick prominent checkpoints you can confirm by nearby features, with long brackets along each side of the course.","t":["PA.VI.A.K4c"]},{"f":[["PA.VI.A.S3","always",""]],"n":"Dead reckoning","o":["PA.VI.A.K1"],"r":[["PHAK ch. 16 · Dead Reckoning","https://www.faa.gov/sites/faa.gov/files/18_phak_ch16.pdf#page=13","Opens at p. 16-13","PHAK p. 16-13"]],"s":"Time, airspeed, distance and direction, corrected for the wind, give the heading and groundspeed you fly.","t":["PA.VI.A.K1"]},{"f":[["PA.VI.A.S6","always",""]],"n":"Planned versus actual","o":["PA.VI.A.K7"],"r":[["Private Pilot ACS · Task A. Pilotage and Dead Reckoning","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=46","Opens at p. 38","Private Pilot ACS p. 38"],["PHAK ch. 16 · Steps in Charting the Course","https://www.faa.gov/sites/faa.gov/files/18_phak_ch16.pdf#page=21","Opens at p. 16-21","PHAK p. 16-21"]],"s":"Compare each checkpoint time with the plan, then correct the heading, groundspeed and times ahead.","t":["PA.VI.A.K7"]},{"f":[["PA.VI.A.S6","always",""]],"n":"Time over checkpoints","o":["PA.VI.D.R3"],"r":[["Private Pilot ACS · Task D. Lost Procedures","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=48","Opens at p. 40","Private Pilot ACS p. 40"],["Private Pilot ACS · Task A. Pilotage and Dead Reckoning","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=46","Opens at p. 38","Private Pilot ACS p. 38"]],"s":"Write the time over each checkpoint in the log, so you always know where you were last.","t":["PA.VI.D.R3"]},{"f":[],"n":"Eyes outside","o":["PA.VI.A.R1","PA.VI.A.R2"],"r":[["AIM 4-4-15 · Use of Visual Clearing Procedures and Scanning Techniques","https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap4_section_4.html#4-4-15:~:text=sustained%20vigilance%20in%20the,the%20convergence%20of%20traffic","Opens at the cited lines in 4-4-15","AIM 4-4-15"],["AIM 8-1-8 · Judgment Aspects of Collision Avoidance","https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap8_section_1.html#8-1-8:~:text=can%20reduce%20the%20amount,permitting%20more%20scan%20time","Opens at the cited lines in 8-1-8","AIM 8-1-8"],["PHAK ch. 16 · Tips for Using GPS for VFR Operations","https://www.faa.gov/sites/faa.gov/files/18_phak_ch16.pdf#page=33","Opens at p. 16-33","PHAK p. 16-33"],["PHAK ch. 16 · Pilotage","https://www.faa.gov/sites/faa.gov/files/18_phak_ch16.pdf#page=12","Opens at p. 16-12","PHAK p. 16-12"]],"s":"Prepare on the ground so looks inside stay short, and watch hardest near VORs and airway intersections.","t":["PA.VI.A.R1","PA.VI.A.R2"]}],"t":{"a":{"r":[["Private Pilot ACS · Task A. Pilotage and Dead Reckoning","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=46","Opens at p. 38","Private Pilot ACS p. 38"],["Private Pilot ACS · Task D. Lost Procedures","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=48","Opens at p. 40","Private Pilot ACS p. 40"]],"s":"Expect questions on pilotage and dead reckoning, and on how you pick checkpoints and correct the plan. Risk questions cover traffic and distraction in the cockpit, plus why you log each checkpoint time."},"c":["PA.VI.A.K1","PA.VI.A.K4c","PA.VI.A.K7","PA.VI.A.R1","PA.VI.A.R2","PA.VI.D.R3"],"q":{"k":0,"o":["About 4 SM","About 8 SM","About 1 SM"],"r":[["PHAK ch. 16 · Pilotage","https://www.faa.gov/sites/faa.gov/files/18_phak_ch16.pdf#page=12","Opens at p. 16-12","PHAK p. 16-12"]],"s":"On a sectional chart, a checkpoint sits about half an inch from the course line on the chart. How far off your course is it on the ground?","w":"A sectional's scale is 1 inch to 8 SM, so half an inch is about 4 SM, or 3.43 NM."}}},"schema":1,"title":"Pilotage and dead reckoning","ui":{"card_eb":"Try one, test style","card_tag":"Not scored","flight_fig_cap":"Each numbered mark is a moment the examiner watches. Hollow ones count only if your route meets them.","flight_fig_eb":"What the examiner watches","flight_fig_route":"Your route","flight_stand":"Your instructor signs off the flying.","mx_cols":["Point","Test","Oral","Flight"],"mx_legend":["Tested there","Flight: only if your route meets it","Not tested there"],"mx_vals":{"always":"Every flight","no":"No","route":"If your route meets it","yes":"Yes"},"oral_asks":"The examiner asks:","oral_fig_eb":"Be ready to sketch","oral_fig_note":"Draw it the way you would for the examiner","oral_hide":"Hide the strong answer","oral_main_eb":"The examiner's question","oral_more_eb":"More oral questions","oral_rate":["Nailed it","Partly","Missed it"],"oral_rate_eb":"How did you do?","oral_say_first":"Say your answer out loud first. Then compare.","oral_show":"Show a strong answer","rv_each_h":"Each place on its own","rv_eyebrow":"Test, oral and checkride","rv_h":"Where this is tested","rv_intro":"Points asked in more than one place come first, then each place on its own.","rv_mx_h":"Asked in more than one place","rv_tabs":["Knowledge test","Oral","Checkride flight"],"stand_eb":"Where you stand","stand_oral":"Add the codes from your test report on the Readiness tab. Any from this lesson show here.","stand_test_note":"From your answers in this lesson and in Practice.","test_asks_eb":"What the test asks","test_fig_cap":"A code you miss on the test comes back on the oral.","test_fig_eb":"From the test to the oral","test_more":"The questions in Check yourself are test style too, and they count in your readiness.","test_more_btn":"Go to Check yourself"},"where":"members"}</script>
 <script src="../fig.js"></script>
 <script>
 /* The ground school's lesson page (src/school/page/lesson.js), inlined into every lesson page by src/school/build.py.
@@ -584,7 +1077,9 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
        "paper" | "dark" | "night", spacing: 1..3}) restyles the page (defaults 4, system, auto, 1);
      - "#step=N" (and size=, font=, theme=, spacing=) in the address opens the page there;
      - with the bridge it keeps no state of its own; without it, the step is kept in localStorage, inside try/catch.
-   Figures come from fig.js (window.FDFig), loaded beside the page by relative path. */
+   Figures come from fig.js (window.FDFig), loaded beside the page by relative path. So do Practice (lesson.practice,
+   a step after "Back to your guess"), the app boxes (lesson.app) and the E6-B dock: window.FDCalc, src/school/fig/_calc.js.
+   A chart figure (FIG.chart) opens full screen on a tap, in the chart viewer below; "E6-B" never breaks at its hyphen. */
 (function () {
   'use strict';
   const root = document.getElementById('gs');
@@ -593,6 +1088,9 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
   const D = JSON.parse(dataEl.textContent);
   const L = D.lesson, U = D.ui || {}, RV = D.rv || null, KEY = D.id;
   const F = window.FDFig || null;
+  const C = window.FDCalc && window.FDCalc.ready ? window.FDCalc : null;   // Practice, the app boxes, the E6-B dock (fig.js)
+  const PR = !!(C && L.practice && (L.practice.items || []).length);
+  const appBox = at => C ? C.appHTML(at) : '';
   const HP = {};
   String(location.hash || '').replace(/^#/, '').split('&').forEach(kv => {
     if (!kv) return;
@@ -671,7 +1169,9 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
   const STEPS = (() => {
     const s = [['why', 'Why it matters'], ['objs', 'By the end you can'], ['guess', 'Guess first']];
     (L.segs || []).forEach((g, i) => s.push(['s' + i, g.h]));
-    s.push(['back', 'Back to your guess'], ['trap', 'The trap']);
+    s.push(['back', 'Back to your guess']);
+    if (PR) s.push(['practice', L.practice.h]);
+    s.push(['trap', 'The trap']);
     s.push(RV ? ['rv', 'Where this is tested'] : ['oral', 'The examiner’s question']);
     s.push(['keys', 'Key points']);
     return s;
@@ -682,10 +1182,13 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
   };
 
   /* ---------- figures ---------- */
+  // what this page can do with a figure: it has the chart viewer (ZV below), so a chart comes with its Enlarge button
+  // and opens on a tap (a page built before the viewer passes nothing, and the shared fig.js leaves both out there)
+  const FOPT = Object.freeze({ zoom: true });
   function figHTML(spec, cap, fl) {
     if (!spec || !F || !F.has(spec.kind)) return '';
     let r;
-    try { r = F.fig(spec, L, U); } catch (e) { later(e); return ''; }
+    try { r = F.fig(spec, L, U, FOPT); } catch (e) { later(e); return ''; }
     if (!r) return '';
     const capH = cap ? `<figcaption>${rich(cap)}</figcaption>` : '', lab = fl ? ` data-fl="${fl}"` : '';
     if (r.html) return `<figure class="fx" data-kind="${esc(spec.kind)}"${lab}>${r.html}${capH}</figure>`;
@@ -914,8 +1417,9 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
     if (m) {
       const i = +m[1], s = L.segs[i];
       return `<h2 class="a-h2">${esc(s.h)}</h2>${figHTML(s.fig, s.cap, figNum(i))}${s.p.map(t => `<p class="a-p">${rich(t)}</p>`).join('')}${s.table ? tableHTML(s.table) : ''}`
-        + calloutHTML(s) + (s.quick && QBY[s.quick] ? `<div style="margin-top:16px">${qHTML(QBY[s.quick], 'Quick check')}</div>` : '');
+        + calloutHTML(s) + (s.quick && QBY[s.quick] ? `<div style="margin-top:16px">${qHTML(QBY[s.quick], 'Quick check')}</div>` : '') + appBox(id);
     }
+    if (id === 'practice' && PR) return C.practiceHTML('phone') + appBox('practice');
     if (id === 'back') return `<h2 class="a-h2">Back to your guess</h2>${figHTML(L.back.fig, L.back.cap, 'F' + (nSegs() + 2))}<p class="a-p"><b>${esc(L.guess.ask)}</b></p><div data-backbox></div><p class="a-p" style="margin-top:12px">${rich(L.back.p)}</p>`;
     if (id === 'trap') return `<p class="a-eyebrow">The trap</p><h2 class="a-h2">${esc(L.trap.h)}</h2><p class="a-p">${rich(L.trap.p)}</p>${figHTML(L.trap, '', 'F' + (nSegs() + 3))}${trapExtra()}`;
     if (id === 'rv') return `<p class="a-eyebrow">${esc(U.rv_eyebrow)}</p><h2 class="a-h2">${esc(U.rv_h)}</h2>${rvBlock('phone')}`;
@@ -975,6 +1479,7 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
     (L.segs || []).forEach((s, i) => add(figNum(i), s.h, figHTML(s.fig, s.cap, figNum(i)), 'a-body'));
     add('F' + (n + 2), 'Back to your guess', figHTML(L.back.fig, L.back.cap, 'F' + (n + 2)), 'a-body');
     add('F' + (n + 3), 'The trap', figHTML(L.trap, '', 'F' + (n + 3)), 'a-body');
+    if (PR) L.practice.items.forEach((it, i) => { if (it.fig) add('P' + (i + 1), 'Practice ' + (i + 1), figHTML(it.fig, it.cap || '', 'P' + (i + 1)), 'a-body'); });
     if (RV) {
       add('R1', U.rv_mx_h, `<div class="rv">${rvMx()}</div>`, 'a-body');
       add('R2', U.test_fig_eb, `<div class="rv">${rvFig(testFig(), U.test_fig_cap, '', 'rv_test', 'R2')}</div>`, 'a-body');
@@ -992,7 +1497,9 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
   function webHTML() {
     const parts = [['why', 'Why it matters'], ['objs', 'By the end you can'], ['guess', 'Guess first']];
     (L.segs || []).forEach((s, i) => parts.push(['s' + i, s.h]));
-    parts.push(['back', 'Back to your guess'], ['trap', 'The trap'], ['check', 'Check yourself'], RV ? ['rv', 'Where this is tested'] : ['oral', 'The examiner’s question'], ['deeper', 'Go deeper']);
+    parts.push(['back', 'Back to your guess']);
+    if (PR) parts.push(['practice', L.practice.h]);
+    parts.push(['trap', 'The trap'], ['check', 'Check yourself'], RV ? ['rv', 'Where this is tested'] : ['oral', 'The examiner’s question'], ['deeper', 'Go deeper']);
     if (CARDS.length) parts.push(['cards', 'Flashcards']);
     parts.push(['keys', 'Key points']);
     if ((L.cites || []).length) parts.push(['sources', 'Sources']);
@@ -1000,9 +1507,10 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
     h += whySec() + objsSec();
     h += sec('guess', `<h2 class="eyebrow" id="h-guess">Guess first</h2>${figHTML(L.guess.fig, L.guess.cap, 'F1')}<div style="height:14px"></div>${guessHTML()}`);
     (L.segs || []).forEach((s, i) => {
-      h += sec('s' + i, `<div class="seghead"><span class="n" aria-hidden="true">${i + 1}</span><h2 id="h-s${i}">${esc(s.h)}</h2></div>${figHTML(s.fig, s.cap, figNum(i))}${s.p.map(t => `<p>${rich(t)}</p>`).join('')}${s.table ? tableHTML(s.table) : ''}${calloutHTML(s)}${s.quick && QBY[s.quick] ? qHTML(QBY[s.quick], 'Quick check') : ''}`);
+      h += sec('s' + i, `<div class="seghead"><span class="n" aria-hidden="true">${i + 1}</span><h2 id="h-s${i}">${esc(s.h)}</h2></div>${figHTML(s.fig, s.cap, figNum(i))}${s.p.map(t => `<p>${rich(t)}</p>`).join('')}${s.table ? tableHTML(s.table) : ''}${calloutHTML(s)}${s.quick && QBY[s.quick] ? qHTML(QBY[s.quick], 'Quick check') : ''}${appBox('s' + i)}`);
     });
     h += sec('back', `<h2 class="eyebrow" id="h-back">Back to your guess</h2>${figHTML(L.back.fig, L.back.cap, 'F' + (nSegs() + 2))}<p class="stem" style="margin-top:16px">${esc(L.guess.ask)}</p><div data-backbox></div><p style="margin-top:14px">${rich(L.back.p)}</p>`);
+    if (PR) h += sec('practice', C.practiceHTML('web') + appBox('practice'));
     h += sec('trap', `<p class="eyebrow">The trap</p><h2 id="h-trap">${esc(L.trap.h)}</h2><p>${rich(L.trap.p)}</p>${figHTML(L.trap, '', 'F' + (nSegs() + 3))}${trapExtra()}`);
     const cq = checkOf(), ch = L.check || {};
     h += sec('check', `<p class="eyebrow">Check yourself</p><h2 id="h-check">${esc(ch.h || `${NUMW[cq.length] || cq.length} questions, FAA style`)}</h2>${ch.p ? `<p class="small">${esc(ch.p)}</p>` : ''}${cq.map((q, i) => qHTML(q, `Question ${i + 1} of ${cq.length}`)).join('')}<p class="score" data-score aria-live="polite"></p>`);
@@ -1023,6 +1531,236 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
   }
   const previewHTML = () => whySec() + objsSec() + rvSec('preview');
 
+  /* ---------- "E6-B" never breaks at its hyphen ----------
+     (12-21, lesson 73 at 390 px: "then on the E6-" with "B." on the next line.) Every "E6-B" the page draws is
+     put in a <span class="nb"> that does not wrap, by a MutationObserver on the root, so it holds for every way a part
+     is drawn (render, a repainted question, Practice's steps). The words stay the lesson's own: textContent is
+     unchanged, and G1, search and the review read the same "E6-B". */
+  const NB = 'E6-B';
+  function nbText(t) {
+    const p = t.parentNode;
+    if (!p || p.nodeType !== 1 || t.nodeValue.indexOf(NB) < 0 || p.closest('svg, script, style, textarea, .nb')) return;
+    // one wrapper for the whole run of text: in a flex or grid parent (a button) the run stays one item, its spaces kept
+    const w = p.classList.contains('nbw') ? document.createDocumentFragment() : document.createElement('span');
+    if (w.nodeType === 1) w.className = 'nbw';
+    t.nodeValue.split(NB).forEach((s, i) => {
+      if (i) { const sp = document.createElement('span'); sp.className = 'nb'; sp.style.whiteSpace = 'nowrap'; sp.textContent = NB; w.appendChild(sp); }
+      if (s) w.appendChild(document.createTextNode(s));
+    });
+    p.replaceChild(w, t);
+  }
+  function nobr(n) {
+    if (!n) return;
+    if (n.nodeType === 3) { nbText(n); return; }
+    if (n.nodeType !== 1 || (n.textContent || '').indexOf(NB) < 0) return;
+    const w = document.createTreeWalker(n, NodeFilter.SHOW_TEXT), list = [];
+    for (let x = w.nextNode(); x; x = w.nextNode()) if (x.nodeValue.indexOf(NB) >= 0) list.push(x);
+    list.forEach(nbText);
+  }
+  if (window.MutationObserver) {
+    new MutationObserver(ms => ms.forEach(m => { if (m.type === 'characterData') nobr(m.target); else m.addedNodes.forEach(n => { nobr(n); armZoom(n); }); }))
+      .observe(root, { childList: true, subtree: true, characterData: true });
+  }
+
+  /* ---------- the chart viewer ----------
+     A chart (FIG.chart's .chartbox: tap it, or the Enlarge button under it) opens full screen, so a student can read a
+     chart's small print as on paper: a copy of the picture with its marks as they stand, on a dark layer above everything; on a
+     phone pinch to zoom and drag to move, on a computer the wheel, + and - (the buttons or the keys) and the arrow keys;
+     a double tap zooms in, and back out. It opens at least 1.25 times the area the page draws the chart at (open() below).
+     The close button and Escape close it. The Enlarge button is one toggle, as a disclosure is (aria-expanded,
+     aria-controls zv): while the viewer is open it is the viewer's close button, the x in its bar ("Close the chart"),
+     an empty box its size keeping its place under the chart, and a second tap on it closes the viewer and puts it back
+     (12-22: left open by a tap, the viewer stayed over the page, the site's WebKit check found). The picture is resized, not scaled, so
+     it is drawn sharp at every zoom (the crop's own pixels at about 4x on a phone). It sends no bridge event, keeps
+     nothing, and adds no history entry; while it is open the page's own navigation (FDSchool.go and tab(), the step and
+     tab buttons, which it covers) does nothing. It is built on the first tap, inside the page's .gs (its tokens and the
+     figures' styles: calc.css). */
+  const ZV = (() => {
+    let el = null, stage = null, pic = null, svg = null, back = null, ar = 1, vw = 0, vh = 0, fw = 0, fh = 0, s = 1, x = 0, y = 0;
+    let g = null, tap = null;
+    const MAX = 8, pts = new Map();
+    const isOpen = () => !!el && !el.hidden;
+    const IX = '<svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M5 5l10 10M15 5 5 15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
+    function build() {
+      if (el) return;
+      el = document.createElement('div');
+      el.className = 'zv'; el.id = 'zv'; el.hidden = true;
+      el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'zv-t');
+      el.innerHTML = '<div class="zv-bar"><p class="zv-t" id="zv-t"></p>'
+        + '<button type="button" class="zv-b" data-zv="out" aria-label="Zoom out">\u2212</button>'
+        + '<button type="button" class="zv-b" data-zv="in" aria-label="Zoom in">+</button>'
+        + `<button type="button" class="zv-b zv-x" data-zv="close" aria-label="Close the chart">${IX}</button></div>`
+        + '<div class="zv-stage"><div class="zv-pic fx"></div></div>'
+        + '<p class="zv-hint">Pinch or use + and \u2212 to zoom. Drag to move. Double-tap to zoom in or out.</p>';
+      stage = el.querySelector('.zv-stage'); pic = el.querySelector('.zv-pic');
+      (root.parentElement || document.body).appendChild(el);
+      el.addEventListener('click', e => {
+        const b = e.target.closest ? e.target.closest('[data-zv]') : null;
+        if (!b) return;
+        const a = b.getAttribute('data-zv');
+        if (a === 'close') { e.stopPropagation(); close(); }   // the Enlarge button, home again, is not tapped by it
+        else zoomAt(a === 'in' ? 1.6 : 1 / 1.6, vw / 2, vh / 2);
+      });
+      stage.addEventListener('pointerdown', down);
+      stage.addEventListener('pointermove', move);
+      stage.addEventListener('pointerup', up);
+      stage.addEventListener('pointercancel', up);
+      stage.addEventListener('wheel', e => { e.preventDefault(); const p = at(e); zoomAt(Math.exp(-e.deltaY * 0.0015), p.x, p.y); }, { passive: false });
+      el.addEventListener('touchmove', e => { e.preventDefault(); }, { passive: false });   // no page scroll or swipe under it
+      window.addEventListener('resize', () => { if (isOpen()) { fit(); clamp(); draw(); } });
+    }
+    const at = e => { const r = stage.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+    function fit() {
+      vw = stage.clientWidth; vh = stage.clientHeight;
+      fw = Math.max(1, Math.min(vw, vh * ar)); fh = fw / ar;
+    }
+    function clamp() {
+      const cw = fw * s, ch = fh * s;
+      x = cw <= vw ? (vw - cw) / 2 : Math.min(0, Math.max(vw - cw, x));
+      y = ch <= vh ? (vh - ch) / 2 : Math.min(0, Math.max(vh - ch, y));
+    }
+    function draw() {
+      if (!svg) return;
+      svg.style.width = (fw * s) + 'px'; svg.style.height = (fh * s) + 'px';
+      svg.style.left = x + 'px'; svg.style.top = y + 'px';
+      el.setAttribute('data-zoom', String(Math.round(s * 100) / 100));
+    }
+    function zoomAt(f, cx, cy) {
+      const ns = Math.max(1, Math.min(MAX, s * f)), k = ns / s;
+      x = cx - (cx - x) * k; y = cy - (cy - y) * k; s = ns;
+      clamp(); draw();
+    }
+    function two() { const v = Array.from(pts.values()); return { d: Math.hypot(v[0].x - v[1].x, v[0].y - v[1].y) || 1, m: { x: (v[0].x + v[1].x) / 2, y: (v[0].y + v[1].y) / 2 } }; }
+    function start() {
+      if (pts.size >= 2) { const t2 = two(); g = { k: 'pinch', d0: t2.d, m0: t2.m, s0: s, x0: x, y0: y }; }
+      else if (pts.size === 1) { const p = pts.values().next().value; g = { k: 'pan', p0: p, x0: x, y0: y, moved: false, t0: Date.now() }; }
+      else g = null;
+    }
+    function down(e) {
+      try { stage.setPointerCapture(e.pointerId); } catch (err) { /* capture is a nicety */ }
+      pts.set(e.pointerId, at(e));
+      if (pts.size > 1) tap = null;
+      start();
+      e.preventDefault();
+    }
+    function move(e) {
+      if (!pts.has(e.pointerId) || !g) return;
+      pts.set(e.pointerId, at(e));
+      if (g.k === 'pinch' && pts.size >= 2) {
+        const t2 = two(), ns = Math.max(1, Math.min(MAX, g.s0 * t2.d / g.d0)), k = ns / g.s0;
+        s = ns; x = t2.m.x - (g.m0.x - g.x0) * k; y = t2.m.y - (g.m0.y - g.y0) * k;
+      } else if (g.k === 'pan') {
+        const p = pts.get(e.pointerId), dx = p.x - g.p0.x, dy = p.y - g.p0.y;
+        if (Math.abs(dx) + Math.abs(dy) > 6) g.moved = true;
+        x = g.x0 + dx; y = g.y0 + dy;
+      }
+      clamp(); draw();
+    }
+    function up(e) {
+      if (!pts.has(e.pointerId)) return;
+      const p = pts.get(e.pointerId), was = g;
+      pts.delete(e.pointerId);
+      if (was && was.k === 'pan' && !was.moved && pts.size === 0 && Date.now() - was.t0 < 400) {
+        const now = Date.now();
+        if (tap && now - tap.t < 350 && Math.abs(p.x - tap.x) + Math.abs(p.y - tap.y) < 30) {   // a double tap
+          tap = null;
+          if (s > 1.01) { s = 1; clamp(); draw(); } else zoomAt(2.5, p.x, p.y);
+        } else tap = { t: now, x: p.x, y: p.y };
+      }
+      start();
+    }
+    function keys(e) {
+      if (!isOpen()) return;
+      const k = e.key;
+      if (k === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); return; }
+      if (k === 'Tab') {                                 // the focus stays in the viewer
+        const bs = Array.from(el.querySelectorAll('button')), i = bs.indexOf(document.activeElement);
+        e.preventDefault(); e.stopPropagation();
+        bs[(i + (e.shiftKey ? bs.length - 1 : 1) + bs.length) % bs.length].focus();
+        return;
+      }
+      const pan = { ArrowLeft: [60, 0], ArrowRight: [-60, 0], ArrowUp: [0, 60], ArrowDown: [0, -60] }[k];
+      if (k === '+' || k === '=') zoomAt(1.6, vw / 2, vh / 2);
+      else if (k === '-' || k === '_') zoomAt(1 / 1.6, vw / 2, vh / 2);
+      else if (k === '0') { s = 1; clamp(); draw(); }
+      else if (pan) { x += pan[0]; y += pan[1]; clamp(); draw(); }
+      else return;                                       // any other key (Enter on a button) as usual
+      e.preventDefault(); e.stopPropagation();
+    }
+    function open(fig, from) {
+      const src = fig && fig.querySelector('.chartbox svg.chartsvg');
+      if (!src || isOpen()) return;
+      const pw = src.getBoundingClientRect().width;   // the width the page draws it at, read before the page is covered
+      build();
+      svg = src.cloneNode(true);
+      svg.setAttribute('class', 'zv-svg');
+      pic.innerHTML = ''; pic.appendChild(svg);
+      const vb = String(src.getAttribute('viewBox') || '0 0 1 1').split(/[\s,]+/).map(Number);
+      ar = vb[2] > 0 && vb[3] > 0 ? vb[2] / vb[3] : 1;
+      const cap = fig.querySelector('figcaption'), cs = fig.querySelector('.chartsrc');
+      el.querySelector('.zv-t').textContent = ((cap && cap.textContent) || (cs && cs.textContent) || 'Chart').trim();
+      back = fig.querySelector('.chartzoom') || from || null;
+      if (back && back.classList.contains('chartzoom')) lend(back);
+      el.hidden = false;
+      document.documentElement.classList.add('zv-open');
+      document.addEventListener('keydown', keys, true);
+      // it opens larger than the page draws it, never about the same size: fitted to the screen (1x, the whole chart)
+      // when that is at least 1.25 times the page's picture by area, as on a phone; otherwise, where the page already
+      // draws a tall chart nearly the screen's height (the app on a computer or a tablet), zoomed in to 1.25 times the
+      // page's width and height, centred, ready to drag. 0, a pinch out or a double tap show it whole, as before.
+      s = 1; fit();
+      const k = pw > 0 ? fw / pw : 2;
+      if (k * k < 1.25) s = Math.min(MAX, 1.25 / k);
+      x = (vw - fw * s) / 2; y = (vh - fh * s) / 2;
+      clamp(); draw();
+      try { el.querySelector('.zv-x').focus({ preventScroll: true }); } catch (err) { /* focus is a nicety */ }
+    }
+    /* the Enlarge button as the viewer's x: its words and class lent, the bar's own x out meanwhile, a place-holder of
+       its size under the chart (sized inline); home again on close, as it was (if its chart was drawn again meanwhile,
+       the new chart has its own) */
+    let lent = null;
+    function lend(b) {
+      const r = b.getBoundingClientRect(), ph = document.createElement('span'), x0 = el.querySelector('.zv-bar > .zv-x');
+      ph.className = 'zv-ph'; ph.setAttribute('aria-hidden', 'true');
+      ph.style.display = 'inline-block'; ph.style.flex = 'none'; ph.style.visibility = 'hidden'; ph.style.pointerEvents = 'none';
+      if (r.width > 0) { ph.style.width = r.width + 'px'; ph.style.height = r.height + 'px'; }
+      lent = { b: b, ph: ph, x0: x0, cls: b.className, html: b.innerHTML, label: b.getAttribute('aria-label') };
+      if (b.parentNode) b.parentNode.replaceChild(ph, b);
+      b.className = 'zv-b zv-x'; b.innerHTML = IX; b.removeAttribute('data-act'); b.setAttribute('data-zv', 'close');
+      b.setAttribute('aria-label', 'Close the chart'); b.setAttribute('aria-expanded', 'true');
+      x0.parentNode.replaceChild(b, x0);
+    }
+    function giveBack() {
+      const t = lent;
+      if (!t) return;
+      lent = null;
+      const b = t.b;
+      b.className = t.cls; b.innerHTML = t.html; b.removeAttribute('data-zv'); b.setAttribute('data-act', 'zoom');
+      if (t.label == null) b.removeAttribute('aria-label'); else b.setAttribute('aria-label', t.label);
+      b.setAttribute('aria-expanded', 'false');
+      if (b.parentNode) b.parentNode.replaceChild(t.x0, b);
+      if (t.ph.parentNode && document.contains(t.ph)) t.ph.parentNode.replaceChild(b, t.ph);
+      else if (t.ph.parentNode) t.ph.parentNode.removeChild(t.ph);
+    }
+    function close() {
+      if (!isOpen()) return;
+      el.hidden = true; pic.innerHTML = ''; svg = null; pts.clear(); g = null; tap = null;
+      giveBack();
+      document.documentElement.classList.remove('zv-open');
+      document.removeEventListener('keydown', keys, true);
+      if (back && document.contains(back)) { try { back.focus({ preventScroll: true }); } catch (err) { /* nicety */ } }
+      back = null;
+    }
+    return { open: open, close: close, isOpen: isOpen, zoom: f => zoomAt(f, vw / 2, vh / 2), scale: () => s };
+  })();
+  /* every Enlarge button is that toggle from the start, the viewer shut: armZoom on each one the page draws */
+  function armZoom(n) {
+    if (!n || n.nodeType !== 1) return;
+    (n.matches('.chartzoom') ? [n] : Array.from(n.querySelectorAll('.chartzoom'))).forEach(b => {
+      if (!b.hasAttribute('aria-expanded')) { b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-controls', 'zv'); }
+    });
+  }
+
   /* ---------- painting ---------- */
   function paintBlocks(r) {
     $$('.q[data-q]', r).forEach(paintHost);
@@ -1036,6 +1774,7 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
   function render() {
     root.innerHTML = MODE === 'phone' ? phoneHTML() : MODE === 'web' ? webHTML() : MODE === 'preview' ? previewHTML() : sheetHTML();
     refresh();
+    if (C) C.paint(root);
   }
   function repaintDeck() {
     if (MODE === 'web') { const d = $('[data-deck]', root); if (d) d.innerHTML = deckWeb(); } else render();
@@ -1043,6 +1782,7 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
   const focusEl = el => { if (!el) return; if (!el.matches('button, a, [tabindex]')) el.setAttribute('tabindex', '-1'); try { el.focus({ preventScroll: true }); } catch (e) { /* focus is a nicety */ } };
   const topOf = el => el.getBoundingClientRect().top + window.scrollY;
   function goStep(n) {
+    if (ZV.isOpen()) return;                           // the chart viewer is open: the page stays where it is
     if (!Number.isInteger(n) || n < 0 || n >= STEPS.length || n === S.step) return;   // FDSchool.go("x") is NaN: ignored
     S.step = n; S.tab = 'lesson'; keepStep(); render();
     const st = $('#a-steps', root);
@@ -1051,6 +1791,7 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
     post('step');
   }
   function goTab(v) {
+    if (ZV.isOpen()) return;
     if (MODE !== 'phone') { const el = document.getElementById('p-' + v); if (el) el.scrollIntoView(); return; }
     if (!['lesson', 'check', 'cards'].includes(v)) return;
     S.tab = v; if (v === 'check') S.aq = null; render();
@@ -1090,7 +1831,8 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
     dreset: () => { S.known = {}; S.deck = CARDS.map(c => c.id); S.flip = false; repaintDeck(); focusEl($('[data-act="dflip"]', root)); },
     rvtab: t => { S.rv.tab = t.dataset.v; repaintRv(); focusEl($(`#rv-tab-${t.dataset.v}`, root)); },
     rvcard: t => { if (S.rv.card != null) return; S.rv.card = +t.dataset.j; rvPaint(); focusEl($('#rv-card .fb', root)); },
-    rvshow: t => { const i = t.dataset.i; S.rv.open[i] = !S.rv.open[i]; repaintRv(); focusEl($(`[data-act="rvshow"][data-i="${i}"]`, root)); }
+    rvshow: t => { const i = t.dataset.i; S.rv.open[i] = !S.rv.open[i]; repaintRv(); focusEl($(`[data-act="rvshow"][data-i="${i}"]`, root)); },
+    zoom: t => ZV.open(t.closest('figure'), t)
   };
   root.addEventListener('click', e => {
     const t = e.target.closest('[data-act]');
@@ -1107,7 +1849,9 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
     const want = HP.step != null ? parseInt(HP.step, 10) : keptStep();
     if (want != null && want >= 0 && want < STEPS.length) S.step = want;
   }
+  if (C) C.init({ root: root, D: D, L: L, esc: esc, rich: rich, figHTML: figHTML, mode: MODE, bridge: bridge });
   render();
+  armZoom(root);
   window.FDSchool = Object.freeze({
     version: 1, lesson: KEY, mode: MODE,
     setReader: setReader,
