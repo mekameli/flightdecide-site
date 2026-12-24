@@ -559,11 +559,504 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
 .gs-web .gs-meta{color:var(--muted);font-size:calc(15px*var(--rs));margin:0 0 20px}
 .gs-web .gs-noscript{border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px 16px;color:var(--muted)}
 .gs-cta{margin:40px 0 0}
+
+/* Vendored for the ground school's E6-B dock (src/school/vendor/VENDOR.md): the website's
+   website/assets/classic-e6b.css, upstream sha256 a53b9d4044014e223d8d810a32562abf7a496877a47e3235491244206bb79b6e,
+   last changed upstream in cefe3614e6d74dc8f1b75b1de37a358c7f5179b0 (2026-12-04, FD-1094). No local change:
+   page/calc.css sizes the face inside the dock. Inlined only in pages that carry the dock. */
+/* FlightDecide Classic E6-B face (assets/classic-e6b.js). Everything is scoped under .fdc, the container
+   FDClassic.mount() renders into. Colours are the app's ClassicPalette (three LCD themes) and its dark keypad. */
+
+.fdc {
+  --fdc-lcd-bg: #0A0F14;
+  --fdc-text: #F2F5FA;
+  --fdc-dim: #9EABBF;
+  --fdc-hi: #14803D;
+  --fdc-hi-text: #FFFFFF;
+  --fdc-status-bg: #212B3D;
+  --fdc-status-text: #F2F5FA;
+  --fdc-good: #21C45E;
+  --fdc-missing: #F59E0A;
+  --fdc-global: #61A6FA;
+  --fdc-alert: #F77070;
+  --fdc-ink: var(--fdc-lcd-bg);
+  --fdc-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  --fdc-keyfont: ui-rounded, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --fdc-key-h: 48px;
+  --fdc-row-h: 44px;
+  /* Everything on screen but the LCD's lines: the nav (60), the status bar and
+     hint (76), the bezel (12), the keypad (7 keys and 6 gaps, 10 above), margins. */
+  --fdc-chrome: calc(60px + 76px + 12px + 10px + 7 * var(--fdc-key-h) + 36px + 24px);
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  max-width: 440px;
+  margin: 0 auto;
+  color: var(--fdc-text);
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: manipulation;
+  outline: none;
+}
+.fdc *, .fdc *::before, .fdc *::after { box-sizing: border-box; }
+@media (pointer: fine) { .fdc:focus-visible { outline: 2px solid #6EA8FA; outline-offset: 4px; border-radius: 18px; } }
+
+.fdc[data-theme="night"] {
+  --fdc-lcd-bg: #030805;
+  --fdc-text: #4ADE80;
+  --fdc-dim: #29944F;
+  --fdc-hi: #14542E;
+  --fdc-hi-text: #BAF7D1;
+  --fdc-status-bg: #0A1F12;
+  --fdc-status-text: #4ADE80;
+  --fdc-good: #4ADE80;
+  --fdc-missing: #EBB333;
+  --fdc-global: #73B3F2;
+  --fdc-alert: #F77070;
+}
+.fdc[data-theme="daylight"] {
+  --fdc-lcd-bg: #F5F7F0;
+  --fdc-text: #0F1729;
+  --fdc-dim: #475469;
+  --fdc-hi: #14803D;
+  --fdc-hi-text: #FFFFFF;
+  --fdc-status-bg: #0F1729;
+  --fdc-status-text: #FFFFFF;
+  --fdc-good: #14803D;
+  --fdc-missing: #B5540A;
+  --fdc-global: #1C4FD9;
+  --fdc-alert: #DB2626;
+}
+
+/* ---- LCD */
+.fdc .fdc-bezel {
+  background: #050505;
+  border-radius: 16px;
+  padding: 6px;
+}
+.fdc .fdc-lcd {
+  display: flex;
+  flex-direction: column;
+  background: var(--fdc-lcd-bg);
+  border-radius: 12px;
+  overflow: hidden;
+  font-family: var(--fdc-mono);
+}
+.fdc .fdc-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 30px;
+  padding: 6px 10px;
+  background: var(--fdc-status-bg);
+  color: var(--fdc-status-text);
+  border-bottom: 1px solid rgba(158, 171, 191, 0.35);
+  font: 700 11px/1.2 var(--fdc-mono);
+  letter-spacing: 0.02em;
+}
+.fdc .fdc-menu { flex: none; }
+.fdc .fdc-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.fdc .fdc-mflag {
+  flex: none;
+  padding: 0 4px;
+  border: 1px solid currentColor;
+  border-radius: 3px;
+}
+.fdc .fdc-mflag[hidden] { display: none; }
+.fdc .fdc-clock { flex: none; font-variant-numeric: tabular-nums; }
+
+/* The LCD's lines take the height the keypad leaves under the site's nav, so the
+   whole computer fits one screen (UX review r1 F1): at least 3 lines, at most 7. */
+.fdc .fdc-rows {
+  height: clamp(132px, calc(100vh - var(--fdc-chrome)), 312px);
+  height: clamp(132px, calc(100svh - var(--fdc-chrome)), 312px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 3px 0;
+  scrollbar-width: none;
+}
+.fdc .fdc-rows::-webkit-scrollbar { display: none; }
+
+.fdc .fdc-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: var(--fdc-row-h);
+  margin: 0 4px;
+  padding: 0 8px;
+  border-radius: 6px;
+  color: var(--fdc-text);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.fdc .fdc-row.is-sel { background: var(--fdc-hi); color: var(--fdc-hi-text); --fdc-ink: var(--fdc-hi); }
+.fdc .fdc-row.is-header { min-height: 28px; cursor: default; }
+.fdc .fdc-row.is-calc { cursor: default; min-height: 34px; }
+.fdc .fdc-row.is-calc .fdc-label { font-size: 15px; color: var(--fdc-text); }
+.fdc .fdc-row.is-entry { min-height: 48px; }
+.fdc .fdc-row.is-entry .fdc-val { font-size: 22px; }
+
+.fdc .fdc-ico {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  font: 800 10px/1 var(--fdc-mono);
+  color: var(--fdc-lcd-bg);
+}
+.fdc .fdc-ico svg { display: block; }
+.fdc .fdc-ico-q { background: var(--fdc-missing); }
+.fdc .fdc-ico-eq { background: var(--fdc-good); }
+.fdc .fdc-ico-ok { color: var(--fdc-good); }
+.fdc .is-sel .fdc-ico-ok { color: var(--fdc-hi-text); }
+.fdc .fdc-ico-dot::before {
+  content: "";
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--fdc-global);
+}
+.fdc .fdc-ico-act { color: var(--fdc-dim); border-radius: 0; font-size: 10px; }
+.fdc .is-sel .fdc-ico-act { color: var(--fdc-hi-text); }
+.fdc .fdc-ico-none { width: 2px; }
+
+.fdc .fdc-lab {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.fdc .fdc-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: pre;
+  font: 500 15px/1.25 var(--fdc-mono);
+}
+.fdc .is-header .fdc-label { font-size: 12px; font-weight: 700; color: var(--fdc-dim); letter-spacing: 0.03em; }
+.fdc .is-sel.is-header .fdc-label { color: var(--fdc-hi-text); }
+.fdc .fdc-detail {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 400 11px/1.2 var(--fdc-mono);
+  color: var(--fdc-dim);
+}
+.fdc .is-sel .fdc-detail { color: var(--fdc-hi-text); }
+.fdc .fdc-val {
+  flex: none;
+  max-width: 58%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: clip;
+  font: 600 17px/1.2 var(--fdc-mono);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.fdc .fdc-val.is-editing { box-shadow: inset 0 -2px 0 currentColor; }
+.fdc .fdc-val.is-remembered { color: var(--fdc-dim); }
+.fdc .is-sel .fdc-val.is-remembered { color: var(--fdc-hi-text); opacity: 0.85; }
+.fdc .fdc-val.is-alert { color: var(--fdc-alert); }
+.fdc .fdc-unit {
+  flex: none;
+  width: 50px;
+  overflow: hidden;
+  white-space: nowrap;
+  font: 500 10.5px/1 var(--fdc-mono);
+  color: var(--fdc-dim);
+}
+.fdc .is-sel .fdc-unit { color: var(--fdc-hi-text); }
+.fdc .fdc-chev { flex: none; width: 12px; font: 700 16px/1 var(--fdc-mono); color: var(--fdc-dim); text-align: right; }
+.fdc .is-sel .fdc-chev { color: var(--fdc-hi-text); }
+
+.fdc .fdc-hint {
+  height: 44px;
+  padding: 5px 10px 0;
+  border-top: 1px solid rgba(158, 171, 191, 0.35);
+  color: var(--fdc-dim);
+}
+.fdc .fdc-hint.is-msg { color: var(--fdc-text); }
+.fdc .fdc-hint-text {
+  font: 500 12px/1.35 var(--fdc-mono);
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+/* ---- keypad */
+.fdc .fdc-keys {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 10px;
+}
+.fdc .fdc-key {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  height: var(--fdc-key-h);
+  min-height: 44px;
+  margin: 0;
+  padding: 0 2px;
+  border: 1px solid rgba(0, 0, 0, 0.25);
+  border-radius: 12px;
+  background: #334160;
+  color: #FFFFFF;
+  font-family: var(--fdc-keyfont);
+  font-weight: 700;
+  text-align: center;
+  line-height: 1.05;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: manipulation;
+  transition: transform 0.06s ease-out, filter 0.06s ease-out;
+}
+.fdc .fdc-key:focus { outline: none; }
+.fdc .fdc-key:focus-visible { outline: 2px solid #6EA8FA; outline-offset: 2px; }
+.fdc .fdc-key.is-pressed,
+.fdc .fdc-key:active { transform: scale(0.95); filter: brightness(1.25); }
+.fdc .fdc-k-menu { background: #465880; }
+.fdc .fdc-k-fn { background: #334160; }
+.fdc .fdc-k-digit { background: #1C2540; }
+.fdc .fdc-k-op {
+  background: linear-gradient(rgba(30, 195, 94, 0.16), rgba(30, 195, 94, 0.16)), #0F172A;
+  color: #1EC35E;
+}
+.fdc .fdc-k-enter { background: #15803D; }
+.fdc .fdc-s-big { font-size: 22px; font-weight: 600; }
+.fdc .fdc-s-mid { font-size: 19px; }
+.fdc .fdc-s-small { font-size: 13px; letter-spacing: 0.02em; }
+.fdc .fdc-s-tiny { font-size: 10px; letter-spacing: 0.03em; }
+
+@media (pointer: fine) {
+  .fdc { --fdc-row-h: 40px; --fdc-key-h: 46px; }
+  .fdc .fdc-key:hover { filter: brightness(1.12); }
+}
+@media (max-width: 359px) {
+  .fdc .fdc-keys { gap: 5px; }
+  .fdc .fdc-s-small { font-size: 12px; letter-spacing: 0; }
+  .fdc .fdc-s-tiny { font-size: 9px; letter-spacing: 0; }
+  .fdc .fdc-label { font-size: 14px; }
+  .fdc .fdc-val { font-size: 16px; }
+  .fdc .fdc-unit { width: 44px; }
+}
+/* A short screen (a phone with the browser's bars showing): 44 px keys, a
+   tighter status bar, hint and bezel, and shorter LCD lines, so 4 or 5 lines
+   show above the keypad (UX review r2 R2-2). */
+@media (max-height: 760px) {
+  .fdc {
+    --fdc-key-h: 44px;
+    --fdc-row-h: 36px;
+    --fdc-chrome: calc(60px + 26px + 34px + 8px + 8px + 7 * 44px + 30px + 14px);
+  }
+  .fdc .fdc-bezel { padding: 4px; }
+  .fdc .fdc-status { min-height: 26px; padding: 4px 10px; }
+  .fdc .fdc-hint { height: 34px; padding-top: 3px; }
+  .fdc .fdc-hint-text { font-size: 10.5px; line-height: 1.3; }
+  .fdc .fdc-keys { gap: 5px; margin-top: 8px; }
+}
+/* The smallest phones (320 x 568): two and a half LCD lines, so the whole
+   keypad, its bottom row too, stays on screen (UX review r2 R2-1). */
+@media (max-height: 600px) {
+  .fdc .fdc-keys { gap: 4px; margin-top: 6px; }
+  .fdc .fdc-rows { height: clamp(88px, calc(100vh - var(--fdc-chrome)), 312px); height: clamp(88px, calc(100svh - var(--fdc-chrome)), 312px); }
+}
+/* The face takes focus for the keyboard; show where it is. */
+.fdc:focus { outline: none; }
+@media (pointer: fine) { .fdc:focus-visible { outline: 2px solid #6EA8FA; outline-offset: 4px; border-radius: 18px; } }
+@media (prefers-reduced-motion: reduce) {
+  .fdc .fdc-key { transition: none; }
+  .fdc .fdc-key.is-pressed,
+  .fdc .fdc-key:active { transform: none; }
+}
+/* The ground school's calculation parts (src/school/page/calc.css): Practice, the app boxes, the E6-B dock and its
+   button, and the real charts (FIG.chart) with their full-screen viewer. build.py inlines it, after lesson.css and the
+   vendored Classic face (src/school/vendor/classic-e6b.css), only in a lesson with lesson.practice, lesson.app,
+   lesson.e6b or a chart figure (calc.needs_calc). Practice, the app boxes, the button and the charts sit inside .gs
+   and use its tokens; the dock sits on body, so it carries its own colours: the Classic's face is dark in every theme,
+   and its panel matches it. */
+
+/* ---------- Practice ---------- */
+.gs .practice{margin-top:8px}
+.gs .pq .pact{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+/* a phone: the three buttons (Use the E6-B, Show the steps, New numbers) in one row, a little smaller; on a phone too
+   narrow for that, a label takes two lines in its button rather than a button going to a row of its own */
+@media (max-width:420px){.gs .pq .pact{flex-wrap:nowrap;gap:6px}.gs .pq .pact .btn.small{flex:0 1 auto;min-width:0;padding-left:8px;padding-right:8px;font-size:calc(13px*var(--rs))}.gs .pq .pact .btn.ghost{padding-left:4px;padding-right:4px}}
+.gs .psteps{list-style:none;margin:14px 0 0;padding:0;counter-reset:ps}
+.gs .pstep{position:relative;margin:0 0 10px;padding:12px 14px 10px 46px;border:1px solid var(--border);border-radius:12px;background:var(--bg-card);counter-increment:ps}
+.gs .pstep::before{content:counter(ps);position:absolute;left:12px;top:12px;width:24px;height:24px;border-radius:50%;background:var(--green-tint);color:var(--green-ink);font-weight:800;font-size:13px;line-height:24px;text-align:center}
+.gs .pstep.new{border-color:var(--green-line)}
+.gs .psh{margin:0 0 4px;font-weight:700;font-size:calc(15px*var(--rs));line-height:calc(1.4*var(--ls))}
+.gs .pstep p{margin:0 0 6px;font-size:calc(15px*var(--rs));line-height:calc(1.55*var(--ls));overflow-wrap:anywhere}
+.gs .e6keys{margin:8px 0 4px;padding:10px 12px;border-radius:10px;background:var(--code-bg)}
+.gs .klist{margin:6px 0;padding-left:22px}
+.gs .klist li{margin:0 0 4px;font-size:calc(14px*var(--rs));line-height:calc(1.6*var(--ls))}
+.gs .klist .kl{display:inline-block;min-width:4.5em;font-family:var(--mono);font-size:.9em;color:var(--muted)}
+.gs kbd{display:inline-block;font-family:var(--mono);font-size:.86em;line-height:1.5;padding:0 6px;border-radius:6px;border:1px solid var(--border-bright);background:var(--bg-card);color:var(--text);white-space:nowrap}
+.gs .ksub{margin:4px 0;font-size:calc(14px*var(--rs));line-height:calc(1.5*var(--ls))}
+.gs .e6keys .btn{margin-top:8px}
+.gs .ppager{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0 0}
+.gs .ppager .pn{color:var(--muted);font-size:calc(14px*var(--rs));white-space:nowrap}
+.gs .pq .fx .cmk{transition:opacity .25s}
+.gs .pq .fx .cmk-off{opacity:0}
+.gs .pq .fx .cmk-on .cmk-ring{stroke-width:4}
+.gs .nb{white-space:nowrap}
+
+/* ---------- the app boxes ---------- */
+.gs .appbox{display:flex;gap:14px;align-items:flex-start;margin:18px 0;padding:14px;border-radius:var(--radius);border:1px solid var(--green-line);background:var(--green-tint)}
+.gs .appbox .ab-shot{flex:none;width:96px;height:auto;border-radius:12px;border:1px solid var(--border)}
+.gs .appbox .ab-text{min-width:0;flex:1 1 auto}
+.gs .appbox .ab-eb{margin:0 0 2px;font-size:calc(12px*var(--rs));font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--green-ink)}
+.gs .appbox .ab-t{margin:0 0 6px;font-size:calc(17px*var(--rs));line-height:calc(1.35*var(--ls))}
+.gs .appbox .ab-p{margin:0 0 6px;font-size:calc(15px*var(--rs));line-height:calc(1.5*var(--ls))}
+.gs .appbox .ab-where{margin:8px 0 0;font-size:calc(14px*var(--rs));font-weight:600;color:var(--muted)}
+.gs .appbox .ab-link{display:inline-flex;align-items:center;min-height:40px;margin-top:8px;padding:8px 14px;border-radius:10px;background:var(--green);color:var(--btn-ink);font-weight:700;font-size:calc(14px*var(--rs));text-decoration:none}
+.gs .appbox .ab-link:hover{filter:brightness(1.08)}
+@media (max-width:420px){.gs .appbox{gap:12px;padding:12px}.gs .appbox .ab-shot{width:72px}}
+
+/* ---------- the real charts (FIG.chart) ----------
+   The picture, with its credit and Enlarge line and its caption's first line, is never taller than the screen between
+   the page's bars: its width is capped from its ratio (--ar, width over height, set by FIG.chart), so a tall test
+   figure shows whole, centred, and a chart centred on the screen keeps its Enlarge button on it. --chart-room is what
+   the bars and the figure's own frame take: on the website the 60 px menu bar, the Practice strip and the App Store bar,
+   in the app only the frame. --chart-below is what the figure puts under the picture: the credit and Enlarge line (8 px
+   and the 44 px button), a sectional's "Not for navigation" and the caption's first line, at the reader's text size. */
+.gs{--chart-room:56px}
+.gs-web{--chart-room:210px}
+.gs figure.fx{--chart-nav:0px;--chart-cap:0px;--chart-below:calc(52px + var(--chart-nav) + var(--chart-cap))}
+.gs figure.fx:has(.chartnav){--chart-nav:calc(2px + 21px * var(--rs) * var(--ls))}
+.gs figure.fx:has(> figcaption){--chart-cap:calc(10px + 22px * var(--rs) * var(--ls))}
+.gs .chartbox{max-width:520px;margin:0 auto;cursor:zoom-in}
+.gs .chartbox .chartsvg{display:block;width:100%;height:auto;max-width:calc((100vh - var(--chart-room) - var(--chart-below, 52px)) * var(--ar, 1));margin:0 auto}
+@supports (height:100svh){.gs .chartbox .chartsvg{max-width:calc((100svh - var(--chart-room) - var(--chart-below, 52px)) * var(--ar, 1))}}
+/* under the picture: the credit and the edition (page text at the caption's size, never scaled with the picture), and
+   the Enlarge button beside it, so nothing sits over the chart's own print */
+.gs figure.fx .chartfoot{display:flex;align-items:center;justify-content:space-between;gap:10px;max-width:520px;margin:8px auto 0;padding:0 2px}
+.gs figure.fx .chartsrc,.gs figure.fx .chartnav{font-size:calc(14px*var(--rs));line-height:calc(1.5*var(--ls));color:var(--muted);margin:0;overflow-wrap:anywhere}
+.gs figure.fx .chartfoot .chartsrc{flex:1 1 auto;min-width:0}
+.gs figure.fx .chartnav{max-width:520px;margin:2px auto 0;padding:0 2px;font-weight:700;color:var(--amber-ink)}
+.gs .a-stage figure.fx .chartsrc,.gs .a-stage figure.fx .chartnav{font-size:calc(13px*var(--rs))}
+.gs .a-stage figure.fx .chartsrc{color:var(--app-muted)}
+.gs .chartzoom{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;margin:0;padding:0 14px;border:1px solid var(--border-bright);border-radius:999px;background:var(--bg-card);color:var(--text);font-family:inherit;font-size:calc(14px*var(--rs));font-weight:700;line-height:1;white-space:nowrap;cursor:pointer}
+.gs .chartzoom svg{width:16px;height:16px;flex:none}
+.gs .chartzoom:hover{filter:brightness(1.08)}
+.gs .chartzoom:focus-visible{outline:3px solid #FBBF24;outline-offset:2px}
+.gs .a-stage .chartzoom{border-color:var(--app-line);background:var(--app-card-2);color:var(--app-fg)}
+.gs .sheet .chartzoom{display:none}
+
+/* ---------- the chart viewer (lesson.js): a chart full screen, pinch-zoom and drag ---------- */
+.gs .zv{position:fixed;inset:0;z-index:9700;display:flex;flex-direction:column;background:#05080F;color:#F2F5FA;font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;touch-action:none;overscroll-behavior:contain;padding:env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px)}
+.gs .zv[hidden]{display:none !important}
+.gs .zv-bar{flex:none;display:flex;align-items:center;gap:8px;min-height:56px;padding:6px 10px 6px 16px;border-bottom:1px solid rgba(255,255,255,.12)}
+.gs .zv-t{flex:1 1 auto;min-width:0;margin:0;font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gs .zv-b{flex:none;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.10);color:#F2F5FA;font:700 24px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;cursor:pointer}
+.gs .zv-b svg{width:20px;height:20px}
+.gs .zv-x{background:rgba(255,255,255,.18)}
+.gs .zv-b:focus-visible{outline:3px solid #FBBF24;outline-offset:2px}
+.gs .zv-stage{position:relative;flex:1 1 auto;min-height:0;overflow:hidden;touch-action:none;cursor:grab}
+.gs .zv-stage:active{cursor:grabbing}
+.gs .zv-pic{position:absolute;inset:0}
+.gs .zv-svg{position:absolute;left:0;top:0;display:block;max-width:none}
+.gs .zv .cmk-off{opacity:0}
+.gs .zv .cmk-on .cmk-ring{stroke-width:4}
+.gs .zv-hint{flex:none;margin:0;padding:8px 16px;font-size:13px;line-height:1.4;color:#9EABBF;text-align:center}
+html.zv-open,html.zv-open body{overflow:hidden}
+
+/* ---------- the E6-B button: in the page, never floating over it ----------
+   On the phone page it is the middle of the pager row at the foot of every step (Back, E6-B, Next); on the web page it
+   sits in the Practice strip, which stays under the site's menu bar while the problems are on screen (dock.seat in
+   fig/_calc.js). While the dock is open the button that opened it (this one, or a problem's) is the dock's close
+   control, the x in its bar (.e6b-x below), and an empty box its size (.e6b-ph, sized inline by fig/_calc.js) keeps
+   its place, so nothing moves; while a problem's opener is the x, this button keeps its place, unseen. */
+.gs .e6b-fab{display:inline-flex;align-items:center;justify-content:center;flex:none;box-sizing:border-box;margin:0;border:0;cursor:pointer;white-space:nowrap;font-family:inherit;font-weight:800;letter-spacing:.02em;line-height:1}
+.gs .e6b-fab:hover{filter:brightness(1.08)}
+.gs .e6b-fab:focus-visible{outline:3px solid #FBBF24;outline-offset:3px}
+.gs .a-nav.has-e6b{grid-template-columns:minmax(0,1fr) auto minmax(0,1.6fr)}
+.gs .a-nav.has-e6b .a-big{padding:0 10px}
+.gs .a-nav .e6b-fab{height:54px;min-width:64px;padding:0 14px;border-radius:27px;background:var(--app-card-2);color:var(--app-fg);box-shadow:inset 0 0 0 2px var(--app-green);font-size:calc(16px*var(--rs))}
+.gs .e6b-strip{position:sticky;top:60px;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;margin:0 0 14px;padding:6px 0;box-sizing:border-box;background:var(--bg);border-bottom:1px solid var(--border);box-shadow:-20px 0 0 var(--bg), 20px 0 0 var(--bg)}
+.gs .e6b-strip .e6b-sl{margin:0;min-width:0;font-size:calc(15px*var(--rs));line-height:calc(1.3*var(--ls));color:var(--muted)}
+.gs .e6b-strip .e6b-sl b{color:var(--text)}
+.gs .e6b-slot{flex:none;display:flex}
+.gs .e6b-slot .e6b-fab{height:44px;min-width:76px;padding:0 18px;border-radius:999px;background:#15803D;color:#FFFFFF;font-size:15px}
+.gs .a-nav .e6b-fab[hidden],.gs .e6b-slot .e6b-fab[hidden]{display:inline-flex !important;visibility:hidden}
+.gs .a-nav .e6b-ph{height:54px;min-width:64px}
+.gs .e6b-slot .e6b-ph{height:44px;min-width:76px}
+html.e6b-sheet .gs .e6b-strip,html.e6b-side .gs .e6b-strip{visibility:hidden}
+
+/* ---------- the E6-B dock (on body) ---------- */
+.e6b-dock{position:fixed;z-index:61;left:0;right:0;bottom:0;height:min(72vh, 600px);display:flex;flex-direction:column;box-sizing:border-box;padding:0 10px calc(8px + env(safe-area-inset-bottom, 0px));background:#0B1220;color:#F2F5FA;border-top:1px solid rgba(255,255,255,.14);border-radius:18px 18px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.45);font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif}
+.e6b-dock[hidden]{display:none}
+.e6b-dock *,.e6b-dock *::before,.e6b-dock *::after{box-sizing:border-box}
+.e6b-bar{flex:none;display:flex;align-items:center;gap:10px;min-height:44px;padding:2px 2px 2px 6px}
+.e6b-t{margin:0;font-weight:800;font-size:15px;letter-spacing:.02em;white-space:nowrap}
+.e6b-for{flex:1 1 auto;min-width:0;margin:0;color:#9EABBF;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.e6b-x{flex:none;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.08);color:#F2F5FA;cursor:pointer}
+.e6b-x svg{display:block;width:18px;height:18px}
+.e6b-x:focus-visible{outline:3px solid #FBBF24;outline-offset:2px}
+.e6b-face{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.e6b-dock .fdc{--fdc-key-h:44px;--fdc-row-h:36px;max-width:420px}
+/* a phone's sheet, compact: 44 px keys (a finger's size), a slim status line and hint, and the LCD's lines in the
+   height left over (fit() in fig/_calc.js sets it to the room under the problem's answer choices) */
+.e6b-dock .fdc .fdc-key{min-height:44px}
+.e6b-dock .fdc .fdc-keys{gap:4px;margin-top:6px}
+.e6b-dock .fdc .fdc-bezel{padding:4px}
+.e6b-dock .fdc .fdc-status{min-height:24px;padding:3px 10px}
+.e6b-dock .fdc .fdc-rows{height:clamp(44px, calc(72vh - 450px), 186px)}
+.e6b-dock .fdc .fdc-row.is-entry{min-height:38px}
+.e6b-dock .fdc .fdc-hint{height:30px;padding-top:3px}
+.e6b-dock .fdc .fdc-hint-text{font-size:10.5px;line-height:1.3}
+@media (max-height:700px){html:not(.e6b-side) .e6b-bar{min-height:40px;padding:0 2px 0 6px}html:not(.e6b-side) .e6b-dock .fdc .fdc-hint{height:26px;padding-top:2px}html:not(.e6b-side) .e6b-dock .fdc .fdc-keys{gap:3px;margin-top:2px}}
+html.e6b-sheet body{padding-bottom:min(72vh, 600px) !important}   /* over the site's App Store bar's inline padding (learn-app-bar.js), only while the sheet is open */
+/* while the sheet is open the answer choices sit a little closer, so they and the question fit above it */
+html.e6b-sheet .gs .pq .opts{gap:6px}
+html.e6b-sheet .gs .pq .opt{min-height:44px;padding:8px 12px}
+/* wide screens: a panel on the right, the lesson beside it */
+html.e6b-side .e6b-dock{left:auto;top:0;width:392px;height:auto;padding:0 14px 14px;border-top:0;border-left:1px solid rgba(255,255,255,.14);border-radius:0;box-shadow:-10px 0 30px rgba(0,0,0,.35)}
+html.e6b-side .e6b-dock .fdc{--fdc-key-h:44px;--fdc-row-h:40px}
+html.e6b-side .e6b-dock .fdc .fdc-row.is-entry{min-height:48px}
+html.e6b-side .e6b-dock .fdc .fdc-hint{height:38px}
+html.e6b-side .e6b-dock .fdc .fdc-rows{height:clamp(132px, calc(100vh - 520px), 312px)}
+html.e6b-side body{padding-right:392px}
+@media (prefers-reduced-motion:no-preference){.e6b-dock{animation:e6b-in .18s ease-out}html.e6b-side .e6b-dock{animation:none}}
+@keyframes e6b-in{from{transform:translateY(24px);opacity:.6}to{transform:none;opacity:1}}
+/* the web page: the dock above the site's bars (the sticky menu bar is z 100, the App Store bar at the bottom z 9000,
+   an open site menu z 9500); a problem scrolled to clear the 60 px menu bar and the 56 px Practice strip under it */
+html.e6b-web .e6b-dock{z-index:9200}
+.pq .stem{scroll-margin-top:12px}
+html.e6b-web .pq .stem{scroll-margin-top:128px}
+/* the web page at phone width: while the sheet is open the site's sticky menu bar is moved up out of the way (and the
+   Practice strip with it), so the problem and its choices get the room above the sheet, and both are back the moment
+   the sheet closes. Only a transform and visibility, no transition (a frame that is not painting never runs one): the
+   nav stays first in <body>, where the site's iOS top-bar fill needs it. */
+html.e6b-web.e6b-sheet nav.site-nav{transform:translateY(calc(-100% - 2px));visibility:hidden}
+html.e6b-web.e6b-sheet .pq .stem{scroll-margin-top:8px}
+@media print{.e6b-fab,.e6b-dock,.e6b-strip,.chartzoom,.zv{display:none}}
 </style>
 </head>
 <body class="gs gs-phone">
 <main id="gs" data-mode="phone"></main>
-<script type="application/json" id="fd-lesson">{"acs":{"PA.VI.B.K1":"Ground-based navigation (identification, orientation, course determination, equipment, tests, regulations, interference, appropriate use of navigation data, and signal integrity).","PA.VI.B.S3":"Intercept and track a given course, radial, or bearing.","PA.VI.B.S4":"Recognize and describe the indication of station or waypoint passage.","PA.VIII.F.K2":"Operating navigation equipment, including functions and displays, and following bearings, radials, or courses."},"free":false,"id":"vor-navigation","lesson":{"back":{"cap":"TO means 180 is the course to the station. You are north of it, on the 360 radial.","fig":{"kind":"vr_vor","mode":"solved"},"nos":["180 would be your radial only with a FROM flag.","","The VOR signal does not depend on which way the nose points."],"p":"With a TO flag, the selector shows the course to the station, not your radial. Flying 180 takes you south to it, so you are north of it now. \u003cb>The 360 radial.\u003c/b>"},"check":{"h":"Seven questions, FAA style","p":"Tap an answer, then lock it in as Sure or Guess. Wrong answers you were sure of come back first."},"cites":[{"cite":"PHAK chapter 16","link":"https://www.faa.gov/sites/faa.gov/files/18_phak_ch16.pdf#page=22"},{"cite":"AIM 1-1-3","link":"https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap1_section_1.html#1-1-3"},{"cite":"AIM 1-1-4","link":"https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap1_section_1.html#1-1-4"}],"deeper":[{"hint":"Opens at p. 16-22, through p. 16-28","label":"PHAK ch. 16 · Very High Frequency (VHF) Omnidirectional Range (VOR)","url":"https://www.faa.gov/sites/faa.gov/files/18_phak_ch16.pdf#page=22","what":"Radials, range, the VOR classes, receiver checks and identifying a station."},{"hint":"Opens at p. 16-23","label":"PHAK ch. 16 · Course Deviation Indicator (CDI)","url":"https://www.faa.gov/sites/faa.gov/files/18_phak_ch16.pdf#page=23","what":"The course selector, the needle and the TO/FROM flag."},{"hint":"Opens at p. 16-24","label":"PHAK ch. 16 · Course Deviation Indicator (CDI)","url":"https://www.faa.gov/sites/faa.gov/files/18_phak_ch16.pdf#page=24","what":"Reading TO and FROM, and the HSI and RMI."},{"hint":"Opens at p. 16-25","label":"PHAK ch. 16 · Tracking With VOR","url":"https://www.faa.gov/sites/faa.gov/files/18_phak_ch16.pdf#page=25","what":"The Bravo VOR example, step by step, in a crosswind."},{"hint":"Opens at p. 16-26","label":"PHAK ch. 16 · Tracking With VOR","url":"https://www.faa.gov/sites/faa.gov/files/18_phak_ch16.pdf#page=26","what":"Station passage and flying outbound, with tips on reverse action."},{"hint":"Opens at paragraph 1-1-3","label":"AIM 1-1-3 · VHF Omni-directional Range (VOR)","url":"https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap1_section_1.html#1-1-3","what":"How to identify a VOR, and the VOR network kept for GPS outages."},{"hint":"Opens at paragraph 1-1-4","label":"AIM 1-1-4 · VOR Receiver Check","url":"https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap1_section_1.html#1-1-4","what":"The VOT readings, checkpoints, the dual check and their limits."},{"hint":"Opens at p. 9-10","label":"IFH ch. 9 · Very High Frequency Omnidirectional Range (VOR)","url":"https://www.faa.gov/sites/faa.gov/files/regulations_policies/handbooks_manuals/aviation/FAA-H-8083-15B.pdf#page=253","what":"Why your radial does not depend on heading, with the radial figure."}],"guess":{"ask":"The course selector reads 180 with a TO flag and the needle centered. Which radial are you on?","cap":"The course selector reads 180, the needle is centered and the flag shows TO.","fig":{"kind":"vr_vor","mode":"ask"},"ok":1,"opts":["The 180 radial","The 360 radial","It depends on your heading"]},"key":"vor-navigation","keys":["A radial is a magnetic bearing out from the station. Your radial depends on where you are, not on your heading.","Identify every VOR by its Morse code or recorded voice. No code, or T-E-S-T, means do not use it.","Find your radial by centering the needle. FROM shows the radial you are on, and TO shows the course to the station.","Track with a heading that keeps the needle centered, and never just chase it. At the station TO flips to FROM.","Check the receiver on a VOT or a checkpoint. The limits are ±4° on the ground, ±6° in the air and 4° between two receivers."],"mins":8,"objs":[["Identify","a VOR station by its Morse code or voice identifier, and tell when not to use it.",["PA.VI.B.K1"]],["Find","the radial you are on with the course selector and the TO/FROM flag.",["PA.VI.B.K1","PA.VIII.F.K2"]],["Track","a radial to and from the station with a wind correction, and recognize station passage.",["PA.VIII.F.K2"]],["Check","your VOR receiver's accuracy with a VOT, a checkpoint or a second receiver.",["PA.VI.B.K1"]]],"oral":{"ask":"You're 30 miles out and want to fly straight to a VOR. Walk me through it.","el":["PA.VI.B.K1","PA.VIII.F.K2"],"find":{"nos":["","The AIM explains how the checks work, but it does not list the checkpoints.","The POH covers your airplane, not stations on the ground."],"ok":0,"opts":["The Chart Supplement","The AIM","The airplane's POH"],"stem":"Where are VOR checkpoints and VOTs listed?","yes":"The Chart Supplement lists the airborne and ground checkpoints and the VOTs."},"follow":["Halfway there, the identifier stops and you hear nothing. What now?","The station may be down for maintenance, so I'd stop navigating by it. I'd go back to pilotage and use another station I can identify."],"strong":"I'd tune the frequency and match the Morse code to the chart. Then I'd turn the course selector until the needle centers with a TO flag. If it centers with FROM, I turn it 180°. I'd fly that course. If the needle drifts right, I turn right to rejoin it. Then I hold a correction for the wind rather than chasing the needle. Over the station the needle swings before it settles, and the flag flips to FROM.","where":"PHAK pages 16-22 to 16-26, and AIM 1-1-3 and 1-1-4."},"qs":[{"at":"s1","el":["PA.VI.B.K1"],"id":"q-795d9d2685","no":["","A moving needle does not prove the station is in service.","The alarm flag reports signal strength. It does not say the station is in service."],"ok":0,"opts":["Treat the station as unusable for navigation","Use it, since the needle is moving","Use it as long as the alarm flag stays out of view"],"quick":true,"stem":"You tune a VOR and the needle moves, but you hear no Morse code identifier. What should you do?","why":"A station under maintenance may have its identifier removed. That tells you not to navigate by it."},{"at":"s0","el":["PA.VI.B.K1"],"id":"q-56665b5997","no":["","The station's power output is fixed. Your height sets how far you can receive it.","Radials spread apart with distance from the station, not with altitude."],"ok":0,"opts":["VHF signals travel in a line of sight","The station sends more power to higher airplanes","Radials spread farther apart with altitude"],"stem":"Why does the reception range of a VOR grow as you climb?","why":"VHF signals follow a line of sight, so a higher receiver can see the station from farther away."},{"at":"s2","el":["PA.VI.B.K1","PA.VIII.F.K2"],"id":"q-6afe04636c","no":["","Here 315 is the course to the station, which you would see with a TO flag.","The VOR reading does not depend on your heading."],"ok":0,"opts":["Southeast, on the 135 radial","Northwest, on the 315 radial","It depends on your heading"],"stem":"The VOR needle centers with the course selector on 135 and a FROM flag. Where are you from the station?","why":"With FROM, the selector shows the radial you are on. The 135 radial runs out to the southeast."},{"at":"s2","el":["PA.VI.B.K1","PA.VIII.F.K2"],"id":"q-5d95a28e8c","no":["090 would be your radial only with a FROM flag.","","The 180 radial runs south of the station, and a course of 090 from there misses it."],"ok":1,"opts":["The 090 radial","The 270 radial","The 180 radial"],"stem":"The VOR needle centers with the course selector on 090 and a TO flag. Which radial are you on?","why":"With TO, 090 is the course to the station. Flying east reaches it, so you are west of it, on the 270 radial."},{"at":"s3","el":["PA.VIII.F.K2"],"id":"q-865e598c4c","no":["","Turning away from the needle takes you farther off course.","Recentering the selector only picks a new radial. You stay where the wind pushed you."],"ok":0,"opts":["Turn right to rejoin, then hold a wind correction","Turn left, away from the needle","Turn the course selector to center the needle again"],"stem":"Tracking inbound to a VOR, you see the centered needle drift to the right. What do you do?","why":"The needle shows where the course lies. Turn right to rejoin it, then hold a heading that corrects for the wind."},{"at":"s3","el":["PA.VIII.F.K2"],"id":"q-6217645d41","no":["","The alarm flag shows a weak signal, not station passage.","The course index moves only when you turn the course selector."],"ok":0,"opts":["The flag changes from TO to FROM after the needle swings","The alarm flag stays in view for the rest of the flight","The course index turns 180° by itself"],"stem":"How does a VOR course deviation indicator show that you are passing over the station?","why":"Over the station the needle fluctuates before it settles down. Then TO changes to FROM."},{"at":"s4","el":["PA.VI.B.K1"],"id":"q-db22ddbb35","no":["","Those flags are swapped.","A VOT sends one test signal, not a radial from a station."],"ok":0,"opts":["0 with FROM, or 180 with TO","0 with TO, or 180 with FROM","The radial you are parked on"],"quick":true,"stem":"Tuned to a VOT with the needle centered, what should a good VOR receiver show?","why":"With the needle centered on a VOT, the selector should read 0 with FROM or 180 with TO."},{"at":"s4","el":["PA.VI.B.K1"],"id":"q-263a3a4bc7","no":["","6° is the limit for an airborne checkpoint.","10° is well past any VOR check limit."],"ok":0,"opts":["4°","6°","10°"],"stem":"You check two VOR receivers against each other on one station. What is the most their bearings may differ?","why":"Tuned to the same station, the two indicated bearings may differ by no more than 4°."},{"at":"s2","el":["PA.VIII.F.K2"],"id":"q-ed426d2079","no":["","The flag must match your direction, or the needle reverses.","The needle still moves, only the wrong way."],"ok":0,"opts":["It works in reverse and points away from the course","It works normally, since the flag only shows direction","It freezes in the center"],"stem":"You fly toward a VOR station with a FROM flag showing. How does the course needle behave?","why":"Toward the station with FROM, or away from it with TO, the needle shows the opposite of what it should."}],"segs":[{"cap":"Every radial runs out from the station. Your radial depends on where you are, not where the nose points.","fig":{"kind":"vr_vor","low":1,"mode":"radials"},"h":"Radials: lines out from the station","p":["A VOR is a radio station on the ground. It sends out straight courses, called radials, in every direction, like spokes from a hub.","A radial is a line of magnetic bearing outward from the station. Radials are numbered from 001, 1° east of magnetic north, around to 360.","On aeronautical charts, a compass rose aligned to magnetic north is printed around each station to help you orient.","The signal does not depend on your attitude or heading. An airplane southwest of the station is on the 225 radial whichever way it points.","VORs transmit between 108.0 and 117.95 MHz. VHF signals travel in a line of sight, so the range grows as you climb.","At 1,000 feet above the ground you can usually receive a VOR about 40 to 45 miles away.","A VOR may share its site with distance measuring equipment, as a VOR/DME, or with military TACAN, as a VORTAC. The VOR works the same in each."],"table":{"head":["Class","Normal usable altitudes","Range"],"note":"Some stations have a shorter usable range than this table shows. The Chart Supplement lists those limits.","rows":[["T (Terminal)","12,000 feet and below","25 miles"],["L (Low altitude)","Below 18,000 feet","40 miles"],["H (High altitude)","Below 14,500 feet","40 miles"]]}},{"cap":"Match the Morse code you hear to the identifier on the chart. No code means no navigation.","fig":{"kind":"vr_vor","mode":"ident"},"h":"Identify the station before you use it","p":["Only its Morse code, or a recorded voice saying its name and then VOR, positively identifies a VOR.","Never rely on a Flight Service Station's voice on the frequency. One station may talk over several VORs with other names.","During maintenance the identifier is removed, or the station sends T-E-S-T in Morse. Either way, do not navigate by it.","Some receivers decode the identifier and show it on the screen. With one of those, you do not need to listen to the tones.","An alarm flag appears when the signal is too weak to use. You are too far away, or too low for the line of sight.","Some propeller RPM settings make the needle swing as much as 6° either way. A small RPM change usually smooths it out."],"quick":"q-795d9d2685"},{"cap":"The course selector sets the course, the needle shows where that course lies, and the flag says to or from.","fig":{"kind":"vr_vor","mode":"cdi"},"h":"Find your radial with the course selector","p":["Most trainers have a course deviation indicator, or CDI. It has a course selector (the OBS), a left-right needle and a TO/FROM flag.","Turn the course selector until the needle centers. The course in the index is now a radial or its reciprocal.","With a FROM flag, that number is the radial you are on. With a TO flag, it is the magnetic course to the station.","Say the needle centers on 090 with FROM. You are on the 090 radial, east of the station.","With TO showing, the course in the index takes you to the station. Fly toward the station with a FROM flag and the needle works in reverse.","A horizontal situation indicator, or HSI, shows TO and FROM with a triangle. Pointing to the head of the course pointer means to, and to the tail means from.","A radio magnetic indicator, or RMI, has a needle that points to the course to the station. You do not set any course on it.","A radial alone puts you somewhere on a line. DME adds your distance from the station, so you know your exact spot on that line."]},{"cap":"The FAA's own example. In this wind a heading of 355° holds the course to Bravo VOR.","fig":{"kind":"vr_vor","mode":"track"},"h":"Hold your radial in to the station and out again","p":["Tune Bravo VOR on 115.0 and check its identifier. Then turn the course selector until the needle centers with a TO flag.","If it centers with FROM, turn the selector 180°. Then turn to the course shown, 350° in this example.","The wind is from the right, so on 350° you drift left. The needle moves to the right of center.","Turn right to get back. When the needle centers, turn left toward 350° but not all the way, so you keep a correction.","Try 360°, a 10° correction. If the needle starts moving left, the correction is too much. You are now right of course.","Turn a little left to rejoin, then hold 355°. Small heading changes keep the needle centered from there.","Do not just turn toward the needle. That overshoots the radial, and you fly S turns across it.","At the station the needle swings before it settles, and TO changes to FROM. Leave the selector alone to fly out on the reciprocal."]},{"cap":"On a VOT test signal, a centered needle should read 0 with FROM or 180 with TO.","fig":{"kind":"vr_vor","mode":"check"},"h":"Check the receiver's accuracy","p":["VOR radials are accurate to about 1°. Receivers wear over time, and their errors show most far from the station.","VFR flight does not require a VOR check. Check often anyway, and have the receiver fully calibrated each year.","A VOT is a test signal you tune on the ground. Center the needle, and the selector should read 0 with FROM, or 180 with TO.","Certified checkpoints on the airport surface and in the air give you a known radial to compare. The Chart Supplement lists them, along with the VOTs.","IFR limits are ±4° on a ground check and ±6° on an airborne check. For VFR flight, use them as a guide.","With two VOR receivers, tune both to one station and compare. Their bearings may differ by no more than 4°.","You can do each of these checks yourself as the pilot."],"quick":"q-db22ddbb35"}],"task":["PA.VI.B","Navigation Systems and Radar Services"],"title":"VOR navigation","trap":{"h":"Fly the flag that matches your direction","kind":"vr_vor","p":"Flying to a station, always fly the selected course with a TO flag. Flying away from it, use FROM. With the wrong flag the needle works in reverse. Drift right and it moves right, away from the radial, so turning toward it takes you farther off.","rows":[["Flying to the station","Set the course that shows TO"],["Flying away from it","Set the course that shows FROM"],["The wrong flag","The needle points away from the course"]]},"why":[["On the checkride","The examiner can ask how you identify a VOR, find your radial and check the receiver. On the flight you may track a radial and call station passage."],["When GPS goes quiet","The FAA keeps a network of VORs for a GPS outage. Anywhere in the lower 48 states, an airport with a VOR or ILS approach is within 100 nautical miles. The FAA calls staying sharp on VOR navigation prudent."]]},"lesson_count":10,"lesson_num":6,"mins":8,"mod_title":"Navigation and cross-country planning","module":{"id":"m11-navigation-and-cross-country","num":12,"slug":"navigation-and-cross-country","title":"Navigation and cross-country planning"},"num":"12.6","r1":null,"rules":{"flight":{"r":[["Private Pilot ACS · Appendix 1: Practical Test Roles, Responsibilities, and Outcomes","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=75","Opens at p. 67","Private Pilot ACS p. 67"]],"s":"The examiner tests each skill element by watching you perform it."},"oral":{"r":[["Private Pilot ACS · Use of the ACS During a Practical Test","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=74","Opens at p. 66","Private Pilot ACS p. 66"]],"s":"The examiner tests every code you missed, plus at least one knowledge and one risk element per Task."},"test":{"r":[["Private Pilot ACS · Appendix 1: Practical Test Roles, Responsibilities, and Outcomes","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=75","Opens at p. 67","Private Pilot ACS p. 67"],["Private Pilot ACS · Use of the ACS During a Practical Test","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=74","Opens at p. 66","Private Pilot ACS p. 66"]],"s":"The knowledge test covers the knowledge (K) and risk (R) elements, and its report lists any codes you miss."}},"rv":{"c":["PA.VI.B.K1","PA.VIII.F.K2"],"f":{"g":"vrflight","h":null,"w":[{"c":"PA.VI.B.S3","m":"always","r":[["Private Pilot ACS · Task B. Navigation Systems and Radar Services","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=47","Opens at p. 39","Private Pilot ACS p. 39"]],"s":"The examiner watches you intercept and track a given course, radial or bearing.","w":""},{"c":"PA.VI.B.S4","m":"always","r":[["Private Pilot ACS · Task B. Navigation Systems and Radar Services","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=47","Opens at p. 39","Private Pilot ACS p. 39"]],"s":"The examiner asks you to recognize and describe the signs of station passage.","w":""}],"x":null},"k":"vor-navigation","o":{"a":false,"g":"vrvor","k":{"r":[["PHAK ch. 16 · Very High Frequency (VHF) Omnidirectional Range (VOR)","https://www.faa.gov/sites/faa.gov/files/18_phak_ch16.pdf#page=22","Opens at p. 16-22","PHAK p. 16-22"],["PHAK ch. 16 · Course Deviation Indicator (CDI)","https://www.faa.gov/sites/faa.gov/files/18_phak_ch16.pdf#page=24","Opens at p. 16-24","PHAK p. 16-24"]],"s":"Sketch a station with its radials and put yourself north of it. Then show the course and the flag you would set to fly straight to the station."},"m":false,"q":[{"a":"How do you positively identify a VOR, and what does it mean when you hear no identifier?","c":["PA.VI.B.K1"],"r":[["AIM 1-1-3 · VHF Omni-directional Range (VOR)","https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap1_section_1.html#1-1-3:~:text=The%20only%20positive%20method,recorded%20automatic%20voice%20identification","Opens at the cited lines in 1-1-3","AIM 1-1-3"],["PHAK ch. 16 · Very High Frequency (VHF) Omnidirectional Range (VOR)","https://www.faa.gov/sites/faa.gov/files/18_phak_ch16.pdf#page=23","Opens at p. 16-23","PHAK p. 16-23"]],"s":"By its Morse code, or a recorded voice saying its name and then VOR. No code means it may be down for maintenance, so don't use it."},{"a":"What does the needle do if you fly toward a station with a FROM flag?","c":["PA.VIII.F.K2"],"r":[["PHAK ch. 16 · Tracking With VOR","https://www.faa.gov/sites/faa.gov/files/18_phak_ch16.pdf#page=26","Opens at p. 16-26","PHAK p. 16-26"]],"s":"The needle works in reverse, so it points away from the course you want. Drift right of the radial and the needle moves right too. So when you fly toward a station, always set the course that gives you a TO flag."},{"a":"How can you check your VOR receiver's accuracy, and what limits apply?","c":["PA.VI.B.K1"],"r":[["AIM 1-1-4 · VOR Receiver Check","https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap1_section_1.html#1-1-4:~:text=%E2%80%9Cfrom%E2%80%9D%20or-,the%20omni%2Dbearing%20selector%20should,to%2Ffrom%20indication%20showing%20%E2%80%9Cto","Opens at the cited lines in 1-1-4","AIM 1-1-4"],["PHAK ch. 16 · Very High Frequency (VHF) Omnidirectional Range (VOR)","https://www.faa.gov/sites/faa.gov/files/18_phak_ch16.pdf#page=23","Opens at p. 16-23","PHAK p. 16-23"]],"s":"A VOT should read 0 with FROM or 180 with TO. VOR checkpoints allow an error of ±4° on the ground and ±6° in the air. In a dual check, the two receivers may differ by no more than 4°."}]},"p":[{"f":[],"n":"Radials and range","o":["PA.VI.B.K1"],"r":[["PHAK ch. 16 · Very High Frequency (VHF) Omnidirectional Range (VOR)","https://www.faa.gov/sites/faa.gov/files/18_phak_ch16.pdf#page=22","Opens at p. 16-22","PHAK p. 16-22"]],"s":"A radial is a magnetic bearing out from the station, and the range grows as you climb.","t":["PA.VI.B.K1"]},{"f":[],"n":"Identifying the station","o":["PA.VI.B.K1"],"r":[["AIM 1-1-3 · VHF Omni-directional Range (VOR)","https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap1_section_1.html#1-1-3:~:text=The%20only%20positive%20method,its%20Morse%20Code%20identification","Opens at the cited lines in 1-1-3","AIM 1-1-3"],["PHAK ch. 16 · Very High Frequency (VHF) Omnidirectional Range (VOR)","https://www.faa.gov/sites/faa.gov/files/18_phak_ch16.pdf#page=23","Opens at p. 16-23","PHAK p. 16-23"]],"s":"Identify a VOR by its Morse code or recorded voice, and never use one sending no code.","t":["PA.VI.B.K1"]},{"f":[["PA.VI.B.S3","always",""]],"n":"Course selector and flag","o":["PA.VI.B.K1","PA.VIII.F.K2"],"r":[["PHAK ch. 16 · Course Deviation Indicator (CDI)","https://www.faa.gov/sites/faa.gov/files/18_phak_ch16.pdf#page=24","Opens at p. 16-24","PHAK p. 16-24"]],"s":"With the needle centered, FROM shows your radial and TO shows your course to the station.","t":["PA.VI.B.K1","PA.VIII.F.K2"]},{"f":[["PA.VI.B.S3","always",""],["PA.VI.B.S4","always",""]],"n":"Tracking and station passage","o":["PA.VIII.F.K2"],"r":[["PHAK ch. 16 · Tracking With VOR","https://www.faa.gov/sites/faa.gov/files/18_phak_ch16.pdf#page=26","Opens at p. 16-26","PHAK p. 16-26"]],"s":"Small heading changes keep the needle centered, and over the station the flag flips from TO to FROM.","t":["PA.VIII.F.K2"]},{"f":[],"n":"Receiver checks","o":["PA.VI.B.K1"],"r":[["AIM 1-1-4 · VOR Receiver Check","https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap1_section_1.html#1-1-4:~:text=the%20omni%2Dbearing%20selector%20should,to%2Ffrom%20indication%20showing%20%E2%80%9Cfrom","Opens at the cited lines in 1-1-4","AIM 1-1-4"],["PHAK ch. 16 · Very High Frequency (VHF) Omnidirectional Range (VOR)","https://www.faa.gov/sites/faa.gov/files/18_phak_ch16.pdf#page=23","Opens at p. 16-23","PHAK p. 16-23"]],"s":"A VOT should read 0 with FROM or 180 with TO, and two receivers may differ by 4°.","t":["PA.VI.B.K1"]}],"t":{"a":{"r":[["Private Pilot ACS · Task B. Navigation Systems and Radar Services","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=47","Opens at p. 39","Private Pilot ACS p. 39"],["Private Pilot ACS · Task F. Radio Communications, Navigation Systems/Facilities, and Radar Services","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=58","Opens at p. 50","Private Pilot ACS p. 50"]],"s":"Expect questions on reading the course selector and the TO/FROM flag. Identifying a station and checking the receiver come up too."},"c":["PA.VI.B.K1","PA.VIII.F.K2"],"q":{"k":0,"o":["The 210 radial","The 030 radial","The 120 radial"],"r":[["PHAK ch. 16 · Course Deviation Indicator (CDI)","https://www.faa.gov/sites/faa.gov/files/18_phak_ch16.pdf#page=24","Opens at p. 16-24","PHAK p. 16-24"]],"s":"Your VOR needle centers with the course selector on 030 and a TO flag showing. Which radial of the station is your airplane on at this moment?","w":"With a TO flag, 030 is your magnetic course to the station. You sit on its reciprocal, which is the 210 radial out from the station."}}},"schema":1,"title":"VOR navigation","ui":{"card_eb":"Try one, test style","card_tag":"Not scored","flight_fig_cap":"Each numbered mark is a moment the examiner watches. Hollow ones count only if your route meets them.","flight_fig_eb":"What the examiner watches","flight_fig_route":"Your route","flight_stand":"Your instructor signs off the flying.","mx_cols":["Point","Test","Oral","Flight"],"mx_legend":["Tested there","Flight: only if your route meets it","Not tested there"],"mx_vals":{"always":"Every flight","no":"No","route":"If your route meets it","yes":"Yes"},"oral_asks":"The examiner asks:","oral_fig_eb":"Be ready to sketch","oral_fig_note":"Draw it the way you would for the examiner","oral_hide":"Hide the strong answer","oral_main_eb":"The examiner's question","oral_more_eb":"More oral questions","oral_rate":["Nailed it","Partly","Missed it"],"oral_rate_eb":"How did you do?","oral_say_first":"Say your answer out loud first. Then compare.","oral_show":"Show a strong answer","rv_each_h":"Each place on its own","rv_eyebrow":"Test, oral and checkride","rv_h":"Where this is tested","rv_intro":"Points asked in more than one place come first, then each place on its own.","rv_mx_h":"Asked in more than one place","rv_tabs":["Knowledge test","Oral","Checkride flight"],"stand_eb":"Where you stand","stand_oral":"Add the codes from your test report on the Readiness tab. Any from this lesson show here.","stand_test_note":"From your answers in this lesson and in Practice.","test_asks_eb":"What the test asks","test_fig_cap":"A code you miss on the test comes back on the oral.","test_fig_eb":"From the test to the oral","test_more":"The questions in Check yourself are test style too, and they count in your readiness.","test_more_btn":"Go to Check yourself"},"where":"members"}</script>
+<script type="application/json" id="fd-lesson">{"acs":{"PA.VI.B.K1":"Ground-based navigation (identification, orientation, course determination, equipment, tests, regulations, interference, appropriate use of navigation data, and signal integrity).","PA.VI.B.S3":"Intercept and track a given course, radial, or bearing.","PA.VI.B.S4":"Recognize and describe the indication of station or waypoint passage.","PA.VIII.F.K2":"Operating navigation equipment, including functions and displays, and following bearings, radials, or courses."},"free":false,"id":"vor-navigation","lesson":{"back":{"cap":"TO means 180 is the course to the station. You are north of it, on the 360 radial.","fig":{"kind":"vr_vor","mode":"solved"},"nos":["180 would be your radial only with a FROM flag.","","The VOR signal does not depend on which way the nose points."],"p":"With a TO flag, the selector shows the course to the station, not your radial. Flying 180 takes you south to it, so you are north of it now. \u003cb>The 360 radial.\u003c/b>"},"chart_meta":{"cug-radio-aids":{"credit":"FAA Aeronautical Chart Users' Guide (Jul 2026)","edition":"Aeronautical Chart Users' Guide, complete, July 9 2026 edition","h":1600,"nav":false,"title":"Chart Users' Guide: VOR, VORTAC, VOR-DME, NDB and compass rose","w":1231},"sec-seattle-vor-rose":{"credit":"FAA Seattle Sectional Aeronautical Chart (Oct 29 2026)","edition":"Seattle Sectional, 99th Edition, effective Oct 29 2026","h":1199,"nav":true,"title":"Wenatchee VOR-DME compass rose","w":1600},"t8080-fig21":{"credit":"FAA-CT-8080-2H, Figure 21","edition":"FAA-CT-8080-2H (2018)","h":1600,"nav":true,"title":"Sectional chart excerpt, North Dakota: Minot and Garrison (Figure 21)","w":1150},"t8080-fig22":{"credit":"FAA-CT-8080-2H, Figure 22","edition":"FAA-CT-8080-2H (2018)","h":1600,"nav":true,"title":"Sectional chart excerpt, northern Idaho: Coeur d'Alene (Figure 22)","w":1146},"t8080-fig28":{"credit":"FAA-CT-8080-2H, Figure 28","edition":"FAA-CT-8080-2H (2018)","h":1541,"nav":false,"title":"VOR","w":1600}},"check":{"h":"Seven questions, FAA style","p":"Tap an answer, then lock it in as Sure or Guess. Wrong answers you were sure of come back first."},"cites":[{"cite":"PHAK chapter 16","link":"https://www.faa.gov/sites/faa.gov/files/18_phak_ch16.pdf#page=22"},{"cite":"AIM 1-1-3","link":"https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap1_section_1.html#1-1-3"},{"cite":"AIM 1-1-4","link":"https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap1_section_1.html#1-1-4"}],"deeper":[{"hint":"Opens at p. 16-22, through p. 16-28","label":"PHAK ch. 16 · Very High Frequency (VHF) Omnidirectional Range (VOR)","url":"https://www.faa.gov/sites/faa.gov/files/18_phak_ch16.pdf#page=22","what":"Radials, range, the VOR classes, receiver checks and identifying a station."},{"hint":"Opens at p. 16-23","label":"PHAK ch. 16 · Course Deviation Indicator (CDI)","url":"https://www.faa.gov/sites/faa.gov/files/18_phak_ch16.pdf#page=23","what":"The course selector, the needle and the TO/FROM flag."},{"hint":"Opens at p. 16-24","label":"PHAK ch. 16 · Course Deviation Indicator (CDI)","url":"https://www.faa.gov/sites/faa.gov/files/18_phak_ch16.pdf#page=24","what":"Reading TO and FROM, and the HSI and RMI."},{"hint":"Opens at p. 16-25","label":"PHAK ch. 16 · Tracking With VOR","url":"https://www.faa.gov/sites/faa.gov/files/18_phak_ch16.pdf#page=25","what":"The Bravo VOR example, step by step, in a crosswind."},{"hint":"Opens at p. 16-26","label":"PHAK ch. 16 · Tracking With VOR","url":"https://www.faa.gov/sites/faa.gov/files/18_phak_ch16.pdf#page=26","what":"Station passage and flying outbound, with tips on reverse action."},{"hint":"Opens at paragraph 1-1-3","label":"AIM 1-1-3 · VHF Omni-directional Range (VOR)","url":"https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap1_section_1.html#1-1-3","what":"How to identify a VOR, and the VOR network kept for GPS outages."},{"hint":"Opens at paragraph 1-1-4","label":"AIM 1-1-4 · VOR Receiver Check","url":"https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap1_section_1.html#1-1-4","what":"The VOT readings, checkpoints, the dual check and their limits."},{"hint":"Opens at p. 9-10","label":"IFH ch. 9 · Very High Frequency Omnidirectional Range (VOR)","url":"https://www.faa.gov/sites/faa.gov/files/regulations_policies/handbooks_manuals/aviation/FAA-H-8083-15B.pdf#page=253","what":"Why your radial does not depend on heading, with the radial figure."}],"guess":{"ask":"The course selector reads 180 with a TO flag and the needle centered. Which radial are you on?","cap":"The course selector reads 180, the needle is centered and the flag shows TO.","fig":{"kind":"vr_vor","mode":"ask"},"ok":1,"opts":["The 180 radial","The 360 radial","It depends on your heading"]},"key":"vor-navigation","keys":["A radial is a magnetic bearing out from the station. Your radial depends on where you are, not on your heading.","Identify every VOR by its Morse code or recorded voice. No code, or T-E-S-T, means do not use it.","Find your radial by centering the needle. FROM shows the radial you are on, and TO shows the course to the station.","Track with a heading that keeps the needle centered, and never just chase it. At the station TO flips to FROM.","Check the receiver on a VOT or a checkpoint. The limits are ±4° on the ground, ±6° in the air and 4° between two receivers."],"mins":8,"objs":[["Identify","a VOR station by its Morse code or voice identifier, and tell when not to use it.",["PA.VI.B.K1"]],["Find","the radial you are on with the course selector and the TO/FROM flag.",["PA.VI.B.K1","PA.VIII.F.K2"]],["Track","a radial to and from the station with a wind correction, and recognize station passage.",["PA.VIII.F.K2"]],["Check","your VOR receiver's accuracy with a VOT, a checkpoint or a second receiver.",["PA.VI.B.K1"]]],"oral":{"ask":"You're 30 miles out and want to fly straight to a VOR. Walk me through it.","el":["PA.VI.B.K1","PA.VIII.F.K2"],"find":{"nos":["","The AIM explains how the checks work, but it does not list the checkpoints.","The POH covers your airplane, not stations on the ground."],"ok":0,"opts":["The Chart Supplement","The AIM","The airplane's POH"],"stem":"Where are VOR checkpoints and VOTs listed?","yes":"The Chart Supplement lists the airborne and ground checkpoints and the VOTs."},"follow":["Halfway there, the identifier stops and you hear nothing. What now?","The station may be down for maintenance, so I'd stop navigating by it. I'd go back to pilotage and use another station I can identify."],"strong":"I'd tune the frequency and match the Morse code to the chart. Then I'd turn the course selector until the needle centers with a TO flag. If it centers with FROM, I turn it 180°. I'd fly that course. If the needle drifts right, I turn right to rejoin it. Then I hold a correction for the wind rather than chasing the needle. Over the station the needle swings before it settles, and the flag flips to FROM.","where":"PHAK pages 16-22 to 16-26, and AIM 1-1-3 and 1-1-4."},"practice":{"h":"Read the VOR like the test","items":[{"at":"s2","calc":{"find":"The radial the airplane is on","fn":"none","given":{},"read":"figure","steps":[{"h":"Read the course index","marks":[0],"p":["The index at the top points to 3, so the course set is 030."]},{"h":"Read the flag","marks":[1],"p":["The triangle points up beside TO. So 030 is the magnetic course to the station."]},{"h":"Read the needle","marks":[2],"p":["The needle runs through the center circle, so you are on that course line."]},{"h":"The answer","p":["Flying 030 takes you to the station, so you are southwest of it. That is the 210 radial."]},{"h":"The traps","p":["Calling 030 your radial ignores the TO flag. Heading plays no part, because the reading comes from where you are."]}]},"cap":"FAA test Figure 28, indicator 8. The course index is at the top, and the flag windows sit right of the needle.","el":["PA.VI.B.K1","PA.VIII.F.K2"],"fig":{"id":"t8080-fig28","kind":"chart","marks":[{"r":28,"x":806,"y":1071},{"r":28,"x":888,"y":1135},{"r":28,"x":806,"y":1193}],"zoom":[543,965,1600,1432]},"id":"c-924af7395b","no":["","030 is the course to the station, since the flag reads TO. It would be your radial only with FROM.","A VOR reading does not change with heading. The needle and the flag show where you are."],"ok":0,"opts":["The 210 radial","The 030 radial","It depends on the heading"],"stem":"On FAA test Figure 28, which radial is the airplane on in indicator 8?","why":"The needle is centered with 030 set and a TO flag. So 030 is your course to the station, and you sit on its reciprocal, the 210 radial."},{"at":"s2","calc":{"find":"The airplane's position from the station","fn":"none","given":{},"read":"figure","steps":[{"h":"Read the course index","marks":[0],"p":["The index at the top points to 3, a course of 030."]},{"h":"Read the flag","marks":[1],"p":["The triangle points down beside FR, so the flag reads FROM."]},{"h":"Read the needle","marks":[2],"p":["The needle runs straight through the center circle, so you are on the course line."]},{"h":"The answer","p":["With FROM, the course set is your radial. The 030 radial runs northeast from the station."]},{"h":"The traps","p":["Swapping the flag puts you on the 210, southwest of the station. A centered needle alone never means station passage."]}]},"cap":"FAA test Figure 28, indicator 9. Look at the course index first, then at which flag triangle shows.","el":["PA.VI.B.K1","PA.VIII.F.K2"],"fig":{"id":"t8080-fig28","kind":"chart","marks":[{"label":"Course","r":28,"x":1328,"y":1071},{"label":"FROM","r":28,"x":1410,"y":1241},{"label":"Needle","r":28,"x":1335,"y":1193}],"zoom":[1060,965,1600,1432]},"id":"c-3173893cb5","no":["","Southwest on the 210 would show TO with 030 set. This flag reads FROM.","A centered needle puts you on the course line. Over the station the needle swings and the flag flips."],"ok":0,"opts":["Northeast, on the 030 radial","Southwest, on the 210 radial","Directly over the station"],"stem":"On FAA test Figure 28, where is the airplane from the station in indicator 9?","why":"With 030 set, a FROM flag and the needle centered, 030 is the radial you are on. It runs northeast from the station."},{"at":"s2","calc":{"find":"The airplane's position from the station","fn":"none","given":{},"read":"figure","steps":[{"h":"Picture the heading","marks":[0],"p":["Picture yourself heading 210, the course in the index, with the needle showing where that course line lies."]},{"h":"Read the flag","marks":[1],"p":["TO means 210 leads to the station. So you are on the far side, among the radials near 030."]},{"h":"Read the needle","marks":[2],"p":["The needle sits right of center, so the course line lies to your right. Heading 210, your right is the northwest."]},{"h":"The answer","p":["The 030 radial lies northwest of you, so you are between the 030 and 120 radials. That is east of the station."]},{"h":"The traps","p":["Reading the needle backwards gives north. Reading the flag as FROM puts you on the 210 side, to the southeast."]}]},"cap":"FAA test Figure 28, indicator 1. Read the course index, the flag and the needle, in that order.","el":["PA.VI.B.K1","PA.VIII.F.K2"],"fig":{"id":"t8080-fig28","kind":"chart","marks":[{"r":28,"x":290,"y":133},{"r":28,"x":372,"y":197},{"r":28,"x":345,"y":255}],"zoom":[25,25,1600,490]},"id":"c-88e40e7624","no":["","North comes from reading the needle backwards. Right of center means the course line lies to your right.","Southeast treats the flag as FROM. With TO, you sit across the station from the 210 radial."],"ok":0,"opts":["East","North","Southeast"],"stem":"On FAA test Figure 28, what is the airplane's position from the station in indicator 1?","why":"With 210 and TO, you are on the 030 side of the station. The needle right puts you between the 030 and 120 radials, east."},{"at":"s2","calc":{"find":"The airplane's position from the station","fn":"none","given":{},"read":"figure","steps":[{"h":"Read the index and flag","marks":[0,1],"p":["The index reads 21, so the course set is 210. The triangle points up beside TO."]},{"h":"Find your side","p":["With TO, flying 210 leads you to the station. You are on the far side, among the radials near 030."]},{"h":"Read the needle","marks":[2],"p":["The needle leans left of the center circle. Heading 210, the course line lies to your left, toward the southeast."]},{"h":"The answer","p":["So you are northwest of the 030 radial, between the 300 and 030 radials. That is north of the station."]},{"h":"The traps","p":["A backwards needle gives east. A backwards flag puts you on the 210 side, to the west."]}]},"cap":"FAA test Figure 28, indicator 4. It has the same course set as indicator 1, with the needle on the other side.","el":["PA.VI.B.K1","PA.VIII.F.K2"],"fig":{"id":"t8080-fig28","kind":"chart","marks":[{"r":28,"x":290,"y":601},{"r":28,"x":372,"y":665},{"r":28,"x":257,"y":723}],"zoom":[25,495,1600,960]},"id":"c-c8b7266892","no":["","East comes from reading the needle backwards. Left of center means the course line lies to your left.","West treats the flag as FROM. With TO, you sit across the station from the 210 radial."],"ok":0,"opts":["North","East","West"],"stem":"On FAA test Figure 28, which way from the station does indicator 4 place the airplane?","why":"With 210 and TO, you are on the 030 side of the station. The needle left puts you between the 300 and 030 radials, north."},{"at":"s2","calc":{"find":"The airplane's position from the station","fn":"none","given":{},"read":"figure","steps":[{"h":"Read the index","marks":[0],"p":["The index at the top reads 21, so the course set is 210."]},{"h":"Find the flag","marks":[1],"p":["The FR triangle shows under the needle, and the TO window is empty. The flag reads FROM."]},{"h":"Find your side","p":["With FROM, you are on the 210 side, among the radials from 120 to 300."]},{"h":"Read the needle","marks":[2],"p":["The needle sits right of center. Heading 210, the course line lies to your right, so you are southeast of it."]},{"h":"The traps","p":["A backwards needle gives west. Calling the flag TO puts you on the 030 side, to the east."]}]},"cap":"FAA test Figure 28, indicator 3. The needle crosses the FR window, so look closely at the flag.","el":["PA.VI.B.K1","PA.VIII.F.K2"],"fig":{"id":"t8080-fig28","kind":"chart","marks":[{"label":"Course","r":28,"x":1328,"y":133},{"label":"FROM","r":28,"x":1410,"y":303},{"label":"Needle","r":28,"x":1389,"y":255}],"zoom":[1060,25,1600,490]},"id":"c-fc767ea35b","no":["","West comes from reading the needle backwards. Right of center puts the course line on your right.","East treats the flag as TO. FROM puts you on the 210 side of the station."],"ok":0,"opts":["Southeast","West","East"],"stem":"On FAA test Figure 28, indicator 3 is tuned to a VOR. In which direction from that station is the airplane?","why":"With 210 and FROM, you are on the 210 side of the station. The needle right puts you between the 120 and 210 radials, southeast."},{"at":"s2","calc":{"find":"The two radials the airplane is between","fn":"none","given":{},"read":"figure","steps":[{"h":"Read the index and flag","marks":[0,1],"p":["The index reads 21, so the course set is 210. The triangle points down beside FR, so the flag reads FROM."]},{"h":"Find your side","p":["FROM puts you on the 210 side of the station, among the radials from 120 to 300."]},{"h":"Read the needle","marks":[2],"p":["The needle leans left. Heading 210, your left is the southeast, so the 210 radial lies southeast of you."]},{"h":"The answer","p":["Northwest of the 210 radial, on the FROM side, you are between the 210 and 300 radials."]},{"h":"The traps","p":["A backwards needle moves you to 120 to 210. A backwards flag moves you to the TO side, 300 to 030."]}]},"cap":"FAA test Figure 28, indicator 6. Read the course index, the flag window and the needle.","el":["PA.VI.B.K1","PA.VIII.F.K2"],"fig":{"id":"t8080-fig28","kind":"chart","marks":[{"label":"Course","r":28,"x":1328,"y":601},{"label":"FROM","r":28,"x":1410,"y":771},{"label":"Needle","r":28,"x":1294,"y":723}],"zoom":[1060,495,1600,960]},"id":"c-27aae91f0c","no":["","That comes from reading the needle backwards. Left of center means the course line lies to your left.","That treats the flag as TO, which puts you on the 030 side of the station."],"ok":0,"opts":["Between the 210 and 300 radials","Between the 120 and 210 radials","Between the 300 and 030 radials"],"stem":"On FAA test Figure 28, between which two radials is the airplane in indicator 6?","why":"FROM with 210 puts you on the 210 side. The needle left puts the 210 radial southeast of you, so you are between 210 and 300."},{"at":"s2","calc":{"find":"The sector of radials the airplane is in","fn":"none","given":{},"read":"figure","steps":[{"h":"Read the index","marks":[0],"p":["The index at the top reads 3, so the course set is 030."]},{"h":"Read the flag","marks":[1],"p":["The triangle points up beside TO. Flying 030 leads to the station, so you are on the 210 side."]},{"h":"Read the needle","marks":[2],"p":["The needle leans left. Heading 030, your left is the northwest, so the 210 radial lies northwest of you."]},{"h":"The answer","p":["Southeast of the 210 radial, on the TO side, you are between the 120 and 210 radials."]},{"h":"The traps","p":["A backwards needle gives 210 to 300. A backwards flag puts you on the 030 side, between 030 and 120."]}]},"cap":"FAA test Figure 28, indicator 7. This one has a different course set than indicators 1 to 6.","el":["PA.VI.B.K1","PA.VIII.F.K2"],"fig":{"id":"t8080-fig28","kind":"chart","marks":[{"r":28,"x":290,"y":1071},{"r":28,"x":372,"y":1135},{"r":28,"x":232,"y":1193}],"zoom":[25,965,1600,1432]},"id":"c-85ff82c4e0","no":["","That comes from reading the needle backwards. The course line lies to your left, not your right.","That treats the flag as FROM, which puts you on the 030 side of the station."],"ok":0,"opts":["Between the 120 and 210 radials","Between the 210 and 300 radials","Between the 030 and 120 radials"],"stem":"On FAA test Figure 28, in which sector of radials does indicator 7 place the airplane?","why":"TO with 030 puts you on the 210 side. The needle left puts the 210 radial northwest of you, so you are between 120 and 210."},{"at":"s0","calc":{"find":"The radial point 1 lies on","fn":"none","given":{},"read":"figure","steps":[{"h":"Find the station","marks":[0],"p":["The compass rose is centered on Minot VORTAC, at Minot International."]},{"h":"Draw the line out","marks":[1],"p":["Run a line from the center of the rose out through point 1, and on to the rose."]},{"h":"Read the rose","marks":[2],"p":["Rose numbers leave off the last zero, so 24 means 240. The line meets the rose right at 24."]},{"h":"The traps","p":["060 is the course to the station, not the radial. Measuring from the top of the figure gives about 250."]}]},"cap":"FAA test Figure 21 near Minot. The blue compass rose rings Minot VORTAC, and point 1 sits inside it to the west.","el":["PA.VI.B.K1"],"fig":{"id":"t8080-fig21","kind":"chart","marks":[{"label":"MOT","r":30,"x":394,"y":108},{"label":"Point 1","r":26,"x":221,"y":174},{"r":22,"x":182,"y":183}],"zoom":[120,0,1150,380]},"id":"c-e08e84fb11","no":["","060° is the reciprocal, the course you would fly from point 1 to the station.","250° is the angle measured from the top of the figure. Radials come off the rose, which is turned to magnetic north."],"ok":0,"opts":["240°","060°","250°"],"stem":"On FAA test Figure 21, on which radial of Minot VORTAC does point 1 lie?","why":"A line from the center of the rose through point 1 meets the rose at its 24 label. Point 1 is on the 240 radial."},{"at":"s0","calc":{"find":"The course to the station from point 2","fn":"none","given":{},"read":"figure","steps":[{"h":"Find the station","marks":[0],"p":["The rose is centered on the Coeur d'Alene VOR-DME, at the airport."]},{"h":"Count from a label","marks":[1,2],"p":["The rose label 3 marks the 030 radial. Point 2 sits one 10° tick past it, on the 040 radial."]},{"h":"Turn it around","p":["Your radial is the course from the station. Add 180° for the course to it: 040 plus 180 is 220."]},{"h":"The answer","p":["Set 220 and the needle centers with a TO flag. Fly 220° to reach the station."]},{"h":"The traps","p":["Setting 040 gives a FROM flag. Measuring from the top of the figure gives about 240."]}]},"cap":"FAA test Figure 22 near Coeur d'Alene. The compass rose rings the VOR-DME at the airport, and point 2 sits on its northeast edge.","el":["PA.VI.B.K1","PA.VIII.F.K2"],"fig":{"id":"t8080-fig22","kind":"chart","marks":[{"label":"COE","r":30,"x":191,"y":891},{"label":"030","r":22,"x":361,"y":754},{"r":26,"x":379,"y":788}],"zoom":[0,640,1146,1120]},"id":"c-ba91936245","no":["","040° is the radial point 2 is on. Set it, and the flag reads FROM.","240° is the angle measured from the top of the figure. Courses to a VOR come off its rose, turned to magnetic north."],"ok":0,"opts":["220°","040°","240°"],"stem":"On FAA test Figure 22, which course with a TO flag takes you from point 2 to Coeur d'Alene VOR-DME?","why":"Point 2 sits on the 040 radial. The course to the station is its reciprocal, 220°, and it shows a TO flag."}],"p":"Nine problems in the style of the knowledge test, on FAA test Figures 21, 22 and 28. Work each one out first, then open the steps to see where it is read."},"qs":[{"at":"s1","el":["PA.VI.B.K1"],"id":"q-795d9d2685","no":["","A moving needle does not prove the station is in service.","The alarm flag reports signal strength. It does not say the station is in service."],"ok":0,"opts":["Treat the station as unusable for navigation","Use it, since the needle is moving","Use it as long as the alarm flag stays out of view"],"quick":true,"stem":"You tune a VOR and the needle moves, but you hear no Morse code identifier. What should you do?","why":"A station under maintenance may have its identifier removed. That tells you not to navigate by it."},{"at":"s0","el":["PA.VI.B.K1"],"id":"q-56665b5997","no":["","The station's power output is fixed. Your height sets how far you can receive it.","Radials spread apart with distance from the station, not with altitude."],"ok":0,"opts":["VHF signals travel in a line of sight","The station sends more power to higher airplanes","Radials spread farther apart with altitude"],"stem":"Why does the reception range of a VOR grow as you climb?","why":"VHF signals follow a line of sight, so a higher receiver can see the station from farther away."},{"at":"s2","el":["PA.VI.B.K1","PA.VIII.F.K2"],"id":"q-6afe04636c","no":["","Here 315 is the course to the station, which you would see with a TO flag.","The VOR reading does not depend on your heading."],"ok":0,"opts":["Southeast, on the 135 radial","Northwest, on the 315 radial","It depends on your heading"],"stem":"The VOR needle centers with the course selector on 135 and a FROM flag. Where are you from the station?","why":"With FROM, the selector shows the radial you are on. The 135 radial runs out to the southeast."},{"at":"s2","el":["PA.VI.B.K1","PA.VIII.F.K2"],"id":"q-5d95a28e8c","no":["090 would be your radial only with a FROM flag.","","The 180 radial runs south of the station, and a course of 090 from there misses it."],"ok":1,"opts":["The 090 radial","The 270 radial","The 180 radial"],"stem":"The VOR needle centers with the course selector on 090 and a TO flag. Which radial are you on?","why":"With TO, 090 is the course to the station. Flying east reaches it, so you are west of it, on the 270 radial."},{"at":"s3","el":["PA.VIII.F.K2"],"id":"q-865e598c4c","no":["","Turning away from the needle takes you farther off course.","Recentering the selector only picks a new radial. You stay where the wind pushed you."],"ok":0,"opts":["Turn right to rejoin, then hold a wind correction","Turn left, away from the needle","Turn the course selector to center the needle again"],"stem":"Tracking inbound to a VOR, you see the centered needle drift to the right. What do you do?","why":"The needle shows where the course lies. Turn right to rejoin it, then hold a heading that corrects for the wind."},{"at":"s3","el":["PA.VIII.F.K2"],"id":"q-6217645d41","no":["","The alarm flag shows a weak signal, not station passage.","The course index moves only when you turn the course selector."],"ok":0,"opts":["The flag changes from TO to FROM after the needle swings","The alarm flag stays in view for the rest of the flight","The course index turns 180° by itself"],"stem":"How does a VOR course deviation indicator show that you are passing over the station?","why":"Over the station the needle fluctuates before it settles down. Then TO changes to FROM."},{"at":"s4","el":["PA.VI.B.K1"],"id":"q-db22ddbb35","no":["","Those flags are swapped.","A VOT sends one test signal, not a radial from a station."],"ok":0,"opts":["0 with FROM, or 180 with TO","0 with TO, or 180 with FROM","The radial you are parked on"],"quick":true,"stem":"Tuned to a VOT with the needle centered, what should a good VOR receiver show?","why":"With the needle centered on a VOT, the selector should read 0 with FROM or 180 with TO."},{"at":"s4","el":["PA.VI.B.K1"],"id":"q-263a3a4bc7","no":["","6° is the limit for an airborne checkpoint.","10° is well past any VOR check limit."],"ok":0,"opts":["4°","6°","10°"],"stem":"You check two VOR receivers against each other on one station. What is the most their bearings may differ?","why":"Tuned to the same station, the two indicated bearings may differ by no more than 4°."},{"at":"s2","el":["PA.VIII.F.K2"],"id":"q-ed426d2079","no":["","The flag must match your direction, or the needle reverses.","The needle still moves, only the wrong way."],"ok":0,"opts":["It works in reverse and points away from the course","It works normally, since the flag only shows direction","It freezes in the center"],"stem":"You fly toward a VOR station with a FROM flag showing. How does the course needle behave?","why":"Toward the station with FROM, or away from it with TO, the needle shows the opposite of what it should."}],"segs":[{"cap":"The compass rose around Wenatchee VOR-DME on the current Seattle sectional. It is turned to magnetic north, so each radial reads straight off it.","fig":{"id":"sec-seattle-vor-rose","kind":"chart","marks":[{"label":"VOR-DME","r":42,"x":698,"y":600},{"label":"030","r":34,"x":1162,"y":118},{"label":"060","r":34,"x":1350,"y":424}]},"h":"Radials: lines out from the station","p":["A VOR is a radio station on the ground. It sends out straight courses, called radials, in every direction, like spokes from a hub.","A radial is a line of magnetic bearing outward from the station. Radials are numbered from 001, 1° east of magnetic north, around to 360.","On aeronautical charts, a compass rose aligned to magnetic north is printed around each station to help you orient.","The signal does not depend on your attitude or heading. An airplane southwest of the station is on the 225 radial whichever way it points.","VORs transmit between 108.0 and 117.95 MHz. VHF signals travel in a line of sight, so the range grows as you climb.","At 1,000 feet above the ground you can usually receive a VOR about 40 to 45 miles away.","A VOR may share its site with distance measuring equipment, as a VOR/DME, or with military TACAN, as a VORTAC. The VOR works the same in each."],"table":{"head":["Class","Normal usable altitudes","Range"],"note":"Some stations have a shorter usable range than this table shows. The Chart Supplement lists those limits.","rows":[["T (Terminal)","12,000 feet and below","25 miles"],["L (Low altitude)","Below 18,000 feet","40 miles"],["H (High altitude)","Below 14,500 feet","40 miles"]]}},{"cap":"The FAA chart legend for radio aids. Each box prints the frequency, the identifier and its Morse code. A crosshatch marks a station shut down.","fig":{"id":"cug-radio-aids","kind":"chart","marks":[{"label":"Morse code","r":26,"x":521,"y":208},{"label":"Morse code","r":26,"x":520,"y":423},{"label":"Shut down","r":30,"x":418,"y":692}],"zoom":[300,150,1231,770]},"h":"Identify the station before you use it","p":["Only its Morse code, or a recorded voice saying its name and then VOR, positively identifies a VOR.","Never rely on a Flight Service Station's voice on the frequency. One station may talk over several VORs with other names.","During maintenance the identifier is removed, or the station sends T-E-S-T in Morse. Either way, do not navigate by it.","Some receivers decode the identifier and show it on the screen. With one of those, you do not need to listen to the tones.","An alarm flag appears when the signal is too weak to use. You are too far away, or too low for the line of sight.","Some propeller RPM settings make the needle swing as much as 6° either way. A small RPM change usually smooths it out."],"quick":"q-795d9d2685"},{"cap":"FAA test Figure 28, indicators 2 and 5. Both have 210 set and the needle centered. FROM puts you on the 210 radial, and TO on the 030.","fig":{"id":"t8080-fig28","kind":"chart","marks":[{"label":"FROM","r":30,"x":888,"y":303},{"label":"TO","r":30,"x":888,"y":664}],"zoom":[543,25,1600,960]},"h":"Find your radial with the course selector","p":["Most trainers have a course deviation indicator, or CDI. It has a course selector (the OBS), a left-right needle and a TO/FROM flag.","Turn the course selector until the needle centers. The course in the index is now a radial or its reciprocal.","With a FROM flag, that number is the radial you are on. With a TO flag, it is the magnetic course to the station.","Say the needle centers on 090 with FROM. You are on the 090 radial, east of the station.","With TO showing, the course in the index takes you to the station. Fly toward the station with a FROM flag and the needle works in reverse.","A horizontal situation indicator, or HSI, shows TO and FROM with a triangle. Pointing to the head of the course pointer means to, and to the tail means from.","A radio magnetic indicator, or RMI, has a needle that points to the course to the station. You do not set any course on it.","A radial alone puts you somewhere on a line. DME adds your distance from the station, so you know your exact spot on that line."]},{"cap":"The FAA's own example. In this wind a heading of 355° holds the course to Bravo VOR.","fig":{"kind":"vr_vor","mode":"track"},"h":"Hold your radial in to the station and out again","p":["Tune Bravo VOR on 115.0 and check its identifier. Then turn the course selector until the needle centers with a TO flag.","If it centers with FROM, turn the selector 180°. Then turn to the course shown, 350° in this example.","The wind is from the right, so on 350° you drift left. The needle moves to the right of center.","Turn right to get back. When the needle centers, turn left toward 350° but not all the way, so you keep a correction.","Try 360°, a 10° correction. If the needle starts moving left, the correction is too much. You are now right of course.","Turn a little left to rejoin, then hold 355°. Small heading changes keep the needle centered from there.","Do not just turn toward the needle. That overshoots the radial, and you fly S turns across it.","At the station the needle swings before it settles, and TO changes to FROM. Leave the selector alone to fly out on the reciprocal."]},{"cap":"On a VOT test signal, a centered needle should read 0 with FROM or 180 with TO.","fig":{"kind":"vr_vor","mode":"check"},"h":"Check the receiver's accuracy","p":["VOR radials are accurate to about 1°. Receivers wear over time, and their errors show most far from the station.","VFR flight does not require a VOR check. Check often anyway, and have the receiver fully calibrated each year.","A VOT is a test signal you tune on the ground. Center the needle, and the selector should read 0 with FROM, or 180 with TO.","Certified checkpoints on the airport surface and in the air give you a known radial to compare. The Chart Supplement lists them, along with the VOTs.","IFR limits are ±4° on a ground check and ±6° on an airborne check. For VFR flight, use them as a guide.","With two VOR receivers, tune both to one station and compare. Their bearings may differ by no more than 4°.","You can do each of these checks yourself as the pilot."],"quick":"q-db22ddbb35"}],"task":["PA.VI.B","Navigation Systems and Radar Services"],"title":"VOR navigation","trap":{"h":"Fly the flag that matches your direction","kind":"vr_vor","p":"Flying to a station, always fly the selected course with a TO flag. Flying away from it, use FROM. With the wrong flag the needle works in reverse. Drift right and it moves right, away from the radial, so turning toward it takes you farther off.","rows":[["Flying to the station","Set the course that shows TO"],["Flying away from it","Set the course that shows FROM"],["The wrong flag","The needle points away from the course"]]},"why":[["On the checkride","The examiner can ask how you identify a VOR, find your radial and check the receiver. On the flight you may track a radial and call station passage."],["When GPS goes quiet","The FAA keeps a network of VORs for a GPS outage. Anywhere in the lower 48 states, an airport with a VOR or ILS approach is within 100 nautical miles. The FAA calls staying sharp on VOR navigation prudent."]]},"lesson_count":10,"lesson_num":6,"mins":8,"mod_title":"Navigation and cross-country planning","module":{"id":"m11-navigation-and-cross-country","num":12,"slug":"navigation-and-cross-country","title":"Navigation and cross-country planning"},"num":"12.6","r1":null,"rules":{"flight":{"r":[["Private Pilot ACS · Appendix 1: Practical Test Roles, Responsibilities, and Outcomes","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=75","Opens at p. 67","Private Pilot ACS p. 67"]],"s":"The examiner tests each skill element by watching you perform it."},"oral":{"r":[["Private Pilot ACS · Use of the ACS During a Practical Test","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=74","Opens at p. 66","Private Pilot ACS p. 66"]],"s":"The examiner tests every code you missed, plus at least one knowledge and one risk element per Task."},"test":{"r":[["Private Pilot ACS · Appendix 1: Practical Test Roles, Responsibilities, and Outcomes","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=75","Opens at p. 67","Private Pilot ACS p. 67"],["Private Pilot ACS · Use of the ACS During a Practical Test","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=74","Opens at p. 66","Private Pilot ACS p. 66"]],"s":"The knowledge test covers the knowledge (K) and risk (R) elements, and its report lists any codes you miss."}},"rv":{"c":["PA.VI.B.K1","PA.VIII.F.K2"],"f":{"g":"vrflight","h":null,"w":[{"c":"PA.VI.B.S3","m":"always","r":[["Private Pilot ACS · Task B. Navigation Systems and Radar Services","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=47","Opens at p. 39","Private Pilot ACS p. 39"]],"s":"The examiner watches you intercept and track a given course, radial or bearing.","w":""},{"c":"PA.VI.B.S4","m":"always","r":[["Private Pilot ACS · Task B. Navigation Systems and Radar Services","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=47","Opens at p. 39","Private Pilot ACS p. 39"]],"s":"The examiner asks you to recognize and describe the signs of station passage.","w":""}],"x":null},"k":"vor-navigation","o":{"a":false,"g":"vrvor","k":{"r":[["PHAK ch. 16 · Very High Frequency (VHF) Omnidirectional Range (VOR)","https://www.faa.gov/sites/faa.gov/files/18_phak_ch16.pdf#page=22","Opens at p. 16-22","PHAK p. 16-22"],["PHAK ch. 16 · Course Deviation Indicator (CDI)","https://www.faa.gov/sites/faa.gov/files/18_phak_ch16.pdf#page=24","Opens at p. 16-24","PHAK p. 16-24"]],"s":"Sketch a station with its radials and put yourself north of it. Then show the course and the flag you would set to fly straight to the station."},"m":false,"q":[{"a":"How do you positively identify a VOR, and what does it mean when you hear no identifier?","c":["PA.VI.B.K1"],"r":[["AIM 1-1-3 · VHF Omni-directional Range (VOR)","https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap1_section_1.html#1-1-3:~:text=The%20only%20positive%20method,recorded%20automatic%20voice%20identification","Opens at the cited lines in 1-1-3","AIM 1-1-3"],["PHAK ch. 16 · Very High Frequency (VHF) Omnidirectional Range (VOR)","https://www.faa.gov/sites/faa.gov/files/18_phak_ch16.pdf#page=23","Opens at p. 16-23","PHAK p. 16-23"]],"s":"By its Morse code, or a recorded voice saying its name and then VOR. No code means it may be down for maintenance, so don't use it."},{"a":"What does the needle do if you fly toward a station with a FROM flag?","c":["PA.VIII.F.K2"],"r":[["PHAK ch. 16 · Tracking With VOR","https://www.faa.gov/sites/faa.gov/files/18_phak_ch16.pdf#page=26","Opens at p. 16-26","PHAK p. 16-26"]],"s":"The needle works in reverse, so it points away from the course you want. Drift right of the radial and the needle moves right too. So when you fly toward a station, always set the course that gives you a TO flag."},{"a":"How can you check your VOR receiver's accuracy, and what limits apply?","c":["PA.VI.B.K1"],"r":[["AIM 1-1-4 · VOR Receiver Check","https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap1_section_1.html#1-1-4:~:text=%E2%80%9Cfrom%E2%80%9D%20or-,the%20omni%2Dbearing%20selector%20should,to%2Ffrom%20indication%20showing%20%E2%80%9Cto","Opens at the cited lines in 1-1-4","AIM 1-1-4"],["PHAK ch. 16 · Very High Frequency (VHF) Omnidirectional Range (VOR)","https://www.faa.gov/sites/faa.gov/files/18_phak_ch16.pdf#page=23","Opens at p. 16-23","PHAK p. 16-23"]],"s":"A VOT should read 0 with FROM or 180 with TO. VOR checkpoints allow an error of ±4° on the ground and ±6° in the air. In a dual check, the two receivers may differ by no more than 4°."}]},"p":[{"f":[],"n":"Radials and range","o":["PA.VI.B.K1"],"r":[["PHAK ch. 16 · Very High Frequency (VHF) Omnidirectional Range (VOR)","https://www.faa.gov/sites/faa.gov/files/18_phak_ch16.pdf#page=22","Opens at p. 16-22","PHAK p. 16-22"]],"s":"A radial is a magnetic bearing out from the station, and the range grows as you climb.","t":["PA.VI.B.K1"]},{"f":[],"n":"Identifying the station","o":["PA.VI.B.K1"],"r":[["AIM 1-1-3 · VHF Omni-directional Range (VOR)","https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap1_section_1.html#1-1-3:~:text=The%20only%20positive%20method,its%20Morse%20Code%20identification","Opens at the cited lines in 1-1-3","AIM 1-1-3"],["PHAK ch. 16 · Very High Frequency (VHF) Omnidirectional Range (VOR)","https://www.faa.gov/sites/faa.gov/files/18_phak_ch16.pdf#page=23","Opens at p. 16-23","PHAK p. 16-23"]],"s":"Identify a VOR by its Morse code or recorded voice, and never use one sending no code.","t":["PA.VI.B.K1"]},{"f":[["PA.VI.B.S3","always",""]],"n":"Course selector and flag","o":["PA.VI.B.K1","PA.VIII.F.K2"],"r":[["PHAK ch. 16 · Course Deviation Indicator (CDI)","https://www.faa.gov/sites/faa.gov/files/18_phak_ch16.pdf#page=24","Opens at p. 16-24","PHAK p. 16-24"]],"s":"With the needle centered, FROM shows your radial and TO shows your course to the station.","t":["PA.VI.B.K1","PA.VIII.F.K2"]},{"f":[["PA.VI.B.S3","always",""],["PA.VI.B.S4","always",""]],"n":"Tracking and station passage","o":["PA.VIII.F.K2"],"r":[["PHAK ch. 16 · Tracking With VOR","https://www.faa.gov/sites/faa.gov/files/18_phak_ch16.pdf#page=26","Opens at p. 16-26","PHAK p. 16-26"]],"s":"Small heading changes keep the needle centered, and over the station the flag flips from TO to FROM.","t":["PA.VIII.F.K2"]},{"f":[],"n":"Receiver checks","o":["PA.VI.B.K1"],"r":[["AIM 1-1-4 · VOR Receiver Check","https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap1_section_1.html#1-1-4:~:text=the%20omni%2Dbearing%20selector%20should,to%2Ffrom%20indication%20showing%20%E2%80%9Cfrom","Opens at the cited lines in 1-1-4","AIM 1-1-4"],["PHAK ch. 16 · Very High Frequency (VHF) Omnidirectional Range (VOR)","https://www.faa.gov/sites/faa.gov/files/18_phak_ch16.pdf#page=23","Opens at p. 16-23","PHAK p. 16-23"]],"s":"A VOT should read 0 with FROM or 180 with TO, and two receivers may differ by 4°.","t":["PA.VI.B.K1"]}],"t":{"a":{"r":[["Private Pilot ACS · Task B. Navigation Systems and Radar Services","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=47","Opens at p. 39","Private Pilot ACS p. 39"],["Private Pilot ACS · Task F. Radio Communications, Navigation Systems/Facilities, and Radar Services","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=58","Opens at p. 50","Private Pilot ACS p. 50"]],"s":"Expect questions on reading the course selector and the TO/FROM flag. Identifying a station and checking the receiver come up too."},"c":["PA.VI.B.K1","PA.VIII.F.K2"],"q":{"k":0,"o":["The 210 radial","The 030 radial","The 120 radial"],"r":[["PHAK ch. 16 · Course Deviation Indicator (CDI)","https://www.faa.gov/sites/faa.gov/files/18_phak_ch16.pdf#page=24","Opens at p. 16-24","PHAK p. 16-24"]],"s":"Your VOR needle centers with the course selector on 030 and a TO flag showing. Which radial of the station is your airplane on at this moment?","w":"With a TO flag, 030 is your magnetic course to the station. You sit on its reciprocal, which is the 210 radial out from the station."}}},"schema":1,"title":"VOR navigation","ui":{"card_eb":"Try one, test style","card_tag":"Not scored","flight_fig_cap":"Each numbered mark is a moment the examiner watches. Hollow ones count only if your route meets them.","flight_fig_eb":"What the examiner watches","flight_fig_route":"Your route","flight_stand":"Your instructor signs off the flying.","mx_cols":["Point","Test","Oral","Flight"],"mx_legend":["Tested there","Flight: only if your route meets it","Not tested there"],"mx_vals":{"always":"Every flight","no":"No","route":"If your route meets it","yes":"Yes"},"oral_asks":"The examiner asks:","oral_fig_eb":"Be ready to sketch","oral_fig_note":"Draw it the way you would for the examiner","oral_hide":"Hide the strong answer","oral_main_eb":"The examiner's question","oral_more_eb":"More oral questions","oral_rate":["Nailed it","Partly","Missed it"],"oral_rate_eb":"How did you do?","oral_say_first":"Say your answer out loud first. Then compare.","oral_show":"Show a strong answer","rv_each_h":"Each place on its own","rv_eyebrow":"Test, oral and checkride","rv_h":"Where this is tested","rv_intro":"Points asked in more than one place come first, then each place on its own.","rv_mx_h":"Asked in more than one place","rv_tabs":["Knowledge test","Oral","Checkride flight"],"stand_eb":"Where you stand","stand_oral":"Add the codes from your test report on the Readiness tab. Any from this lesson show here.","stand_test_note":"From your answers in this lesson and in Practice.","test_asks_eb":"What the test asks","test_fig_cap":"A code you miss on the test comes back on the oral.","test_fig_eb":"From the test to the oral","test_more":"The questions in Check yourself are test style too, and they count in your readiness.","test_more_btn":"Go to Check yourself"},"where":"members"}</script>
 <script src="../fig.js"></script>
 <script>
 /* The ground school's lesson page (src/school/page/lesson.js), inlined into every lesson page by src/school/build.py.
@@ -584,7 +1077,9 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
        "paper" | "dark" | "night", spacing: 1..3}) restyles the page (defaults 4, system, auto, 1);
      - "#step=N" (and size=, font=, theme=, spacing=) in the address opens the page there;
      - with the bridge it keeps no state of its own; without it, the step is kept in localStorage, inside try/catch.
-   Figures come from fig.js (window.FDFig), loaded beside the page by relative path. */
+   Figures come from fig.js (window.FDFig), loaded beside the page by relative path. So do Practice (lesson.practice,
+   a step after "Back to your guess"), the app boxes (lesson.app) and the E6-B dock: window.FDCalc, src/school/fig/_calc.js.
+   A chart figure (FIG.chart) opens full screen on a tap, in the chart viewer below; "E6-B" never breaks at its hyphen. */
 (function () {
   'use strict';
   const root = document.getElementById('gs');
@@ -593,6 +1088,9 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
   const D = JSON.parse(dataEl.textContent);
   const L = D.lesson, U = D.ui || {}, RV = D.rv || null, KEY = D.id;
   const F = window.FDFig || null;
+  const C = window.FDCalc && window.FDCalc.ready ? window.FDCalc : null;   // Practice, the app boxes, the E6-B dock (fig.js)
+  const PR = !!(C && L.practice && (L.practice.items || []).length);
+  const appBox = at => C ? C.appHTML(at) : '';
   const HP = {};
   String(location.hash || '').replace(/^#/, '').split('&').forEach(kv => {
     if (!kv) return;
@@ -671,7 +1169,9 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
   const STEPS = (() => {
     const s = [['why', 'Why it matters'], ['objs', 'By the end you can'], ['guess', 'Guess first']];
     (L.segs || []).forEach((g, i) => s.push(['s' + i, g.h]));
-    s.push(['back', 'Back to your guess'], ['trap', 'The trap']);
+    s.push(['back', 'Back to your guess']);
+    if (PR) s.push(['practice', L.practice.h]);
+    s.push(['trap', 'The trap']);
     s.push(RV ? ['rv', 'Where this is tested'] : ['oral', 'The examiner’s question']);
     s.push(['keys', 'Key points']);
     return s;
@@ -682,10 +1182,13 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
   };
 
   /* ---------- figures ---------- */
+  // what this page can do with a figure: it has the chart viewer (ZV below), so a chart comes with its Enlarge button
+  // and opens on a tap (a page built before the viewer passes nothing, and the shared fig.js leaves both out there)
+  const FOPT = Object.freeze({ zoom: true });
   function figHTML(spec, cap, fl) {
     if (!spec || !F || !F.has(spec.kind)) return '';
     let r;
-    try { r = F.fig(spec, L, U); } catch (e) { later(e); return ''; }
+    try { r = F.fig(spec, L, U, FOPT); } catch (e) { later(e); return ''; }
     if (!r) return '';
     const capH = cap ? `<figcaption>${rich(cap)}</figcaption>` : '', lab = fl ? ` data-fl="${fl}"` : '';
     if (r.html) return `<figure class="fx" data-kind="${esc(spec.kind)}"${lab}>${r.html}${capH}</figure>`;
@@ -914,8 +1417,9 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
     if (m) {
       const i = +m[1], s = L.segs[i];
       return `<h2 class="a-h2">${esc(s.h)}</h2>${figHTML(s.fig, s.cap, figNum(i))}${s.p.map(t => `<p class="a-p">${rich(t)}</p>`).join('')}${s.table ? tableHTML(s.table) : ''}`
-        + calloutHTML(s) + (s.quick && QBY[s.quick] ? `<div style="margin-top:16px">${qHTML(QBY[s.quick], 'Quick check')}</div>` : '');
+        + calloutHTML(s) + (s.quick && QBY[s.quick] ? `<div style="margin-top:16px">${qHTML(QBY[s.quick], 'Quick check')}</div>` : '') + appBox(id);
     }
+    if (id === 'practice' && PR) return C.practiceHTML('phone') + appBox('practice');
     if (id === 'back') return `<h2 class="a-h2">Back to your guess</h2>${figHTML(L.back.fig, L.back.cap, 'F' + (nSegs() + 2))}<p class="a-p"><b>${esc(L.guess.ask)}</b></p><div data-backbox></div><p class="a-p" style="margin-top:12px">${rich(L.back.p)}</p>`;
     if (id === 'trap') return `<p class="a-eyebrow">The trap</p><h2 class="a-h2">${esc(L.trap.h)}</h2><p class="a-p">${rich(L.trap.p)}</p>${figHTML(L.trap, '', 'F' + (nSegs() + 3))}${trapExtra()}`;
     if (id === 'rv') return `<p class="a-eyebrow">${esc(U.rv_eyebrow)}</p><h2 class="a-h2">${esc(U.rv_h)}</h2>${rvBlock('phone')}`;
@@ -975,6 +1479,7 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
     (L.segs || []).forEach((s, i) => add(figNum(i), s.h, figHTML(s.fig, s.cap, figNum(i)), 'a-body'));
     add('F' + (n + 2), 'Back to your guess', figHTML(L.back.fig, L.back.cap, 'F' + (n + 2)), 'a-body');
     add('F' + (n + 3), 'The trap', figHTML(L.trap, '', 'F' + (n + 3)), 'a-body');
+    if (PR) L.practice.items.forEach((it, i) => { if (it.fig) add('P' + (i + 1), 'Practice ' + (i + 1), figHTML(it.fig, it.cap || '', 'P' + (i + 1)), 'a-body'); });
     if (RV) {
       add('R1', U.rv_mx_h, `<div class="rv">${rvMx()}</div>`, 'a-body');
       add('R2', U.test_fig_eb, `<div class="rv">${rvFig(testFig(), U.test_fig_cap, '', 'rv_test', 'R2')}</div>`, 'a-body');
@@ -992,7 +1497,9 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
   function webHTML() {
     const parts = [['why', 'Why it matters'], ['objs', 'By the end you can'], ['guess', 'Guess first']];
     (L.segs || []).forEach((s, i) => parts.push(['s' + i, s.h]));
-    parts.push(['back', 'Back to your guess'], ['trap', 'The trap'], ['check', 'Check yourself'], RV ? ['rv', 'Where this is tested'] : ['oral', 'The examiner’s question'], ['deeper', 'Go deeper']);
+    parts.push(['back', 'Back to your guess']);
+    if (PR) parts.push(['practice', L.practice.h]);
+    parts.push(['trap', 'The trap'], ['check', 'Check yourself'], RV ? ['rv', 'Where this is tested'] : ['oral', 'The examiner’s question'], ['deeper', 'Go deeper']);
     if (CARDS.length) parts.push(['cards', 'Flashcards']);
     parts.push(['keys', 'Key points']);
     if ((L.cites || []).length) parts.push(['sources', 'Sources']);
@@ -1000,9 +1507,10 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
     h += whySec() + objsSec();
     h += sec('guess', `<h2 class="eyebrow" id="h-guess">Guess first</h2>${figHTML(L.guess.fig, L.guess.cap, 'F1')}<div style="height:14px"></div>${guessHTML()}`);
     (L.segs || []).forEach((s, i) => {
-      h += sec('s' + i, `<div class="seghead"><span class="n" aria-hidden="true">${i + 1}</span><h2 id="h-s${i}">${esc(s.h)}</h2></div>${figHTML(s.fig, s.cap, figNum(i))}${s.p.map(t => `<p>${rich(t)}</p>`).join('')}${s.table ? tableHTML(s.table) : ''}${calloutHTML(s)}${s.quick && QBY[s.quick] ? qHTML(QBY[s.quick], 'Quick check') : ''}`);
+      h += sec('s' + i, `<div class="seghead"><span class="n" aria-hidden="true">${i + 1}</span><h2 id="h-s${i}">${esc(s.h)}</h2></div>${figHTML(s.fig, s.cap, figNum(i))}${s.p.map(t => `<p>${rich(t)}</p>`).join('')}${s.table ? tableHTML(s.table) : ''}${calloutHTML(s)}${s.quick && QBY[s.quick] ? qHTML(QBY[s.quick], 'Quick check') : ''}${appBox('s' + i)}`);
     });
     h += sec('back', `<h2 class="eyebrow" id="h-back">Back to your guess</h2>${figHTML(L.back.fig, L.back.cap, 'F' + (nSegs() + 2))}<p class="stem" style="margin-top:16px">${esc(L.guess.ask)}</p><div data-backbox></div><p style="margin-top:14px">${rich(L.back.p)}</p>`);
+    if (PR) h += sec('practice', C.practiceHTML('web') + appBox('practice'));
     h += sec('trap', `<p class="eyebrow">The trap</p><h2 id="h-trap">${esc(L.trap.h)}</h2><p>${rich(L.trap.p)}</p>${figHTML(L.trap, '', 'F' + (nSegs() + 3))}${trapExtra()}`);
     const cq = checkOf(), ch = L.check || {};
     h += sec('check', `<p class="eyebrow">Check yourself</p><h2 id="h-check">${esc(ch.h || `${NUMW[cq.length] || cq.length} questions, FAA style`)}</h2>${ch.p ? `<p class="small">${esc(ch.p)}</p>` : ''}${cq.map((q, i) => qHTML(q, `Question ${i + 1} of ${cq.length}`)).join('')}<p class="score" data-score aria-live="polite"></p>`);
@@ -1023,6 +1531,236 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
   }
   const previewHTML = () => whySec() + objsSec() + rvSec('preview');
 
+  /* ---------- "E6-B" never breaks at its hyphen ----------
+     (12-21, lesson 73 at 390 px: "then on the E6-" with "B." on the next line.) Every "E6-B" the page draws is
+     put in a <span class="nb"> that does not wrap, by a MutationObserver on the root, so it holds for every way a part
+     is drawn (render, a repainted question, Practice's steps). The words stay the lesson's own: textContent is
+     unchanged, and G1, search and the review read the same "E6-B". */
+  const NB = 'E6-B';
+  function nbText(t) {
+    const p = t.parentNode;
+    if (!p || p.nodeType !== 1 || t.nodeValue.indexOf(NB) < 0 || p.closest('svg, script, style, textarea, .nb')) return;
+    // one wrapper for the whole run of text: in a flex or grid parent (a button) the run stays one item, its spaces kept
+    const w = p.classList.contains('nbw') ? document.createDocumentFragment() : document.createElement('span');
+    if (w.nodeType === 1) w.className = 'nbw';
+    t.nodeValue.split(NB).forEach((s, i) => {
+      if (i) { const sp = document.createElement('span'); sp.className = 'nb'; sp.style.whiteSpace = 'nowrap'; sp.textContent = NB; w.appendChild(sp); }
+      if (s) w.appendChild(document.createTextNode(s));
+    });
+    p.replaceChild(w, t);
+  }
+  function nobr(n) {
+    if (!n) return;
+    if (n.nodeType === 3) { nbText(n); return; }
+    if (n.nodeType !== 1 || (n.textContent || '').indexOf(NB) < 0) return;
+    const w = document.createTreeWalker(n, NodeFilter.SHOW_TEXT), list = [];
+    for (let x = w.nextNode(); x; x = w.nextNode()) if (x.nodeValue.indexOf(NB) >= 0) list.push(x);
+    list.forEach(nbText);
+  }
+  if (window.MutationObserver) {
+    new MutationObserver(ms => ms.forEach(m => { if (m.type === 'characterData') nobr(m.target); else m.addedNodes.forEach(n => { nobr(n); armZoom(n); }); }))
+      .observe(root, { childList: true, subtree: true, characterData: true });
+  }
+
+  /* ---------- the chart viewer ----------
+     A chart (FIG.chart's .chartbox: tap it, or the Enlarge button under it) opens full screen, so a student can read a
+     chart's small print as on paper: a copy of the picture with its marks as they stand, on a dark layer above everything; on a
+     phone pinch to zoom and drag to move, on a computer the wheel, + and - (the buttons or the keys) and the arrow keys;
+     a double tap zooms in, and back out. It opens at least 1.25 times the area the page draws the chart at (open() below).
+     The close button and Escape close it. The Enlarge button is one toggle, as a disclosure is (aria-expanded,
+     aria-controls zv): while the viewer is open it is the viewer's close button, the x in its bar ("Close the chart"),
+     an empty box its size keeping its place under the chart, and a second tap on it closes the viewer and puts it back
+     (12-22: left open by a tap, the viewer stayed over the page, the site's WebKit check found). The picture is resized, not scaled, so
+     it is drawn sharp at every zoom (the crop's own pixels at about 4x on a phone). It sends no bridge event, keeps
+     nothing, and adds no history entry; while it is open the page's own navigation (FDSchool.go and tab(), the step and
+     tab buttons, which it covers) does nothing. It is built on the first tap, inside the page's .gs (its tokens and the
+     figures' styles: calc.css). */
+  const ZV = (() => {
+    let el = null, stage = null, pic = null, svg = null, back = null, ar = 1, vw = 0, vh = 0, fw = 0, fh = 0, s = 1, x = 0, y = 0;
+    let g = null, tap = null;
+    const MAX = 8, pts = new Map();
+    const isOpen = () => !!el && !el.hidden;
+    const IX = '<svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M5 5l10 10M15 5 5 15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
+    function build() {
+      if (el) return;
+      el = document.createElement('div');
+      el.className = 'zv'; el.id = 'zv'; el.hidden = true;
+      el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'zv-t');
+      el.innerHTML = '<div class="zv-bar"><p class="zv-t" id="zv-t"></p>'
+        + '<button type="button" class="zv-b" data-zv="out" aria-label="Zoom out">\u2212</button>'
+        + '<button type="button" class="zv-b" data-zv="in" aria-label="Zoom in">+</button>'
+        + `<button type="button" class="zv-b zv-x" data-zv="close" aria-label="Close the chart">${IX}</button></div>`
+        + '<div class="zv-stage"><div class="zv-pic fx"></div></div>'
+        + '<p class="zv-hint">Pinch or use + and \u2212 to zoom. Drag to move. Double-tap to zoom in or out.</p>';
+      stage = el.querySelector('.zv-stage'); pic = el.querySelector('.zv-pic');
+      (root.parentElement || document.body).appendChild(el);
+      el.addEventListener('click', e => {
+        const b = e.target.closest ? e.target.closest('[data-zv]') : null;
+        if (!b) return;
+        const a = b.getAttribute('data-zv');
+        if (a === 'close') { e.stopPropagation(); close(); }   // the Enlarge button, home again, is not tapped by it
+        else zoomAt(a === 'in' ? 1.6 : 1 / 1.6, vw / 2, vh / 2);
+      });
+      stage.addEventListener('pointerdown', down);
+      stage.addEventListener('pointermove', move);
+      stage.addEventListener('pointerup', up);
+      stage.addEventListener('pointercancel', up);
+      stage.addEventListener('wheel', e => { e.preventDefault(); const p = at(e); zoomAt(Math.exp(-e.deltaY * 0.0015), p.x, p.y); }, { passive: false });
+      el.addEventListener('touchmove', e => { e.preventDefault(); }, { passive: false });   // no page scroll or swipe under it
+      window.addEventListener('resize', () => { if (isOpen()) { fit(); clamp(); draw(); } });
+    }
+    const at = e => { const r = stage.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+    function fit() {
+      vw = stage.clientWidth; vh = stage.clientHeight;
+      fw = Math.max(1, Math.min(vw, vh * ar)); fh = fw / ar;
+    }
+    function clamp() {
+      const cw = fw * s, ch = fh * s;
+      x = cw <= vw ? (vw - cw) / 2 : Math.min(0, Math.max(vw - cw, x));
+      y = ch <= vh ? (vh - ch) / 2 : Math.min(0, Math.max(vh - ch, y));
+    }
+    function draw() {
+      if (!svg) return;
+      svg.style.width = (fw * s) + 'px'; svg.style.height = (fh * s) + 'px';
+      svg.style.left = x + 'px'; svg.style.top = y + 'px';
+      el.setAttribute('data-zoom', String(Math.round(s * 100) / 100));
+    }
+    function zoomAt(f, cx, cy) {
+      const ns = Math.max(1, Math.min(MAX, s * f)), k = ns / s;
+      x = cx - (cx - x) * k; y = cy - (cy - y) * k; s = ns;
+      clamp(); draw();
+    }
+    function two() { const v = Array.from(pts.values()); return { d: Math.hypot(v[0].x - v[1].x, v[0].y - v[1].y) || 1, m: { x: (v[0].x + v[1].x) / 2, y: (v[0].y + v[1].y) / 2 } }; }
+    function start() {
+      if (pts.size >= 2) { const t2 = two(); g = { k: 'pinch', d0: t2.d, m0: t2.m, s0: s, x0: x, y0: y }; }
+      else if (pts.size === 1) { const p = pts.values().next().value; g = { k: 'pan', p0: p, x0: x, y0: y, moved: false, t0: Date.now() }; }
+      else g = null;
+    }
+    function down(e) {
+      try { stage.setPointerCapture(e.pointerId); } catch (err) { /* capture is a nicety */ }
+      pts.set(e.pointerId, at(e));
+      if (pts.size > 1) tap = null;
+      start();
+      e.preventDefault();
+    }
+    function move(e) {
+      if (!pts.has(e.pointerId) || !g) return;
+      pts.set(e.pointerId, at(e));
+      if (g.k === 'pinch' && pts.size >= 2) {
+        const t2 = two(), ns = Math.max(1, Math.min(MAX, g.s0 * t2.d / g.d0)), k = ns / g.s0;
+        s = ns; x = t2.m.x - (g.m0.x - g.x0) * k; y = t2.m.y - (g.m0.y - g.y0) * k;
+      } else if (g.k === 'pan') {
+        const p = pts.get(e.pointerId), dx = p.x - g.p0.x, dy = p.y - g.p0.y;
+        if (Math.abs(dx) + Math.abs(dy) > 6) g.moved = true;
+        x = g.x0 + dx; y = g.y0 + dy;
+      }
+      clamp(); draw();
+    }
+    function up(e) {
+      if (!pts.has(e.pointerId)) return;
+      const p = pts.get(e.pointerId), was = g;
+      pts.delete(e.pointerId);
+      if (was && was.k === 'pan' && !was.moved && pts.size === 0 && Date.now() - was.t0 < 400) {
+        const now = Date.now();
+        if (tap && now - tap.t < 350 && Math.abs(p.x - tap.x) + Math.abs(p.y - tap.y) < 30) {   // a double tap
+          tap = null;
+          if (s > 1.01) { s = 1; clamp(); draw(); } else zoomAt(2.5, p.x, p.y);
+        } else tap = { t: now, x: p.x, y: p.y };
+      }
+      start();
+    }
+    function keys(e) {
+      if (!isOpen()) return;
+      const k = e.key;
+      if (k === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); return; }
+      if (k === 'Tab') {                                 // the focus stays in the viewer
+        const bs = Array.from(el.querySelectorAll('button')), i = bs.indexOf(document.activeElement);
+        e.preventDefault(); e.stopPropagation();
+        bs[(i + (e.shiftKey ? bs.length - 1 : 1) + bs.length) % bs.length].focus();
+        return;
+      }
+      const pan = { ArrowLeft: [60, 0], ArrowRight: [-60, 0], ArrowUp: [0, 60], ArrowDown: [0, -60] }[k];
+      if (k === '+' || k === '=') zoomAt(1.6, vw / 2, vh / 2);
+      else if (k === '-' || k === '_') zoomAt(1 / 1.6, vw / 2, vh / 2);
+      else if (k === '0') { s = 1; clamp(); draw(); }
+      else if (pan) { x += pan[0]; y += pan[1]; clamp(); draw(); }
+      else return;                                       // any other key (Enter on a button) as usual
+      e.preventDefault(); e.stopPropagation();
+    }
+    function open(fig, from) {
+      const src = fig && fig.querySelector('.chartbox svg.chartsvg');
+      if (!src || isOpen()) return;
+      const pw = src.getBoundingClientRect().width;   // the width the page draws it at, read before the page is covered
+      build();
+      svg = src.cloneNode(true);
+      svg.setAttribute('class', 'zv-svg');
+      pic.innerHTML = ''; pic.appendChild(svg);
+      const vb = String(src.getAttribute('viewBox') || '0 0 1 1').split(/[\s,]+/).map(Number);
+      ar = vb[2] > 0 && vb[3] > 0 ? vb[2] / vb[3] : 1;
+      const cap = fig.querySelector('figcaption'), cs = fig.querySelector('.chartsrc');
+      el.querySelector('.zv-t').textContent = ((cap && cap.textContent) || (cs && cs.textContent) || 'Chart').trim();
+      back = fig.querySelector('.chartzoom') || from || null;
+      if (back && back.classList.contains('chartzoom')) lend(back);
+      el.hidden = false;
+      document.documentElement.classList.add('zv-open');
+      document.addEventListener('keydown', keys, true);
+      // it opens larger than the page draws it, never about the same size: fitted to the screen (1x, the whole chart)
+      // when that is at least 1.25 times the page's picture by area, as on a phone; otherwise, where the page already
+      // draws a tall chart nearly the screen's height (the app on a computer or a tablet), zoomed in to 1.25 times the
+      // page's width and height, centred, ready to drag. 0, a pinch out or a double tap show it whole, as before.
+      s = 1; fit();
+      const k = pw > 0 ? fw / pw : 2;
+      if (k * k < 1.25) s = Math.min(MAX, 1.25 / k);
+      x = (vw - fw * s) / 2; y = (vh - fh * s) / 2;
+      clamp(); draw();
+      try { el.querySelector('.zv-x').focus({ preventScroll: true }); } catch (err) { /* focus is a nicety */ }
+    }
+    /* the Enlarge button as the viewer's x: its words and class lent, the bar's own x out meanwhile, a place-holder of
+       its size under the chart (sized inline); home again on close, as it was (if its chart was drawn again meanwhile,
+       the new chart has its own) */
+    let lent = null;
+    function lend(b) {
+      const r = b.getBoundingClientRect(), ph = document.createElement('span'), x0 = el.querySelector('.zv-bar > .zv-x');
+      ph.className = 'zv-ph'; ph.setAttribute('aria-hidden', 'true');
+      ph.style.display = 'inline-block'; ph.style.flex = 'none'; ph.style.visibility = 'hidden'; ph.style.pointerEvents = 'none';
+      if (r.width > 0) { ph.style.width = r.width + 'px'; ph.style.height = r.height + 'px'; }
+      lent = { b: b, ph: ph, x0: x0, cls: b.className, html: b.innerHTML, label: b.getAttribute('aria-label') };
+      if (b.parentNode) b.parentNode.replaceChild(ph, b);
+      b.className = 'zv-b zv-x'; b.innerHTML = IX; b.removeAttribute('data-act'); b.setAttribute('data-zv', 'close');
+      b.setAttribute('aria-label', 'Close the chart'); b.setAttribute('aria-expanded', 'true');
+      x0.parentNode.replaceChild(b, x0);
+    }
+    function giveBack() {
+      const t = lent;
+      if (!t) return;
+      lent = null;
+      const b = t.b;
+      b.className = t.cls; b.innerHTML = t.html; b.removeAttribute('data-zv'); b.setAttribute('data-act', 'zoom');
+      if (t.label == null) b.removeAttribute('aria-label'); else b.setAttribute('aria-label', t.label);
+      b.setAttribute('aria-expanded', 'false');
+      if (b.parentNode) b.parentNode.replaceChild(t.x0, b);
+      if (t.ph.parentNode && document.contains(t.ph)) t.ph.parentNode.replaceChild(b, t.ph);
+      else if (t.ph.parentNode) t.ph.parentNode.removeChild(t.ph);
+    }
+    function close() {
+      if (!isOpen()) return;
+      el.hidden = true; pic.innerHTML = ''; svg = null; pts.clear(); g = null; tap = null;
+      giveBack();
+      document.documentElement.classList.remove('zv-open');
+      document.removeEventListener('keydown', keys, true);
+      if (back && document.contains(back)) { try { back.focus({ preventScroll: true }); } catch (err) { /* nicety */ } }
+      back = null;
+    }
+    return { open: open, close: close, isOpen: isOpen, zoom: f => zoomAt(f, vw / 2, vh / 2), scale: () => s };
+  })();
+  /* every Enlarge button is that toggle from the start, the viewer shut: armZoom on each one the page draws */
+  function armZoom(n) {
+    if (!n || n.nodeType !== 1) return;
+    (n.matches('.chartzoom') ? [n] : Array.from(n.querySelectorAll('.chartzoom'))).forEach(b => {
+      if (!b.hasAttribute('aria-expanded')) { b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-controls', 'zv'); }
+    });
+  }
+
   /* ---------- painting ---------- */
   function paintBlocks(r) {
     $$('.q[data-q]', r).forEach(paintHost);
@@ -1036,6 +1774,7 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
   function render() {
     root.innerHTML = MODE === 'phone' ? phoneHTML() : MODE === 'web' ? webHTML() : MODE === 'preview' ? previewHTML() : sheetHTML();
     refresh();
+    if (C) C.paint(root);
   }
   function repaintDeck() {
     if (MODE === 'web') { const d = $('[data-deck]', root); if (d) d.innerHTML = deckWeb(); } else render();
@@ -1043,6 +1782,7 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
   const focusEl = el => { if (!el) return; if (!el.matches('button, a, [tabindex]')) el.setAttribute('tabindex', '-1'); try { el.focus({ preventScroll: true }); } catch (e) { /* focus is a nicety */ } };
   const topOf = el => el.getBoundingClientRect().top + window.scrollY;
   function goStep(n) {
+    if (ZV.isOpen()) return;                           // the chart viewer is open: the page stays where it is
     if (!Number.isInteger(n) || n < 0 || n >= STEPS.length || n === S.step) return;   // FDSchool.go("x") is NaN: ignored
     S.step = n; S.tab = 'lesson'; keepStep(); render();
     const st = $('#a-steps', root);
@@ -1051,6 +1791,7 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
     post('step');
   }
   function goTab(v) {
+    if (ZV.isOpen()) return;
     if (MODE !== 'phone') { const el = document.getElementById('p-' + v); if (el) el.scrollIntoView(); return; }
     if (!['lesson', 'check', 'cards'].includes(v)) return;
     S.tab = v; if (v === 'check') S.aq = null; render();
@@ -1090,7 +1831,8 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
     dreset: () => { S.known = {}; S.deck = CARDS.map(c => c.id); S.flip = false; repaintDeck(); focusEl($('[data-act="dflip"]', root)); },
     rvtab: t => { S.rv.tab = t.dataset.v; repaintRv(); focusEl($(`#rv-tab-${t.dataset.v}`, root)); },
     rvcard: t => { if (S.rv.card != null) return; S.rv.card = +t.dataset.j; rvPaint(); focusEl($('#rv-card .fb', root)); },
-    rvshow: t => { const i = t.dataset.i; S.rv.open[i] = !S.rv.open[i]; repaintRv(); focusEl($(`[data-act="rvshow"][data-i="${i}"]`, root)); }
+    rvshow: t => { const i = t.dataset.i; S.rv.open[i] = !S.rv.open[i]; repaintRv(); focusEl($(`[data-act="rvshow"][data-i="${i}"]`, root)); },
+    zoom: t => ZV.open(t.closest('figure'), t)
   };
   root.addEventListener('click', e => {
     const t = e.target.closest('[data-act]');
@@ -1107,7 +1849,9 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
     const want = HP.step != null ? parseInt(HP.step, 10) : keptStep();
     if (want != null && want >= 0 && want < STEPS.length) S.step = want;
   }
+  if (C) C.init({ root: root, D: D, L: L, esc: esc, rich: rich, figHTML: figHTML, mode: MODE, bridge: bridge });
   render();
+  armZoom(root);
   window.FDSchool = Object.freeze({
     version: 1, lesson: KEY, mode: MODE,
     setReader: setReader,
