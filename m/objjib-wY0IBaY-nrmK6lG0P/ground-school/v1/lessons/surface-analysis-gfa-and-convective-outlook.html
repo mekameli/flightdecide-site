@@ -559,11 +559,504 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
 .gs-web .gs-meta{color:var(--muted);font-size:calc(15px*var(--rs));margin:0 0 20px}
 .gs-web .gs-noscript{border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px 16px;color:var(--muted)}
 .gs-cta{margin:40px 0 0}
+
+/* Vendored for the ground school's E6-B dock (src/school/vendor/VENDOR.md): the website's
+   website/assets/classic-e6b.css, upstream sha256 a53b9d4044014e223d8d810a32562abf7a496877a47e3235491244206bb79b6e,
+   last changed upstream in cefe3614e6d74dc8f1b75b1de37a358c7f5179b0 (2026-12-04, FD-1094). No local change:
+   page/calc.css sizes the face inside the dock. Inlined only in pages that carry the dock. */
+/* FlightDecide Classic E6-B face (assets/classic-e6b.js). Everything is scoped under .fdc, the container
+   FDClassic.mount() renders into. Colours are the app's ClassicPalette (three LCD themes) and its dark keypad. */
+
+.fdc {
+  --fdc-lcd-bg: #0A0F14;
+  --fdc-text: #F2F5FA;
+  --fdc-dim: #9EABBF;
+  --fdc-hi: #14803D;
+  --fdc-hi-text: #FFFFFF;
+  --fdc-status-bg: #212B3D;
+  --fdc-status-text: #F2F5FA;
+  --fdc-good: #21C45E;
+  --fdc-missing: #F59E0A;
+  --fdc-global: #61A6FA;
+  --fdc-alert: #F77070;
+  --fdc-ink: var(--fdc-lcd-bg);
+  --fdc-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  --fdc-keyfont: ui-rounded, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --fdc-key-h: 48px;
+  --fdc-row-h: 44px;
+  /* Everything on screen but the LCD's lines: the nav (60), the status bar and
+     hint (76), the bezel (12), the keypad (7 keys and 6 gaps, 10 above), margins. */
+  --fdc-chrome: calc(60px + 76px + 12px + 10px + 7 * var(--fdc-key-h) + 36px + 24px);
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  max-width: 440px;
+  margin: 0 auto;
+  color: var(--fdc-text);
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: manipulation;
+  outline: none;
+}
+.fdc *, .fdc *::before, .fdc *::after { box-sizing: border-box; }
+@media (pointer: fine) { .fdc:focus-visible { outline: 2px solid #6EA8FA; outline-offset: 4px; border-radius: 18px; } }
+
+.fdc[data-theme="night"] {
+  --fdc-lcd-bg: #030805;
+  --fdc-text: #4ADE80;
+  --fdc-dim: #29944F;
+  --fdc-hi: #14542E;
+  --fdc-hi-text: #BAF7D1;
+  --fdc-status-bg: #0A1F12;
+  --fdc-status-text: #4ADE80;
+  --fdc-good: #4ADE80;
+  --fdc-missing: #EBB333;
+  --fdc-global: #73B3F2;
+  --fdc-alert: #F77070;
+}
+.fdc[data-theme="daylight"] {
+  --fdc-lcd-bg: #F5F7F0;
+  --fdc-text: #0F1729;
+  --fdc-dim: #475469;
+  --fdc-hi: #14803D;
+  --fdc-hi-text: #FFFFFF;
+  --fdc-status-bg: #0F1729;
+  --fdc-status-text: #FFFFFF;
+  --fdc-good: #14803D;
+  --fdc-missing: #B5540A;
+  --fdc-global: #1C4FD9;
+  --fdc-alert: #DB2626;
+}
+
+/* ---- LCD */
+.fdc .fdc-bezel {
+  background: #050505;
+  border-radius: 16px;
+  padding: 6px;
+}
+.fdc .fdc-lcd {
+  display: flex;
+  flex-direction: column;
+  background: var(--fdc-lcd-bg);
+  border-radius: 12px;
+  overflow: hidden;
+  font-family: var(--fdc-mono);
+}
+.fdc .fdc-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 30px;
+  padding: 6px 10px;
+  background: var(--fdc-status-bg);
+  color: var(--fdc-status-text);
+  border-bottom: 1px solid rgba(158, 171, 191, 0.35);
+  font: 700 11px/1.2 var(--fdc-mono);
+  letter-spacing: 0.02em;
+}
+.fdc .fdc-menu { flex: none; }
+.fdc .fdc-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.fdc .fdc-mflag {
+  flex: none;
+  padding: 0 4px;
+  border: 1px solid currentColor;
+  border-radius: 3px;
+}
+.fdc .fdc-mflag[hidden] { display: none; }
+.fdc .fdc-clock { flex: none; font-variant-numeric: tabular-nums; }
+
+/* The LCD's lines take the height the keypad leaves under the site's nav, so the
+   whole computer fits one screen (UX review r1 F1): at least 3 lines, at most 7. */
+.fdc .fdc-rows {
+  height: clamp(132px, calc(100vh - var(--fdc-chrome)), 312px);
+  height: clamp(132px, calc(100svh - var(--fdc-chrome)), 312px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 3px 0;
+  scrollbar-width: none;
+}
+.fdc .fdc-rows::-webkit-scrollbar { display: none; }
+
+.fdc .fdc-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: var(--fdc-row-h);
+  margin: 0 4px;
+  padding: 0 8px;
+  border-radius: 6px;
+  color: var(--fdc-text);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.fdc .fdc-row.is-sel { background: var(--fdc-hi); color: var(--fdc-hi-text); --fdc-ink: var(--fdc-hi); }
+.fdc .fdc-row.is-header { min-height: 28px; cursor: default; }
+.fdc .fdc-row.is-calc { cursor: default; min-height: 34px; }
+.fdc .fdc-row.is-calc .fdc-label { font-size: 15px; color: var(--fdc-text); }
+.fdc .fdc-row.is-entry { min-height: 48px; }
+.fdc .fdc-row.is-entry .fdc-val { font-size: 22px; }
+
+.fdc .fdc-ico {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  font: 800 10px/1 var(--fdc-mono);
+  color: var(--fdc-lcd-bg);
+}
+.fdc .fdc-ico svg { display: block; }
+.fdc .fdc-ico-q { background: var(--fdc-missing); }
+.fdc .fdc-ico-eq { background: var(--fdc-good); }
+.fdc .fdc-ico-ok { color: var(--fdc-good); }
+.fdc .is-sel .fdc-ico-ok { color: var(--fdc-hi-text); }
+.fdc .fdc-ico-dot::before {
+  content: "";
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--fdc-global);
+}
+.fdc .fdc-ico-act { color: var(--fdc-dim); border-radius: 0; font-size: 10px; }
+.fdc .is-sel .fdc-ico-act { color: var(--fdc-hi-text); }
+.fdc .fdc-ico-none { width: 2px; }
+
+.fdc .fdc-lab {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.fdc .fdc-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: pre;
+  font: 500 15px/1.25 var(--fdc-mono);
+}
+.fdc .is-header .fdc-label { font-size: 12px; font-weight: 700; color: var(--fdc-dim); letter-spacing: 0.03em; }
+.fdc .is-sel.is-header .fdc-label { color: var(--fdc-hi-text); }
+.fdc .fdc-detail {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 400 11px/1.2 var(--fdc-mono);
+  color: var(--fdc-dim);
+}
+.fdc .is-sel .fdc-detail { color: var(--fdc-hi-text); }
+.fdc .fdc-val {
+  flex: none;
+  max-width: 58%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: clip;
+  font: 600 17px/1.2 var(--fdc-mono);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.fdc .fdc-val.is-editing { box-shadow: inset 0 -2px 0 currentColor; }
+.fdc .fdc-val.is-remembered { color: var(--fdc-dim); }
+.fdc .is-sel .fdc-val.is-remembered { color: var(--fdc-hi-text); opacity: 0.85; }
+.fdc .fdc-val.is-alert { color: var(--fdc-alert); }
+.fdc .fdc-unit {
+  flex: none;
+  width: 50px;
+  overflow: hidden;
+  white-space: nowrap;
+  font: 500 10.5px/1 var(--fdc-mono);
+  color: var(--fdc-dim);
+}
+.fdc .is-sel .fdc-unit { color: var(--fdc-hi-text); }
+.fdc .fdc-chev { flex: none; width: 12px; font: 700 16px/1 var(--fdc-mono); color: var(--fdc-dim); text-align: right; }
+.fdc .is-sel .fdc-chev { color: var(--fdc-hi-text); }
+
+.fdc .fdc-hint {
+  height: 44px;
+  padding: 5px 10px 0;
+  border-top: 1px solid rgba(158, 171, 191, 0.35);
+  color: var(--fdc-dim);
+}
+.fdc .fdc-hint.is-msg { color: var(--fdc-text); }
+.fdc .fdc-hint-text {
+  font: 500 12px/1.35 var(--fdc-mono);
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+/* ---- keypad */
+.fdc .fdc-keys {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 10px;
+}
+.fdc .fdc-key {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  height: var(--fdc-key-h);
+  min-height: 44px;
+  margin: 0;
+  padding: 0 2px;
+  border: 1px solid rgba(0, 0, 0, 0.25);
+  border-radius: 12px;
+  background: #334160;
+  color: #FFFFFF;
+  font-family: var(--fdc-keyfont);
+  font-weight: 700;
+  text-align: center;
+  line-height: 1.05;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: manipulation;
+  transition: transform 0.06s ease-out, filter 0.06s ease-out;
+}
+.fdc .fdc-key:focus { outline: none; }
+.fdc .fdc-key:focus-visible { outline: 2px solid #6EA8FA; outline-offset: 2px; }
+.fdc .fdc-key.is-pressed,
+.fdc .fdc-key:active { transform: scale(0.95); filter: brightness(1.25); }
+.fdc .fdc-k-menu { background: #465880; }
+.fdc .fdc-k-fn { background: #334160; }
+.fdc .fdc-k-digit { background: #1C2540; }
+.fdc .fdc-k-op {
+  background: linear-gradient(rgba(30, 195, 94, 0.16), rgba(30, 195, 94, 0.16)), #0F172A;
+  color: #1EC35E;
+}
+.fdc .fdc-k-enter { background: #15803D; }
+.fdc .fdc-s-big { font-size: 22px; font-weight: 600; }
+.fdc .fdc-s-mid { font-size: 19px; }
+.fdc .fdc-s-small { font-size: 13px; letter-spacing: 0.02em; }
+.fdc .fdc-s-tiny { font-size: 10px; letter-spacing: 0.03em; }
+
+@media (pointer: fine) {
+  .fdc { --fdc-row-h: 40px; --fdc-key-h: 46px; }
+  .fdc .fdc-key:hover { filter: brightness(1.12); }
+}
+@media (max-width: 359px) {
+  .fdc .fdc-keys { gap: 5px; }
+  .fdc .fdc-s-small { font-size: 12px; letter-spacing: 0; }
+  .fdc .fdc-s-tiny { font-size: 9px; letter-spacing: 0; }
+  .fdc .fdc-label { font-size: 14px; }
+  .fdc .fdc-val { font-size: 16px; }
+  .fdc .fdc-unit { width: 44px; }
+}
+/* A short screen (a phone with the browser's bars showing): 44 px keys, a
+   tighter status bar, hint and bezel, and shorter LCD lines, so 4 or 5 lines
+   show above the keypad (UX review r2 R2-2). */
+@media (max-height: 760px) {
+  .fdc {
+    --fdc-key-h: 44px;
+    --fdc-row-h: 36px;
+    --fdc-chrome: calc(60px + 26px + 34px + 8px + 8px + 7 * 44px + 30px + 14px);
+  }
+  .fdc .fdc-bezel { padding: 4px; }
+  .fdc .fdc-status { min-height: 26px; padding: 4px 10px; }
+  .fdc .fdc-hint { height: 34px; padding-top: 3px; }
+  .fdc .fdc-hint-text { font-size: 10.5px; line-height: 1.3; }
+  .fdc .fdc-keys { gap: 5px; margin-top: 8px; }
+}
+/* The smallest phones (320 x 568): two and a half LCD lines, so the whole
+   keypad, its bottom row too, stays on screen (UX review r2 R2-1). */
+@media (max-height: 600px) {
+  .fdc .fdc-keys { gap: 4px; margin-top: 6px; }
+  .fdc .fdc-rows { height: clamp(88px, calc(100vh - var(--fdc-chrome)), 312px); height: clamp(88px, calc(100svh - var(--fdc-chrome)), 312px); }
+}
+/* The face takes focus for the keyboard; show where it is. */
+.fdc:focus { outline: none; }
+@media (pointer: fine) { .fdc:focus-visible { outline: 2px solid #6EA8FA; outline-offset: 4px; border-radius: 18px; } }
+@media (prefers-reduced-motion: reduce) {
+  .fdc .fdc-key { transition: none; }
+  .fdc .fdc-key.is-pressed,
+  .fdc .fdc-key:active { transform: none; }
+}
+/* The ground school's calculation parts (src/school/page/calc.css): Practice, the app boxes, the E6-B dock and its
+   button, and the real charts (FIG.chart) with their full-screen viewer. build.py inlines it, after lesson.css and the
+   vendored Classic face (src/school/vendor/classic-e6b.css), only in a lesson with lesson.practice, lesson.app,
+   lesson.e6b or a chart figure (calc.needs_calc). Practice, the app boxes, the button and the charts sit inside .gs
+   and use its tokens; the dock sits on body, so it carries its own colours: the Classic's face is dark in every theme,
+   and its panel matches it. */
+
+/* ---------- Practice ---------- */
+.gs .practice{margin-top:8px}
+.gs .pq .pact{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+/* a phone: the three buttons (Use the E6-B, Show the steps, New numbers) in one row, a little smaller; on a phone too
+   narrow for that, a label takes two lines in its button rather than a button going to a row of its own */
+@media (max-width:420px){.gs .pq .pact{flex-wrap:nowrap;gap:6px}.gs .pq .pact .btn.small{flex:0 1 auto;min-width:0;padding-left:8px;padding-right:8px;font-size:calc(13px*var(--rs))}.gs .pq .pact .btn.ghost{padding-left:4px;padding-right:4px}}
+.gs .psteps{list-style:none;margin:14px 0 0;padding:0;counter-reset:ps}
+.gs .pstep{position:relative;margin:0 0 10px;padding:12px 14px 10px 46px;border:1px solid var(--border);border-radius:12px;background:var(--bg-card);counter-increment:ps}
+.gs .pstep::before{content:counter(ps);position:absolute;left:12px;top:12px;width:24px;height:24px;border-radius:50%;background:var(--green-tint);color:var(--green-ink);font-weight:800;font-size:13px;line-height:24px;text-align:center}
+.gs .pstep.new{border-color:var(--green-line)}
+.gs .psh{margin:0 0 4px;font-weight:700;font-size:calc(15px*var(--rs));line-height:calc(1.4*var(--ls))}
+.gs .pstep p{margin:0 0 6px;font-size:calc(15px*var(--rs));line-height:calc(1.55*var(--ls));overflow-wrap:anywhere}
+.gs .e6keys{margin:8px 0 4px;padding:10px 12px;border-radius:10px;background:var(--code-bg)}
+.gs .klist{margin:6px 0;padding-left:22px}
+.gs .klist li{margin:0 0 4px;font-size:calc(14px*var(--rs));line-height:calc(1.6*var(--ls))}
+.gs .klist .kl{display:inline-block;min-width:4.5em;font-family:var(--mono);font-size:.9em;color:var(--muted)}
+.gs kbd{display:inline-block;font-family:var(--mono);font-size:.86em;line-height:1.5;padding:0 6px;border-radius:6px;border:1px solid var(--border-bright);background:var(--bg-card);color:var(--text);white-space:nowrap}
+.gs .ksub{margin:4px 0;font-size:calc(14px*var(--rs));line-height:calc(1.5*var(--ls))}
+.gs .e6keys .btn{margin-top:8px}
+.gs .ppager{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0 0}
+.gs .ppager .pn{color:var(--muted);font-size:calc(14px*var(--rs));white-space:nowrap}
+.gs .pq .fx .cmk{transition:opacity .25s}
+.gs .pq .fx .cmk-off{opacity:0}
+.gs .pq .fx .cmk-on .cmk-ring{stroke-width:4}
+.gs .nb{white-space:nowrap}
+
+/* ---------- the app boxes ---------- */
+.gs .appbox{display:flex;gap:14px;align-items:flex-start;margin:18px 0;padding:14px;border-radius:var(--radius);border:1px solid var(--green-line);background:var(--green-tint)}
+.gs .appbox .ab-shot{flex:none;width:96px;height:auto;border-radius:12px;border:1px solid var(--border)}
+.gs .appbox .ab-text{min-width:0;flex:1 1 auto}
+.gs .appbox .ab-eb{margin:0 0 2px;font-size:calc(12px*var(--rs));font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--green-ink)}
+.gs .appbox .ab-t{margin:0 0 6px;font-size:calc(17px*var(--rs));line-height:calc(1.35*var(--ls))}
+.gs .appbox .ab-p{margin:0 0 6px;font-size:calc(15px*var(--rs));line-height:calc(1.5*var(--ls))}
+.gs .appbox .ab-where{margin:8px 0 0;font-size:calc(14px*var(--rs));font-weight:600;color:var(--muted)}
+.gs .appbox .ab-link{display:inline-flex;align-items:center;min-height:40px;margin-top:8px;padding:8px 14px;border-radius:10px;background:var(--green);color:var(--btn-ink);font-weight:700;font-size:calc(14px*var(--rs));text-decoration:none}
+.gs .appbox .ab-link:hover{filter:brightness(1.08)}
+@media (max-width:420px){.gs .appbox{gap:12px;padding:12px}.gs .appbox .ab-shot{width:72px}}
+
+/* ---------- the real charts (FIG.chart) ----------
+   The picture, with its credit and Enlarge line and its caption's first line, is never taller than the screen between
+   the page's bars: its width is capped from its ratio (--ar, width over height, set by FIG.chart), so a tall test
+   figure shows whole, centred, and a chart centred on the screen keeps its Enlarge button on it. --chart-room is what
+   the bars and the figure's own frame take: on the website the 60 px menu bar, the Practice strip and the App Store bar,
+   in the app only the frame. --chart-below is what the figure puts under the picture: the credit and Enlarge line (8 px
+   and the 44 px button), a sectional's "Not for navigation" and the caption's first line, at the reader's text size. */
+.gs{--chart-room:56px}
+.gs-web{--chart-room:210px}
+.gs figure.fx{--chart-nav:0px;--chart-cap:0px;--chart-below:calc(52px + var(--chart-nav) + var(--chart-cap))}
+.gs figure.fx:has(.chartnav){--chart-nav:calc(2px + 21px * var(--rs) * var(--ls))}
+.gs figure.fx:has(> figcaption){--chart-cap:calc(10px + 22px * var(--rs) * var(--ls))}
+.gs .chartbox{max-width:520px;margin:0 auto;cursor:zoom-in}
+.gs .chartbox .chartsvg{display:block;width:100%;height:auto;max-width:calc((100vh - var(--chart-room) - var(--chart-below, 52px)) * var(--ar, 1));margin:0 auto}
+@supports (height:100svh){.gs .chartbox .chartsvg{max-width:calc((100svh - var(--chart-room) - var(--chart-below, 52px)) * var(--ar, 1))}}
+/* under the picture: the credit and the edition (page text at the caption's size, never scaled with the picture), and
+   the Enlarge button beside it, so nothing sits over the chart's own print */
+.gs figure.fx .chartfoot{display:flex;align-items:center;justify-content:space-between;gap:10px;max-width:520px;margin:8px auto 0;padding:0 2px}
+.gs figure.fx .chartsrc,.gs figure.fx .chartnav{font-size:calc(14px*var(--rs));line-height:calc(1.5*var(--ls));color:var(--muted);margin:0;overflow-wrap:anywhere}
+.gs figure.fx .chartfoot .chartsrc{flex:1 1 auto;min-width:0}
+.gs figure.fx .chartnav{max-width:520px;margin:2px auto 0;padding:0 2px;font-weight:700;color:var(--amber-ink)}
+.gs .a-stage figure.fx .chartsrc,.gs .a-stage figure.fx .chartnav{font-size:calc(13px*var(--rs))}
+.gs .a-stage figure.fx .chartsrc{color:var(--app-muted)}
+.gs .chartzoom{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;margin:0;padding:0 14px;border:1px solid var(--border-bright);border-radius:999px;background:var(--bg-card);color:var(--text);font-family:inherit;font-size:calc(14px*var(--rs));font-weight:700;line-height:1;white-space:nowrap;cursor:pointer}
+.gs .chartzoom svg{width:16px;height:16px;flex:none}
+.gs .chartzoom:hover{filter:brightness(1.08)}
+.gs .chartzoom:focus-visible{outline:3px solid #FBBF24;outline-offset:2px}
+.gs .a-stage .chartzoom{border-color:var(--app-line);background:var(--app-card-2);color:var(--app-fg)}
+.gs .sheet .chartzoom{display:none}
+
+/* ---------- the chart viewer (lesson.js): a chart full screen, pinch-zoom and drag ---------- */
+.gs .zv{position:fixed;inset:0;z-index:9700;display:flex;flex-direction:column;background:#05080F;color:#F2F5FA;font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;touch-action:none;overscroll-behavior:contain;padding:env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px)}
+.gs .zv[hidden]{display:none !important}
+.gs .zv-bar{flex:none;display:flex;align-items:center;gap:8px;min-height:56px;padding:6px 10px 6px 16px;border-bottom:1px solid rgba(255,255,255,.12)}
+.gs .zv-t{flex:1 1 auto;min-width:0;margin:0;font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gs .zv-b{flex:none;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.10);color:#F2F5FA;font:700 24px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;cursor:pointer}
+.gs .zv-b svg{width:20px;height:20px}
+.gs .zv-x{background:rgba(255,255,255,.18)}
+.gs .zv-b:focus-visible{outline:3px solid #FBBF24;outline-offset:2px}
+.gs .zv-stage{position:relative;flex:1 1 auto;min-height:0;overflow:hidden;touch-action:none;cursor:grab}
+.gs .zv-stage:active{cursor:grabbing}
+.gs .zv-pic{position:absolute;inset:0}
+.gs .zv-svg{position:absolute;left:0;top:0;display:block;max-width:none}
+.gs .zv .cmk-off{opacity:0}
+.gs .zv .cmk-on .cmk-ring{stroke-width:4}
+.gs .zv-hint{flex:none;margin:0;padding:8px 16px;font-size:13px;line-height:1.4;color:#9EABBF;text-align:center}
+html.zv-open,html.zv-open body{overflow:hidden}
+
+/* ---------- the E6-B button: in the page, never floating over it ----------
+   On the phone page it is the middle of the pager row at the foot of every step (Back, E6-B, Next); on the web page it
+   sits in the Practice strip, which stays under the site's menu bar while the problems are on screen (dock.seat in
+   fig/_calc.js). While the dock is open the button that opened it (this one, or a problem's) is the dock's close
+   control, the x in its bar (.e6b-x below), and an empty box its size (.e6b-ph, sized inline by fig/_calc.js) keeps
+   its place, so nothing moves; while a problem's opener is the x, this button keeps its place, unseen. */
+.gs .e6b-fab{display:inline-flex;align-items:center;justify-content:center;flex:none;box-sizing:border-box;margin:0;border:0;cursor:pointer;white-space:nowrap;font-family:inherit;font-weight:800;letter-spacing:.02em;line-height:1}
+.gs .e6b-fab:hover{filter:brightness(1.08)}
+.gs .e6b-fab:focus-visible{outline:3px solid #FBBF24;outline-offset:3px}
+.gs .a-nav.has-e6b{grid-template-columns:minmax(0,1fr) auto minmax(0,1.6fr)}
+.gs .a-nav.has-e6b .a-big{padding:0 10px}
+.gs .a-nav .e6b-fab{height:54px;min-width:64px;padding:0 14px;border-radius:27px;background:var(--app-card-2);color:var(--app-fg);box-shadow:inset 0 0 0 2px var(--app-green);font-size:calc(16px*var(--rs))}
+.gs .e6b-strip{position:sticky;top:60px;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;margin:0 0 14px;padding:6px 0;box-sizing:border-box;background:var(--bg);border-bottom:1px solid var(--border);box-shadow:-20px 0 0 var(--bg), 20px 0 0 var(--bg)}
+.gs .e6b-strip .e6b-sl{margin:0;min-width:0;font-size:calc(15px*var(--rs));line-height:calc(1.3*var(--ls));color:var(--muted)}
+.gs .e6b-strip .e6b-sl b{color:var(--text)}
+.gs .e6b-slot{flex:none;display:flex}
+.gs .e6b-slot .e6b-fab{height:44px;min-width:76px;padding:0 18px;border-radius:999px;background:#15803D;color:#FFFFFF;font-size:15px}
+.gs .a-nav .e6b-fab[hidden],.gs .e6b-slot .e6b-fab[hidden]{display:inline-flex !important;visibility:hidden}
+.gs .a-nav .e6b-ph{height:54px;min-width:64px}
+.gs .e6b-slot .e6b-ph{height:44px;min-width:76px}
+html.e6b-sheet .gs .e6b-strip,html.e6b-side .gs .e6b-strip{visibility:hidden}
+
+/* ---------- the E6-B dock (on body) ---------- */
+.e6b-dock{position:fixed;z-index:61;left:0;right:0;bottom:0;height:min(72vh, 600px);display:flex;flex-direction:column;box-sizing:border-box;padding:0 10px calc(8px + env(safe-area-inset-bottom, 0px));background:#0B1220;color:#F2F5FA;border-top:1px solid rgba(255,255,255,.14);border-radius:18px 18px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.45);font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif}
+.e6b-dock[hidden]{display:none}
+.e6b-dock *,.e6b-dock *::before,.e6b-dock *::after{box-sizing:border-box}
+.e6b-bar{flex:none;display:flex;align-items:center;gap:10px;min-height:44px;padding:2px 2px 2px 6px}
+.e6b-t{margin:0;font-weight:800;font-size:15px;letter-spacing:.02em;white-space:nowrap}
+.e6b-for{flex:1 1 auto;min-width:0;margin:0;color:#9EABBF;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.e6b-x{flex:none;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.08);color:#F2F5FA;cursor:pointer}
+.e6b-x svg{display:block;width:18px;height:18px}
+.e6b-x:focus-visible{outline:3px solid #FBBF24;outline-offset:2px}
+.e6b-face{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.e6b-dock .fdc{--fdc-key-h:44px;--fdc-row-h:36px;max-width:420px}
+/* a phone's sheet, compact: 44 px keys (a finger's size), a slim status line and hint, and the LCD's lines in the
+   height left over (fit() in fig/_calc.js sets it to the room under the problem's answer choices) */
+.e6b-dock .fdc .fdc-key{min-height:44px}
+.e6b-dock .fdc .fdc-keys{gap:4px;margin-top:6px}
+.e6b-dock .fdc .fdc-bezel{padding:4px}
+.e6b-dock .fdc .fdc-status{min-height:24px;padding:3px 10px}
+.e6b-dock .fdc .fdc-rows{height:clamp(44px, calc(72vh - 450px), 186px)}
+.e6b-dock .fdc .fdc-row.is-entry{min-height:38px}
+.e6b-dock .fdc .fdc-hint{height:30px;padding-top:3px}
+.e6b-dock .fdc .fdc-hint-text{font-size:10.5px;line-height:1.3}
+@media (max-height:700px){html:not(.e6b-side) .e6b-bar{min-height:40px;padding:0 2px 0 6px}html:not(.e6b-side) .e6b-dock .fdc .fdc-hint{height:26px;padding-top:2px}html:not(.e6b-side) .e6b-dock .fdc .fdc-keys{gap:3px;margin-top:2px}}
+html.e6b-sheet body{padding-bottom:min(72vh, 600px) !important}   /* over the site's App Store bar's inline padding (learn-app-bar.js), only while the sheet is open */
+/* while the sheet is open the answer choices sit a little closer, so they and the question fit above it */
+html.e6b-sheet .gs .pq .opts{gap:6px}
+html.e6b-sheet .gs .pq .opt{min-height:44px;padding:8px 12px}
+/* wide screens: a panel on the right, the lesson beside it */
+html.e6b-side .e6b-dock{left:auto;top:0;width:392px;height:auto;padding:0 14px 14px;border-top:0;border-left:1px solid rgba(255,255,255,.14);border-radius:0;box-shadow:-10px 0 30px rgba(0,0,0,.35)}
+html.e6b-side .e6b-dock .fdc{--fdc-key-h:44px;--fdc-row-h:40px}
+html.e6b-side .e6b-dock .fdc .fdc-row.is-entry{min-height:48px}
+html.e6b-side .e6b-dock .fdc .fdc-hint{height:38px}
+html.e6b-side .e6b-dock .fdc .fdc-rows{height:clamp(132px, calc(100vh - 520px), 312px)}
+html.e6b-side body{padding-right:392px}
+@media (prefers-reduced-motion:no-preference){.e6b-dock{animation:e6b-in .18s ease-out}html.e6b-side .e6b-dock{animation:none}}
+@keyframes e6b-in{from{transform:translateY(24px);opacity:.6}to{transform:none;opacity:1}}
+/* the web page: the dock above the site's bars (the sticky menu bar is z 100, the App Store bar at the bottom z 9000,
+   an open site menu z 9500); a problem scrolled to clear the 60 px menu bar and the 56 px Practice strip under it */
+html.e6b-web .e6b-dock{z-index:9200}
+.pq .stem{scroll-margin-top:12px}
+html.e6b-web .pq .stem{scroll-margin-top:128px}
+/* the web page at phone width: while the sheet is open the site's sticky menu bar is moved up out of the way (and the
+   Practice strip with it), so the problem and its choices get the room above the sheet, and both are back the moment
+   the sheet closes. Only a transform and visibility, no transition (a frame that is not painting never runs one): the
+   nav stays first in <body>, where the site's iOS top-bar fill needs it. */
+html.e6b-web.e6b-sheet nav.site-nav{transform:translateY(calc(-100% - 2px));visibility:hidden}
+html.e6b-web.e6b-sheet .pq .stem{scroll-margin-top:8px}
+@media print{.e6b-fab,.e6b-dock,.e6b-strip,.chartzoom,.zv{display:none}}
 </style>
 </head>
 <body class="gs gs-phone">
 <main id="gs" data-mode="phone"></main>
-<script type="application/json" id="fd-lesson">{"acs":{"PA.I.C.K2b":"Surface Analysis Chart, Ceiling and Visibility Chart (CVA)","PA.I.C.K2d":"Graphical Forecasts for Aviation (GFA)","PA.I.C.K2f":"Convective Outlook (AC)"},"free":false,"id":"surface-analysis-gfa-and-convective-outlook","lesson":{"back":{"cap":"The plotted 987 is missing its leading 9.","fig":{"kind":"sa_air","mode":"station","p":"987","solve":"998.7 mb"},"nos":["1,098.7 millibars is far above any normal sea level pressure. Standard is 1,013 millibars, or 29.92 inches.","","987 is the plotted code, written in tenths with the 9 left off. It is not the pressure itself."],"p":"The chart leaves off the leading 10 or 9 and shows the pressure in tenths. Put a 9 in front of 987 and you get 998.7, close to the standard 1,013 millibars. So the pressure is \u003cb>998.7 millibars.\u003c/b>"},"check":{"h":"Five questions, FAA style","p":"Tap an answer, then lock it in as Sure or Guess. Wrong answers you were sure of come back first."},"cites":[{"cite":"Aviation Weather Handbook chapter 25","link":"https://www.faa.gov/sites/faa.gov/files/FAA-H-8083-28B.pdf#page=344"},{"cite":"Aviation Weather Handbook chapter 27","link":"https://www.faa.gov/sites/faa.gov/files/FAA-H-8083-28B.pdf#page=423"},{"cite":"Aviation Weather Handbook chapter 28","link":"https://www.faa.gov/sites/faa.gov/files/FAA-H-8083-28B.pdf#page=470"},{"cite":"PHAK chapter 13","link":"https://www.faa.gov/sites/faa.gov/files/15_phak_ch13.pdf#page=13"},{"cite":"AIM paragraph 7-1-4","link":"https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap7_section_1.html#7-1-4"},{"cite":"Private Pilot ACS, FAA-S-ACS-6C","link":"https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf"}],"deeper":[{"hint":"Opens at p. 25-2, through p. 25-17","label":"AWH ch. 25 · Weather Charts","url":"https://www.faa.gov/sites/faa.gov/files/FAA-H-8083-28B.pdf#page=344","what":"Isobars, fronts and the surface analysis chart, with every part of the station plot model."},{"hint":"Opens at p. 13-13, through p. 13-16","label":"PHAK ch. 13 · Surface Analysis Chart","url":"https://www.faa.gov/sites/faa.gov/files/15_phak_ch13.pdf#page=13","what":"A shorter walk through the surface chart, the station model and the weather depiction chart."},{"hint":"Opens at paragraph 7-1-4","label":"AIM 7-1-4 · Graphical Forecasts for Aviation (GFA)","url":"https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap7_section_1.html#7-1-4","what":"What the GFA shows, its tabs, its time range and its two static images."},{"hint":"Opens at p. 28-1, through p. 28-3","label":"AWH ch. 28 · Aviation Weather Tools","url":"https://www.faa.gov/sites/faa.gov/files/FAA-H-8083-28B.pdf#page=470","what":"How the GFA Tool works, where it covers and why hidden layers matter."},{"hint":"Opens at p. 27-22, through p. 27-23","label":"AWH ch. 27 · Aviation Surface Forecast and Aviation Clouds Forecast","url":"https://www.faa.gov/sites/faa.gov/files/FAA-H-8083-28B.pdf#page=423","what":"The two static GFA images and what each one shows."},{"hint":"Opens at p. 27-56, through p. 27-57","label":"AWH ch. 27 · Convective Outlook (AC)","url":"https://www.faa.gov/sites/faa.gov/files/FAA-H-8083-28B.pdf#page=457","what":"Who issues the convective outlook, what severe means and its risk categories."},{"hint":"","label":"FAA sample questions, Private Pilot Airplane (PAR)","url":"https://www.faa.gov/sites/faa.gov/files/training_testing/testing/test_questions/par_questions.pdf","what":"The FAA's own sample knowledge test questions, weather included."}],"guess":{"ask":"What is the sea level pressure at this station?","cap":"A station model from a surface analysis chart. Its pressure is plotted as 987.","fig":{"ask":true,"kind":"sa_air","mode":"station","p":"987"},"ok":1,"opts":["1,098.7 millibars","998.7 millibars","987.0 millibars"]},"key":"surface-analysis-gfa-and-convective-outlook","keys":["A surface analysis chart shows highs, lows, fronts and isobars drawn every 4 millibars.","On a station model, 147 means 1014.7 millibars, and each full wind barb is 10 knots.","IFR is a ceiling below 1,000 feet or visibility below 3 miles. MVFR is 1,000 to 3,000 feet or 3 to 5 miles.","The GFA shows observations and forecasts from 14 hours back to 15 hours ahead.","Use the convective outlook early in planning. It rates the severe storm risk from marginal to high."],"mins":9,"objs":[["Interpret","a surface analysis chart: its fronts, isobars, pressure systems and station models.",["PA.I.C.K2b"]],["Find","the areas of low ceilings and poor visibility, sorted as IFR, MVFR and VFR.",["PA.I.C.K2b"]],["Use","the GFA to see forecast clouds, weather, ceilings and visibility.",["PA.I.C.K2d"]],["Read","the convective outlook's risk areas, and use them in planning.",["PA.I.C.K2f"]]],"oral":{"ask":"A cold front lies between you and your destination, and the convective outlook shows a slight risk along your route. How do you plan the flight?","el":["PA.I.C.K2b","PA.I.C.K2d","PA.I.C.K2f"],"find":{"el":["PA.I.C.K2b"],"nos":["","Chapter 28 covers web tools such as the GFA, not the surface chart.","AIM paragraph 7-1-4 covers the GFA, not the surface chart."],"ok":0,"opts":["The Aviation Weather Handbook, chapter 25","The Aviation Weather Handbook, chapter 28","The AIM, paragraph 7-1-4"],"stem":"Which FAA source explains the surface analysis chart and how to decode its station models?","yes":"Chapter 25, Analysis, covers weather charts, the surface analysis chart and its station plot models."},"follow":["What makes a thunderstorm severe on the convective outlook?","A tornado, wind gusts of 50 knots or more, or hail one inch across or larger. Anything less is a general thunderstorm."],"strong":"First I check which way the front is moving, from the symbols on the surface analysis chart. A slight risk means severe storms are possible, with tornadoes, gusts of 50 knots or more, or large hail. Next I open the GFA and check the ceilings, visibility and thunderstorms forecast along my route and at arrival. Then I weigh it against the latest reports and local forecasts. If storms may form near my route, I wait or plan another route.","where":"PHAK chapter 13 and Aviation Weather Handbook chapters 25, 27 and 28."},"qs":[{"at":"s0","el":["PA.I.C.K2b"],"id":"q-c9ee98cb22","no":["Lines of equal temperature are called isotherms.","","Lines of equal wind speed are called isotachs."],"ok":1,"opts":["Points of equal temperature","Points of equal sea level pressure","Points of equal wind speed"],"quick":true,"stem":"On a surface analysis chart, what do the isobars connect?","why":"Isobars join points of equal pressure. On the surface chart that pressure is reduced to sea level."},{"at":"s1","el":["PA.I.C.K2b"],"id":"q-426b54e039","no":["","10 knots counts only the full barb and leaves out the half barb.","A flag, not a barb, adds 50 knots."],"ok":0,"opts":["15 knots","10 knots","55 knots"],"quick":true,"stem":"A station model's wind stem has one full barb and one half barb. What is the wind speed?","why":"A full barb is 10 knots and a half barb is 5, so the wind speed is 15 knots."},{"at":"s2","el":["PA.I.C.K2b"],"id":"q-8707976c1a","no":["IFR needs a ceiling below 1,000 feet or visibility below 3 miles.","VFR needs a ceiling above 3,000 feet and visibility over 5 miles.",""],"ok":2,"opts":["IFR","VFR","MVFR"],"quick":true,"stem":"An area has a ceiling of 2,000 feet and a visibility of 4 miles. Which flight category is it?","why":"MVFR covers ceilings of 1,000 to 3,000 feet and visibility of 3 to 5 miles."},{"at":"s3","el":["PA.I.C.K2d"],"id":"q-311c53f37a","no":["The GFA looks back 14 hours, and it does not reach 24 hours ahead.","","18 hours is the last snapshot of the static images, not the GFA's range."],"ok":1,"opts":["From 6 hours ago to 24 hours ahead","From 14 hours ago to 15 hours ahead","From 3 hours ago to 18 hours ahead"],"quick":true,"stem":"How far back and how far ahead can the GFA show the weather?","why":"The GFA shows the weather from 14 hours in the past to 15 hours in the future."},{"at":"s4","el":["PA.I.C.K2f"],"id":"q-5aa7310f0b","no":["Moderate is one step below high.","Enhanced is two steps below high.",""],"ok":2,"opts":["Moderate (MDT)","Enhanced (ENH)","High (HIGH)"],"quick":true,"stem":"Which convective outlook category shows the greatest risk of severe thunderstorms?","why":"The categories rise from marginal to slight, enhanced, moderate and high."},{"at":"s1","el":["PA.I.C.K2b"],"id":"q-48dfc6e01f","no":["1,103 millibars is far above any normal sea level pressure.","","910.3 millibars is far below any normal sea level pressure. Standard is 1,013 millibars."],"ok":1,"opts":["1,103.0 millibars","1,010.3 millibars","910.3 millibars"],"stem":"A station model on a surface analysis chart shows the pressure as 103. What is the sea level pressure?","why":"Put back the 10 that was left off and read the last digit as tenths. 103 becomes 1,010.3 millibars."},{"at":"s0","el":["PA.I.C.K2b"],"id":"q-47a2193964","no":["","The symbols show where the front is going, not where a high sits.","They point ahead of the front, not behind it."],"ok":0,"opts":["In the direction the front is moving","Toward the center of the nearest high","Back toward the area the front came from"],"stem":"On a surface analysis chart, which way do the triangles on a cold front point?","why":"The symbols on a front show its type and point in the direction the front is moving."},{"at":"s3","el":["PA.I.C.K2d"],"id":"q-b4298cef03","no":["The clouds forecast gives heights above sea level, not above the ground.","Heights are in hundreds of feet, so 45 is 4,500 feet, not 45,000.",""],"ok":2,"opts":["4,500 feet above the ground","45,000 feet above sea level","4,500 feet above sea level"],"stem":"The Aviation Clouds Forecast shows a cloud base of 45. What height is that?","why":"Heights on the clouds forecast are in hundreds of feet MSL, so 45 means 4,500 feet MSL."},{"at":"s4","el":["PA.I.C.K2f"],"id":"q-0de91b2801","no":["","A slight risk of severe storms is labelled SLGT.","The outlook shows where storms may form. It does not report tornadoes."],"ok":0,"opts":["General thunderstorms, not rated severe","A slight risk of severe thunderstorms","A tornado is reported in the area"],"stem":"On a day 1 convective outlook, what does an area labelled TSTM mean?","why":"TSTM marks general thunderstorms. The severe risk areas start at marginal, labelled MRGL."},{"at":"s2","el":["PA.I.C.K2b"],"id":"q-fd83f3a5a7","no":["MVFR areas are outlined but not hatched.","","VFR areas are not outlined at all."],"ok":1,"opts":["MVFR conditions","IFR conditions","VFR conditions"],"stem":"On a weather depiction chart, what does a hatched area outlined by a smooth line show?","why":"IFR areas are hatched inside a smooth line. MVFR areas are outlined but not hatched."}],"segs":[{"cap":"A sketch of a surface analysis: a low with two fronts and a high, with isobars 4 millibars apart.","fig":{"kind":"sa_air","mode":"chart"},"h":"Read the surface analysis chart: pressure systems, isobars and fronts","p":["Weather charts give an overall picture of the weather, so use them at the start of flight planning.","The surface analysis chart shows the current surface weather for the 48 states and nearby areas.","It is issued eight times a day, valid at 00, 03, 06, 09, 12, 15, 18 and 21 UTC.","Isobars are lines that join points of equal pressure. On this chart they are drawn every 4 millibars.","The pressure is reduced to sea level. Every other value is shown as it was observed at the station.","An H marks a high pressure center, called an anticyclone. An L marks a low, called a cyclone.","A trough is a long area of low pressure, and a ridge is a long area of high pressure.","The symbols on a front show its type, and they point in the direction the front is moving."],"quick":"q-c9ee98cb22"},{"cap":"The PHAK's sample station model. The list on the right decodes each value.","fig":{"decode":true,"kind":"sa_air","mode":"station"},"h":"Decode a station model on the surface chart","p":["Each reporting point on the chart is drawn as a station model, a small coded plot of its weather.","The circle shows the sky cover. The more of the circle that is filled, the more of the sky has clouds.","Temperature and dew point are plotted in whole degrees Fahrenheit. Here they are 34 and 32.","The wind stem points to where the wind blows from, referenced to true north. A calm wind shows only a circle.","Add up the stem's marks for the speed. A half barb is 5 knots, a full barb 10 and a flag 50.","A weather symbol appears when precipitation is falling or visibility is reduced. The two stars here mean continuous light snow.","Pressure is three digits in tenths of a millibar, with the leading 10 or 9 left off. So 147 means 1014.7 millibars.","The number below it is the change over the past 3 hours, in tenths. A trend symbol beside the number shows how the pressure changed over that time. Here the rising slash means 28 is a rise of 2.8 millibars."],"quick":"q-426b54e039"},{"cap":"How a weather depiction chart marks the three flight categories.","fig":{"kind":"sa_air","mode":"cat"},"h":"Low ceilings and poor visibility: the IFR, MVFR and VFR areas","p":["The ACS pairs the surface analysis chart with the ceiling and visibility chart, called the CVA.","Charts like these sort the weather into three flight categories: IFR, marginal VFR (MVFR) and VFR.","A ceiling below 1,000 feet or visibility below 3 miles puts an area in IFR.","A ceiling of 1,000 to 3,000 feet or visibility of 3 to 5 miles makes it MVFR.","VFR needs both: no ceiling or one above 3,000 feet, and visibility over 5 miles.","The weather depiction chart hatches IFR areas inside a smooth line. MVFR areas are outlined without hatching, and VFR areas are not outlined.","That chart is built from METARs and other surface reports every 3 hours. It also plots fronts from the last surface analysis.","The GFA's ceiling and visibility tab shows the same flight categories, both observed and forecast."],"quick":"q-8707976c1a","table":{"head":["Category","Ceiling","Visibility"],"note":"Ceilings are in feet above the ground, and visibility is in statute miles.","rows":[["IFR","Below 1,000 ft","Below 3 mi"],["MVFR","1,000 to 3,000 ft","3 to 5 mi"],["VFR","None, or above 3,000 ft","Over 5 mi"]]}},{"cap":"The GFA: one map, product tabs across the top, and a time slider below.","fig":{"kind":"sa_air","mode":"gfa"},"h":"Use the GFA for forecast clouds, weather, ceilings and visibility","p":["The Graphical Forecasts for Aviation, or GFA, puts observations, forecasts and warnings together on one map.","It covers the lower 48 states, the Gulf of America, the Caribbean, Hawaii and Alaska.","You can step through the weather from 14 hours in the past to 15 hours in the future.","The forecast tabs include ceiling and visibility, clouds, precipitation and weather, thunderstorms, winds, turbulence, icing and the TAF.","Wind, icing and turbulence come in 3,000 foot steps from the surface up to 30,000 feet MSL.","Two static images, the Aviation Surface Forecast and the Aviation Clouds Forecast, are updated every 3 hours. They give snapshots out to 18 hours.","The clouds forecast gives cloud heights in hundreds of feet MSL. The surface forecast gives visibility, weather and winds with gusts.","Layers you turn off can hide hazardous weather on your route, so check which overlays are on."],"quick":"q-311c53f37a"},{"cap":"The outlook's categories, from general thunderstorms up to a high risk of severe storms.","fig":{"kind":"sa_air","mode":"outlook"},"h":"Read the convective outlook's risk areas for the coming days","p":["The Storm Prediction Center issues the convective outlook, or AC, as text and as a graphic.","It shows where severe and general thunderstorms may form over the next eight days.","Severe means a tornado, wind gusts of 50 knots or more, or hail one inch across or larger.","The severe risk areas rise from marginal (MRGL) to slight (SLGT), enhanced (ENH), moderate (MDT) and high (HIGH).","Days one to three also mark areas of general thunderstorms, labelled TSTM.","Days four to eight show only two probability levels for severe weather.","Check the outlook early in planning to see where storms may build in the days ahead.","Like any forecast chart, weigh it against the current conditions and local forecasts before you go."],"quick":"q-5aa7310f0b"}],"task":["PA.I.C","Weather Information"],"title":"Surface analysis, GFA, CVA and convective outlook","trap":{"h":"Above the ground or above sea level?","kind":"readouts","p":"Heights and pressure on these charts are not all measured from the same place. Check which one before you compare a number with your altitude.","rows":[["Pressure on a surface analysis chart","Reduced to sea level"],["A ceiling on a station model","Feet AGL"],["Cloud heights on the Aviation Clouds Forecast","Feet MSL"]]},"why":[["On the checkride","The examiner can show you a surface analysis chart and ask what it means for your flight."],["In flight planning","Weather charts give you the big picture early in planning. They show where the fronts, low clouds and storms are."]]},"lesson_count":6,"lesson_num":4,"mins":9,"mod_title":"Weather reports and the go/no-go call","module":{"id":"m09-weather-reports-and-decisions","num":10,"slug":"weather-reports-and-decisions","title":"Weather reports and the go/no-go call"},"num":"10.4","r1":null,"rules":{"flight":{"r":[["Private Pilot ACS · Appendix 1: Practical Test Roles, Responsibilities, and Outcomes","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=75","Opens at p. 67","Private Pilot ACS p. 67"]],"s":"The examiner tests each skill element by watching you perform it."},"oral":{"r":[["Private Pilot ACS · Use of the ACS During a Practical Test","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=74","Opens at p. 66","Private Pilot ACS p. 66"]],"s":"The examiner tests every code you missed, plus at least one knowledge and one risk element per Task."},"test":{"r":[["Private Pilot ACS · Appendix 1: Practical Test Roles, Responsibilities, and Outcomes","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=75","Opens at p. 67","Private Pilot ACS p. 67"],["Private Pilot ACS · Use of the ACS During a Practical Test","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=74","Opens at p. 66","Private Pilot ACS p. 66"]],"s":"The knowledge test covers the knowledge (K) and risk (R) elements, and its report lists any codes you miss."}},"rv":{"c":["PA.I.C.K2b","PA.I.C.K2d","PA.I.C.K2f"],"f":{"g":"saground","h":null,"w":[],"x":{"r":[["Private Pilot ACS · Area of Operation I. Preflight Preparation","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=12","Opens at p. 4","Private Pilot ACS p. 4"]],"s":"On the ground you read the charts for your route, then make the go or no-go call."}},"k":"surface-analysis-gfa-and-convective-outlook","o":{"a":false,"g":"sastation2","k":{"r":[["PHAK ch. 13 · Surface Analysis Chart","https://www.faa.gov/sites/faa.gov/files/15_phak_ch13.pdf#page=13","Opens at p. 13-13","PHAK p. 13-13"]],"s":"Sketch a station model and show where the sky cover, temperature, dew point, wind and pressure go."},"m":false,"q":[{"a":"On a surface analysis chart, a station model shows 147, with 28 and a rising slash below it. What do those numbers and that symbol tell you about the pressure?","c":["PA.I.C.K2b"],"r":[["AWH ch. 25 · Pressure","https://www.faa.gov/sites/faa.gov/files/FAA-H-8083-28B.pdf#page=356","Opens at p. 25-14","AWH p. 25-14"],["PHAK ch. 13 · Surface Analysis Chart","https://www.faa.gov/sites/faa.gov/files/15_phak_ch13.pdf#page=14","Opens at p. 13-14","PHAK p. 13-14"]],"s":"147 is the sea level pressure, 1014.7 millibars, with the leading 10 left off. 28 is the 3-hour change, and the rising slash beside it makes that a rise of 2.8 millibars."},{"a":"What can hide hazardous weather when you use the GFA for a briefing?","c":["PA.I.C.K2d"],"r":[["AWH ch. 28 · Graphical Forecasts for Aviation (GFA) Tool","https://www.faa.gov/sites/faa.gov/files/FAA-H-8083-28B.pdf#page=471","Opens at p. 28-2","AWH p. 28-2"]],"s":"Layers you switch off, such as the AIRMET and SIGMET overlays, can hide areas of hazardous weather on your route. Check which overlays are on before you trust a clear map."},{"a":"The convective outlook shows your route in a slight risk area tomorrow. What does that risk category tell you about the weather?","c":["PA.I.C.K2f"],"r":[["AWH ch. 27 · Convective Outlook (AC)","https://www.faa.gov/sites/faa.gov/files/FAA-H-8083-28B.pdf#page=457","Opens at p. 27-56","AWH p. 27-56"]],"s":"Severe thunderstorms are possible there, with a tornado, gusts of 50 knots or more, or hail an inch or larger. Slight is the second of five severe risk levels, just above marginal."}]},"p":[{"f":[],"n":"Isobars every 4 millibars","o":["PA.I.C.K2b"],"r":[["AWH ch. 25 · Analysis","https://www.faa.gov/sites/faa.gov/files/FAA-H-8083-28B.pdf#page=346","Opens at p. 25-4","AWH p. 25-4"],["AWH ch. 25 · Step 1: Determine the Optimal Contour Interval and Values to be Analyzed","https://www.faa.gov/sites/faa.gov/files/FAA-H-8083-28B.pdf#page=347","Opens at p. 25-5","AWH p. 25-5"]],"s":"Isobars join points of equal sea level pressure, drawn every 4 millibars on the surface analysis chart.","t":["PA.I.C.K2b"]},{"f":[],"n":"Station model pressure","o":["PA.I.C.K2b"],"r":[["AWH ch. 25 · Pressure","https://www.faa.gov/sites/faa.gov/files/FAA-H-8083-28B.pdf#page=356","Opens at p. 25-14","AWH p. 25-14"],["PHAK ch. 13 · Surface Analysis Chart","https://www.faa.gov/sites/faa.gov/files/15_phak_ch13.pdf#page=14","Opens at p. 13-14","PHAK p. 13-14"]],"s":"A plotted 147 means 1014.7 millibars, because the leading 10 or 9 is left off.","t":["PA.I.C.K2b"]},{"f":[],"n":"IFR and MVFR limits","o":["PA.I.C.K2b"],"r":[["PHAK ch. 13 · Weather Depiction Chart","https://www.faa.gov/sites/faa.gov/files/15_phak_ch13.pdf#page=15","Opens at p. 13-15","PHAK p. 13-15"]],"s":"IFR means ceilings under 1,000 feet or visibility under 3 miles, and MVFR goes to 3,000 feet and 5 miles.","t":["PA.I.C.K2b"]},{"f":[],"n":"GFA time and layers","o":["PA.I.C.K2d"],"r":[["AIM 7-1-4 · Graphical Forecasts for Aviation (GFA)","https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap7_section_1.html#7-1-4:~:text=that%20can%20be%20viewed,hours%20in%20the%20future","Opens at the cited lines in 7-1-4","AIM 7-1-4"],["AWH ch. 28 · Graphical Forecasts for Aviation (GFA) Tool","https://www.faa.gov/sites/faa.gov/files/FAA-H-8083-28B.pdf#page=471","Opens at p. 28-2","AWH p. 28-2"]],"s":"The GFA runs from 14 hours back to 15 hours ahead, and layers switched off can hide hazards.","t":["PA.I.C.K2d"]},{"f":[],"n":"Outlook risk categories","o":["PA.I.C.K2f"],"r":[["AWH ch. 27 · Convective Outlook (AC)","https://www.faa.gov/sites/faa.gov/files/FAA-H-8083-28B.pdf#page=457","Opens at p. 27-56","AWH p. 27-56"]],"s":"The convective outlook rates severe storm risk from marginal to high, and marks general thunderstorms as TSTM.","t":["PA.I.C.K2f"]}],"t":{"a":{"r":[["Private Pilot ACS · Task C. Weather Information","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=11","Opens at p. 3","Private Pilot ACS p. 3"]],"s":"Expect questions that ask you to decode a station model, and to read the GFA and the convective outlook."},"c":["PA.I.C.K2b","PA.I.C.K2d","PA.I.C.K2f"],"q":{"k":0,"o":["987.2 millibars","1,087.2 millibars","872.0 millibars"],"r":[["AWH ch. 25 · Pressure","https://www.faa.gov/sites/faa.gov/files/FAA-H-8083-28B.pdf#page=356","Opens at p. 25-14","AWH p. 25-14"]],"s":"On a surface analysis chart, a station model shows the pressure as 872. What sea level pressure does that plotted value stand for?","w":"Put back the 9 that was left off and read the last digit as tenths, so 872 is 987.2 millibars."}}},"schema":1,"title":"Surface analysis, GFA, CVA and convective outlook","ui":{"card_eb":"Try one, test style","card_tag":"Not scored","flight_fig_cap":"These codes are tested on the knowledge test and in the oral. On the checkride you use them on the ground before you fly.","flight_fig_eb":"What the examiner watches","flight_fig_route":"Your route","flight_stand":"Your instructor signs off the flying.","mx_cols":["Point","Test","Oral","Flight"],"mx_legend":["Tested there","Flight: only if your route meets it","Not tested there"],"mx_vals":{"always":"Every flight","no":"No","route":"If your route meets it","yes":"Yes"},"oral_asks":"The examiner asks:","oral_fig_eb":"Be ready to sketch","oral_fig_note":"Draw it the way you would for the examiner","oral_hide":"Hide the strong answer","oral_main_eb":"The examiner's question","oral_more_eb":"More oral questions","oral_rate":["Nailed it","Partly","Missed it"],"oral_rate_eb":"How did you do?","oral_say_first":"Say your answer out loud first. Then compare.","oral_show":"Show a strong answer","rv_each_h":"Each place on its own","rv_eyebrow":"Test, oral and checkride","rv_h":"Where this is tested","rv_intro":"Points asked in more than one place come first, then each place on its own.","rv_mx_h":"Asked in more than one place","rv_tabs":["Knowledge test","Oral","Checkride flight"],"stand_eb":"Where you stand","stand_oral":"Add the codes from your test report on the Readiness tab. Any from this lesson show here.","stand_test_note":"From your answers in this lesson and in Practice.","test_asks_eb":"What the test asks","test_fig_cap":"A code you miss on the test comes back on the oral.","test_fig_eb":"From the test to the oral","test_more":"The questions in Check yourself are test style too, and they count in your readiness.","test_more_btn":"Go to Check yourself"},"where":"members"}</script>
+<script type="application/json" id="fd-lesson">{"acs":{"PA.I.C.K2b":"Surface Analysis Chart, Ceiling and Visibility Chart (CVA)","PA.I.C.K2d":"Graphical Forecasts for Aviation (GFA)","PA.I.C.K2f":"Convective Outlook (AC)"},"free":false,"id":"surface-analysis-gfa-and-convective-outlook","lesson":{"back":{"cap":"The plotted 987 is missing its leading 9.","fig":{"kind":"sa_air","mode":"station","p":"987","solve":"998.7 mb"},"nos":["1,098.7 millibars is far above any normal sea level pressure. Standard is 1,013 millibars, or 29.92 inches.","","987 is the plotted code, written in tenths with the 9 left off. It is not the pressure itself."],"p":"The chart leaves off the leading 10 or 9 and shows the pressure in tenths. Put a 9 in front of 987 and you get 998.7, close to the standard 1,013 millibars. So the pressure is \u003cb>998.7 millibars.\u003c/b>"},"chart_meta":{"t8080-fig18":{"credit":"FAA-CT-8080-2H, Figure 18","edition":"FAA-CT-8080-2H (2018)","h":1600,"nav":false,"title":"Weather Depiction Chart","w":1079},"wx-convective-outlook-20250331":{"credit":"NOAA/NWS Storm Prediction Center, Day 1 Convective Outlook, 31 Mar 2025 1630Z","edition":"issued 1630Z 31 Mar 2025","h":555,"nav":false,"title":"SPC Day 1 convective outlook, 31 March 2025 1630Z","w":815},"wx-gfa-clouds-nw-20261222":{"credit":"NOAA/NWS Aviation Weather Center, GFA clouds forecast, valid 1800Z 22 Dec 2026","edition":"issued 1602Z, valid 1800Z Tue 22 Dec 2026","h":1050,"nav":false,"title":"GFA clouds forecast, Northwest, 1800Z 22 December 2026","w":1500},"wx-gfa-sfc-nw-20261222":{"credit":"NOAA/NWS Aviation Weather Center, GFA surface forecast, valid 1800Z 22 Dec 2026","edition":"issued 1601Z, valid 1800Z Tue 22 Dec 2026","h":1050,"nav":false,"title":"GFA surface forecast, Northwest, 1800Z 22 December 2026","w":1500},"wx-surface-analysis-20261220":{"credit":"NOAA/NWS Weather Prediction Center, surface analysis, 1500Z 20 Dec 2026","edition":"1500Z Sun 20 Dec 2026 (issued 1624Z)","h":562,"nav":false,"title":"WPC surface analysis, 1500Z 20 December 2026","w":748}},"check":{"h":"Five questions, FAA style","p":"Tap an answer, then lock it in as Sure or Guess. Wrong answers you were sure of come back first."},"cites":[{"cite":"Aviation Weather Handbook chapter 25","link":"https://www.faa.gov/sites/faa.gov/files/FAA-H-8083-28B.pdf#page=344"},{"cite":"Aviation Weather Handbook chapter 27","link":"https://www.faa.gov/sites/faa.gov/files/FAA-H-8083-28B.pdf#page=423"},{"cite":"Aviation Weather Handbook chapter 28","link":"https://www.faa.gov/sites/faa.gov/files/FAA-H-8083-28B.pdf#page=470"},{"cite":"PHAK chapter 13","link":"https://www.faa.gov/sites/faa.gov/files/15_phak_ch13.pdf#page=13"},{"cite":"AIM paragraph 7-1-4","link":"https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap7_section_1.html#7-1-4"},{"cite":"Private Pilot ACS, FAA-S-ACS-6C","link":"https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf"}],"deeper":[{"hint":"Opens at p. 25-2, through p. 25-17","label":"AWH ch. 25 · Weather Charts","url":"https://www.faa.gov/sites/faa.gov/files/FAA-H-8083-28B.pdf#page=344","what":"Isobars, fronts and the surface analysis chart, with every part of the station plot model."},{"hint":"Opens at p. 13-13, through p. 13-16","label":"PHAK ch. 13 · Surface Analysis Chart","url":"https://www.faa.gov/sites/faa.gov/files/15_phak_ch13.pdf#page=13","what":"A shorter walk through the surface chart, the station model and the weather depiction chart."},{"hint":"Opens at paragraph 7-1-4","label":"AIM 7-1-4 · Graphical Forecasts for Aviation (GFA)","url":"https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap7_section_1.html#7-1-4","what":"What the GFA shows, its tabs, its time range and its two static images."},{"hint":"Opens at p. 28-1, through p. 28-3","label":"AWH ch. 28 · Aviation Weather Tools","url":"https://www.faa.gov/sites/faa.gov/files/FAA-H-8083-28B.pdf#page=470","what":"How the GFA Tool works, where it covers and why hidden layers matter."},{"hint":"Opens at p. 27-22, through p. 27-23","label":"AWH ch. 27 · Aviation Surface Forecast and Aviation Clouds Forecast","url":"https://www.faa.gov/sites/faa.gov/files/FAA-H-8083-28B.pdf#page=423","what":"The two static GFA images and what each one shows."},{"hint":"Opens at p. 27-56, through p. 27-57","label":"AWH ch. 27 · Convective Outlook (AC)","url":"https://www.faa.gov/sites/faa.gov/files/FAA-H-8083-28B.pdf#page=457","what":"Who issues the convective outlook, what severe means and its risk categories."},{"hint":"","label":"FAA sample questions, Private Pilot Airplane (PAR)","url":"https://www.faa.gov/sites/faa.gov/files/training_testing/testing/test_questions/par_questions.pdf","what":"The FAA's own sample knowledge test questions, weather included."}],"guess":{"ask":"What is the sea level pressure at this station?","cap":"A station model from a surface analysis chart. Its pressure is plotted as 987.","fig":{"ask":true,"kind":"sa_air","mode":"station","p":"987"},"ok":1,"opts":["1,098.7 millibars","998.7 millibars","987.0 millibars"]},"key":"surface-analysis-gfa-and-convective-outlook","keys":["A surface analysis chart shows highs, lows, fronts and isobars drawn every 4 millibars.","On a station model, 147 means 1014.7 millibars, and each full wind barb is 10 knots.","IFR is a ceiling below 1,000 feet or visibility below 3 miles. MVFR is 1,000 to 3,000 feet or 3 to 5 miles.","The GFA shows observations and forecasts from 14 hours back to 15 hours ahead.","Use the convective outlook early in planning. It rates the severe storm risk from marginal to high."],"mins":9,"objs":[["Interpret","a surface analysis chart: its fronts, isobars, pressure systems and station models.",["PA.I.C.K2b"]],["Find","the areas of low ceilings and poor visibility, sorted as IFR, MVFR and VFR.",["PA.I.C.K2b"]],["Use","the GFA to see forecast clouds, weather, ceilings and visibility.",["PA.I.C.K2d"]],["Read","the convective outlook's risk areas, and use them in planning.",["PA.I.C.K2f"]]],"oral":{"ask":"A cold front lies between you and your destination, and the convective outlook shows a slight risk along your route. How do you plan the flight?","el":["PA.I.C.K2b","PA.I.C.K2d","PA.I.C.K2f"],"find":{"el":["PA.I.C.K2b"],"nos":["","Chapter 28 covers web tools such as the GFA, not the surface chart.","AIM paragraph 7-1-4 covers the GFA, not the surface chart."],"ok":0,"opts":["The Aviation Weather Handbook, chapter 25","The Aviation Weather Handbook, chapter 28","The AIM, paragraph 7-1-4"],"stem":"Which FAA source explains the surface analysis chart and how to decode its station models?","yes":"Chapter 25, Analysis, covers weather charts, the surface analysis chart and its station plot models."},"follow":["What makes a thunderstorm severe on the convective outlook?","A tornado, wind gusts of 50 knots or more, or hail one inch across or larger. Anything less is a general thunderstorm."],"strong":"First I check which way the front is moving, from the symbols on the surface analysis chart. A slight risk means severe storms are possible, with tornadoes, gusts of 50 knots or more, or large hail. Next I open the GFA and check the ceilings, visibility and thunderstorms forecast along my route and at arrival. Then I weigh it against the latest reports and local forecasts. If storms may form near my route, I wait or plan another route.","where":"PHAK chapter 13 and Aviation Weather Handbook chapters 25, 27 and 28."},"practice":{"h":"Read the real weather charts like the test","items":[{"at":"s0","calc":{"find":"Central pressure of the Ontario low","fn":"none","given":{},"read":"figure","steps":[{"h":"Find the low","marks":[0],"p":["The red L sits over Ontario, north of the Great Lakes, with the number 997 below it."]},{"h":"Read the underlined value","marks":[1],"p":["The analyzed value is written under the label and underlined. Here it reads 997."]},{"h":"Leave it as written","p":["This is not a station model code, so nothing is added and no digit is tenths."]},{"h":"The answer","p":["The low's central pressure is 997 millibars. Decoding it like a station model is the trap."]}]},"cap":"The WPC surface analysis, valid 1500Z on 20 December 2026. The underlined number under each H or L is its pressure.","el":["PA.I.C.K2b"],"fig":{"id":"wx-surface-analysis-20261220","kind":"chart","marks":[{"label":"L","r":16,"x":428,"y":42},{"label":"997","r":20,"x":436,"y":67}],"zoom":[330,0,748,190]},"id":"c-f83f0c413c","no":["","That decodes it like a station model code. The number under an L is written out in full.","That reads the last digit as tenths. Only station model codes are written in tenths."],"ok":0,"opts":["997 millibars","999.7 millibars","99.7 millibars"],"stem":"The WPC surface analysis is valid 1500Z on 20 December 2026. On it, the red L over Ontario has 997 underlined below it. What is the low's central pressure?","why":"The underlined number under an L is the analyzed pressure at its center, so the low is 997 millibars."},{"at":"s0","calc":{"find":"Kind of system off the Carolinas","fn":"none","given":{},"read":"figure","steps":[{"h":"Find the letter","marks":[0],"p":["The blue H sits just off the coast of the Carolinas, near the underlined 1026."]},{"h":"Read the letter","p":["H marks a high pressure center and L marks a low pressure center."]},{"h":"Name it","p":["A high is a pressure maximum inside closed isobars. It is also called an anticyclone."]},{"h":"The answer","p":["It is a high, or anticyclone. Swapping cyclone and anticyclone is the trap."]}]},"cap":"The WPC surface analysis, valid 1500Z on 20 December 2026. The underlined number under each H or L is its pressure.","el":["PA.I.C.K2b"],"fig":{"id":"wx-surface-analysis-20261220","kind":"chart","marks":[{"r":18,"x":595,"y":307}],"zoom":[480,250,748,420]},"id":"c-fc28c84298","no":["","The two names are swapped here. A cyclone is a low, marked with an L.","A ridge is a long area of high pressure. A closed center with an H is a high."],"ok":0,"opts":["A high, also called an anticyclone","A low, also called a cyclone","A ridge, a long area of high pressure"],"stem":"The WPC surface analysis is valid 1500Z on 20 December 2026. On it, a blue H sits off the Carolinas, inside closed isobars. What kind of pressure system is it?","why":"An H inside closed isobars marks a high pressure center. A high is also called an anticyclone."},{"at":"s0","calc":{"find":"Next isobar outward from the 1000 ring","fn":"none","given":{},"read":"figure","steps":[{"h":"Find the ring","marks":[1],"p":["The closed isobar labeled 1000 circles the 997 low over Ontario."]},{"h":"Know the spacing","p":["Isobars on the NWS surface analysis are drawn every 4 millibars."]},{"h":"Pick the direction","marks":[0],"p":["A low is a pressure minimum, so each ring outward is 4 millibars higher."]},{"h":"The answer","p":["The next isobar outward is 1004 millibars. A 2 millibar spacing is the trap."]}]},"cap":"The WPC surface analysis, valid 1500Z on 20 December 2026. The underlined number under each H or L is its pressure.","el":["PA.I.C.K2b"],"fig":{"id":"wx-surface-analysis-20261220","kind":"chart","marks":[{"label":"997","r":18,"x":436,"y":67},{"label":"1000","r":20,"x":482,"y":40}],"zoom":[330,0,748,190]},"id":"c-5a93f522eb","no":["","That uses a 2 millibar spacing. The surface analysis draws isobars every 4 millibars.","That lets pressure fall away from the low. Away from a low, pressure rises."],"ok":0,"opts":["1,004 millibars","1,002 millibars","996 millibars"],"stem":"The WPC surface analysis is valid 1500Z on 20 December 2026. On it, the 997 low over Ontario sits inside a closed isobar labeled 1000. What is the next isobar outward?","why":"Isobars on this chart are 4 millibars apart, and pressure rises away from a low. So 1000 is followed by 1004."},{"at":"s0","calc":{"find":"Direction the front is moving","fn":"none","given":{},"read":"figure","steps":[{"h":"Find the front","marks":[1],"p":["The front runs east across the central Plains and ends at the 1007 low."]},{"h":"Find the symbols","marks":[0],"p":["Its triangles hang below the line, on the south side."]},{"h":"Read the rule","p":["The symbols on a front show its type and point the way it is moving."]},{"h":"The answer","p":["The front is moving south. Reading the symbols as pointing back is the trap."]}]},"cap":"The WPC surface analysis, valid 1500Z on 20 December 2026. The underlined number under each H or L is its pressure.","el":["PA.I.C.K2b"],"fig":{"id":"wx-surface-analysis-20261220","kind":"chart","marks":[{"label":"Triangles","r":20,"x":365,"y":238},{"label":"1007","r":18,"x":428,"y":203}],"zoom":[250,140,748,320]},"id":"c-82a144512e","no":["","That reads the symbols as pointing back where the front came from. They point ahead of it.","That follows the line itself. A front moves the way its symbols point, across the line."],"ok":0,"opts":["Toward the south","Toward the north","East along the line, toward the 1007 low"],"stem":"The WPC surface analysis is valid 1500Z on 20 December 2026. On it, a front runs east to the 1007 low with its triangles on its south side. Which way is that front moving?","why":"The symbols on a front point the way the front is moving. These triangles point south, so the front moves south."},{"at":"s3","calc":{"find":"Cloud base in eastern Montana","fn":"none","given":{},"read":"figure","steps":[{"h":"Find the point","marks":[0],"p":["The label OVC040 TOP 070 sits beside a dot in eastern Montana, inside a wide overcast area."]},{"h":"Split the label","p":["OVC is the coverage, overcast. The three digits after it are the base."]},{"h":"Add two zeros","p":["Heights are in hundreds of feet MSL, so 040 means 4,000 feet MSL."]},{"h":"The answer","p":["The base is 4,000 feet MSL. Reading it as feet above the ground is the trap."]}]},"cap":"The GFA clouds forecast for the Northwest, valid 1800Z on 22 December 2026. Bases and tops are in hundreds of feet MSL.","el":["PA.I.C.K2d"],"fig":{"id":"wx-gfa-clouds-nw-20261222","kind":"chart","marks":[{"r":34,"x":1427,"y":375}],"zoom":[1100,240,1500,500]},"id":"c-3c625e9ca2","no":["","That treats the base as above the ground. The clouds forecast gives heights in feet MSL.","That reads 040 as tens of feet. Heights here are in hundreds of feet."],"ok":0,"opts":["4,000 feet MSL","4,000 feet AGL","400 feet MSL"],"stem":"The GFA clouds forecast for the Northwest is valid 1800Z on 22 December 2026. On it, a point in eastern Montana reads OVC040 TOP 070. What is the forecast cloud base?","why":"OVC040 is an overcast base of 040 hundreds of feet. The clouds forecast gives heights above sea level, so 4,000 feet MSL."},{"at":"s3","calc":{"find":"Top of the broken layer","fn":"none","given":{},"read":"figure","steps":[{"h":"Find the point","marks":[0],"p":["BKN160 TOP 170 sits beside a dot in southern Montana, just east of a point marked Cirrus."]},{"h":"Split the label","p":["BKN160 is a broken layer with its base at 160. The number after TOP is its top."]},{"h":"Add two zeros","p":["Heights are in hundreds of feet MSL, so 170 means 17,000 feet MSL."]},{"h":"The answer","p":["The top is 17,000 feet MSL. Reading the base as the top is the trap."]}]},"cap":"The GFA clouds forecast for the Northwest, valid 1800Z on 22 December 2026. Bases and tops are in hundreds of feet MSL.","el":["PA.I.C.K2d"],"fig":{"id":"wx-gfa-clouds-nw-20261222","kind":"chart","marks":[{"r":32,"x":1256,"y":482}],"zoom":[1050,380,1500,640]},"id":"c-e3a334d5ed","no":["","That is the base, BKN160, read as the top.","That reads 170 as tens of feet. Heights here are in hundreds of feet."],"ok":0,"opts":["17,000 feet MSL","16,000 feet MSL","1,700 feet MSL"],"stem":"The GFA clouds forecast for the Northwest is valid 1800Z on 22 December 2026. On it, a point in southern Montana reads BKN160 TOP 170. What is the top of that broken layer?","why":"The number after TOP is the top of the broken layer, in hundreds of feet MSL. So 170 is 17,000 feet MSL."},{"at":"s3","calc":{"find":"Visibility in the purple area","fn":"none","given":{},"read":"figure","steps":[{"h":"Find the shading","marks":[0],"p":["The purple patch lies east of Puget Sound, at the foot of the Cascades."]},{"h":"Open the key","marks":[1],"p":["The visibility key sits at lower left, with marks at 0, 1, 3 and 5 statute miles."]},{"h":"Match the colour","p":["Purple fills the key from 0 to 1, so visibility is below 1 statute mile."]},{"h":"The answer","p":["Visibility is below 1 statute mile. Reading the pink band instead is the trap."]}]},"cap":"The GFA surface forecast for the Northwest, valid 1800Z on 22 December 2026. The key at lower left gives visibility in statute miles.","el":["PA.I.C.K2d"],"fig":{"id":"wx-gfa-sfc-nw-20261222","kind":"chart","marks":[{"label":"Purple","r":30,"x":390,"y":235},{"label":"Visibility key","r":40,"x":400,"y":975}]},"id":"c-d3f3d31d0c","no":["","That is the pink band, the next one up on the key.","That is the light blue band, two steps up on the key."],"ok":0,"opts":["Below 1 statute mile","1 to 3 statute miles","3 to 5 statute miles"],"stem":"The GFA surface forecast for the Northwest is valid 1800Z on 22 December 2026. On it, purple shading covers an area east of Puget Sound. What visibility is forecast there?","why":"The visibility key runs purple, pink, then light blue. Purple is the band from 0 to 1 statute mile."},{"at":"s3","calc":{"find":"Flight category in the light blue area","fn":"none","given":{},"read":"figure","steps":[{"h":"Find the shading","marks":[0],"p":["The light blue patch sits at the Canadian border, where Idaho meets Montana."]},{"h":"Open the key","marks":[1],"p":["On the key at lower left, light blue runs from 3 to 5 statute miles."]},{"h":"Apply the categories","p":["IFR is below 3 miles, MVFR is 3 to 5 miles, and VFR is over 5 miles."]},{"h":"The answer","p":["The visibility gives MVFR. Calling any shaded area IFR is the trap."]}]},"cap":"The GFA surface forecast for the Northwest, valid 1800Z on 22 December 2026. The key at lower left gives visibility in statute miles.","el":["PA.I.C.K2d"],"fig":{"id":"wx-gfa-sfc-nw-20261222","kind":"chart","marks":[{"label":"Light blue","r":30,"x":745,"y":172},{"label":"Visibility key","r":40,"x":400,"y":975}]},"id":"c-5c0d1fa416","no":["","IFR needs visibility below 3 miles. Light blue starts at 3.","VFR needs visibility over 5 miles. Light blue stops at 5."],"ok":0,"opts":["MVFR","IFR","VFR"],"stem":"The GFA surface forecast for the Northwest is valid 1800Z on 22 December 2026. On it, light blue shading lies at the north end of the Idaho panhandle. Which flight category does that visibility give?","why":"Light blue on the key is 3 to 5 statute miles. Visibility of 3 to 5 miles is marginal VFR."},{"at":"s4","calc":{"find":"Highest risk over South Carolina","fn":"none","given":{},"read":"figure","steps":[{"h":"Find the area","marks":[0],"p":["An orange area labeled ENH covers most of South Carolina and parts of Georgia and North Carolina."]},{"h":"Check the legend","marks":[1],"p":["The legend at lower right gives orange as 3: ENH, and yellow as 2: SLGT."]},{"h":"Look for higher","p":["Red for MDT and pink for HIGH appear only in the legend, not on the map."]},{"h":"The answer","p":["The highest category there is enhanced. Reading the yellow ring around it is the trap."]}]},"cap":"The SPC day 1 convective outlook, issued 1630Z on 31 March 2025. The legend at lower right names each risk colour.","el":["PA.I.C.K2f"],"fig":{"id":"wx-convective-outlook-20250331","kind":"chart","marks":[{"label":"ENH","r":30,"x":660,"y":325},{"r":18,"x":690,"y":532}],"zoom":[540,100,815,555]},"id":"c-1e042e87dc","no":["","Moderate is one step higher, red in the legend. No red area is drawn on this outlook.","Slight is the yellow area around the orange one. The orange inside it is higher."],"ok":0,"opts":["Enhanced (ENH)","Moderate (MDT)","Slight (SLGT)"],"stem":"The SPC day 1 convective outlook was issued 1630Z on 31 March 2025. On it, what is the highest risk category drawn over South Carolina?","why":"The orange area labeled ENH covers most of South Carolina. Enhanced is the third of the five severe risk levels."},{"at":"s4","calc":{"find":"Lowest severe risk drawn","fn":"none","given":{},"read":"figure","steps":[{"h":"Find the bands","marks":[0],"p":["A thin dark green band labeled MRGL runs along the west side of the yellow SLGT area."]},{"h":"Check the legend","marks":[1],"p":["The legend numbers the severe levels 1: MRGL up to 5: HIGH. TSTM has no number."]},{"h":"Leave out TSTM","p":["TSTM areas show general thunderstorms only, not a risk of severe storms."]},{"h":"The answer","p":["The lowest severe category drawn is marginal. Counting TSTM as a severe level is the trap."]}]},"cap":"The SPC day 1 convective outlook, issued 1630Z on 31 March 2025. The legend at lower right names each risk colour.","el":["PA.I.C.K2f"],"fig":{"id":"wx-convective-outlook-20250331","kind":"chart","marks":[{"label":"MRGL","r":20,"x":745,"y":140},{"r":18,"x":690,"y":532}],"zoom":[540,100,815,555]},"id":"c-b1fe486769","no":["","TSTM marks general thunderstorms. It is not a category of severe risk.","Slight is the second severe level. The thin dark green MRGL band lies outside it."],"ok":0,"opts":["Marginal (MRGL)","General thunderstorms (TSTM)","Slight (SLGT)"],"stem":"The SPC day 1 convective outlook was issued 1630Z on 31 March 2025. On it, which is the lowest category of severe risk drawn on the map?","why":"The severe risk levels start at marginal, labeled MRGL. TSTM marks general thunderstorms, which are not rated severe."}],"p":"Ten problems on four real NWS products: a surface analysis, two GFA panels and a convective outlook. Read each answer off the chart, then open the steps to see where it sits."},"qs":[{"at":"s0","el":["PA.I.C.K2b"],"id":"q-c9ee98cb22","no":["Lines of equal temperature are called isotherms.","","Lines of equal wind speed are called isotachs."],"ok":1,"opts":["Points of equal temperature","Points of equal sea level pressure","Points of equal wind speed"],"quick":true,"stem":"On a surface analysis chart, what do the isobars connect?","why":"Isobars join points of equal pressure. On the surface chart that pressure is reduced to sea level."},{"at":"s1","el":["PA.I.C.K2b"],"id":"q-426b54e039","no":["","10 knots counts only the full barb and leaves out the half barb.","A flag, not a barb, adds 50 knots."],"ok":0,"opts":["15 knots","10 knots","55 knots"],"quick":true,"stem":"A station model's wind stem has one full barb and one half barb. What is the wind speed?","why":"A full barb is 10 knots and a half barb is 5, so the wind speed is 15 knots."},{"at":"s2","el":["PA.I.C.K2b"],"id":"q-8707976c1a","no":["IFR needs a ceiling below 1,000 feet or visibility below 3 miles.","VFR needs a ceiling above 3,000 feet and visibility over 5 miles.",""],"ok":2,"opts":["IFR","VFR","MVFR"],"quick":true,"stem":"An area has a ceiling of 2,000 feet and a visibility of 4 miles. Which flight category is it?","why":"MVFR covers ceilings of 1,000 to 3,000 feet and visibility of 3 to 5 miles."},{"at":"s3","el":["PA.I.C.K2d"],"id":"q-311c53f37a","no":["The GFA looks back 14 hours, and it does not reach 24 hours ahead.","","18 hours is the last snapshot of the static images, not the GFA's range."],"ok":1,"opts":["From 6 hours ago to 24 hours ahead","From 14 hours ago to 15 hours ahead","From 3 hours ago to 18 hours ahead"],"quick":true,"stem":"How far back and how far ahead can the GFA show the weather?","why":"The GFA shows the weather from 14 hours in the past to 15 hours in the future."},{"at":"s4","el":["PA.I.C.K2f"],"id":"q-5aa7310f0b","no":["Moderate is one step below high.","Enhanced is two steps below high.",""],"ok":2,"opts":["Moderate (MDT)","Enhanced (ENH)","High (HIGH)"],"quick":true,"stem":"Which convective outlook category shows the greatest risk of severe thunderstorms?","why":"The categories rise from marginal to slight, enhanced, moderate and high."},{"at":"s1","el":["PA.I.C.K2b"],"id":"q-48dfc6e01f","no":["1,103 millibars is far above any normal sea level pressure.","","910.3 millibars is far below any normal sea level pressure. Standard is 1,013 millibars."],"ok":1,"opts":["1,103.0 millibars","1,010.3 millibars","910.3 millibars"],"stem":"A station model on a surface analysis chart shows the pressure as 103. What is the sea level pressure?","why":"Put back the 10 that was left off and read the last digit as tenths. 103 becomes 1,010.3 millibars."},{"at":"s0","el":["PA.I.C.K2b"],"id":"q-47a2193964","no":["","The symbols show where the front is going, not where a high sits.","They point ahead of the front, not behind it."],"ok":0,"opts":["In the direction the front is moving","Toward the center of the nearest high","Back toward the area the front came from"],"stem":"On a surface analysis chart, which way do the triangles on a cold front point?","why":"The symbols on a front show its type and point in the direction the front is moving."},{"at":"s3","el":["PA.I.C.K2d"],"id":"q-b4298cef03","no":["The clouds forecast gives heights above sea level, not above the ground.","Heights are in hundreds of feet, so 45 is 4,500 feet, not 45,000.",""],"ok":2,"opts":["4,500 feet above the ground","45,000 feet above sea level","4,500 feet above sea level"],"stem":"The Aviation Clouds Forecast shows a cloud base of 45. What height is that?","why":"Heights on the clouds forecast are in hundreds of feet MSL, so 45 means 4,500 feet MSL."},{"at":"s4","el":["PA.I.C.K2f"],"id":"q-0de91b2801","no":["","A slight risk of severe storms is labelled SLGT.","The outlook shows where storms may form. It does not report tornadoes."],"ok":0,"opts":["General thunderstorms, not rated severe","A slight risk of severe thunderstorms","A tornado is reported in the area"],"stem":"On a day 1 convective outlook, what does an area labelled TSTM mean?","why":"TSTM marks general thunderstorms. The severe risk areas start at marginal, labelled MRGL."},{"at":"s2","el":["PA.I.C.K2b"],"id":"q-fd83f3a5a7","no":["MVFR areas are outlined but not hatched.","","VFR areas are not outlined at all."],"ok":1,"opts":["MVFR conditions","IFR conditions","VFR conditions"],"stem":"On a weather depiction chart, what does a hatched area outlined by a smooth line show?","why":"IFR areas are hatched inside a smooth line. MVFR areas are outlined but not hatched."}],"segs":[{"cap":"The real WPC surface analysis, valid 1500Z on 20 December 2026. Its isobars are 4 millibars apart.","fig":{"id":"wx-surface-analysis-20261220","kind":"chart","marks":[{"label":"Low 997","r":22,"x":430,"y":50},{"label":"High","r":22,"x":236,"y":272},{"label":"Front","r":20,"x":365,"y":238},{"label":"Isobar","r":18,"x":223,"y":230}]},"h":"Read the surface analysis chart: pressure systems, isobars and fronts","p":["Weather charts give an overall picture of the weather, so use them at the start of flight planning.","The surface analysis chart shows the current surface weather for the 48 states and nearby areas.","It is issued eight times a day, valid at 00, 03, 06, 09, 12, 15, 18 and 21 UTC.","Isobars are lines that join points of equal pressure. On this chart they are drawn every 4 millibars.","The pressure is reduced to sea level. Every other value is shown as it was observed at the station.","An H marks a high pressure center, called an anticyclone. An L marks a low, called a cyclone.","A trough is a long area of low pressure, and a ridge is a long area of high pressure.","The symbols on a front show its type, and they point in the direction the front is moving."],"quick":"q-c9ee98cb22"},{"cap":"The PHAK's sample station model. The list on the right decodes each value.","fig":{"decode":true,"kind":"sa_air","mode":"station"},"h":"Decode a station model on the surface chart","p":["Each reporting point on the chart is drawn as a station model, a small coded plot of its weather.","The circle shows the sky cover. The more of the circle that is filled, the more of the sky has clouds.","Temperature and dew point are plotted in whole degrees Fahrenheit. Here they are 34 and 32.","The wind stem points to where the wind blows from, referenced to true north. A calm wind shows only a circle.","Add up the stem's marks for the speed. A half barb is 5 knots, a full barb 10 and a flag 50.","A weather symbol appears when precipitation is falling or visibility is reduced. The two stars here mean continuous light snow.","Pressure is three digits in tenths of a millibar, with the leading 10 or 9 left off. Pick the one that lands nearer the standard 1,013 millibars. So 147 means 1014.7 millibars.","The number below it is the change over the past 3 hours, in tenths. A trend symbol beside the number shows how the pressure changed over that time. Here the rising slash means 28 is a rise of 2.8 millibars."],"quick":"q-426b54e039"},{"cap":"FAA test Figure 18, a weather depiction chart, printed sideways as in the test book. Its legend marks IFR and MVFR areas.","fig":{"id":"t8080-fig18","kind":"chart","marks":[{"r":60,"x":935,"y":550},{"label":"Shaded IFR","r":40,"x":600,"y":640}],"zoom":[480,300,1079,900]},"h":"Low ceilings and poor visibility: the IFR, MVFR and VFR areas","p":["The ACS pairs the surface analysis chart with the ceiling and visibility chart, called the CVA.","Charts like these sort the weather into three flight categories: IFR, marginal VFR (MVFR) and VFR.","A ceiling below 1,000 feet or visibility below 3 miles puts an area in IFR.","A ceiling of 1,000 to 3,000 feet or visibility of 3 to 5 miles makes it MVFR.","VFR needs both: no ceiling or one above 3,000 feet, and visibility over 5 miles.","The weather depiction chart hatches IFR areas inside a smooth line. MVFR areas are outlined without hatching, and VFR areas are not outlined.","That chart is built from METARs and other surface reports every 3 hours. It also plots fronts from the last surface analysis.","The GFA's ceiling and visibility tab shows the same flight categories, both observed and forecast."],"quick":"q-8707976c1a","table":{"head":["Category","Ceiling","Visibility"],"note":"Ceilings are in feet above the ground, and visibility is in statute miles.","rows":[["IFR","Below 1,000 ft","Below 3 mi"],["MVFR","1,000 to 3,000 ft","3 to 5 mi"],["VFR","None, or above 3,000 ft","Over 5 mi"]]}},{"cap":"The real GFA clouds forecast for the Northwest, issued 1602Z and valid 1800Z on 22 December 2026. Heights are in hundreds of feet MSL.","fig":{"id":"wx-gfa-clouds-nw-20261222","kind":"chart","marks":[{"r":40,"x":1267,"y":360},{"r":24,"x":1096,"y":458}],"zoom":[780,60,1500,560]},"h":"Use the GFA for forecast clouds, weather, ceilings and visibility","p":["The Graphical Forecasts for Aviation, or GFA, puts observations, forecasts and warnings together on one map.","It covers the lower 48 states, the Gulf of America, the Caribbean, Hawaii and Alaska.","You can step through the weather from 14 hours in the past to 15 hours in the future.","The forecast tabs include ceiling and visibility, clouds, precipitation and weather, thunderstorms, winds, turbulence, icing and the TAF.","Wind, icing and turbulence come in 3,000 foot steps from the surface up to 30,000 feet MSL.","Two static images, the Aviation Surface Forecast and the Aviation Clouds Forecast, are updated every 3 hours. They give snapshots out to 18 hours.","The clouds forecast gives cloud heights in hundreds of feet MSL. The surface forecast gives visibility, weather and winds with gusts.","Layers you turn off can hide hazardous weather on your route, so check which overlays are on."],"quick":"q-311c53f37a"},{"cap":"A real SPC day 1 outlook, issued 1630Z on 31 March 2025 and valid until 1200Z on 1 April.","fig":{"id":"wx-convective-outlook-20250331","kind":"chart","marks":[{"label":"TSTM","r":30,"x":210,"y":190},{"label":"MRGL","r":20,"x":745,"y":140},{"label":"ENH","r":26,"x":655,"y":335},{"r":18,"x":690,"y":532}]},"h":"Read the convective outlook's risk areas for the coming days","p":["The Storm Prediction Center issues the convective outlook, or AC, as text and as a graphic.","It shows where severe and general thunderstorms may form over the next eight days.","Severe means a tornado, wind gusts of 50 knots or more, or hail one inch across or larger.","The severe risk areas rise from marginal (MRGL) to slight (SLGT), enhanced (ENH), moderate (MDT) and high (HIGH).","Days one to three also mark areas of general thunderstorms, labelled TSTM.","Days four to eight show only two probability levels for severe weather.","Check the outlook early in planning to see where storms may build in the days ahead.","Like any forecast chart, weigh it against the current conditions and local forecasts before you go."],"quick":"q-5aa7310f0b"}],"task":["PA.I.C","Weather Information"],"title":"Surface analysis, GFA, CVA and convective outlook","trap":{"h":"Above the ground or above sea level?","kind":"readouts","p":"Heights and pressure on these charts are not all measured from the same place. Check which one before you compare a number with your altitude.","rows":[["Pressure on a surface analysis chart","Reduced to sea level"],["A ceiling on a station model","Feet AGL"],["Cloud heights on the Aviation Clouds Forecast","Feet MSL"]]},"why":[["On the checkride","The examiner can show you a surface analysis chart and ask what it means for your flight."],["In flight planning","Weather charts give you the big picture early in planning. They show where the fronts, low clouds and storms are."]]},"lesson_count":6,"lesson_num":4,"mins":9,"mod_title":"Weather reports and the go/no-go call","module":{"id":"m09-weather-reports-and-decisions","num":10,"slug":"weather-reports-and-decisions","title":"Weather reports and the go/no-go call"},"num":"10.4","r1":null,"rules":{"flight":{"r":[["Private Pilot ACS · Appendix 1: Practical Test Roles, Responsibilities, and Outcomes","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=75","Opens at p. 67","Private Pilot ACS p. 67"]],"s":"The examiner tests each skill element by watching you perform it."},"oral":{"r":[["Private Pilot ACS · Use of the ACS During a Practical Test","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=74","Opens at p. 66","Private Pilot ACS p. 66"]],"s":"The examiner tests every code you missed, plus at least one knowledge and one risk element per Task."},"test":{"r":[["Private Pilot ACS · Appendix 1: Practical Test Roles, Responsibilities, and Outcomes","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=75","Opens at p. 67","Private Pilot ACS p. 67"],["Private Pilot ACS · Use of the ACS During a Practical Test","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=74","Opens at p. 66","Private Pilot ACS p. 66"]],"s":"The knowledge test covers the knowledge (K) and risk (R) elements, and its report lists any codes you miss."}},"rv":{"c":["PA.I.C.K2b","PA.I.C.K2d","PA.I.C.K2f"],"f":{"g":"saground","h":null,"w":[],"x":{"r":[["Private Pilot ACS · Area of Operation I. Preflight Preparation","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=12","Opens at p. 4","Private Pilot ACS p. 4"]],"s":"On the ground you read the charts for your route, then make the go or no-go call."}},"k":"surface-analysis-gfa-and-convective-outlook","o":{"a":false,"g":"sastation2","k":{"r":[["PHAK ch. 13 · Surface Analysis Chart","https://www.faa.gov/sites/faa.gov/files/15_phak_ch13.pdf#page=13","Opens at p. 13-13","PHAK p. 13-13"]],"s":"Sketch a station model and show where the sky cover, temperature, dew point, wind and pressure go."},"m":false,"q":[{"a":"On a surface analysis chart, a station model shows 147, with 28 and a rising slash below it. What do those numbers and that symbol tell you about the pressure?","c":["PA.I.C.K2b"],"r":[["AWH ch. 25 · Pressure","https://www.faa.gov/sites/faa.gov/files/FAA-H-8083-28B.pdf#page=356","Opens at p. 25-14","AWH p. 25-14"],["PHAK ch. 13 · Surface Analysis Chart","https://www.faa.gov/sites/faa.gov/files/15_phak_ch13.pdf#page=14","Opens at p. 13-14","PHAK p. 13-14"]],"s":"147 is the sea level pressure, 1014.7 millibars, with the leading 10 left off. 28 is the 3-hour change, and the rising slash beside it makes that a rise of 2.8 millibars."},{"a":"What can hide hazardous weather when you use the GFA for a briefing?","c":["PA.I.C.K2d"],"r":[["AWH ch. 28 · Graphical Forecasts for Aviation (GFA) Tool","https://www.faa.gov/sites/faa.gov/files/FAA-H-8083-28B.pdf#page=471","Opens at p. 28-2","AWH p. 28-2"]],"s":"Layers you switch off, such as the AIRMET and SIGMET overlays, can hide areas of hazardous weather on your route. Check which overlays are on before you trust a clear map."},{"a":"The convective outlook shows your route in a slight risk area tomorrow. What does that risk category tell you about the weather?","c":["PA.I.C.K2f"],"r":[["AWH ch. 27 · Convective Outlook (AC)","https://www.faa.gov/sites/faa.gov/files/FAA-H-8083-28B.pdf#page=457","Opens at p. 27-56","AWH p. 27-56"]],"s":"Severe thunderstorms are possible there, with a tornado, gusts of 50 knots or more, or hail an inch or larger. Slight is the second of five severe risk levels, just above marginal."}]},"p":[{"f":[],"n":"Isobars every 4 millibars","o":["PA.I.C.K2b"],"r":[["AWH ch. 25 · Analysis","https://www.faa.gov/sites/faa.gov/files/FAA-H-8083-28B.pdf#page=346","Opens at p. 25-4","AWH p. 25-4"],["AWH ch. 25 · Step 1: Determine the Optimal Contour Interval and Values to be Analyzed","https://www.faa.gov/sites/faa.gov/files/FAA-H-8083-28B.pdf#page=347","Opens at p. 25-5","AWH p. 25-5"]],"s":"Isobars join points of equal sea level pressure, drawn every 4 millibars on the surface analysis chart.","t":["PA.I.C.K2b"]},{"f":[],"n":"Station model pressure","o":["PA.I.C.K2b"],"r":[["AWH ch. 25 · Pressure","https://www.faa.gov/sites/faa.gov/files/FAA-H-8083-28B.pdf#page=356","Opens at p. 25-14","AWH p. 25-14"],["PHAK ch. 13 · Surface Analysis Chart","https://www.faa.gov/sites/faa.gov/files/15_phak_ch13.pdf#page=14","Opens at p. 13-14","PHAK p. 13-14"]],"s":"A plotted 147 means 1014.7 millibars, because the leading 10 or 9 is left off.","t":["PA.I.C.K2b"]},{"f":[],"n":"IFR and MVFR limits","o":["PA.I.C.K2b"],"r":[["PHAK ch. 13 · Weather Depiction Chart","https://www.faa.gov/sites/faa.gov/files/15_phak_ch13.pdf#page=15","Opens at p. 13-15","PHAK p. 13-15"]],"s":"IFR means ceilings under 1,000 feet or visibility under 3 miles, and MVFR goes to 3,000 feet and 5 miles.","t":["PA.I.C.K2b"]},{"f":[],"n":"GFA time and layers","o":["PA.I.C.K2d"],"r":[["AIM 7-1-4 · Graphical Forecasts for Aviation (GFA)","https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap7_section_1.html#7-1-4:~:text=that%20can%20be%20viewed,hours%20in%20the%20future","Opens at the cited lines in 7-1-4","AIM 7-1-4"],["AWH ch. 28 · Graphical Forecasts for Aviation (GFA) Tool","https://www.faa.gov/sites/faa.gov/files/FAA-H-8083-28B.pdf#page=471","Opens at p. 28-2","AWH p. 28-2"]],"s":"The GFA runs from 14 hours back to 15 hours ahead, and layers switched off can hide hazards.","t":["PA.I.C.K2d"]},{"f":[],"n":"Outlook risk categories","o":["PA.I.C.K2f"],"r":[["AWH ch. 27 · Convective Outlook (AC)","https://www.faa.gov/sites/faa.gov/files/FAA-H-8083-28B.pdf#page=457","Opens at p. 27-56","AWH p. 27-56"]],"s":"The convective outlook rates severe storm risk from marginal to high, and marks general thunderstorms as TSTM.","t":["PA.I.C.K2f"]}],"t":{"a":{"r":[["Private Pilot ACS · Task C. Weather Information","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=11","Opens at p. 3","Private Pilot ACS p. 3"]],"s":"Expect questions that ask you to decode a station model, and to read the GFA and the convective outlook."},"c":["PA.I.C.K2b","PA.I.C.K2d","PA.I.C.K2f"],"q":{"k":0,"o":["987.2 millibars","1,087.2 millibars","872.0 millibars"],"r":[["AWH ch. 25 · Pressure","https://www.faa.gov/sites/faa.gov/files/FAA-H-8083-28B.pdf#page=356","Opens at p. 25-14","AWH p. 25-14"]],"s":"On a surface analysis chart, a station model shows the pressure as 872. What sea level pressure does that plotted value stand for?","w":"Put back the 9 that was left off and read the last digit as tenths, so 872 is 987.2 millibars."}}},"schema":1,"title":"Surface analysis, GFA, CVA and convective outlook","ui":{"card_eb":"Try one, test style","card_tag":"Not scored","flight_fig_cap":"These codes are tested on the knowledge test and in the oral. On the checkride you use them on the ground before you fly.","flight_fig_eb":"What the examiner watches","flight_fig_route":"Your route","flight_stand":"Your instructor signs off the flying.","mx_cols":["Point","Test","Oral","Flight"],"mx_legend":["Tested there","Flight: only if your route meets it","Not tested there"],"mx_vals":{"always":"Every flight","no":"No","route":"If your route meets it","yes":"Yes"},"oral_asks":"The examiner asks:","oral_fig_eb":"Be ready to sketch","oral_fig_note":"Draw it the way you would for the examiner","oral_hide":"Hide the strong answer","oral_main_eb":"The examiner's question","oral_more_eb":"More oral questions","oral_rate":["Nailed it","Partly","Missed it"],"oral_rate_eb":"How did you do?","oral_say_first":"Say your answer out loud first. Then compare.","oral_show":"Show a strong answer","rv_each_h":"Each place on its own","rv_eyebrow":"Test, oral and checkride","rv_h":"Where this is tested","rv_intro":"Points asked in more than one place come first, then each place on its own.","rv_mx_h":"Asked in more than one place","rv_tabs":["Knowledge test","Oral","Checkride flight"],"stand_eb":"Where you stand","stand_oral":"Add the codes from your test report on the Readiness tab. Any from this lesson show here.","stand_test_note":"From your answers in this lesson and in Practice.","test_asks_eb":"What the test asks","test_fig_cap":"A code you miss on the test comes back on the oral.","test_fig_eb":"From the test to the oral","test_more":"The questions in Check yourself are test style too, and they count in your readiness.","test_more_btn":"Go to Check yourself"},"where":"members"}</script>
 <script src="../fig.js"></script>
 <script>
 /* The ground school's lesson page (src/school/page/lesson.js), inlined into every lesson page by src/school/build.py.
@@ -584,7 +1077,9 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
        "paper" | "dark" | "night", spacing: 1..3}) restyles the page (defaults 4, system, auto, 1);
      - "#step=N" (and size=, font=, theme=, spacing=) in the address opens the page there;
      - with the bridge it keeps no state of its own; without it, the step is kept in localStorage, inside try/catch.
-   Figures come from fig.js (window.FDFig), loaded beside the page by relative path. */
+   Figures come from fig.js (window.FDFig), loaded beside the page by relative path. So do Practice (lesson.practice,
+   a step after "Back to your guess"), the app boxes (lesson.app) and the E6-B dock: window.FDCalc, src/school/fig/_calc.js.
+   A chart figure (FIG.chart) opens full screen on a tap, in the chart viewer below; "E6-B" never breaks at its hyphen. */
 (function () {
   'use strict';
   const root = document.getElementById('gs');
@@ -593,6 +1088,9 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
   const D = JSON.parse(dataEl.textContent);
   const L = D.lesson, U = D.ui || {}, RV = D.rv || null, KEY = D.id;
   const F = window.FDFig || null;
+  const C = window.FDCalc && window.FDCalc.ready ? window.FDCalc : null;   // Practice, the app boxes, the E6-B dock (fig.js)
+  const PR = !!(C && L.practice && (L.practice.items || []).length);
+  const appBox = at => C ? C.appHTML(at) : '';
   const HP = {};
   String(location.hash || '').replace(/^#/, '').split('&').forEach(kv => {
     if (!kv) return;
@@ -671,7 +1169,9 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
   const STEPS = (() => {
     const s = [['why', 'Why it matters'], ['objs', 'By the end you can'], ['guess', 'Guess first']];
     (L.segs || []).forEach((g, i) => s.push(['s' + i, g.h]));
-    s.push(['back', 'Back to your guess'], ['trap', 'The trap']);
+    s.push(['back', 'Back to your guess']);
+    if (PR) s.push(['practice', L.practice.h]);
+    s.push(['trap', 'The trap']);
     s.push(RV ? ['rv', 'Where this is tested'] : ['oral', 'The examiner’s question']);
     s.push(['keys', 'Key points']);
     return s;
@@ -682,10 +1182,13 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
   };
 
   /* ---------- figures ---------- */
+  // what this page can do with a figure: it has the chart viewer (ZV below), so a chart comes with its Enlarge button
+  // and opens on a tap (a page built before the viewer passes nothing, and the shared fig.js leaves both out there)
+  const FOPT = Object.freeze({ zoom: true });
   function figHTML(spec, cap, fl) {
     if (!spec || !F || !F.has(spec.kind)) return '';
     let r;
-    try { r = F.fig(spec, L, U); } catch (e) { later(e); return ''; }
+    try { r = F.fig(spec, L, U, FOPT); } catch (e) { later(e); return ''; }
     if (!r) return '';
     const capH = cap ? `<figcaption>${rich(cap)}</figcaption>` : '', lab = fl ? ` data-fl="${fl}"` : '';
     if (r.html) return `<figure class="fx" data-kind="${esc(spec.kind)}"${lab}>${r.html}${capH}</figure>`;
@@ -914,8 +1417,9 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
     if (m) {
       const i = +m[1], s = L.segs[i];
       return `<h2 class="a-h2">${esc(s.h)}</h2>${figHTML(s.fig, s.cap, figNum(i))}${s.p.map(t => `<p class="a-p">${rich(t)}</p>`).join('')}${s.table ? tableHTML(s.table) : ''}`
-        + calloutHTML(s) + (s.quick && QBY[s.quick] ? `<div style="margin-top:16px">${qHTML(QBY[s.quick], 'Quick check')}</div>` : '');
+        + calloutHTML(s) + (s.quick && QBY[s.quick] ? `<div style="margin-top:16px">${qHTML(QBY[s.quick], 'Quick check')}</div>` : '') + appBox(id);
     }
+    if (id === 'practice' && PR) return C.practiceHTML('phone') + appBox('practice');
     if (id === 'back') return `<h2 class="a-h2">Back to your guess</h2>${figHTML(L.back.fig, L.back.cap, 'F' + (nSegs() + 2))}<p class="a-p"><b>${esc(L.guess.ask)}</b></p><div data-backbox></div><p class="a-p" style="margin-top:12px">${rich(L.back.p)}</p>`;
     if (id === 'trap') return `<p class="a-eyebrow">The trap</p><h2 class="a-h2">${esc(L.trap.h)}</h2><p class="a-p">${rich(L.trap.p)}</p>${figHTML(L.trap, '', 'F' + (nSegs() + 3))}${trapExtra()}`;
     if (id === 'rv') return `<p class="a-eyebrow">${esc(U.rv_eyebrow)}</p><h2 class="a-h2">${esc(U.rv_h)}</h2>${rvBlock('phone')}`;
@@ -975,6 +1479,7 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
     (L.segs || []).forEach((s, i) => add(figNum(i), s.h, figHTML(s.fig, s.cap, figNum(i)), 'a-body'));
     add('F' + (n + 2), 'Back to your guess', figHTML(L.back.fig, L.back.cap, 'F' + (n + 2)), 'a-body');
     add('F' + (n + 3), 'The trap', figHTML(L.trap, '', 'F' + (n + 3)), 'a-body');
+    if (PR) L.practice.items.forEach((it, i) => { if (it.fig) add('P' + (i + 1), 'Practice ' + (i + 1), figHTML(it.fig, it.cap || '', 'P' + (i + 1)), 'a-body'); });
     if (RV) {
       add('R1', U.rv_mx_h, `<div class="rv">${rvMx()}</div>`, 'a-body');
       add('R2', U.test_fig_eb, `<div class="rv">${rvFig(testFig(), U.test_fig_cap, '', 'rv_test', 'R2')}</div>`, 'a-body');
@@ -992,7 +1497,9 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
   function webHTML() {
     const parts = [['why', 'Why it matters'], ['objs', 'By the end you can'], ['guess', 'Guess first']];
     (L.segs || []).forEach((s, i) => parts.push(['s' + i, s.h]));
-    parts.push(['back', 'Back to your guess'], ['trap', 'The trap'], ['check', 'Check yourself'], RV ? ['rv', 'Where this is tested'] : ['oral', 'The examiner’s question'], ['deeper', 'Go deeper']);
+    parts.push(['back', 'Back to your guess']);
+    if (PR) parts.push(['practice', L.practice.h]);
+    parts.push(['trap', 'The trap'], ['check', 'Check yourself'], RV ? ['rv', 'Where this is tested'] : ['oral', 'The examiner’s question'], ['deeper', 'Go deeper']);
     if (CARDS.length) parts.push(['cards', 'Flashcards']);
     parts.push(['keys', 'Key points']);
     if ((L.cites || []).length) parts.push(['sources', 'Sources']);
@@ -1000,9 +1507,10 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
     h += whySec() + objsSec();
     h += sec('guess', `<h2 class="eyebrow" id="h-guess">Guess first</h2>${figHTML(L.guess.fig, L.guess.cap, 'F1')}<div style="height:14px"></div>${guessHTML()}`);
     (L.segs || []).forEach((s, i) => {
-      h += sec('s' + i, `<div class="seghead"><span class="n" aria-hidden="true">${i + 1}</span><h2 id="h-s${i}">${esc(s.h)}</h2></div>${figHTML(s.fig, s.cap, figNum(i))}${s.p.map(t => `<p>${rich(t)}</p>`).join('')}${s.table ? tableHTML(s.table) : ''}${calloutHTML(s)}${s.quick && QBY[s.quick] ? qHTML(QBY[s.quick], 'Quick check') : ''}`);
+      h += sec('s' + i, `<div class="seghead"><span class="n" aria-hidden="true">${i + 1}</span><h2 id="h-s${i}">${esc(s.h)}</h2></div>${figHTML(s.fig, s.cap, figNum(i))}${s.p.map(t => `<p>${rich(t)}</p>`).join('')}${s.table ? tableHTML(s.table) : ''}${calloutHTML(s)}${s.quick && QBY[s.quick] ? qHTML(QBY[s.quick], 'Quick check') : ''}${appBox('s' + i)}`);
     });
     h += sec('back', `<h2 class="eyebrow" id="h-back">Back to your guess</h2>${figHTML(L.back.fig, L.back.cap, 'F' + (nSegs() + 2))}<p class="stem" style="margin-top:16px">${esc(L.guess.ask)}</p><div data-backbox></div><p style="margin-top:14px">${rich(L.back.p)}</p>`);
+    if (PR) h += sec('practice', C.practiceHTML('web') + appBox('practice'));
     h += sec('trap', `<p class="eyebrow">The trap</p><h2 id="h-trap">${esc(L.trap.h)}</h2><p>${rich(L.trap.p)}</p>${figHTML(L.trap, '', 'F' + (nSegs() + 3))}${trapExtra()}`);
     const cq = checkOf(), ch = L.check || {};
     h += sec('check', `<p class="eyebrow">Check yourself</p><h2 id="h-check">${esc(ch.h || `${NUMW[cq.length] || cq.length} questions, FAA style`)}</h2>${ch.p ? `<p class="small">${esc(ch.p)}</p>` : ''}${cq.map((q, i) => qHTML(q, `Question ${i + 1} of ${cq.length}`)).join('')}<p class="score" data-score aria-live="polite"></p>`);
@@ -1023,6 +1531,236 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
   }
   const previewHTML = () => whySec() + objsSec() + rvSec('preview');
 
+  /* ---------- "E6-B" never breaks at its hyphen ----------
+     (12-21, lesson 73 at 390 px: "then on the E6-" with "B." on the next line.) Every "E6-B" the page draws is
+     put in a <span class="nb"> that does not wrap, by a MutationObserver on the root, so it holds for every way a part
+     is drawn (render, a repainted question, Practice's steps). The words stay the lesson's own: textContent is
+     unchanged, and G1, search and the review read the same "E6-B". */
+  const NB = 'E6-B';
+  function nbText(t) {
+    const p = t.parentNode;
+    if (!p || p.nodeType !== 1 || t.nodeValue.indexOf(NB) < 0 || p.closest('svg, script, style, textarea, .nb')) return;
+    // one wrapper for the whole run of text: in a flex or grid parent (a button) the run stays one item, its spaces kept
+    const w = p.classList.contains('nbw') ? document.createDocumentFragment() : document.createElement('span');
+    if (w.nodeType === 1) w.className = 'nbw';
+    t.nodeValue.split(NB).forEach((s, i) => {
+      if (i) { const sp = document.createElement('span'); sp.className = 'nb'; sp.style.whiteSpace = 'nowrap'; sp.textContent = NB; w.appendChild(sp); }
+      if (s) w.appendChild(document.createTextNode(s));
+    });
+    p.replaceChild(w, t);
+  }
+  function nobr(n) {
+    if (!n) return;
+    if (n.nodeType === 3) { nbText(n); return; }
+    if (n.nodeType !== 1 || (n.textContent || '').indexOf(NB) < 0) return;
+    const w = document.createTreeWalker(n, NodeFilter.SHOW_TEXT), list = [];
+    for (let x = w.nextNode(); x; x = w.nextNode()) if (x.nodeValue.indexOf(NB) >= 0) list.push(x);
+    list.forEach(nbText);
+  }
+  if (window.MutationObserver) {
+    new MutationObserver(ms => ms.forEach(m => { if (m.type === 'characterData') nobr(m.target); else m.addedNodes.forEach(n => { nobr(n); armZoom(n); }); }))
+      .observe(root, { childList: true, subtree: true, characterData: true });
+  }
+
+  /* ---------- the chart viewer ----------
+     A chart (FIG.chart's .chartbox: tap it, or the Enlarge button under it) opens full screen, so a student can read a
+     chart's small print as on paper: a copy of the picture with its marks as they stand, on a dark layer above everything; on a
+     phone pinch to zoom and drag to move, on a computer the wheel, + and - (the buttons or the keys) and the arrow keys;
+     a double tap zooms in, and back out. It opens at least 1.25 times the area the page draws the chart at (open() below).
+     The close button and Escape close it. The Enlarge button is one toggle, as a disclosure is (aria-expanded,
+     aria-controls zv): while the viewer is open it is the viewer's close button, the x in its bar ("Close the chart"),
+     an empty box its size keeping its place under the chart, and a second tap on it closes the viewer and puts it back
+     (12-22: left open by a tap, the viewer stayed over the page, the site's WebKit check found). The picture is resized, not scaled, so
+     it is drawn sharp at every zoom (the crop's own pixels at about 4x on a phone). It sends no bridge event, keeps
+     nothing, and adds no history entry; while it is open the page's own navigation (FDSchool.go and tab(), the step and
+     tab buttons, which it covers) does nothing. It is built on the first tap, inside the page's .gs (its tokens and the
+     figures' styles: calc.css). */
+  const ZV = (() => {
+    let el = null, stage = null, pic = null, svg = null, back = null, ar = 1, vw = 0, vh = 0, fw = 0, fh = 0, s = 1, x = 0, y = 0;
+    let g = null, tap = null;
+    const MAX = 8, pts = new Map();
+    const isOpen = () => !!el && !el.hidden;
+    const IX = '<svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M5 5l10 10M15 5 5 15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
+    function build() {
+      if (el) return;
+      el = document.createElement('div');
+      el.className = 'zv'; el.id = 'zv'; el.hidden = true;
+      el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'zv-t');
+      el.innerHTML = '<div class="zv-bar"><p class="zv-t" id="zv-t"></p>'
+        + '<button type="button" class="zv-b" data-zv="out" aria-label="Zoom out">\u2212</button>'
+        + '<button type="button" class="zv-b" data-zv="in" aria-label="Zoom in">+</button>'
+        + `<button type="button" class="zv-b zv-x" data-zv="close" aria-label="Close the chart">${IX}</button></div>`
+        + '<div class="zv-stage"><div class="zv-pic fx"></div></div>'
+        + '<p class="zv-hint">Pinch or use + and \u2212 to zoom. Drag to move. Double-tap to zoom in or out.</p>';
+      stage = el.querySelector('.zv-stage'); pic = el.querySelector('.zv-pic');
+      (root.parentElement || document.body).appendChild(el);
+      el.addEventListener('click', e => {
+        const b = e.target.closest ? e.target.closest('[data-zv]') : null;
+        if (!b) return;
+        const a = b.getAttribute('data-zv');
+        if (a === 'close') { e.stopPropagation(); close(); }   // the Enlarge button, home again, is not tapped by it
+        else zoomAt(a === 'in' ? 1.6 : 1 / 1.6, vw / 2, vh / 2);
+      });
+      stage.addEventListener('pointerdown', down);
+      stage.addEventListener('pointermove', move);
+      stage.addEventListener('pointerup', up);
+      stage.addEventListener('pointercancel', up);
+      stage.addEventListener('wheel', e => { e.preventDefault(); const p = at(e); zoomAt(Math.exp(-e.deltaY * 0.0015), p.x, p.y); }, { passive: false });
+      el.addEventListener('touchmove', e => { e.preventDefault(); }, { passive: false });   // no page scroll or swipe under it
+      window.addEventListener('resize', () => { if (isOpen()) { fit(); clamp(); draw(); } });
+    }
+    const at = e => { const r = stage.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+    function fit() {
+      vw = stage.clientWidth; vh = stage.clientHeight;
+      fw = Math.max(1, Math.min(vw, vh * ar)); fh = fw / ar;
+    }
+    function clamp() {
+      const cw = fw * s, ch = fh * s;
+      x = cw <= vw ? (vw - cw) / 2 : Math.min(0, Math.max(vw - cw, x));
+      y = ch <= vh ? (vh - ch) / 2 : Math.min(0, Math.max(vh - ch, y));
+    }
+    function draw() {
+      if (!svg) return;
+      svg.style.width = (fw * s) + 'px'; svg.style.height = (fh * s) + 'px';
+      svg.style.left = x + 'px'; svg.style.top = y + 'px';
+      el.setAttribute('data-zoom', String(Math.round(s * 100) / 100));
+    }
+    function zoomAt(f, cx, cy) {
+      const ns = Math.max(1, Math.min(MAX, s * f)), k = ns / s;
+      x = cx - (cx - x) * k; y = cy - (cy - y) * k; s = ns;
+      clamp(); draw();
+    }
+    function two() { const v = Array.from(pts.values()); return { d: Math.hypot(v[0].x - v[1].x, v[0].y - v[1].y) || 1, m: { x: (v[0].x + v[1].x) / 2, y: (v[0].y + v[1].y) / 2 } }; }
+    function start() {
+      if (pts.size >= 2) { const t2 = two(); g = { k: 'pinch', d0: t2.d, m0: t2.m, s0: s, x0: x, y0: y }; }
+      else if (pts.size === 1) { const p = pts.values().next().value; g = { k: 'pan', p0: p, x0: x, y0: y, moved: false, t0: Date.now() }; }
+      else g = null;
+    }
+    function down(e) {
+      try { stage.setPointerCapture(e.pointerId); } catch (err) { /* capture is a nicety */ }
+      pts.set(e.pointerId, at(e));
+      if (pts.size > 1) tap = null;
+      start();
+      e.preventDefault();
+    }
+    function move(e) {
+      if (!pts.has(e.pointerId) || !g) return;
+      pts.set(e.pointerId, at(e));
+      if (g.k === 'pinch' && pts.size >= 2) {
+        const t2 = two(), ns = Math.max(1, Math.min(MAX, g.s0 * t2.d / g.d0)), k = ns / g.s0;
+        s = ns; x = t2.m.x - (g.m0.x - g.x0) * k; y = t2.m.y - (g.m0.y - g.y0) * k;
+      } else if (g.k === 'pan') {
+        const p = pts.get(e.pointerId), dx = p.x - g.p0.x, dy = p.y - g.p0.y;
+        if (Math.abs(dx) + Math.abs(dy) > 6) g.moved = true;
+        x = g.x0 + dx; y = g.y0 + dy;
+      }
+      clamp(); draw();
+    }
+    function up(e) {
+      if (!pts.has(e.pointerId)) return;
+      const p = pts.get(e.pointerId), was = g;
+      pts.delete(e.pointerId);
+      if (was && was.k === 'pan' && !was.moved && pts.size === 0 && Date.now() - was.t0 < 400) {
+        const now = Date.now();
+        if (tap && now - tap.t < 350 && Math.abs(p.x - tap.x) + Math.abs(p.y - tap.y) < 30) {   // a double tap
+          tap = null;
+          if (s > 1.01) { s = 1; clamp(); draw(); } else zoomAt(2.5, p.x, p.y);
+        } else tap = { t: now, x: p.x, y: p.y };
+      }
+      start();
+    }
+    function keys(e) {
+      if (!isOpen()) return;
+      const k = e.key;
+      if (k === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); return; }
+      if (k === 'Tab') {                                 // the focus stays in the viewer
+        const bs = Array.from(el.querySelectorAll('button')), i = bs.indexOf(document.activeElement);
+        e.preventDefault(); e.stopPropagation();
+        bs[(i + (e.shiftKey ? bs.length - 1 : 1) + bs.length) % bs.length].focus();
+        return;
+      }
+      const pan = { ArrowLeft: [60, 0], ArrowRight: [-60, 0], ArrowUp: [0, 60], ArrowDown: [0, -60] }[k];
+      if (k === '+' || k === '=') zoomAt(1.6, vw / 2, vh / 2);
+      else if (k === '-' || k === '_') zoomAt(1 / 1.6, vw / 2, vh / 2);
+      else if (k === '0') { s = 1; clamp(); draw(); }
+      else if (pan) { x += pan[0]; y += pan[1]; clamp(); draw(); }
+      else return;                                       // any other key (Enter on a button) as usual
+      e.preventDefault(); e.stopPropagation();
+    }
+    function open(fig, from) {
+      const src = fig && fig.querySelector('.chartbox svg.chartsvg');
+      if (!src || isOpen()) return;
+      const pw = src.getBoundingClientRect().width;   // the width the page draws it at, read before the page is covered
+      build();
+      svg = src.cloneNode(true);
+      svg.setAttribute('class', 'zv-svg');
+      pic.innerHTML = ''; pic.appendChild(svg);
+      const vb = String(src.getAttribute('viewBox') || '0 0 1 1').split(/[\s,]+/).map(Number);
+      ar = vb[2] > 0 && vb[3] > 0 ? vb[2] / vb[3] : 1;
+      const cap = fig.querySelector('figcaption'), cs = fig.querySelector('.chartsrc');
+      el.querySelector('.zv-t').textContent = ((cap && cap.textContent) || (cs && cs.textContent) || 'Chart').trim();
+      back = fig.querySelector('.chartzoom') || from || null;
+      if (back && back.classList.contains('chartzoom')) lend(back);
+      el.hidden = false;
+      document.documentElement.classList.add('zv-open');
+      document.addEventListener('keydown', keys, true);
+      // it opens larger than the page draws it, never about the same size: fitted to the screen (1x, the whole chart)
+      // when that is at least 1.25 times the page's picture by area, as on a phone; otherwise, where the page already
+      // draws a tall chart nearly the screen's height (the app on a computer or a tablet), zoomed in to 1.25 times the
+      // page's width and height, centred, ready to drag. 0, a pinch out or a double tap show it whole, as before.
+      s = 1; fit();
+      const k = pw > 0 ? fw / pw : 2;
+      if (k * k < 1.25) s = Math.min(MAX, 1.25 / k);
+      x = (vw - fw * s) / 2; y = (vh - fh * s) / 2;
+      clamp(); draw();
+      try { el.querySelector('.zv-x').focus({ preventScroll: true }); } catch (err) { /* focus is a nicety */ }
+    }
+    /* the Enlarge button as the viewer's x: its words and class lent, the bar's own x out meanwhile, a place-holder of
+       its size under the chart (sized inline); home again on close, as it was (if its chart was drawn again meanwhile,
+       the new chart has its own) */
+    let lent = null;
+    function lend(b) {
+      const r = b.getBoundingClientRect(), ph = document.createElement('span'), x0 = el.querySelector('.zv-bar > .zv-x');
+      ph.className = 'zv-ph'; ph.setAttribute('aria-hidden', 'true');
+      ph.style.display = 'inline-block'; ph.style.flex = 'none'; ph.style.visibility = 'hidden'; ph.style.pointerEvents = 'none';
+      if (r.width > 0) { ph.style.width = r.width + 'px'; ph.style.height = r.height + 'px'; }
+      lent = { b: b, ph: ph, x0: x0, cls: b.className, html: b.innerHTML, label: b.getAttribute('aria-label') };
+      if (b.parentNode) b.parentNode.replaceChild(ph, b);
+      b.className = 'zv-b zv-x'; b.innerHTML = IX; b.removeAttribute('data-act'); b.setAttribute('data-zv', 'close');
+      b.setAttribute('aria-label', 'Close the chart'); b.setAttribute('aria-expanded', 'true');
+      x0.parentNode.replaceChild(b, x0);
+    }
+    function giveBack() {
+      const t = lent;
+      if (!t) return;
+      lent = null;
+      const b = t.b;
+      b.className = t.cls; b.innerHTML = t.html; b.removeAttribute('data-zv'); b.setAttribute('data-act', 'zoom');
+      if (t.label == null) b.removeAttribute('aria-label'); else b.setAttribute('aria-label', t.label);
+      b.setAttribute('aria-expanded', 'false');
+      if (b.parentNode) b.parentNode.replaceChild(t.x0, b);
+      if (t.ph.parentNode && document.contains(t.ph)) t.ph.parentNode.replaceChild(b, t.ph);
+      else if (t.ph.parentNode) t.ph.parentNode.removeChild(t.ph);
+    }
+    function close() {
+      if (!isOpen()) return;
+      el.hidden = true; pic.innerHTML = ''; svg = null; pts.clear(); g = null; tap = null;
+      giveBack();
+      document.documentElement.classList.remove('zv-open');
+      document.removeEventListener('keydown', keys, true);
+      if (back && document.contains(back)) { try { back.focus({ preventScroll: true }); } catch (err) { /* nicety */ } }
+      back = null;
+    }
+    return { open: open, close: close, isOpen: isOpen, zoom: f => zoomAt(f, vw / 2, vh / 2), scale: () => s };
+  })();
+  /* every Enlarge button is that toggle from the start, the viewer shut: armZoom on each one the page draws */
+  function armZoom(n) {
+    if (!n || n.nodeType !== 1) return;
+    (n.matches('.chartzoom') ? [n] : Array.from(n.querySelectorAll('.chartzoom'))).forEach(b => {
+      if (!b.hasAttribute('aria-expanded')) { b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-controls', 'zv'); }
+    });
+  }
+
   /* ---------- painting ---------- */
   function paintBlocks(r) {
     $$('.q[data-q]', r).forEach(paintHost);
@@ -1036,6 +1774,7 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
   function render() {
     root.innerHTML = MODE === 'phone' ? phoneHTML() : MODE === 'web' ? webHTML() : MODE === 'preview' ? previewHTML() : sheetHTML();
     refresh();
+    if (C) C.paint(root);
   }
   function repaintDeck() {
     if (MODE === 'web') { const d = $('[data-deck]', root); if (d) d.innerHTML = deckWeb(); } else render();
@@ -1043,6 +1782,7 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
   const focusEl = el => { if (!el) return; if (!el.matches('button, a, [tabindex]')) el.setAttribute('tabindex', '-1'); try { el.focus({ preventScroll: true }); } catch (e) { /* focus is a nicety */ } };
   const topOf = el => el.getBoundingClientRect().top + window.scrollY;
   function goStep(n) {
+    if (ZV.isOpen()) return;                           // the chart viewer is open: the page stays where it is
     if (!Number.isInteger(n) || n < 0 || n >= STEPS.length || n === S.step) return;   // FDSchool.go("x") is NaN: ignored
     S.step = n; S.tab = 'lesson'; keepStep(); render();
     const st = $('#a-steps', root);
@@ -1051,6 +1791,7 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
     post('step');
   }
   function goTab(v) {
+    if (ZV.isOpen()) return;
     if (MODE !== 'phone') { const el = document.getElementById('p-' + v); if (el) el.scrollIntoView(); return; }
     if (!['lesson', 'check', 'cards'].includes(v)) return;
     S.tab = v; if (v === 'check') S.aq = null; render();
@@ -1090,7 +1831,8 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
     dreset: () => { S.known = {}; S.deck = CARDS.map(c => c.id); S.flip = false; repaintDeck(); focusEl($('[data-act="dflip"]', root)); },
     rvtab: t => { S.rv.tab = t.dataset.v; repaintRv(); focusEl($(`#rv-tab-${t.dataset.v}`, root)); },
     rvcard: t => { if (S.rv.card != null) return; S.rv.card = +t.dataset.j; rvPaint(); focusEl($('#rv-card .fb', root)); },
-    rvshow: t => { const i = t.dataset.i; S.rv.open[i] = !S.rv.open[i]; repaintRv(); focusEl($(`[data-act="rvshow"][data-i="${i}"]`, root)); }
+    rvshow: t => { const i = t.dataset.i; S.rv.open[i] = !S.rv.open[i]; repaintRv(); focusEl($(`[data-act="rvshow"][data-i="${i}"]`, root)); },
+    zoom: t => ZV.open(t.closest('figure'), t)
   };
   root.addEventListener('click', e => {
     const t = e.target.closest('[data-act]');
@@ -1107,7 +1849,9 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
     const want = HP.step != null ? parseInt(HP.step, 10) : keptStep();
     if (want != null && want >= 0 && want < STEPS.length) S.step = want;
   }
+  if (C) C.init({ root: root, D: D, L: L, esc: esc, rich: rich, figHTML: figHTML, mode: MODE, bridge: bridge });
   render();
+  armZoom(root);
   window.FDSchool = Object.freeze({
     version: 1, lesson: KEY, mode: MODE,
     setReader: setReader,
