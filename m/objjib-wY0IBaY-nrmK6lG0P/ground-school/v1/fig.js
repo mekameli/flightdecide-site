@@ -137,6 +137,98 @@ const rvHatch = (x, y, w, h, c) => { const s = { blue: 's-sblue', mag: 's-smag' 
 const rvMark = (n, x, y, a) => `<circle class="${a ? 'k-acc' : 'k-card s-acc'}" cx="${x}" cy="${y}" r="9.5" stroke-width="2"/>${rvT(x, y + 4.5, n, { c: a ? 'k-on' : 'k-acc', s: 12.5, b: 1, a: 'middle' })}`;
 const rvMarks = (xy, ms) => xy.slice(0, ms.length).map(([x, y], i) => rvMark(i + 1, x, y, ms[i])).join('');
 const rvAnd = xs => xs.length === 1 ? xs[0] : xs.slice(0, -1).join(', ') + ' and ' + xs[xs.length - 1];
+/* A real picture from the image library (content/school/_charts/catalog.json): an FAA chart or test figure, a figure
+   cropped from an FAA handbook, a weather product, an FAA form, a photograph or a generated image. FIG.chart and
+   FIG.image both draw one with libPic, the same way (Mehdi, 2026-12-18: "use the snippet of the real thing instead of
+   trying to re-create it"; 12-25: "you really need to present an image from somewhere").
+   spec: {kind, id, zoom?: [x0, y0, x1, y1], marks?: [{x, y, r?, label?} | {x1, y1, x2, y2, label?}]}, every number in
+   the stored file's own pixels (the catalog's px). A mark is a ring at (x, y), or an arrow from (x1, y1) to (x2, y2).
+   The picture is sprites/chart-<id>.webp beside fig.js, by relative path, so it works from a file:// folder under the
+   CSP. The build hands the page what it needs of each picture a lesson draws, as lesson.chart_meta[id] = {w, h, title,
+   ..., rot?}; without it the figure is left out (figHTML draws nothing for a null).
+   rot (the catalog's `rotate`, 90, 180 or 270 clockwise) turns a picture the FAA printed sideways upright on the page:
+   the zoom and the marks stay in the stored file's pixels and are turned with it, so a lesson's numbers never change
+   (12-25: Figure 38's landing table, printed across its page, read sideways in lesson 11.2).
+   No credit, edition or "Not for navigation" under the picture (Mehdi, 12-25: "Never credit an image or a picture
+   underneath it"): every source is on the course's "Credits and references" page, and the alt text is the title and
+   the marks only. A mark is <g class="cmk" data-mk="<index>">: a practice step's "marks" light it (FDCalc's
+   paintMarks); everywhere else every mark shows.
+   It returns {html}: the picture and its marks in one <svg> inside .chartbox, never taller than the screen (calc.css
+   caps the width from the --ar ratio). On a page that has the chart viewer the picture opens full screen on a tap and
+   an Enlarge button sits under it, alone at its right: the page asks for it (o.zoom, from lesson.js's figHTML), or,
+   rendered before it asked, its own styles carry the button's (calc.css's ".gs .chartzoom{"). A page built before the
+   viewer has neither and gets neither, so the newer shared fig.js puts no dead control there. calc.css and lesson.js,
+   which a phone page carries inline, are kept byte for byte (their credit rules now match nothing), so a live
+   lesson's phone page renders again to the bytes the app has and refresh-pages still reaches every live lesson: the
+   button's row says flex-end itself over their rule that spread the credit and the button apart, so the button sits
+   alone at the right, with no empty line where the credit was. */
+function libPic(spec, lesson, o, noun) {
+  const M = lesson && lesson.chart_meta && spec && lesson.chart_meta[spec.id];
+  if (!M || !(M.w > 0) || !(M.h > 0)) return null;
+  const Ws = +M.w, Hs = +M.h, rot = [90, 180, 270].indexOf(+M.rot) >= 0 ? +M.rot : 0;
+  // a stored pixel on the upright picture
+  const up = (x, y) => rot === 90 ? [Hs - y, x] : rot === 180 ? [Ws - x, Hs - y] : rot === 270 ? [y, Ws - x] : [x, y];
+  const z0 = Array.isArray(spec.zoom) && spec.zoom.length === 4 ? spec.zoom.map(Number) : [0, 0, Ws, Hs];
+  const za = up(z0[0], z0[1]), zb = up(z0[2], z0[3]);
+  const z = [Math.min(za[0], zb[0]), Math.min(za[1], zb[1]), Math.max(za[0], zb[0]), Math.max(za[1], zb[1])];
+  const zw = z[2] - z[0], zh = z[3] - z[1];
+  if (!(zw > 0) || !(zh > 0)) return null;
+  const W = 360, k = W / zw, ih = Math.round(zh * k * 10) / 10;
+  const href = FIG_BASE + 'sprites/chart-' + spec.id + '.webp';
+  const turn = rot === 90 ? ` transform="matrix(0 1 -1 0 ${Hs} 0)"` : rot === 180 ? ` transform="matrix(-1 0 0 -1 ${Ws} ${Hs})"`
+    : rot === 270 ? ` transform="matrix(0 -1 1 0 0 ${Ws})"` : '';
+  let b = `<svg x="0" y="0" width="${W}" height="${f1(ih)}" viewBox="${f1(z[0])} ${f1(z[1])} ${f1(zw)} ${f1(zh)}" preserveAspectRatio="none">`
+    + `<image class="chartimg" href="${esc(href)}" x="0" y="0" width="${Ws}" height="${Hs}" preserveAspectRatio="none"${turn}/></svg>`;
+  b += R(0.5, 0.5, W - 1, ih - 1, 'k-none s-line', 0, ' stroke-width="1"');
+  const labels = [];
+  const at = (x, y) => { const p = up(+x, +y); return [(p[0] - z[0]) * k, (p[1] - z[1]) * k]; };
+  // a mark's words, kept inside the picture: anchored at their start (right of the point), end (left) or middle
+  const label = (s, x, y, side) => {
+    const w = twid(s, 14, true);
+    const tx = side === 'r' ? Math.min(x, W - 4 - w) : side === 'l' ? Math.max(x, 4 + w) : Math.max(4 + w / 2, Math.min(W - 4 - w / 2, x));
+    return T(tx, Math.max(16, Math.min(ih - 6, y)), s, 'z14 w8 halo' + (side === 'r' ? '' : side === 'l' ? ' ae' : ' am'));
+  };
+  (Array.isArray(spec.marks) ? spec.marks : []).forEach((m, i) => {
+    let g = '';
+    if (m && m.x1 != null) {
+      // an arrow: a white halo under it, so it reads on any picture, then the arrow; its label at its tail
+      const [x1, y1] = at(m.x1, m.y1), [x2, y2] = at(m.x2, m.y2), deg = Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI;
+      g = L(x1, y1, x2, y2, 'k-none', 8, ' stroke="#FFFFFF" opacity=".85" stroke-linecap="round"')
+        + head(x2, y2, deg, 'k-none', 15).replace('/>', ' stroke="#FFFFFF" stroke-width="5" stroke-linejoin="round" opacity=".85"/>')
+        + L(x1, y1, x2 - Math.cos(deg * Math.PI / 180) * 10, y2 - Math.sin(deg * Math.PI / 180) * 10, 'cmk-ring s-amber', 3.5, ' stroke-linecap="round"')
+        + head(x2, y2, deg, 'k-amber', 15);
+      if (m.label) {
+        // the words sit beyond the tail, away from the arrow: on its side when they fit there, else above or below it
+        const s = String(m.label), w = twid(s, 14, true);
+        labels.push(s);
+        if (x2 > x1 && x1 - 8 - w >= 4) g += label(s, x1 - 8, y1 + 5, 'l');
+        else if (x2 <= x1 && x1 + 8 + w <= W - 4) g += label(s, x1 + 8, y1 + 5, 'r');
+        else g += label(s, x1, y2 < y1 ? y1 + 20 : y1 - 10, 'm');
+      }
+    } else if (m) {
+      const [x, y] = at(m.x, m.y), r = m.r ? Math.max(8, Math.min(48, m.r * k)) : 14;
+      g = Ci(x, y, r + 1.5, 'k-none', ' stroke="#FFFFFF" stroke-width="6" opacity=".85"') + Ci(x, y, r, 'cmk-ring k-none s-amber', ' stroke-width="3"');
+      if (m.label) {
+        labels.push(String(m.label));
+        const right = x < W * 0.62;
+        g += label(String(m.label), right ? x + r + 6 : x - r - 6, y + 5, right ? 'r' : 'l');
+      }
+    }
+    b += `<g class="cmk" data-mk="${i}">${g}</g>`;
+  });
+  const title = String(M.title || '').trim();
+  const alt = ((title ? title.replace(/[.\s]+$/, '') + '.' : '') + (labels.length ? ' Marked: ' + labels.join(', ') + '.' : '')).trim() || 'A picture.';
+  const ar = Math.round(W / ih * 10000) / 10000;
+  // the button that opens the viewer sits under the picture, never over its own print; only on a page that has the
+  // viewer: it asks (o.zoom), or its styles have the button's
+  const zv = !!(o && o.zoom) || (typeof document !== 'undefined'
+    && Array.prototype.some.call(document.querySelectorAll('style'), st => (st.textContent || '').indexOf('.gs .chartzoom{') >= 0));
+  const zoom = !zv ? '' : '<div class="chartfoot" style="justify-content:flex-end"><button type="button" class="chartzoom" data-act="zoom" aria-label="Enlarge the ' + esc(noun || 'picture') + ', full screen">'
+    + '<svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M3 8V3h5M17 8V3h-5M3 12v5h5M17 12v5h-5" '
+    + 'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Enlarge</button></div>';
+  const html = `<div class="chartbox"${zv ? ' data-act="zoom"' : ''} data-title="${esc(title)}" style="--ar:${ar}"><svg class="chartsvg" viewBox="0 0 ${W} ${f1(ih)}" role="img" aria-label="${esc(alt)}">${b}</svg></div>` + zoom;
+  return { html: html };
+}
 /* ---- src/school/vendor/classic-e6b.js ---- */
 /* Vendored for the ground school's E6-B dock (src/school/vendor/VENDOR.md): the website's
    website/assets/classic-e6b.js, upstream sha256 65be312e3a1ef9f3aa5f0e16931766461560fb1107941a7be5a4660a2a8d9763,
@@ -5063,83 +5155,14 @@ FIG.as_symbols = () => {
 }
 /* ---- src/school/fig/chart.js ---- */
 {
-/* FIG.chart: a real chart or FAA test figure from the chart library (content/school/_charts/catalog.json), shown as the
-   real image, never re-drawn (Mehdi, 2026-12-18: "use the snippet of the real thing instead of trying to re-create
-   it"). One kind per file.
-   spec: {"kind": "chart", "id": "<catalog id>", "zoom"?: [x0, y0, x1, y1], "marks"?: [{"x", "y", "r"?, "label"?}]},
-   every number in the crop's own pixels (the catalog's px). The image is sprites/chart-<id>.webp beside fig.js, by
-   relative path, so it works from a file:// folder under the CSP. The build hands the page what the catalog says of
-   each crop a lesson draws, as lesson.chart_meta[id] = {w, h, title, credit, edition, nav}; without it the figure is
-   left out (figHTML draws nothing for a null). A mark is <g class="cmk" data-mk="<index>">: a practice step's "marks"
-   light it (FDCalc's paintMarks); everywhere else every mark shows.
-   It returns {html}: the image and its marks in one <svg> inside .chartbox, never taller than the screen (calc.css
-   caps the width from the --ar ratio, so the whole chart fits between the page's bars); under it, in page text at
-   the caption's size, the credit, the edition only where it adds something the credit does not say (chartEdition),
-   and "Not for navigation" when the catalog sets nav_warning. On a page that has the chart viewer the picture opens
-   full screen on a tap and an Enlarge button sits beside the credit: the page asks for it (o.zoom, from lesson.js's
-   figHTML), or, rendered before it asked, its own styles carry the button's (calc.css's ".gs .chartzoom{", built
-   into the page with the lesson.js that has the viewer). A page built before the viewer (lesson 73's first live
-   page) has neither and gets neither, so the newer shared fig.js puts no dead control there. */
-FIG.chart = (spec, lesson, ui, o) => {
-  /* The edition, only where it says something the credit does not: the words the credit already has, filler words
-     ("effective", "edition", "cycle", ...), bare years and an acronym of the credit's words ("TAC" for "Terminal Area
-     Chart") add nothing. So the test supplement's "FAA-CT-8080-2H (2018)" and the TAC's "Seattle TAC, effective Oct 29
-     2026" are left out, the sectional keeps "99th Edition" and an airport diagram its "effective Nov 26 2026 to Dec 24
-     2026". What shows is trimmed of the credit's own words at its start and end. */
-  function chartEdition(credit, edition) {
-    const e = String(edition || '').trim();
-    if (!e) return '';
-    const norm = w => String(w).toLowerCase().replace(/[^a-z0-9']/g, '');
-    const cw = String(credit).split(/[\s,;()·]+/).map(norm).filter(Boolean), has = new Set(cw);
-    const FILL = new Set(['effective', 'edition', 'issued', 'complete', 'cycle', 'to', 'from', 'the', 'of', 'and']);
-    const acro = w => {
-      if (w.length < 2 || /\d/.test(w)) return false;
-      for (let i = 0; i + w.length <= cw.length; i++) if (cw.slice(i, i + w.length).map(x => x[0]).join('') === w) return true;
-      return false;
-    };
-    const tw = e.split(/\s+/).filter(Boolean);
-    if (!tw.some(t => { const w = norm(t); return w && !has.has(w) && !FILL.has(w) && !/^\d{4}$/.test(w) && !acro(w); })) return '';
-    const LEAD = new Set(['complete', 'the', 'of', 'and', 'cycle']), TAIL = new Set(['effective', 'to', 'from', 'the', 'of', 'and', 'issued', 'cycle']);
-    let a = 0, z = tw.length;
-    while (a < z && (has.has(norm(tw[a])) || LEAD.has(norm(tw[a])) || acro(norm(tw[a])) || !norm(tw[a]))) a++;
-    while (z > a && (has.has(norm(tw[z - 1])) || TAIL.has(norm(tw[z - 1])) || !norm(tw[z - 1]))) z--;
-    return tw.slice(a, z).join(' ').replace(/^[\s,;·]+|[\s,;·]+$/g, '');
-  }
-  const M = lesson && lesson.chart_meta && spec && lesson.chart_meta[spec.id];
-  if (!M || !(M.w > 0) || !(M.h > 0)) return null;
-  const z = Array.isArray(spec.zoom) && spec.zoom.length === 4 ? spec.zoom.map(Number) : [0, 0, M.w, M.h];
-  const zw = z[2] - z[0], zh = z[3] - z[1];
-  if (!(zw > 0) || !(zh > 0)) return null;
-  const W = 360, k = W / zw, ih = Math.round(zh * k * 10) / 10;
-  const href = FIG_BASE + 'sprites/chart-' + spec.id + '.webp';
-  let b = `<svg x="0" y="0" width="${W}" height="${f1(ih)}" viewBox="${f1(z[0])} ${f1(z[1])} ${f1(zw)} ${f1(zh)}" preserveAspectRatio="none">`
-    + `<image class="chartimg" href="${esc(href)}" x="0" y="0" width="${M.w}" height="${M.h}" preserveAspectRatio="none"/></svg>`;
-  b += R(0.5, 0.5, W - 1, ih - 1, 'k-none s-line', 0, ' stroke-width="1"');
-  const labels = [];
-  (Array.isArray(spec.marks) ? spec.marks : []).forEach((m, i) => {
-    const x = (m.x - z[0]) * k, y = (m.y - z[1]) * k, r = m.r ? Math.max(8, Math.min(48, m.r * k)) : 14;
-    let g = Ci(x, y, r + 1.5, 'k-none', ' stroke="#FFFFFF" stroke-width="6" opacity=".85"') + Ci(x, y, r, 'cmk-ring k-none s-amber', ' stroke-width="3"');
-    if (m.label) {
-      labels.push(String(m.label));
-      const right = x < W * 0.62, tx = right ? x + r + 6 : x - r - 6, ty = Math.max(16, Math.min(ih - 6, y + 5));
-      g += T(tx, ty, m.label, 'z14 w8 halo' + (right ? '' : ' ae'));
-    }
-    b += `<g class="cmk" data-mk="${i}">${g}</g>`;
-  });
-  const credit = String(M.credit || ''), ed = chartEdition(credit, M.edition);
-  const alt = (M.title ? M.title + '. ' : '') + (labels.length ? 'Marked: ' + labels.join(', ') + '. ' : '') + credit + (M.nav ? '. Not for navigation.' : '.');
-  const ar = Math.round(W / ih * 10000) / 10000;
-  // the button that opens the viewer sits under the picture, beside the credit, never over the chart's own print;
-  // only on a page that has the viewer: it asks (o.zoom), or its styles have the button's
-  const zv = !!(o && o.zoom) || (typeof document !== 'undefined'
-    && Array.prototype.some.call(document.querySelectorAll('style'), st => (st.textContent || '').indexOf('.gs .chartzoom{') >= 0));
-  const zoom = !zv ? '' : '<button type="button" class="chartzoom" data-act="zoom" aria-label="Enlarge the chart, full screen"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false">'
-    + '<path d="M3 8V3h5M17 8V3h-5M3 12v5h5M17 12v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Enlarge</button>';
-  const html = `<div class="chartbox"${zv ? ' data-act="zoom"' : ''} style="--ar:${ar}"><svg class="chartsvg" viewBox="0 0 ${W} ${f1(ih)}" role="img" aria-label="${esc(alt)}">${b}</svg></div>`
-    + `<div class="chartfoot"><p class="chartsrc">${esc(credit)}${ed ? ' · ' + esc(ed) : ''}</p>${zoom}</div>`
-    + (M.nav ? '<p class="chartnav">Not for navigation</p>' : '');
-  return { html: html };
-};
+/* FIG.chart: a real chart or FAA test figure from the image library (content/school/_charts/catalog.json), shown as
+   the real image, never re-drawn (Mehdi, 2026-12-18: "use the snippet of the real thing instead of trying to
+   re-create it"). The lessons written before 12-25 draw their charts with it, and it stays for them; a new lesson
+   draws any library picture with FIG.image, the same drawing (libPic in _lib.js: the spec, the marks, the rotation,
+   the Enlarge button). Since 12-25 nothing is printed under the picture (Mehdi: "Never credit an image or a
+   picture underneath it"): its credit and edition, and "Not for navigation", are on the course's "Credits and
+   references" page. One kind per file. */
+FIG.chart = (spec, lesson, ui, o) => libPic(spec, lesson, o, 'chart');
 }
 /* ---- src/school/fig/course_heading.js ---- */
 {
@@ -5220,6 +5243,17 @@ FIG.da_hook = f => {
     ? 'Solved: on the 30 °C afternoon the airport at 5,048 feet performs like 7,855 feet, 2,807 feet higher than on a standard 5 °C day.'
     : 'Two columns for one airport at 5,048 feet. On a standard 5 °C day it performs like 5,048 feet. For the 30 °C afternoon, the height is a question mark.' };
 };
+}
+/* ---- src/school/fig/image.js ---- */
+{
+/* FIG.image: any picture of the image library (content/school/_charts/catalog.json, made by tools/chartlib.py and
+   tools/imagelib.py): a figure cropped from an FAA handbook, an FAA chart or test figure, a weather product, an FAA
+   form, a real photograph or an image generated for the course. Mehdi, 12-25: "you really need to present an image
+   from somewhere ... The images on the FAA handbook can be used and prioritized". Drawn exactly as FIG.chart draws a
+   chart (libPic in _lib.js): its zoom, its rings and arrows, its rotation, the height cap, the full-screen viewer, and
+   no credit under it. spec: {"kind": "image", "id": "<catalog id>", "zoom"?: [x0, y0, x1, y1], "marks"?: [{x, y, r?,
+   label?} | {x1, y1, x2, y2, label?}]}, in the stored file's own pixels. One kind per file. */
+FIG.image = (spec, lesson, ui, o) => libPic(spec, lesson, o, 'picture');
 }
 /* ---- src/school/fig/metar.js ---- */
 {
@@ -14721,8 +14755,10 @@ ROUTE.dgflight = (ms, ui) => rvSvg(150, "The checkride's view of this lesson. Gr
    groundspeed, arrival time and fuel (VI.C.S2); mark 4 is further on, holding altitude within 200 feet and heading
    within 15 degrees (VI.C.S3); mark 5 is the lost exercise's climb on a steady heading (VI.D.S2); mark 6 is a VOR or an
    ATC facility used to find your position (VI.D.S4); mark 7 is a VOR radial used to determine position (VI.D.S1); mark 8 is
-   a water tower, a prominent landmark (VI.D.S3). */
-ROUTE.dvflight = (ms, ui) => rvSvg(164, 'Chart-style map of a cross-country leg with weather ahead on the planned course. Mark 1 is the turn, made promptly toward a new destination. Mark 2 is the alternate airport, a suitable destination and route. Mark 3 is on the new leg, where you estimate heading, groundspeed, arrival time and fuel. Mark 4 is further on, holding altitude within 200 feet and heading within 15 degrees. Mark 5 is a climb on a steady heading when you are lost. Mark 6 is a VOR or an ATC facility you use to find your position. Mark 7 is a VOR radial that helps fix your position. Mark 8 is a water tower, a landmark you can identify.',
+   a water tower, a prominent landmark (VI.D.S3); mark 9 is over the weather ahead, updated in flight (VI.C.S4); mark 10 is by
+   the airplane, its digital weather and chart displays (VI.C.S5); mark 11 is over the lost area, choosing a course of
+   action (VI.D.S5). */
+ROUTE.dvflight = (ms, ui) => rvSvg(164, 'Chart-style map of a cross-country leg with weather ahead on the planned course. Mark 1 is the turn, made promptly toward a new destination. Mark 2 is the alternate airport, a suitable destination and route. Mark 3 is on the new leg, where you estimate heading, groundspeed, arrival time and fuel. Mark 4 is further on, holding altitude within 200 feet and heading within 15 degrees. Mark 5 is a climb on a steady heading when you are lost. Mark 6 is a VOR or an ATC facility you use to find your position. Mark 7 is a VOR radial that helps fix your position. Mark 8 is a water tower, a landmark you can identify. Mark 9 is over the weather ahead, where you update it in flight. Mark 10 is by the airplane, where you use its weather and chart displays. Mark 11 is where you choose a course of action when lost.',
     '<rect class="k-land" x="0" y="0" width="320" height="164" rx="10"/>'
     + '<path class="k-none s-smag" stroke-width="2.2" d="M20 50H140"/>'
     + '<path class="k-none s-smag" stroke-width="2" stroke-dasharray="5 5" opacity=".6" d="M140 50H300"/>'
@@ -14733,7 +14769,7 @@ ROUTE.dvflight = (ms, ui) => rvSvg(164, 'Chart-style map of a cross-country leg 
     + '<path class="k-card s-sblue" stroke-width="2" d="M118 128L114.5 134.1L107.5 134.1L104 128L107.5 121.9L114.5 121.9Z"/>'
     + '<path class="k-none s-sblue" stroke-width="1.6" stroke-dasharray="4 4" d="M106 123L91 104"/>'
     + '<rect class="k-card s-ink" x="182" y="127" width="16" height="11" rx="3" stroke-width="1.6"/><path class="k-none s-ink" stroke-width="1.4" d="M186 138L184 149M194 138L196 149M190 138V149"/>'
-    + rvMarks([[140, 30], [292, 136], [180, 94], [232, 122], [28, 112], [132, 128], [84, 94], [212, 140]], ms)
+    + rvMarks([[140, 30], [292, 136], [180, 94], [232, 122], [28, 112], [132, 128], [84, 94], [212, 140], [244, 18], [96, 22], [46, 78]], ms)
     + sprite('c172s-top', 104, 50, 22, 90)
     + rvT(14, 156, ui.flight_fig_route, { s: 12.5 }));
 }
