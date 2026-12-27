@@ -14857,6 +14857,28 @@ ROUTE.efflight = (ms, ui) => rvSvg(300, "The checkride's view of this lesson. Im
     + [['S1', 'Best glide ±10'], ['S2', 'Configure'], ['S3', 'Pick the area'], ['S4', 'Fly the path'], ['S5', 'Prepare to land'], ['S6', 'Checklist']].map(([c, t], i) => `<text class="k-ink" x="184" y="${48 + 20 * i}" style="font-size:12px"><tspan class="k-acc mono">${c}</tspan> ${t}</text>`).join('')
     + rvT(246, 184, 'All six, every time', { c: 'k-muted', s: 11.5, a: 'middle' }));
 }
+/* ---- content/school/_fig/route_egcoop.js ---- */
+{
+/* ROUTE.egcoop: the checkride flight's figure ("What the examiner watches") for lesson class-e-and-g-airspace, on the
+   real chart (Mehdi, 2026-12-25: "you really need to present an image from somewhere"). FAA test Figure 26 near
+   Cooperstown (library id t8080-fig26, the picture the lesson's guess and back cards draw, so its sprite is in the
+   bundle), cropped to [700, 330, 1146, 640] of the stored file's pixels. A route line runs in from outside the magenta
+   band to the airport. Mark 1 (rv.json's one route item, PA.I.E.S1) sits on the line just short of the airport: landing
+   at an airport in Class G, every pattern turn is to the left. One kind per file. */
+ROUTE.egcoop = (ms, ui) => {
+  const Z = [700, 330, 446, 310], W = 320, k = W / Z[2], H = Math.round(Z[3] * k * 10) / 10;
+  const at = (x, y) => [Math.round((x - Z[0]) * k * 10) / 10, Math.round((y - Z[1]) * k * 10) / 10];
+  const [x0, y0] = at(730, 610), [x1, y1] = at(959, 469);
+  const mx = Math.round((x0 + (x1 - x0) * 0.85) * 10) / 10, my = Math.round((y0 + (y1 - y0) * 0.85) * 10) / 10;
+  const pic = `<svg x="0" y="0" width="${W}" height="${H}" viewBox="${Z.join(' ')}" preserveAspectRatio="none">`
+    + `<image href="${esc(FIG_BASE + 'sprites/chart-t8080-fig26.webp')}" x="0" y="0" width="1146" height="1600" preserveAspectRatio="none"/></svg>`;
+  const route = `<path class="k-none" stroke="#FFFFFF" stroke-width="7" opacity=".85" stroke-linecap="round" d="M${x0} ${y0}L${x1} ${y1}"/>`
+    + `<path class="k-none s-acc" stroke-width="3" stroke-linecap="round" d="M${x0} ${y0}L${x1} ${y1}"/>`;
+  return rvSvg(H, 'FAA test Figure 26 near Cooperstown. A route runs in from outside the magenta band and ends at the airport, where Class G reaches up from the surface. Mark 1 is the landing there, with every pattern turn to the left.',
+    pic + `<rect class="k-none s-line" x="0.5" y="0.5" width="${W - 1}" height="${H - 1}" stroke-width="1"/>` + route
+    + rvMarks([[mx, my]], ms));
+};
+}
 /* ---- content/school/_fig/route_ehsys.js ---- */
 {
 /* ROUTE.ehsys: the checkride flight's figure ("What the examiner watches") for lesson electrical-hydraulic-gear-and-brakes.
