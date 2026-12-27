@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Instrument Ground School: Holding and Approaches | FlightDecide</title>
+  <meta name="description" content="Instrument rating ground school in short lessons on holding and instrument approaches. Three lessons are free on the web, each with FAA-style questions." />
+  <meta name="robots" content="max-image-preview:large" />
+  <link rel="canonical" href="https://flightdecide.com/instrument-ground-school/" />
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="48x48" href="/assets/brand/favicon-48.png" />
+  <link rel="icon" type="image/png" sizes="96x96" href="/assets/brand/favicon-96.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/assets/brand/favicon-192.png" />
+  <link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="FlightDecide" />
+  <meta property="og:title" content="Instrument Ground School: Holding and Approaches" />
+  <meta property="og:description" content="Instrument rating ground school in short lessons on holding and instrument approaches. Three lessons are free on the web, each with FAA-style questions." />
+  <meta property="og:url" content="https://flightdecide.com/instrument-ground-school/" />
+  <meta property="og:image" content="https://flightdecide.com/assets/instrument-ground-school/og/course.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Instrument Ground School: holding and instrument approaches" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Instrument Ground School: Holding and Approaches" />
+  <meta name="twitter:description" content="Instrument rating ground school in short lessons on holding and instrument approaches. Three lessons are free on the web, each with FAA-style questions." />
+  <meta name="twitter:image" content="https://flightdecide.com/assets/instrument-ground-school/og/course.png" />
+  <meta name="twitter:image:alt" content="Instrument Ground School: holding and instrument approaches" />
+  <link rel="stylesheet" href="/assets/pages.css" />
+<style>
+/* The ground school's hub and module pages (src/school/page/course.css), inlined by src/school/build.py after the
+   site's pages.css. Scoped under .gs-hero, .gs-wrap and the gs- classes, so the site's styles and these never meet.
+   The layout: the hero carries the start button; the hub's modules are collapsible blocks; a lesson row
+   is one tap target with its minutes and its tag beside the title on a wide screen and under it on a phone. */
+.gs-wrap,.gs-hero{--gs-line:rgba(255,255,255,.08);--gs-card:rgba(255,255,255,.035);--gs-hover:rgba(255,255,255,.07);--gs-muted:#94A3B8;--gs-green:#4ADE80;--gs-blue:#93C5FD}
+/* the hero: its text on the content column's edge, then the actions and the facts */
+.gs-hero .hero-inner{max-width:calc(var(--max-content) - 80px)}
+.gs-hero .page-sub{max-width:600px}
+.gs-hero .gs-mm{margin:8px 0 0;font-size:14px;color:var(--gs-muted)}
+.gs-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:16px 0 0}
+.gs-actions .btn-primary{padding:11px 20px}
+.gs-facts{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--gs-muted)}
+.gs-facts li{display:flex;align-items:center;gap:7px}
+.gs-facts li::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--gs-green);flex:none}
+.gs-wrap .crumbs{margin-bottom:18px}
+.gs-course p{margin:0 0 14px;line-height:1.7}
+.gs-course .gs-h{font-size:22px;font-weight:750;letter-spacing:-.3px;margin:40px 0 12px;scroll-margin-top:120px}
+.gs-course .gs-bar{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.gs-course .gs-bar .gs-h{margin-top:0}
+.gs-all{font:inherit;font-size:14px;font-weight:650;color:var(--link,#6EA8FA);background:none;border:0;padding:8px 2px;cursor:pointer}
+.gs-all:hover{color:var(--link-hover,#9BC1FF)}
+.gs-course p.gs-key{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13px;line-height:1.5;color:var(--gs-muted);margin:0 0 16px}
+.gs-key > span{display:inline-flex;align-items:center;gap:7px}
+/* a module on the hub: a collapsible block */
+.gs-modwrap{position:relative}
+.gs-mods{display:grid;gap:10px}
+/* the modules index: only where it fits beside the column (course.js opens every module there) */
+.gs-toc{display:none}
+@media (min-width:1260px){
+  .gs-toc{display:block;position:absolute;top:0;bottom:0;right:calc(100% + 28px);width:200px}
+  .gs-toc > div{position:sticky;top:88px;max-height:calc(100vh - 180px);overflow:auto}
+  .gs-toc p{margin:0 0 8px;font-size:11px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:var(--gs-muted)}
+  .gs-toc ol{list-style:none;margin:0;padding:0;border-left:1px solid var(--gs-line)}
+  .gs-toc a{display:flex;gap:6px;padding:5px 0 5px 12px;margin-left:-1px;border-left:2px solid transparent;font-size:13px;line-height:1.35;color:var(--gs-muted);text-decoration:none}
+  .gs-toc a span{flex:0 0 1.5em;font-variant-numeric:tabular-nums}
+  .gs-toc a:hover{color:var(--text,#F0F0F5)}
+  .gs-toc a[aria-current]{color:var(--text,#F0F0F5);border-left-color:var(--gs-green)}
+}
+.gs-mod{border:1px solid var(--gs-line);border-radius:14px;background:var(--gs-card);scroll-margin-top:120px}
+.gs-mod > summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:16px;align-items:center;padding:16px 18px;border-radius:14px}
+.gs-mod > summary > *{grid-column:1}
+.gs-mod > summary > .gs-chev{grid-column:2;grid-row:1 / span 4}
+.gs-mod > summary::-webkit-details-marker{display:none}
+.gs-mod > summary:hover{background:var(--gs-hover)}
+.gs-mod > summary:focus-visible{outline:2px solid var(--link,#6EA8FA);outline-offset:-2px}
+.gs-mod[open] > summary{border-radius:14px 14px 0 0;border-bottom:1px solid var(--gs-line)}
+.gs-mn{display:block;font-size:11px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:var(--gs-green);margin:0 0 3px}
+.gs-mod .gs-mt{font-size:18px;font-weight:700;line-height:1.3;margin:0}
+.gs-mb{display:block;font-size:14px;line-height:1.5;color:var(--gs-muted);margin:4px 0 0}
+.gs-mm{display:block;font-size:13px;color:var(--gs-muted);margin:6px 0 0;font-variant-numeric:tabular-nums}
+.gs-chev{flex:none;color:var(--gs-muted);transition:transform .2s}
+.gs-mod[open] .gs-chev{transform:rotate(180deg)}
+.gs-mod .gs-mlink{margin:0;padding:0;border-top:1px solid var(--gs-line);font-size:14px}
+.gs-mod .gs-mlink a{display:block;box-sizing:border-box;min-height:44px;padding:12px 18px;color:var(--link,#6EA8FA);text-decoration:none}
+.gs-mod .gs-mlink a:hover{text-decoration:underline}
+/* a lesson row: the <a> holds the number and the title; its ::after makes the whole row the tap target */
+.gs-ls{list-style:none;margin:0;padding:0}
+.gs-ls.gs-card{border:1px solid var(--gs-line);border-radius:14px;overflow:hidden;background:var(--gs-card)}
+.gs-ls li{position:relative;display:flex;align-items:center;gap:12px;padding:13px 18px;border-top:1px solid var(--gs-line)}
+.gs-ls li:first-child{border-top:0}
+.gs-ls li > a{flex:1 1 auto;min-width:0;display:flex;gap:12px;color:inherit;text-decoration:none}
+.gs-ls li > a::after{content:"";position:absolute;inset:0}
+.gs-ls li:not(.gs-in-app) > a:visited{color:#C4B5FD}
+.gs-ls li > a:focus-visible{outline:none}
+.gs-ls li > a:focus-visible::after{outline:2px solid var(--link,#6EA8FA);outline-offset:-2px}
+.gs-ls li:has(> a):hover{background:var(--gs-hover)}
+.gs-ls li:has(> a):hover .gs-t{text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(255,255,255,.35)}
+.gs-num{flex:0 0 44px;font-variant-numeric:tabular-nums;color:var(--gs-muted)}
+.gs-t{font-weight:600;line-height:1.45;min-width:0}
+.gs-ls .gs-min{flex:0 0 4.2em;text-align:right;font-size:14px;color:var(--gs-muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.gs-ls .gs-tag{flex:0 0 auto;min-width:6.6em;text-align:center}
+.gs-ls .gs-soon{color:var(--gs-muted)}
+.gs-ls .gs-soon > .gs-t{flex:1 1 auto;font-weight:500}
+.gs-ls .gs-soon > .gs-num{align-self:flex-start}
+/* the tags (gs-tag in a row, gs-k in the key line) */
+.gs-tag,.gs-k{display:inline-flex;align-items:center;justify-content:center;gap:4px;font-size:12px;font-weight:700;line-height:1.5;border-radius:999px;padding:2px 9px;white-space:nowrap;border:1px solid var(--gs-line)}
+.gs-tag.free,.gs-k.free{color:var(--gs-green);border-color:rgba(74,222,128,.45);background:rgba(74,222,128,.08)}
+.gs-tag.app,.gs-k.app{color:var(--gs-blue);border-color:rgba(147,197,253,.45);background:rgba(147,197,253,.06)}
+.gs-tag.soon,.gs-k.soon{color:var(--gs-muted);border-style:dashed}
+.gs-ext{flex:none}
+/* the module page */
+.gs-course p.gs-sum{font-size:14px;color:var(--gs-muted);margin:18px 0 0}
+.gs-pn{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:26px 0 0}
+.gs-pn a{display:block;border:1px solid var(--gs-line);border-radius:12px;padding:12px 16px;color:var(--text,#F0F0F5);text-decoration:none;font-weight:600;line-height:1.4;background:var(--gs-card)}
+.gs-pn a:hover{background:var(--gs-hover)}
+.gs-pn a span{display:block;font-size:12px;font-weight:600;color:var(--gs-muted);margin:0 0 2px}
+.gs-pn .gs-pn-next{grid-column:2;text-align:right}
+.gs-next{margin:22px 0 0;font-size:15px}
+.gs-course .gs-next a{color:var(--link,#6EA8FA);text-decoration:none}
+.gs-course .gs-next a:hover{text-decoration:underline}
+/* keyboard focus and in-page jumps land below the site bar */
+.gs-mod > summary,.gs-ls li > a,.gs-mlink a,.gs-pn a,.gs-next a{scroll-margin-top:80px}
+.gs-cta{margin:40px 0 0}
+/* phones: the minutes and the tag go under the title, the hero's buttons share the width */
+@media (max-width:600px){
+  .gs-ls li{flex-wrap:wrap;row-gap:6px;padding:12px 16px}
+  .gs-ls li > a{flex:1 0 100%}
+  .gs-ls .gs-soon > .gs-t{flex:1 1 calc(100% - 56px)}
+  .gs-ls .gs-min{flex:none;text-align:left;margin-left:56px}
+  .gs-ls .gs-tag{min-width:0}
+  .gs-mod > summary{padding:14px 16px;column-gap:12px}
+  .gs-mod .gs-mt{font-size:17px}
+  .gs-mod .gs-mlink a{padding:12px 16px}
+  .gs-actions .btn-primary{flex:1 1 auto;justify-content:center}
+  .gs-actions .btn-secondary-sm{display:none}
+  .gs-pn{grid-template-columns:1fr}
+  .gs-pn .gs-pn-next{grid-column:auto;text-align:left}
+}
+</style>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@id": "https://flightdecide.com/instrument-ground-school/#course",
+   "@type": "Course",
+   "description": "Instrument rating ground school in short lessons on holding and instrument approaches. Three lessons are free on the web, each with FAA-style questions.",
+   "inLanguage": "en-US",
+   "name": "Instrument Ground School",
+   "provider": {
+    "@type": "Organization",
+    "logo": {
+     "@type": "ImageObject",
+     "height": 512,
+     "url": "https://flightdecide.com/assets/brand/icon-512.png",
+     "width": 512
+    },
+    "name": "FlightDecide",
+    "url": "https://flightdecide.com"
+   },
+   "url": "https://flightdecide.com/instrument-ground-school/",
+   "hasPart": [
+    {
+     "@type": "LearningResource",
+     "name": "The hold, and the clearance that puts you there",
+     "url": "https://flightdecide.com/instrument-ground-school/holding-clearances/"
+    },
+    {
+     "@type": "LearningResource",
+     "name": "Reading an approach chart, top to bottom",
+     "url": "https://flightdecide.com/instrument-ground-school/reading-an-approach-chart/"
+    },
+    {
+     "@type": "LearningResource",
+     "name": "VOR and localizer approaches",
+     "url": "https://flightdecide.com/instrument-ground-school/vor-and-localizer-approaches/"
+    }
+   ],
+   "image": {
+    "@type": "ImageObject",
+    "height": 630,
+    "url": "https://flightdecide.com/assets/instrument-ground-school/og/course.png",
+    "width": 1200
+   }
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "item": "https://flightdecide.com/",
+     "name": "Home",
+     "position": 1
+    },
+    {
+     "@type": "ListItem",
+     "item": "https://flightdecide.com/instrument-ground-school/",
+     "name": "Instrument Ground School",
+     "position": 2
+    }
+   ]
+  }
+ ]
+}
+</script>
+<script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "052aa7e70649434e9da87205a8d1898e"}'></script>
+<script defer src="/assets/meta-pixel.js"></script>
+</head>
+<body>
+
+  <nav class="site-nav" aria-label="Main">
+    <div class="sn-bar">
+      <a href="/" class="sn-logo">
+        <img class="sn-logo-icon" src="/assets/brand/logo-mark.svg" width="28" height="28" alt="" />
+        FlightDecide
+      </a>
+      <ul class="sn-links" role="list">
+        <li><a class="sn-link" href="/ground-school/" aria-current="true">Ground School</a></li>
+        <li><a class="sn-link" href="/learn/">Lessons</a></li>
+        <li><a class="sn-link" href="/tools/">Tools</a></li>
+        <li><a class="sn-link" href="/news/">News</a></li>
+        <li><a class="sn-link" href="/magazine/">Magazine</a></li>
+        <li><a class="sn-link" href="/aircraft/">Aircraft</a></li>
+        <li>
+          <details class="sn-drop">
+            <summary class="sn-link">App<svg class="sn-caret" width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 9L12 15L18 9" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
+            <div class="sn-panel">
+              <ul class="sn-panel-links" role="list">
+                <li><a href="/"><span class="sn-name">What the app does</span><span class="sn-blurb">Lessons, tools, weather and a go/no-go briefing</span></a></li>
+                <li><a href="/guide.html"><span class="sn-name">App guide</span><span class="sn-blurb">How to use every tab, step by step</span></a></li>
+                <li><a href="/demo.html"><span class="sn-name">Try the demo</span><span class="sn-blurb">Walk through a briefing in your browser</span></a></li>
+                <li><a href="/#pricing"><span class="sn-name">Pricing</span><span class="sn-blurb">What's free and what the plans add</span></a></li>
+                <li><a href="/compare/"><span class="sn-name">Compare apps</span><span class="sn-blurb">How FlightDecide compares with other apps</span></a></li>
+                <li><a href="/support.html"><span class="sn-name">Support</span><span class="sn-blurb">Help with the app, and how to reach us</span></a></li>
+              </ul>
+              <a class="sn-store" href="https://apps.apple.com/app/flightdecide/id6761793626?ct=website-nav"><img src="/assets/brand/app-store-badge.svg" alt="Download on the App Store" width="120" height="40" loading="lazy" decoding="async" /></a>
+            </div>
+          </details>
+        </li>
+      </ul>
+      <a class="sn-cta" href="https://apps.apple.com/app/flightdecide/id6761793626?ct=website-nav">Get the app</a>
+      <details class="sn-menu">
+        <summary class="sn-menu-btn"><svg class="sn-menu-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path class="sn-menu-bars" d="M4 7H20M4 12H20M4 17H20" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="sn-menu-x" d="M6 6L18 18M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="sn-menu-word">Menu</span><span class="sn-menu-word sn-menu-close">Close</span></summary>
+        <div class="sn-sheet">
+          <ul class="sn-sheet-main" role="list">
+            <li><a href="/ground-school/" aria-current="true"><span class="sn-name">Ground School</span><span class="sn-blurb">The private pilot course, module by module</span></a></li>
+            <li><a href="/learn/"><span class="sn-name">Lessons</span><span class="sn-blurb">Illustrated lessons, with new ones every week</span></a></li>
+            <li><a href="/tools/"><span class="sn-name">Tools</span><span class="sn-blurb">Free flight computer tools in your browser</span></a></li>
+            <li><a href="/news/"><span class="sn-name">News</span><span class="sn-blurb">Aviation news for pilots</span></a></li>
+            <li><a href="/magazine/"><span class="sn-name">Magazine</span><span class="sn-blurb">The FlightDecide flight training magazine</span></a></li>
+            <li><a href="/aircraft/"><span class="sn-name">Aircraft</span><span class="sn-blurb">Performance numbers by aircraft type</span></a></li>
+          </ul>
+          <p class="sn-sheet-head">The app</p>
+          <ul class="sn-sheet-app" role="list">
+            <li><a href="/">What the app does</a></li>
+            <li><a href="/guide.html">App guide</a></li>
+            <li><a href="/demo.html">Try the demo</a></li>
+            <li><a href="/#pricing">Pricing</a></li>
+            <li><a href="/compare/">Compare apps</a></li>
+            <li><a href="/support.html">Support</a></li>
+          </ul>
+          <a class="sn-store" href="https://apps.apple.com/app/flightdecide/id6761793626?ct=website-nav"><img src="/assets/brand/app-store-badge.svg" alt="Download on the App Store" width="120" height="40" loading="lazy" decoding="async" /></a>
+        </div>
+      </details>
+    </div>
+  </nav>
+  <nav class="sn-quick" aria-label="Sections">
+    <ul role="list">
+      <li><a href="/ground-school/" aria-current="true">Ground School</a></li>
+      <li><a href="/learn/">Lessons</a></li>
+      <li><a href="/tools/">Tools</a></li>
+      <li><a href="/news/">News</a></li>
+      <li><a href="/magazine/">Magazine</a></li>
+      <li><a href="/aircraft/">Aircraft</a></li>
+      <li><a href="/guide.html">App guide</a></li>
+    </ul>
+  </nav>
+  <script defer src="/assets/site-nav.js"></script>
+
+  <div class="page-hero tool-hero gs-hero">
+  <div class="hero-inner">
+    <span class="page-label">Ground School</span>
+    <h1>Instrument ground school</h1>
+    <p class="page-sub">Short lessons on holding and instrument approaches, for the knowledge test and the checkride.</p>
+    <div class="gs-actions">
+      <a class="btn-primary" href="/instrument-ground-school/holding-clearances/">Start free with lesson 12.1</a>
+      <a class="btn-secondary-sm" href="#course">See the lessons</a>
+    </div>
+    <ul class="gs-facts"><li>About 10 minutes each</li><li>Drawings you can move</li><li>Questions the way the FAA asks</li><li>Mapped to the instrument ACS</li></ul>
+  </div>
+  </div>
+
+  <div class="page-wrap gs-wrap">
+
+    <p class="crumbs"><a href="/">Home</a> › Instrument Ground School</p>
+
+    <div class="gs-course">
+      <div class="gs-bar">
+        <h2 class="gs-h" id="course">The course</h2>
+      </div>
+      <p>Holding and approaches are out first. They're modules 12 to 14 of the course, and the other modules are being written.</p>
+      <p class="gs-key"><span><span class="gs-k free">Free</span> read it here</span> <span><span class="gs-k soon">Coming to the app</span> for members, not out yet</span></p>
+      <div class="gs-mods">
+        <details class="gs-mod" id="holding" open>
+          <summary>
+            <span class="gs-mn">Module 12</span>
+            <h3 class="gs-mt">Holding</h3>
+            <span class="gs-mb">The clearance, the entry, timing, wind and fuel.</span>
+            <span class="gs-mm">4 lessons · 43 min · 1 free · 3 coming to the app</span>
+            <svg class="gs-chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </summary>
+          <ol class="gs-ls">
+            <li><a href="/instrument-ground-school/holding-clearances/"><span class="gs-num">12.1</span> <span class="gs-t">The hold, and the clearance that puts you there</span></a> <span class="gs-min">10 min</span> <span class="gs-tag free">Free</span></li>
+            <li class="gs-soon"><span class="gs-num">12.2</span> <span class="gs-t">Choosing the entry: direct, teardrop or parallel</span> <span class="gs-min">11 min</span> <span class="gs-tag soon">Coming to the app</span></li>
+            <li class="gs-soon"><span class="gs-num">12.3</span> <span class="gs-t">Speed, timing and wind in the hold</span> <span class="gs-min">11 min</span> <span class="gs-tag soon">Coming to the app</span></li>
+            <li class="gs-soon"><span class="gs-num">12.4</span> <span class="gs-t">Hold times, fuel, and holding with GPS</span> <span class="gs-min">11 min</span> <span class="gs-tag soon">Coming to the app</span></li>
+          </ol>
+        </details>
+        <details class="gs-mod" id="approach-basics" open>
+          <summary>
+            <span class="gs-mn">Module 13</span>
+            <h3 class="gs-mt">Reading and setting up an approach</h3>
+            <span class="gs-mb">The chart, the segments, the minimums and the setup.</span>
+            <span class="gs-mm">5 lessons · 53 min · 1 free · 4 coming to the app</span>
+            <svg class="gs-chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </summary>
+          <ol class="gs-ls">
+            <li><a href="/instrument-ground-school/reading-an-approach-chart/"><span class="gs-num">13.1</span> <span class="gs-t">Reading an approach chart, top to bottom</span></a> <span class="gs-min">13 min</span> <span class="gs-tag free">Free</span></li>
+            <li class="gs-soon"><span class="gs-num">13.2</span> <span class="gs-t">Segments, feeder routes and course reversals</span> <span class="gs-min">11 min</span> <span class="gs-tag soon">Coming to the app</span></li>
+            <li class="gs-soon"><span class="gs-num">13.3</span> <span class="gs-t">Minimums, categories and broken equipment</span> <span class="gs-min">11 min</span> <span class="gs-tag soon">Coming to the app</span></li>
+            <li class="gs-soon"><span class="gs-num">13.4</span> <span class="gs-t">Tune, identify, load and brief</span> <span class="gs-min">9 min</span> <span class="gs-tag soon">Coming to the app</span></li>
+            <li class="gs-soon"><span class="gs-num">13.5</span> <span class="gs-t">The stabilized approach</span> <span class="gs-min">9 min</span> <span class="gs-tag soon">Coming to the app</span></li>
+          </ol>
+        </details>
+        <details class="gs-mod" id="approaches" open>
+          <summary>
+            <span class="gs-mn">Module 14</span>
+            <h3 class="gs-mt">Flying the approaches</h3>
+            <span class="gs-mb">VOR, localizer, RNAV (GPS) and ILS, down to minimums and below.</span>
+            <span class="gs-mm">6 lessons · 63 min · 1 free · 5 coming to the app</span>
+            <svg class="gs-chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </summary>
+          <ol class="gs-ls">
+            <li><a href="/instrument-ground-school/vor-and-localizer-approaches/"><span class="gs-num">14.1</span> <span class="gs-t">VOR and localizer approaches</span></a> <span class="gs-min">10 min</span> <span class="gs-tag free">Free</span></li>
+            <li class="gs-soon"><span class="gs-num">14.2</span> <span class="gs-t">RNAV (GPS): LPV, LNAV/VNAV, LP and LNAV</span> <span class="gs-min">12 min</span> <span class="gs-tag soon">Coming to the app</span></li>
+            <li class="gs-soon"><span class="gs-num">14.3</span> <span class="gs-t">The ILS</span> <span class="gs-min">12 min</span> <span class="gs-tag soon">Coming to the app</span></li>
+            <li class="gs-soon"><span class="gs-num">14.4</span> <span class="gs-t">Step-downs, the MDA and the visual descent point</span> <span class="gs-min">9 min</span> <span class="gs-tag soon">Coming to the app</span></li>
+            <li class="gs-soon"><span class="gs-num">14.5</span> <span class="gs-t">Going below minimums: what you must see</span> <span class="gs-min">11 min</span> <span class="gs-tag soon">Coming to the app</span></li>
+            <li class="gs-soon"><span class="gs-num">14.6</span> <span class="gs-t">When the approach changes on you</span> <span class="gs-min">9 min</span> <span class="gs-tag soon">Coming to the app</span></li>
+          </ol>
+        </details>
+      </div>
+      <h2 class="gs-h">How the lessons work</h2>
+      <p>Each lesson starts with a guess, teaches one idea at a time, and has a drawing you can change to see what happens. It ends with questions written the way the FAA asks them.</p>
+      <p>Each lesson names the ACS elements it covers and links to the FAA pages behind it. The approach charts are practice charts we drew, so don't fly them.</p>
+      <p>This course doesn't come with an instructor's endorsement. You need one for the knowledge test and one for the checkride.</p>
+    </div>
+
+    <div class="cta-band gs-cta">
+      <h2>Not a private pilot yet?</h2>
+      <p>The whole private pilot course is in the FlightDecide app's Learn tab, and its free lessons are on this site.</p>
+      <a class="btn-primary" href="/ground-school/">See the private pilot course</a>
+    </div>
+
+  </div>
+
+  <footer class="site-footer">
+    <ul class="footer-links">
+      <li><a href="/">Home</a></li>
+      <li><a href="/ground-school/">Ground School</a></li>
+      <li><a href="/learn/">Lessons</a></li>
+      <li><a href="/explainers/">Explainers</a></li>
+      <li><a href="/news/">News</a></li>
+      <li><a href="/tools/">Free Web Tools</a></li>
+      <li><a href="/magazine/">Magazine</a></li>
+      <li><a href="/aircraft/">Aircraft</a></li>
+      <li><a href="/guide.html">App guide</a></li>
+      <li><a href="/support.html">Support</a></li>
+      <li><a href="/press.html">Press</a></li>
+      <li><a href="/privacy.html">Privacy</a></li>
+      <li><a href="/terms.html">Terms</a></li>
+      <li><a href="/disclaimer.html">Disclaimer</a></li>
+    </ul>
+    <!-- social-links:start -->
+    <ul class="social-links" role="list">
+      <li>
+        <a class="social-link social-instagram" href="https://www.instagram.com/flightdecide/"
+           target="_blank" rel="me noopener"
+           aria-label="FlightDecide on Instagram (opens in a new tab)">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
+            <path d="M12 0C8.74 0 8.333.015 7.053.072 5.775.132 4.905.333 4.14.63c-.789.306-1.459.717-2.126 1.384S.935 3.35.63 4.14C.333 4.905.131 5.775.072 7.053.012 8.333 0 8.74 0 12s.015 3.667.072 4.947c.06 1.277.261 2.148.558 2.913.306.788.717 1.459 1.384 2.126.667.666 1.336 1.079 2.126 1.384.766.296 1.636.499 2.913.558C8.333 23.988 8.74 24 12 24s3.667-.015 4.947-.072c1.277-.06 2.148-.262 2.913-.558.788-.306 1.459-.718 2.126-1.384.666-.667 1.079-1.335 1.384-2.126.296-.765.499-1.636.558-2.913.06-1.28.072-1.687.072-4.947s-.015-3.667-.072-4.947c-.06-1.277-.262-2.149-.558-2.913-.306-.789-.718-1.459-1.384-2.126C21.319 1.347 20.651.935 19.86.63c-.765-.297-1.636-.499-2.913-.558C15.667.012 15.26 0 12 0zm0 2.16c3.203 0 3.585.016 4.85.071 1.17.055 1.805.249 2.227.415.562.217.96.477 1.382.896.419.42.679.819.896 1.381.164.422.36 1.057.413 2.227.057 1.266.07 1.646.07 4.85s-.015 3.585-.074 4.85c-.061 1.17-.256 1.805-.421 2.227-.224.562-.479.96-.899 1.382-.419.419-.824.679-1.38.896-.42.164-1.065.36-2.235.413-1.274.057-1.649.07-4.859.07-3.211 0-3.586-.015-4.859-.074-1.171-.061-1.816-.256-2.236-.421-.569-.224-.96-.479-1.379-.899-.421-.419-.69-.824-.9-1.38-.165-.42-.359-1.065-.42-2.235-.045-1.26-.061-1.649-.061-4.844 0-3.196.016-3.586.061-4.861.061-1.17.255-1.814.42-2.234.21-.57.479-.96.9-1.381.419-.419.81-.689 1.379-.898.42-.166 1.051-.361 2.221-.421 1.275-.045 1.65-.06 4.859-.06l.045.03zm0 3.678a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16c-2.21 0-4-1.79-4-4s1.79-4 4-4 4 1.79 4 4-1.79 4-4 4zm7.846-10.405a1.441 1.441 0 01-2.88 0 1.44 1.44 0 012.88 0z" fill="currentColor"/>
+          </svg>
+        </a>
+      </li>
+      <li>
+        <a class="social-link social-facebook" href="https://www.facebook.com/flightdecide"
+           target="_blank" rel="me noopener"
+           aria-label="FlightDecide on Facebook (opens in a new tab)">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
+            <path d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 011.141.195v3.325a8.623 8.623 0 00-.653-.036 26.805 26.805 0 00-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 00-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647z" fill="currentColor"/>
+          </svg>
+        </a>
+      </li>
+      <li>
+        <a class="social-link social-youtube" href="https://www.youtube.com/@FlightDecide"
+           target="_blank" rel="me noopener"
+           aria-label="FlightDecide on YouTube (opens in a new tab)">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
+            <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" fill="currentColor"/>
+          </svg>
+        </a>
+      </li>
+    </ul>
+    <!-- social-links:end -->
+    <p class="footer-copy">2026 FlightDecide. All rights reserved.</p>
+  </footer>
+</body>
+</html>
