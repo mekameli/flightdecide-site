@@ -14879,6 +14879,29 @@ ROUTE.egcoop = (ms, ui) => {
     + rvMarks([[mx, my]], ms));
 };
 }
+/* ---- content/school/_fig/route_egcoop2.js ---- */
+{
+/* ROUTE.egcoop2: the checkride flight's figure ("What the examiner watches") for lesson class-e-and-g-airspace, on the
+   real chart. It replaces ROUTE.egcoop after the review (finding R4): that figure drew one filled mark at the landing,
+   so the hollow Mark 2 was missing, and its route crossed the FAA's own area 2 circle. FAA test Figure 26 near
+   Cooperstown (library id t8080-fig26, the picture the lesson's guess and back cards draw), cropped to
+   [700, 330, 1146, 640] of the stored file's pixels. The route comes in from the west, clear of area 2, crosses the
+   magenta band and ends at the airport. Mark 1 (rv.json's "always" item, PA.I.E.S2) sits just outside the band: name
+   the airspace before you reach it. Mark 2 (the route item, PA.I.E.S1) sits inside the band short of the airport:
+   landing in Class G, every pattern turn is to the left. One kind per file. */
+ROUTE.egcoop2 = (ms, ui) => {
+  const Z = [700, 330, 446, 310], W = 320, k = W / Z[2], H = Math.round(Z[3] * k * 10) / 10;
+  const at = (x, y) => [Math.round((x - Z[0]) * k * 10) / 10, Math.round((y - Z[1]) * k * 10) / 10];
+  const [x0, y0] = at(712, 478), [x1, y1] = at(955, 470);
+  const pic = `<svg x="0" y="0" width="${W}" height="${H}" viewBox="${Z.join(' ')}" preserveAspectRatio="none">`
+    + `<image href="${esc(FIG_BASE + 'sprites/chart-t8080-fig26.webp')}" x="0" y="0" width="1146" height="1600" preserveAspectRatio="none"/></svg>`;
+  const route = `<path class="k-none" stroke="#FFFFFF" stroke-width="7" opacity=".85" stroke-linecap="round" d="M${x0} ${y0}L${x1} ${y1}"/>`
+    + `<path class="k-none s-acc" stroke-width="3" stroke-linecap="round" d="M${x0} ${y0}L${x1} ${y1}"/>`;
+  return rvSvg(H, 'FAA test Figure 26 near Cooperstown. A route comes in from the west, crosses the magenta band and ends at the airport. Mark 1 is naming the airspace before the band. Mark 2 is the landing, where every pattern turn is to the left.',
+    pic + `<rect class="k-none s-line" x="0.5" y="0.5" width="${W - 1}" height="${H - 1}" stroke-width="1"/>` + route
+    + rvMarks([at(812, 474), at(918, 471)], ms));
+};
+}
 /* ---- content/school/_fig/route_ehsys.js ---- */
 {
 /* ROUTE.ehsys: the checkride flight's figure ("What the examiner watches") for lesson electrical-hydraulic-gear-and-brakes.
@@ -14950,6 +14973,22 @@ ROUTE.ffground = (ms, ui) => rvSvg(150, "The Performance and Limitations Task on
     + `<text class="k-ink" x="186" y="92" style="font-size:12.5px"><tspan class="k-acc mono">S2</tspan> Performance</text>`
     + rvT(210, 108, 'charts', { s: 12.5 })
     + rvT(246, 126, 'Neither is', { c: 'k-muted', s: 12.5, a: 'middle' }) + rvT(246, 140, 'aerodynamics', { c: 'k-muted', s: 12.5, a: 'middle' }));
+}
+/* ---- content/school/_fig/route_ffground2.js ---- */
+{
+/* ROUTE.ffground2: the checkride flight's figure ("What the examiner watches") for lesson four-forces-lift-and-angle-of-attack.
+   Performance and Limitations (PA.I.F): K3, aerodynamics, is on the knowledge test and the oral. Nothing of it is flown,
+   so the flight column says so. Replaces ffground, whose flight column listed the Task's skill elements S1 (weight and
+   balance) and S2 (performance charts) as if they were flown: both are done on the ground. */
+ROUTE.ffground2 = (ms, ui) => rvSvg(150, "Where aerodynamics is tested on the checkride. Element K3 is on the knowledge test and the oral. It is not a flight item, so the examiner asks about it on the ground.",
+    '<rect class="k-card s-acc" x="4" y="4" width="80" height="142" rx="10" stroke-width="1.6"/><rect class="k-card s-acc" x="90" y="4" width="80" height="142" rx="10" stroke-width="1.6"/>'
+    + '<rect class="k-card s-line" x="176" y="4" width="140" height="142" rx="10" stroke-width="1.6" stroke-dasharray="5 4"/>'
+    + rvT(44, 26, 'Test', { b: 1, a: 'middle' }) + rvT(130, 26, 'Oral', { b: 1, a: 'middle' }) + rvT(246, 26, 'Flight', { b: 1, a: 'middle' })
+    + [44, 130].map(x => `<rect class="k-acc" x="${x - 32}" y="40" width="64" height="22" rx="6"/>` + rvT(x, 55.5, 'I.F.K3', { c: 'k-on', m: 1, s: 12.5, a: 'middle' })
+      + rvT(x, 82, 'Aero-', { s: 12.5, a: 'middle' }) + rvT(x, 98, 'dynamics', { s: 12.5, a: 'middle' })).join('')
+    + rvT(246, 62, 'Not flown', { s: 12.5, a: 'middle' })
+    + rvT(246, 98, 'Asked on', { c: 'k-muted', s: 12.5, a: 'middle' })
+    + rvT(246, 114, 'the ground', { c: 'k-muted', s: 12.5, a: 'middle' }));
 }
 /* ---- content/school/_fig/route_fmground.js ---- */
 {

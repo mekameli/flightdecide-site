@@ -559,11 +559,504 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
 .gs-web .gs-meta{color:var(--muted);font-size:calc(15px*var(--rs));margin:0 0 20px}
 .gs-web .gs-noscript{border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px 16px;color:var(--muted)}
 .gs-cta{margin:40px 0 0}
+
+/* Vendored for the ground school's E6-B dock (src/school/vendor/VENDOR.md): the website's
+   website/assets/classic-e6b.css, upstream sha256 a53b9d4044014e223d8d810a32562abf7a496877a47e3235491244206bb79b6e,
+   last changed upstream in cefe3614e6d74dc8f1b75b1de37a358c7f5179b0 (2026-12-04, FD-1094). No local change:
+   page/calc.css sizes the face inside the dock. Inlined only in pages that carry the dock. */
+/* FlightDecide Classic E6-B face (assets/classic-e6b.js). Everything is scoped under .fdc, the container
+   FDClassic.mount() renders into. Colours are the app's ClassicPalette (three LCD themes) and its dark keypad. */
+
+.fdc {
+  --fdc-lcd-bg: #0A0F14;
+  --fdc-text: #F2F5FA;
+  --fdc-dim: #9EABBF;
+  --fdc-hi: #14803D;
+  --fdc-hi-text: #FFFFFF;
+  --fdc-status-bg: #212B3D;
+  --fdc-status-text: #F2F5FA;
+  --fdc-good: #21C45E;
+  --fdc-missing: #F59E0A;
+  --fdc-global: #61A6FA;
+  --fdc-alert: #F77070;
+  --fdc-ink: var(--fdc-lcd-bg);
+  --fdc-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  --fdc-keyfont: ui-rounded, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --fdc-key-h: 48px;
+  --fdc-row-h: 44px;
+  /* Everything on screen but the LCD's lines: the nav (60), the status bar and
+     hint (76), the bezel (12), the keypad (7 keys and 6 gaps, 10 above), margins. */
+  --fdc-chrome: calc(60px + 76px + 12px + 10px + 7 * var(--fdc-key-h) + 36px + 24px);
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  max-width: 440px;
+  margin: 0 auto;
+  color: var(--fdc-text);
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: manipulation;
+  outline: none;
+}
+.fdc *, .fdc *::before, .fdc *::after { box-sizing: border-box; }
+@media (pointer: fine) { .fdc:focus-visible { outline: 2px solid #6EA8FA; outline-offset: 4px; border-radius: 18px; } }
+
+.fdc[data-theme="night"] {
+  --fdc-lcd-bg: #030805;
+  --fdc-text: #4ADE80;
+  --fdc-dim: #29944F;
+  --fdc-hi: #14542E;
+  --fdc-hi-text: #BAF7D1;
+  --fdc-status-bg: #0A1F12;
+  --fdc-status-text: #4ADE80;
+  --fdc-good: #4ADE80;
+  --fdc-missing: #EBB333;
+  --fdc-global: #73B3F2;
+  --fdc-alert: #F77070;
+}
+.fdc[data-theme="daylight"] {
+  --fdc-lcd-bg: #F5F7F0;
+  --fdc-text: #0F1729;
+  --fdc-dim: #475469;
+  --fdc-hi: #14803D;
+  --fdc-hi-text: #FFFFFF;
+  --fdc-status-bg: #0F1729;
+  --fdc-status-text: #FFFFFF;
+  --fdc-good: #14803D;
+  --fdc-missing: #B5540A;
+  --fdc-global: #1C4FD9;
+  --fdc-alert: #DB2626;
+}
+
+/* ---- LCD */
+.fdc .fdc-bezel {
+  background: #050505;
+  border-radius: 16px;
+  padding: 6px;
+}
+.fdc .fdc-lcd {
+  display: flex;
+  flex-direction: column;
+  background: var(--fdc-lcd-bg);
+  border-radius: 12px;
+  overflow: hidden;
+  font-family: var(--fdc-mono);
+}
+.fdc .fdc-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 30px;
+  padding: 6px 10px;
+  background: var(--fdc-status-bg);
+  color: var(--fdc-status-text);
+  border-bottom: 1px solid rgba(158, 171, 191, 0.35);
+  font: 700 11px/1.2 var(--fdc-mono);
+  letter-spacing: 0.02em;
+}
+.fdc .fdc-menu { flex: none; }
+.fdc .fdc-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.fdc .fdc-mflag {
+  flex: none;
+  padding: 0 4px;
+  border: 1px solid currentColor;
+  border-radius: 3px;
+}
+.fdc .fdc-mflag[hidden] { display: none; }
+.fdc .fdc-clock { flex: none; font-variant-numeric: tabular-nums; }
+
+/* The LCD's lines take the height the keypad leaves under the site's nav, so the
+   whole computer fits one screen (UX review r1 F1): at least 3 lines, at most 7. */
+.fdc .fdc-rows {
+  height: clamp(132px, calc(100vh - var(--fdc-chrome)), 312px);
+  height: clamp(132px, calc(100svh - var(--fdc-chrome)), 312px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 3px 0;
+  scrollbar-width: none;
+}
+.fdc .fdc-rows::-webkit-scrollbar { display: none; }
+
+.fdc .fdc-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: var(--fdc-row-h);
+  margin: 0 4px;
+  padding: 0 8px;
+  border-radius: 6px;
+  color: var(--fdc-text);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.fdc .fdc-row.is-sel { background: var(--fdc-hi); color: var(--fdc-hi-text); --fdc-ink: var(--fdc-hi); }
+.fdc .fdc-row.is-header { min-height: 28px; cursor: default; }
+.fdc .fdc-row.is-calc { cursor: default; min-height: 34px; }
+.fdc .fdc-row.is-calc .fdc-label { font-size: 15px; color: var(--fdc-text); }
+.fdc .fdc-row.is-entry { min-height: 48px; }
+.fdc .fdc-row.is-entry .fdc-val { font-size: 22px; }
+
+.fdc .fdc-ico {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  font: 800 10px/1 var(--fdc-mono);
+  color: var(--fdc-lcd-bg);
+}
+.fdc .fdc-ico svg { display: block; }
+.fdc .fdc-ico-q { background: var(--fdc-missing); }
+.fdc .fdc-ico-eq { background: var(--fdc-good); }
+.fdc .fdc-ico-ok { color: var(--fdc-good); }
+.fdc .is-sel .fdc-ico-ok { color: var(--fdc-hi-text); }
+.fdc .fdc-ico-dot::before {
+  content: "";
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--fdc-global);
+}
+.fdc .fdc-ico-act { color: var(--fdc-dim); border-radius: 0; font-size: 10px; }
+.fdc .is-sel .fdc-ico-act { color: var(--fdc-hi-text); }
+.fdc .fdc-ico-none { width: 2px; }
+
+.fdc .fdc-lab {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.fdc .fdc-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: pre;
+  font: 500 15px/1.25 var(--fdc-mono);
+}
+.fdc .is-header .fdc-label { font-size: 12px; font-weight: 700; color: var(--fdc-dim); letter-spacing: 0.03em; }
+.fdc .is-sel.is-header .fdc-label { color: var(--fdc-hi-text); }
+.fdc .fdc-detail {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 400 11px/1.2 var(--fdc-mono);
+  color: var(--fdc-dim);
+}
+.fdc .is-sel .fdc-detail { color: var(--fdc-hi-text); }
+.fdc .fdc-val {
+  flex: none;
+  max-width: 58%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: clip;
+  font: 600 17px/1.2 var(--fdc-mono);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.fdc .fdc-val.is-editing { box-shadow: inset 0 -2px 0 currentColor; }
+.fdc .fdc-val.is-remembered { color: var(--fdc-dim); }
+.fdc .is-sel .fdc-val.is-remembered { color: var(--fdc-hi-text); opacity: 0.85; }
+.fdc .fdc-val.is-alert { color: var(--fdc-alert); }
+.fdc .fdc-unit {
+  flex: none;
+  width: 50px;
+  overflow: hidden;
+  white-space: nowrap;
+  font: 500 10.5px/1 var(--fdc-mono);
+  color: var(--fdc-dim);
+}
+.fdc .is-sel .fdc-unit { color: var(--fdc-hi-text); }
+.fdc .fdc-chev { flex: none; width: 12px; font: 700 16px/1 var(--fdc-mono); color: var(--fdc-dim); text-align: right; }
+.fdc .is-sel .fdc-chev { color: var(--fdc-hi-text); }
+
+.fdc .fdc-hint {
+  height: 44px;
+  padding: 5px 10px 0;
+  border-top: 1px solid rgba(158, 171, 191, 0.35);
+  color: var(--fdc-dim);
+}
+.fdc .fdc-hint.is-msg { color: var(--fdc-text); }
+.fdc .fdc-hint-text {
+  font: 500 12px/1.35 var(--fdc-mono);
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+/* ---- keypad */
+.fdc .fdc-keys {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 10px;
+}
+.fdc .fdc-key {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  height: var(--fdc-key-h);
+  min-height: 44px;
+  margin: 0;
+  padding: 0 2px;
+  border: 1px solid rgba(0, 0, 0, 0.25);
+  border-radius: 12px;
+  background: #334160;
+  color: #FFFFFF;
+  font-family: var(--fdc-keyfont);
+  font-weight: 700;
+  text-align: center;
+  line-height: 1.05;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: manipulation;
+  transition: transform 0.06s ease-out, filter 0.06s ease-out;
+}
+.fdc .fdc-key:focus { outline: none; }
+.fdc .fdc-key:focus-visible { outline: 2px solid #6EA8FA; outline-offset: 2px; }
+.fdc .fdc-key.is-pressed,
+.fdc .fdc-key:active { transform: scale(0.95); filter: brightness(1.25); }
+.fdc .fdc-k-menu { background: #465880; }
+.fdc .fdc-k-fn { background: #334160; }
+.fdc .fdc-k-digit { background: #1C2540; }
+.fdc .fdc-k-op {
+  background: linear-gradient(rgba(30, 195, 94, 0.16), rgba(30, 195, 94, 0.16)), #0F172A;
+  color: #1EC35E;
+}
+.fdc .fdc-k-enter { background: #15803D; }
+.fdc .fdc-s-big { font-size: 22px; font-weight: 600; }
+.fdc .fdc-s-mid { font-size: 19px; }
+.fdc .fdc-s-small { font-size: 13px; letter-spacing: 0.02em; }
+.fdc .fdc-s-tiny { font-size: 10px; letter-spacing: 0.03em; }
+
+@media (pointer: fine) {
+  .fdc { --fdc-row-h: 40px; --fdc-key-h: 46px; }
+  .fdc .fdc-key:hover { filter: brightness(1.12); }
+}
+@media (max-width: 359px) {
+  .fdc .fdc-keys { gap: 5px; }
+  .fdc .fdc-s-small { font-size: 12px; letter-spacing: 0; }
+  .fdc .fdc-s-tiny { font-size: 9px; letter-spacing: 0; }
+  .fdc .fdc-label { font-size: 14px; }
+  .fdc .fdc-val { font-size: 16px; }
+  .fdc .fdc-unit { width: 44px; }
+}
+/* A short screen (a phone with the browser's bars showing): 44 px keys, a
+   tighter status bar, hint and bezel, and shorter LCD lines, so 4 or 5 lines
+   show above the keypad (UX review r2 R2-2). */
+@media (max-height: 760px) {
+  .fdc {
+    --fdc-key-h: 44px;
+    --fdc-row-h: 36px;
+    --fdc-chrome: calc(60px + 26px + 34px + 8px + 8px + 7 * 44px + 30px + 14px);
+  }
+  .fdc .fdc-bezel { padding: 4px; }
+  .fdc .fdc-status { min-height: 26px; padding: 4px 10px; }
+  .fdc .fdc-hint { height: 34px; padding-top: 3px; }
+  .fdc .fdc-hint-text { font-size: 10.5px; line-height: 1.3; }
+  .fdc .fdc-keys { gap: 5px; margin-top: 8px; }
+}
+/* The smallest phones (320 x 568): two and a half LCD lines, so the whole
+   keypad, its bottom row too, stays on screen (UX review r2 R2-1). */
+@media (max-height: 600px) {
+  .fdc .fdc-keys { gap: 4px; margin-top: 6px; }
+  .fdc .fdc-rows { height: clamp(88px, calc(100vh - var(--fdc-chrome)), 312px); height: clamp(88px, calc(100svh - var(--fdc-chrome)), 312px); }
+}
+/* The face takes focus for the keyboard; show where it is. */
+.fdc:focus { outline: none; }
+@media (pointer: fine) { .fdc:focus-visible { outline: 2px solid #6EA8FA; outline-offset: 4px; border-radius: 18px; } }
+@media (prefers-reduced-motion: reduce) {
+  .fdc .fdc-key { transition: none; }
+  .fdc .fdc-key.is-pressed,
+  .fdc .fdc-key:active { transform: none; }
+}
+/* The ground school's calculation parts (src/school/page/calc.css): Practice, the app boxes, the E6-B dock and its
+   button, and the real charts (FIG.chart) with their full-screen viewer. build.py inlines it, after lesson.css and the
+   vendored Classic face (src/school/vendor/classic-e6b.css), only in a lesson with lesson.practice, lesson.app,
+   lesson.e6b or a chart figure (calc.needs_calc). Practice, the app boxes, the button and the charts sit inside .gs
+   and use its tokens; the dock sits on body, so it carries its own colours: the Classic's face is dark in every theme,
+   and its panel matches it. */
+
+/* ---------- Practice ---------- */
+.gs .practice{margin-top:8px}
+.gs .pq .pact{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+/* a phone: the three buttons (Use the E6-B, Show the steps, New numbers) in one row, a little smaller; on a phone too
+   narrow for that, a label takes two lines in its button rather than a button going to a row of its own */
+@media (max-width:420px){.gs .pq .pact{flex-wrap:nowrap;gap:6px}.gs .pq .pact .btn.small{flex:0 1 auto;min-width:0;padding-left:8px;padding-right:8px;font-size:calc(13px*var(--rs))}.gs .pq .pact .btn.ghost{padding-left:4px;padding-right:4px}}
+.gs .psteps{list-style:none;margin:14px 0 0;padding:0;counter-reset:ps}
+.gs .pstep{position:relative;margin:0 0 10px;padding:12px 14px 10px 46px;border:1px solid var(--border);border-radius:12px;background:var(--bg-card);counter-increment:ps}
+.gs .pstep::before{content:counter(ps);position:absolute;left:12px;top:12px;width:24px;height:24px;border-radius:50%;background:var(--green-tint);color:var(--green-ink);font-weight:800;font-size:13px;line-height:24px;text-align:center}
+.gs .pstep.new{border-color:var(--green-line)}
+.gs .psh{margin:0 0 4px;font-weight:700;font-size:calc(15px*var(--rs));line-height:calc(1.4*var(--ls))}
+.gs .pstep p{margin:0 0 6px;font-size:calc(15px*var(--rs));line-height:calc(1.55*var(--ls));overflow-wrap:anywhere}
+.gs .e6keys{margin:8px 0 4px;padding:10px 12px;border-radius:10px;background:var(--code-bg)}
+.gs .klist{margin:6px 0;padding-left:22px}
+.gs .klist li{margin:0 0 4px;font-size:calc(14px*var(--rs));line-height:calc(1.6*var(--ls))}
+.gs .klist .kl{display:inline-block;min-width:4.5em;font-family:var(--mono);font-size:.9em;color:var(--muted)}
+.gs kbd{display:inline-block;font-family:var(--mono);font-size:.86em;line-height:1.5;padding:0 6px;border-radius:6px;border:1px solid var(--border-bright);background:var(--bg-card);color:var(--text);white-space:nowrap}
+.gs .ksub{margin:4px 0;font-size:calc(14px*var(--rs));line-height:calc(1.5*var(--ls))}
+.gs .e6keys .btn{margin-top:8px}
+.gs .ppager{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0 0}
+.gs .ppager .pn{color:var(--muted);font-size:calc(14px*var(--rs));white-space:nowrap}
+.gs .pq .fx .cmk{transition:opacity .25s}
+.gs .pq .fx .cmk-off{opacity:0}
+.gs .pq .fx .cmk-on .cmk-ring{stroke-width:4}
+.gs .nb{white-space:nowrap}
+
+/* ---------- the app boxes ---------- */
+.gs .appbox{display:flex;gap:14px;align-items:flex-start;margin:18px 0;padding:14px;border-radius:var(--radius);border:1px solid var(--green-line);background:var(--green-tint)}
+.gs .appbox .ab-shot{flex:none;width:96px;height:auto;border-radius:12px;border:1px solid var(--border)}
+.gs .appbox .ab-text{min-width:0;flex:1 1 auto}
+.gs .appbox .ab-eb{margin:0 0 2px;font-size:calc(12px*var(--rs));font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--green-ink)}
+.gs .appbox .ab-t{margin:0 0 6px;font-size:calc(17px*var(--rs));line-height:calc(1.35*var(--ls))}
+.gs .appbox .ab-p{margin:0 0 6px;font-size:calc(15px*var(--rs));line-height:calc(1.5*var(--ls))}
+.gs .appbox .ab-where{margin:8px 0 0;font-size:calc(14px*var(--rs));font-weight:600;color:var(--muted)}
+.gs .appbox .ab-link{display:inline-flex;align-items:center;min-height:40px;margin-top:8px;padding:8px 14px;border-radius:10px;background:var(--green);color:var(--btn-ink);font-weight:700;font-size:calc(14px*var(--rs));text-decoration:none}
+.gs .appbox .ab-link:hover{filter:brightness(1.08)}
+@media (max-width:420px){.gs .appbox{gap:12px;padding:12px}.gs .appbox .ab-shot{width:72px}}
+
+/* ---------- the real charts (FIG.chart) ----------
+   The picture, with its credit and Enlarge line and its caption's first line, is never taller than the screen between
+   the page's bars: its width is capped from its ratio (--ar, width over height, set by FIG.chart), so a tall test
+   figure shows whole, centred, and a chart centred on the screen keeps its Enlarge button on it. --chart-room is what
+   the bars and the figure's own frame take: on the website the 60 px menu bar, the Practice strip and the App Store bar,
+   in the app only the frame. --chart-below is what the figure puts under the picture: the credit and Enlarge line (8 px
+   and the 44 px button), a sectional's "Not for navigation" and the caption's first line, at the reader's text size. */
+.gs{--chart-room:56px}
+.gs-web{--chart-room:210px}
+.gs figure.fx{--chart-nav:0px;--chart-cap:0px;--chart-below:calc(52px + var(--chart-nav) + var(--chart-cap))}
+.gs figure.fx:has(.chartnav){--chart-nav:calc(2px + 21px * var(--rs) * var(--ls))}
+.gs figure.fx:has(> figcaption){--chart-cap:calc(10px + 22px * var(--rs) * var(--ls))}
+.gs .chartbox{max-width:520px;margin:0 auto;cursor:zoom-in}
+.gs .chartbox .chartsvg{display:block;width:100%;height:auto;max-width:calc((100vh - var(--chart-room) - var(--chart-below, 52px)) * var(--ar, 1));margin:0 auto}
+@supports (height:100svh){.gs .chartbox .chartsvg{max-width:calc((100svh - var(--chart-room) - var(--chart-below, 52px)) * var(--ar, 1))}}
+/* under the picture: the credit and the edition (page text at the caption's size, never scaled with the picture), and
+   the Enlarge button beside it, so nothing sits over the chart's own print */
+.gs figure.fx .chartfoot{display:flex;align-items:center;justify-content:space-between;gap:10px;max-width:520px;margin:8px auto 0;padding:0 2px}
+.gs figure.fx .chartsrc,.gs figure.fx .chartnav{font-size:calc(14px*var(--rs));line-height:calc(1.5*var(--ls));color:var(--muted);margin:0;overflow-wrap:anywhere}
+.gs figure.fx .chartfoot .chartsrc{flex:1 1 auto;min-width:0}
+.gs figure.fx .chartnav{max-width:520px;margin:2px auto 0;padding:0 2px;font-weight:700;color:var(--amber-ink)}
+.gs .a-stage figure.fx .chartsrc,.gs .a-stage figure.fx .chartnav{font-size:calc(13px*var(--rs))}
+.gs .a-stage figure.fx .chartsrc{color:var(--app-muted)}
+.gs .chartzoom{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;margin:0;padding:0 14px;border:1px solid var(--border-bright);border-radius:999px;background:var(--bg-card);color:var(--text);font-family:inherit;font-size:calc(14px*var(--rs));font-weight:700;line-height:1;white-space:nowrap;cursor:pointer}
+.gs .chartzoom svg{width:16px;height:16px;flex:none}
+.gs .chartzoom:hover{filter:brightness(1.08)}
+.gs .chartzoom:focus-visible{outline:3px solid #FBBF24;outline-offset:2px}
+.gs .a-stage .chartzoom{border-color:var(--app-line);background:var(--app-card-2);color:var(--app-fg)}
+.gs .sheet .chartzoom{display:none}
+
+/* ---------- the chart viewer (lesson.js): a chart full screen, pinch-zoom and drag ---------- */
+.gs .zv{position:fixed;inset:0;z-index:9700;display:flex;flex-direction:column;background:#05080F;color:#F2F5FA;font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;touch-action:none;overscroll-behavior:contain;padding:env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px)}
+.gs .zv[hidden]{display:none !important}
+.gs .zv-bar{flex:none;display:flex;align-items:center;gap:8px;min-height:56px;padding:6px 10px 6px 16px;border-bottom:1px solid rgba(255,255,255,.12)}
+.gs .zv-t{flex:1 1 auto;min-width:0;margin:0;font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gs .zv-b{flex:none;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.10);color:#F2F5FA;font:700 24px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;cursor:pointer}
+.gs .zv-b svg{width:20px;height:20px}
+.gs .zv-x{background:rgba(255,255,255,.18)}
+.gs .zv-b:focus-visible{outline:3px solid #FBBF24;outline-offset:2px}
+.gs .zv-stage{position:relative;flex:1 1 auto;min-height:0;overflow:hidden;touch-action:none;cursor:grab}
+.gs .zv-stage:active{cursor:grabbing}
+.gs .zv-pic{position:absolute;inset:0}
+.gs .zv-svg{position:absolute;left:0;top:0;display:block;max-width:none}
+.gs .zv .cmk-off{opacity:0}
+.gs .zv .cmk-on .cmk-ring{stroke-width:4}
+.gs .zv-hint{flex:none;margin:0;padding:8px 16px;font-size:13px;line-height:1.4;color:#9EABBF;text-align:center}
+html.zv-open,html.zv-open body{overflow:hidden}
+
+/* ---------- the E6-B button: in the page, never floating over it ----------
+   On the phone page it is the middle of the pager row at the foot of every step (Back, E6-B, Next); on the web page it
+   sits in the Practice strip, which stays under the site's menu bar while the problems are on screen (dock.seat in
+   fig/_calc.js). While the dock is open the button that opened it (this one, or a problem's) is the dock's close
+   control, the x in its bar (.e6b-x below), and an empty box its size (.e6b-ph, sized inline by fig/_calc.js) keeps
+   its place, so nothing moves; while a problem's opener is the x, this button keeps its place, unseen. */
+.gs .e6b-fab{display:inline-flex;align-items:center;justify-content:center;flex:none;box-sizing:border-box;margin:0;border:0;cursor:pointer;white-space:nowrap;font-family:inherit;font-weight:800;letter-spacing:.02em;line-height:1}
+.gs .e6b-fab:hover{filter:brightness(1.08)}
+.gs .e6b-fab:focus-visible{outline:3px solid #FBBF24;outline-offset:3px}
+.gs .a-nav.has-e6b{grid-template-columns:minmax(0,1fr) auto minmax(0,1.6fr)}
+.gs .a-nav.has-e6b .a-big{padding:0 10px}
+.gs .a-nav .e6b-fab{height:54px;min-width:64px;padding:0 14px;border-radius:27px;background:var(--app-card-2);color:var(--app-fg);box-shadow:inset 0 0 0 2px var(--app-green);font-size:calc(16px*var(--rs))}
+.gs .e6b-strip{position:sticky;top:60px;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;margin:0 0 14px;padding:6px 0;box-sizing:border-box;background:var(--bg);border-bottom:1px solid var(--border);box-shadow:-20px 0 0 var(--bg), 20px 0 0 var(--bg)}
+.gs .e6b-strip .e6b-sl{margin:0;min-width:0;font-size:calc(15px*var(--rs));line-height:calc(1.3*var(--ls));color:var(--muted)}
+.gs .e6b-strip .e6b-sl b{color:var(--text)}
+.gs .e6b-slot{flex:none;display:flex}
+.gs .e6b-slot .e6b-fab{height:44px;min-width:76px;padding:0 18px;border-radius:999px;background:#15803D;color:#FFFFFF;font-size:15px}
+.gs .a-nav .e6b-fab[hidden],.gs .e6b-slot .e6b-fab[hidden]{display:inline-flex !important;visibility:hidden}
+.gs .a-nav .e6b-ph{height:54px;min-width:64px}
+.gs .e6b-slot .e6b-ph{height:44px;min-width:76px}
+html.e6b-sheet .gs .e6b-strip,html.e6b-side .gs .e6b-strip{visibility:hidden}
+
+/* ---------- the E6-B dock (on body) ---------- */
+.e6b-dock{position:fixed;z-index:61;left:0;right:0;bottom:0;height:min(72vh, 600px);display:flex;flex-direction:column;box-sizing:border-box;padding:0 10px calc(8px + env(safe-area-inset-bottom, 0px));background:#0B1220;color:#F2F5FA;border-top:1px solid rgba(255,255,255,.14);border-radius:18px 18px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.45);font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif}
+.e6b-dock[hidden]{display:none}
+.e6b-dock *,.e6b-dock *::before,.e6b-dock *::after{box-sizing:border-box}
+.e6b-bar{flex:none;display:flex;align-items:center;gap:10px;min-height:44px;padding:2px 2px 2px 6px}
+.e6b-t{margin:0;font-weight:800;font-size:15px;letter-spacing:.02em;white-space:nowrap}
+.e6b-for{flex:1 1 auto;min-width:0;margin:0;color:#9EABBF;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.e6b-x{flex:none;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.08);color:#F2F5FA;cursor:pointer}
+.e6b-x svg{display:block;width:18px;height:18px}
+.e6b-x:focus-visible{outline:3px solid #FBBF24;outline-offset:2px}
+.e6b-face{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.e6b-dock .fdc{--fdc-key-h:44px;--fdc-row-h:36px;max-width:420px}
+/* a phone's sheet, compact: 44 px keys (a finger's size), a slim status line and hint, and the LCD's lines in the
+   height left over (fit() in fig/_calc.js sets it to the room under the problem's answer choices) */
+.e6b-dock .fdc .fdc-key{min-height:44px}
+.e6b-dock .fdc .fdc-keys{gap:4px;margin-top:6px}
+.e6b-dock .fdc .fdc-bezel{padding:4px}
+.e6b-dock .fdc .fdc-status{min-height:24px;padding:3px 10px}
+.e6b-dock .fdc .fdc-rows{height:clamp(44px, calc(72vh - 450px), 186px)}
+.e6b-dock .fdc .fdc-row.is-entry{min-height:38px}
+.e6b-dock .fdc .fdc-hint{height:30px;padding-top:3px}
+.e6b-dock .fdc .fdc-hint-text{font-size:10.5px;line-height:1.3}
+@media (max-height:700px){html:not(.e6b-side) .e6b-bar{min-height:40px;padding:0 2px 0 6px}html:not(.e6b-side) .e6b-dock .fdc .fdc-hint{height:26px;padding-top:2px}html:not(.e6b-side) .e6b-dock .fdc .fdc-keys{gap:3px;margin-top:2px}}
+html.e6b-sheet body{padding-bottom:min(72vh, 600px) !important}   /* over the site's App Store bar's inline padding (learn-app-bar.js), only while the sheet is open */
+/* while the sheet is open the answer choices sit a little closer, so they and the question fit above it */
+html.e6b-sheet .gs .pq .opts{gap:6px}
+html.e6b-sheet .gs .pq .opt{min-height:44px;padding:8px 12px}
+/* wide screens: a panel on the right, the lesson beside it */
+html.e6b-side .e6b-dock{left:auto;top:0;width:392px;height:auto;padding:0 14px 14px;border-top:0;border-left:1px solid rgba(255,255,255,.14);border-radius:0;box-shadow:-10px 0 30px rgba(0,0,0,.35)}
+html.e6b-side .e6b-dock .fdc{--fdc-key-h:44px;--fdc-row-h:40px}
+html.e6b-side .e6b-dock .fdc .fdc-row.is-entry{min-height:48px}
+html.e6b-side .e6b-dock .fdc .fdc-hint{height:38px}
+html.e6b-side .e6b-dock .fdc .fdc-rows{height:clamp(132px, calc(100vh - 520px), 312px)}
+html.e6b-side body{padding-right:392px}
+@media (prefers-reduced-motion:no-preference){.e6b-dock{animation:e6b-in .18s ease-out}html.e6b-side .e6b-dock{animation:none}}
+@keyframes e6b-in{from{transform:translateY(24px);opacity:.6}to{transform:none;opacity:1}}
+/* the web page: the dock above the site's bars (the sticky menu bar is z 100, the App Store bar at the bottom z 9000,
+   an open site menu z 9500); a problem scrolled to clear the 60 px menu bar and the 56 px Practice strip under it */
+html.e6b-web .e6b-dock{z-index:9200}
+.pq .stem{scroll-margin-top:12px}
+html.e6b-web .pq .stem{scroll-margin-top:128px}
+/* the web page at phone width: while the sheet is open the site's sticky menu bar is moved up out of the way (and the
+   Practice strip with it), so the problem and its choices get the room above the sheet, and both are back the moment
+   the sheet closes. Only a transform and visibility, no transition (a frame that is not painting never runs one): the
+   nav stays first in <body>, where the site's iOS top-bar fill needs it. */
+html.e6b-web.e6b-sheet nav.site-nav{transform:translateY(calc(-100% - 2px));visibility:hidden}
+html.e6b-web.e6b-sheet .pq .stem{scroll-margin-top:8px}
+@media print{.e6b-fab,.e6b-dock,.e6b-strip,.chartzoom,.zv{display:none}}
 </style>
 </head>
 <body class="gs gs-phone">
 <main id="gs" data-mode="phone"></main>
-<script type="application/json" id="fd-lesson">{"acs":{"PA.I.A.K1":"Certification requirements, recent flight experience, and recordkeeping."},"free":true,"id":"pilot-certificates-and-the-path","lesson":{"back":{"cap":"The 40 hours must hold at least 20 hours with an instructor and 10 hours of solo flight.","fig":{"kind":"pc_path","mode":"solved"},"nos":["61.109 also sets the dual and solo hours that must sit inside the 40 hour total.","","The experience requirements must be met before you apply for the practical test."],"p":"Under part 61, you must log at least 40 hours of flight time. At least 20 hours are training from an instructor, and at least 10 hours are solo. \u003cb>With only 5 hours solo, you still need 5 more solo hours before the checkride.\u003c/b>"},"check":{"h":"Eight questions, FAA style","p":"Tap an answer, then lock it in as Sure or Guess. Wrong answers you were sure of come back first."},"cites":[{"cite":"14 CFR 1.1","link":"https://www.ecfr.gov/current/title-14/section-1.1"},{"cite":"14 CFR 61.5","link":"https://www.ecfr.gov/current/title-14/section-61.5"},{"cite":"14 CFR 61.87","link":"https://www.ecfr.gov/current/title-14/section-61.87"},{"cite":"14 CFR 61.89","link":"https://www.ecfr.gov/current/title-14/section-61.89"},{"cite":"14 CFR 61.103","link":"https://www.ecfr.gov/current/title-14/section-61.103"},{"cite":"14 CFR 61.105","link":"https://www.ecfr.gov/current/title-14/section-61.105"},{"cite":"14 CFR 61.109","link":"https://www.ecfr.gov/current/title-14/section-61.109"},{"cite":"PHAK chapter 1","link":"https://www.faa.gov/sites/faa.gov/files/03_phak_ch1.pdf#page=16"},{"cite":"Private Pilot ACS, FAA-S-ACS-6C","link":"https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf"}],"deeper":[{"hint":"Opens at the section","label":"14 CFR 61.109 · Aeronautical experience","url":"https://www.ecfr.gov/current/title-14/section-61.109","what":"The 40 hours and every item inside them, for each category and class."},{"hint":"Opens at the cited lines in (a)","label":"14 CFR 61.109(a) · The 40 hours","url":"https://www.ecfr.gov/current/title-14/section-61.109#p-61.109(a):~:text=must%20log%20at%20least,of%20solo%20flight%20training","what":"40 hours, with 20 hours from an instructor and 10 hours of solo."},{"hint":"Opens at the cited lines in (a)(2)","label":"14 CFR 61.109(a)(2) · Night training","url":"https://www.ecfr.gov/current/title-14/section-61.109#p-61.109(a)(2):~:text=3%20hours%20of%20night,single%2Dengine%20airplane%20that%20includes","what":"The 3 hours of night training and what they include."},{"hint":"Opens at the section","label":"14 CFR 61.103 · Eligibility requirements","url":"https://www.ecfr.gov/current/title-14/section-61.103","what":"Age, English, the endorsements and both tests for a private pilot certificate."},{"hint":"Opens at the cited lines in (a)","label":"14 CFR 61.103(a) · Minimum age","url":"https://www.ecfr.gov/current/title-14/section-61.103#p-61.103(a):~:text=Be%20at%20least%2017,a%20glider%20or%20balloon","what":"17 for an airplane rating, 16 for a glider or balloon."},{"hint":"Opens at the section","label":"14 CFR 61.105 · Aeronautical knowledge","url":"https://www.ecfr.gov/current/title-14/section-61.105","what":"The knowledge areas your ground training covers."},{"hint":"Opens at the cited lines in (a)","label":"14 CFR 61.83(a) · Student pilot age","url":"https://www.ecfr.gov/current/title-14/section-61.83#p-61.83(a):~:text=Be%20at%20least%2016,a%20glider%20or%20balloon","what":"16 for a student pilot certificate, 14 for a glider or balloon."},{"hint":"Opens at the section","label":"14 CFR 61.87 · Solo requirements","url":"https://www.ecfr.gov/current/title-14/section-61.87","what":"The pre-solo knowledge test, the pre-solo training and the solo endorsements."},{"hint":"Opens at the section","label":"14 CFR 61.89 · Student pilot limitations","url":"https://www.ecfr.gov/current/title-14/section-61.89","what":"The limits on a student pilot acting as pilot in command."},{"hint":"Opens at the cited lines in (a)(6)","label":"14 CFR 61.89(a)(6) · Solo visibility","url":"https://www.ecfr.gov/current/title-14/section-61.89#p-61.89(a)(6):~:text=With%20a%20flight%20or,statute%20miles%20at%20night","what":"3 SM by day and 5 SM at night."},{"hint":"Opens at the section","label":"14 CFR 61.5 · Certificates and ratings","url":"https://www.ecfr.gov/current/title-14/section-61.5","what":"Every pilot certificate and the ratings placed on it."},{"hint":"Opens at the cited lines in (b)(2)","label":"14 CFR 61.5(b)(2) · Airplane class ratings","url":"https://www.ecfr.gov/current/title-14/section-61.5#p-61.5(b)(2):~:text=2%29%20Airplane%20class%20ratings,iv%29%20Multiengine%20sea","what":"Single-engine land, multiengine land, single-engine sea, multiengine sea."},{"hint":"Opens at the section","label":"14 CFR 1.1 · Definitions","url":"https://www.ecfr.gov/current/title-14/section-1.1","what":"Category, class and type, in both of their meanings."},{"hint":"Opens at p. 1-16, in pp. 1-15 to 1-23","label":"PHAK ch. 1 · Pilot Certifications","url":"https://www.faa.gov/sites/faa.gov/files/03_phak_ch1.pdf#page=16","what":"The pilot certificates, from sport pilot to airline transport pilot."},{"hint":"Opens at the cover","label":"Private Pilot ACS · FAA-S-ACS-6C","url":"https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf","what":"Every task of the checkride, with its knowledge, risk and skill elements."}],"guess":{"ask":"Is that enough flight time to apply for the private pilot checkride?","cap":"You have logged 40 hours in a single-engine airplane, 35 with an instructor and 5 of them solo.","fig":{"kind":"pc_path","mode":"ask"},"ok":1,"opts":["Yes, because 40 hours is the minimum total under part 61","No, because the 40 hours must include 10 hours of solo flight","Yes, as long as your instructor endorses your logbook"]},"key":"pilot-certificates-and-the-path","keys":["A class sits inside a category, and a type names one specific make and model.","For certifying aircraft, category means a grouping such as normal, utility or acrobatic.","A student pilot in command carries no passenger and needs 3 SM by day and 5 SM at night.","Solo needs a make and model endorsement, updated by an instructor every 90 days.","Private pilot eligibility means age 17, English, both tests passed and an endorsement before each.","Part 61 needs 40 hours, with at least 20 hours of instruction and 10 hours solo."],"mins":6,"objs":[["Tell apart","aircraft category, class and type, as pilot ratings and as certification groups.",["PA.I.A.K1"]],["List","the eligibility requirements for a private pilot certificate.",["PA.I.A.K1"]],["Explain","the student pilot solo limits and the endorsements that solo needs.",["PA.I.A.K1"]],["Describe","the knowledge test, the practical test and how the ACS defines what they cover.",["PA.I.A.K1"]]],"oral":{"ask":"You are a student pilot, and your instructor says you are nearly ready to solo. What has to happen first, and what limits will you fly under?","el":["PA.I.A.K1"],"find":{"el":["PA.I.A.K1"],"nos":["","61.109 sets the private pilot aeronautical experience, including the 40 hours.","61.103 sets the private pilot eligibility requirements."],"ok":0,"opts":["14 CFR 61.89","14 CFR 61.109","14 CFR 61.103"],"stem":"Which regulation lists what a student pilot acting as pilot in command may not do?","yes":"61.89 lists the student pilot limits, from passengers and pay to visibility."},"follow":["Your solo endorsement was signed 4 months ago, and nobody has updated it. May you fly solo today?","No. The endorsement stays current only if an instructor updates my logbook every 90 days, so I need that update first."],"strong":"I need a student pilot certificate and a pass on my instructor's pre-solo knowledge test. My instructor reviews every wrong answer with me. I need logged pre-solo flight training and a logbook endorsement for this make and model. Solo, I carry no passengers and fly for no pay. I keep 3 SM by day and 5 SM at night, with the surface in sight.","where":"14 CFR 61.83, 61.87 and 61.89."},"qs":[{"at":"s0","el":["PA.I.A.K1"],"id":"q-65548fc4b0","no":["","Rotorcraft is a category for pilot ratings, beside airplane, not an airplane class.","Acrobatic is a category used in certifying aircraft, not a pilot rating."],"ok":0,"opts":["Multiengine sea","Rotorcraft","Acrobatic"],"quick":true,"stem":"Which of these is an airplane class rating on a pilot certificate?","why":"The airplane class ratings are single-engine land, multiengine land, single-engine sea and multiengine sea."},{"at":"s1","el":["PA.I.A.K1"],"id":"q-8a8ad24d32","no":["","3 SM is the student pilot's minimum by day, not at night.","1 SM appears nowhere in the student pilot limits."],"ok":0,"opts":["5 SM","3 SM","1 SM"],"quick":true,"stem":"As a student pilot flying solo at night, what is the lowest flight or surface visibility you may fly in?","why":"A student pilot in command needs at least 3 SM by day and at least 5 SM at night."},{"at":"s2","el":["PA.I.A.K1"],"id":"q-f2d3ce36b8","no":["","17 is the minimum for a rating other than a glider or balloon, such as airplane.","14 is the minimum age for a student pilot certificate in a glider or balloon."],"ok":0,"opts":["16 years","17 years","14 years"],"stem":"What is the minimum age for a private pilot certificate with a glider rating?","why":"61.103 sets 16 for a glider or balloon rating and 17 for any other rating."},{"at":"s3","el":["PA.I.A.K1"],"id":"q-fdb97e7b7c","no":["","Over 100 NM is the night cross-country flown with an instructor.","More than 50 NM is the straight-line length of one leg, not the total."],"ok":0,"opts":["150 NM","100 NM","50 NM"],"stem":"Under 14 CFR 61.109, what total distance must the long solo cross-country flight in an airplane cover, at least?","why":"The long solo cross-country covers 150 NM in total. It has full-stop landings at three points and one leg over 50 NM."},{"at":"s3","el":["PA.I.A.K1"],"id":"q-dd9119c017","no":["","90 days is how often a student's solo endorsement must be updated.","6 calendar months appears nowhere in the private pilot experience rule."],"ok":0,"opts":["The 2 calendar months before the month of the test","The 90 days before the date of the test","The 6 calendar months before the month of the test"],"stem":"Your 3 hours of practical test preparation with an instructor must fall within what period?","why":"61.109 places the 3 hours of checkride preparation within the preceding 2 calendar months from the month of the test."},{"at":"s1","el":["PA.I.A.K1"],"id":"q-7dd8f06f2e","no":["","Pay is a separate limit, and no passenger may be carried either way.","3 SM by day is a visibility limit, and it allows no passenger."],"ok":0,"opts":["No, a student pilot in command may not carry a passenger","Yes, if the friend pays no share of the cost","Yes, in daylight with at least 3 SM visibility"],"stem":"A student pilot with a current solo endorsement wants to take a friend up for a short local flight. Is that allowed?","why":"61.89 bars a student pilot acting as pilot in command from carrying any passenger."},{"at":"s0","el":["PA.I.A.K1"],"id":"q-3378bc3dd7","no":["","Glider is a category for pilot ratings.","Single-engine land is an airplane class rating."],"ok":0,"opts":["Utility","Glider","Single-engine land"],"stem":"Under 14 CFR 1.1, which of these is a category for certifying aircraft, not a pilot rating?","why":"Transport, normal, utility, acrobatic, limited, restricted and provisional group aircraft by intended use or operating limits."},{"at":"s2","el":["PA.I.A.K1"],"id":"q-dca8a41940","no":["","The FAA recommends a solo cross-country first, but the rule does not require it.","The 40 hours are needed before the practical test, not the knowledge test."],"ok":0,"opts":["An instructor's endorsement that you are prepared for it","A logged solo cross-country flight","At least 40 hours of flight time"],"stem":"What must you have before you take the private pilot knowledge test?","why":"61.103 requires an instructor's logbook endorsement certifying you are prepared for the knowledge test."},{"at":"s4","el":["PA.I.A.K1"],"id":"q-110ec77c53","no":["","The report lists codes for the missed elements, not the questions themselves.","The report does list codes, and the examiner must test those elements on the checkride."],"ok":0,"opts":["The ACS code of the element it tested","The question and its correct answer","Nothing, since only the score is reported"],"stem":"What does the knowledge test report show for each question you answered wrong?","why":"The test report lists the ACS codes of the task elements behind your incorrect answers."},{"at":"s4","el":["PA.I.A.K1"],"id":"q-c60fd73808","no":["","The examiner may sample, so testing every knowledge and risk management element is not required.","At least one risk management element is required in each task."],"ok":0,"opts":["At least one","Every one the task lists","None, since only skill elements are required"],"stem":"On the private pilot checkride, how many risk management elements must the examiner test in each task, at least?","why":"In each task, the examiner tests at least one knowledge and one risk management element. Every skill element is tested too."}],"segs":[{"cap":"A category is a broad group of aircraft, and a class sits inside it.","fig":{"kind":"pc_path","mode":"ccl"},"h":"The certificates, and category, class and type","p":["The FAA issues six pilot certificates, from student pilot up to airline transport pilot.","Between those two sit the sport, recreational, private and commercial pilot certificates.","Category and class ratings go on pilot certificates, but not on a student or sport pilot certificate.","For pilot ratings, a category is a broad group, such as airplane, rotorcraft, glider or lighter-than-air.","A class groups aircraft inside a category that have similar operating characteristics.","The airplane class ratings are single-engine land, multiengine land, single-engine sea and multiengine sea.","A type is one specific make and basic model of aircraft. Type ratings cover large aircraft and turbojet-powered airplanes.","For certifying aircraft, category means something else, a grouping such as normal, utility or acrobatic."],"quick":"q-65548fc4b0"},{"cap":"A student pilot in command flies alone, for no pay, in good visibility and with the surface in sight.","fig":{"kind":"pc_path","mode":"solo"},"h":"Student pilot solo limits and endorsements","p":["For a student pilot certificate in an airplane, you must be at least 16 years old.","You must also be able to read, speak, write and understand the English language.","Before your first solo, your instructor tests you on parts 61 and 91, the airport's airspace and your aircraft.","Your instructor reviews every wrong answer with you before authorizing that solo flight.","To fly solo, you need logged pre-solo training and a logbook endorsement for that make and model.","That endorsement stays current only if an instructor updates your logbook every 90 days.","As pilot in command, a student pilot may not carry a passenger or fly for compensation or hire.","You need at least 3 statute miles (SM) visibility by day and 5 SM at night. Keep the surface in sight."],"quick":"q-8a8ad24d32"},{"cap":"Each test comes after an instructor's endorsement that you are prepared for it.","fig":{"kind":"pc_path","mode":"path"},"h":"Private pilot eligibility, step by step","p":["For a private pilot certificate with an airplane rating, you must be at least 17 years old.","For a glider or balloon rating, the minimum age for a private pilot certificate is 16.","You must already hold a student, sport or recreational pilot certificate.","You take ground training from an instructor or a home-study course on the areas in 61.105.","Those areas include weather reports and forecasts, weight and balance, density altitude and decision making.","An instructor then endorses your logbook to certify you are prepared for the knowledge test.","After you pass it and meet the experience rules, a second endorsement clears you for the practical test.","Finally, you pass a practical test on the areas of operation for the rating you seek."]},{"cap":"Inside the 40 hours sit at least 20 hours with an instructor and 10 hours of solo flight.","fig":{"kind":"pc_path","mode":"hours"},"h":"The 40 hours of aeronautical experience","p":["Under part 61, you must log at least 40 hours of flight time for an airplane single-engine rating.","At least 20 hours are flight training from an authorized instructor, and at least 10 hours are solo.","A part 141 school lowers the minimum for the private pilot certificate to 35 hours.","The minimum is not the average, and most pilots need 60 to 75 hours of flight training.","Up to 2.5 hours in a full flight simulator or training device may count, when an instructor gives it."],"table":{"head":["Item, single-engine airplane","At least"],"note":"The checkride preparation counts back from the month of the test, not from its date.","rows":[["Cross-country training","3 hours"],["Night training","3 hours, with one cross-country over 100 nautical miles (NM), 10 takeoffs and 10 full-stop landings"],["Training by reference to instruments","3 hours"],["Practical test preparation","3 hours, within the preceding 2 calendar months"],["Solo flight","10 hours, with 5 hours of solo cross-country"],["Long solo cross-country","150 NM total, full-stop landings at three points, one leg over 50 NM"],["Solo at a towered airport","3 takeoffs and 3 full-stop landings"]]}},{"cap":"Every element of the ACS has a code, and your test report lists the codes you missed.","fig":{"kind":"pc_path","mode":"code"},"h":"The knowledge test, the practical test and the ACS","p":["The knowledge test is the computer portion, made up of objective, multiple-choice questions.","The FAA recommends taking it after you have completed a solo cross-country flight.","The practical test, the checkride, is given by an FAA inspector or a designated pilot examiner.","The Airman Certification Standards, or ACS, add task-specific knowledge and risk management elements to each area of operation and task.","A code such as PA.I.A.K1 names the ACS, the area of operation, the task and the element.","Your knowledge test report lists the ACS codes of the questions you answered wrong.","On the checkride, the examiner must test each element you were shown to be deficient in.","In each task, the examiner also tests at least one knowledge element and one risk management element."]}],"task":["PA.I.A","Pilot Qualifications"],"title":"Pilot certificates and the path to private pilot","trap":{"h":"Category means two different things","kind":"pc_path","p":"For pilot ratings, a category is a broad group such as airplane or glider. For certifying aircraft, category means a grouping such as normal, utility or acrobatic. A question on pilot certification wants the first list.","rows":[["Category for pilot ratings","Airplane, rotorcraft, glider, lighter-than-air"],["Category for certifying aircraft","Transport, normal, utility, acrobatic and more"]],"src":"Source: 14 CFR 1.1."},"why":[["On the checkride","The examiner can ask what the private pilot certificate requires and what a student pilot may do."],["In your training","Knowing each step and its order lets you plan your flying, the knowledge test and the checkride."]]},"lesson_count":7,"lesson_num":1,"mins":6,"mod_title":"Becoming a pilot","module":{"id":"m01-becoming-a-pilot","num":2,"slug":"becoming-a-pilot","title":"Becoming a pilot"},"num":"2.1","r1":null,"rules":{"flight":{"r":[["Private Pilot ACS · Appendix 1: Practical Test Roles, Responsibilities, and Outcomes","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=75","Opens at p. 67","Private Pilot ACS p. 67"]],"s":"The examiner tests each skill element by watching you perform it."},"oral":{"r":[["Private Pilot ACS · Use of the ACS During a Practical Test","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=74","Opens at p. 66","Private Pilot ACS p. 66"]],"s":"The examiner tests every code you missed, plus at least one knowledge and one risk element per Task."},"test":{"r":[["Private Pilot ACS · Appendix 1: Practical Test Roles, Responsibilities, and Outcomes","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=75","Opens at p. 67","Private Pilot ACS p. 67"],["Private Pilot ACS · Use of the ACS During a Practical Test","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=74","Opens at p. 66","Private Pilot ACS p. 66"]],"s":"The knowledge test covers the knowledge (K) and risk (R) elements, and its report lists any codes you miss."}},"rv":{"c":["PA.I.A.K1"],"f":{"g":"pcground","h":null,"w":[],"x":{"r":[["Private Pilot ACS · Task A. Pilot Qualifications","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=10","Opens at p. 2","Private Pilot ACS p. 2"]],"s":"Certification requirements are not flown on the checkride, so the examiner asks about them on the ground. The task's skill element is a scenario the examiner gives you."}},"k":"pilot-certificates-and-the-path","o":{"a":false,"g":"pchours","k":{"r":[["14 CFR 61.109(a) · Aeronautical experience","https://www.ecfr.gov/current/title-14/section-61.109#p-61.109(a):~:text=must%20log%20at%20least,of%20solo%20flight%20training","Opens at the cited lines in (a)","14 CFR 61.109(a)"]],"s":"Sketch the 40 hours as one bar, with at least 20 hours of instruction and 10 hours solo."},"m":false,"q":[{"a":"You have logged 45 hours, but only 6 of them are solo, so can you take your checkride next week?","c":["PA.I.A.K1"],"r":[["14 CFR 61.109(a) · Aeronautical experience","https://www.ecfr.gov/current/title-14/section-61.109#p-61.109(a):~:text=must%20log%20at%20least,of%20solo%20flight%20training","Opens at the cited lines in (a)","14 CFR 61.109(a)"],["14 CFR 61.103(g) · Eligibility requirements: General","https://www.ecfr.gov/current/title-14/section-61.103#p-61.103(g):~:text=Meet%20the%20aeronautical%20experience,for%20the%20practical%20test","Opens at the cited lines in (g)","14 CFR 61.103(g)"]],"s":"Not yet, because part 61 needs at least 10 hours of solo flight inside the 40 hours. I need 4 more solo hours before I apply for the practical test."},{"a":"What is the difference between a category and a class on your pilot certificate?","c":["PA.I.A.K1"],"r":[["14 CFR 1.1 · General definitions: Category)(1","https://www.ecfr.gov/current/title-14/section-1.1#p-1.1(Category)(1):~:text=means%20a%20broad%20classification,rotorcraft%3B%20glider%3B%20and%20lighter%2Dthan%2Dair","Opens at the cited lines in the definition","14 CFR 1.1 (category)(1)"],["14 CFR 1.1(Class)(1) · General definitions","https://www.ecfr.gov/current/title-14/section-1.1#p-1.1(Class)(1):~:text=means%20a%20classification%20of,having%20similar%20operating%20characteristics","Opens at the cited lines in (Class)(1)","14 CFR 1.1(Class)(1)"]],"s":"A category is a broad group, such as airplane or glider. A class groups aircraft inside it with similar operating characteristics, such as single-engine land."}]},"p":[{"f":[],"n":"Category and class","o":["PA.I.A.K1"],"r":[["14 CFR 1.1 · General definitions: Category)(1","https://www.ecfr.gov/current/title-14/section-1.1#p-1.1(Category)(1):~:text=means%20a%20broad%20classification,rotorcraft%3B%20glider%3B%20and%20lighter%2Dthan%2Dair","Opens at the cited lines in the definition","14 CFR 1.1 (category)(1)"],["14 CFR 1.1(Class)(1) · General definitions","https://www.ecfr.gov/current/title-14/section-1.1#p-1.1(Class)(1):~:text=means%20a%20classification%20of,having%20similar%20operating%20characteristics","Opens at the cited lines in (Class)(1)","14 CFR 1.1(Class)(1)"],["14 CFR 61.5(b)(2)(i) · Certificates and ratings issued under this part","https://www.ecfr.gov/current/title-14/section-61.5#p-61.5(b)(2)(i):~:text=Single%2Dengine%20land","Opens at the cited lines in (b)(2)(i)","14 CFR 61.5(b)(2)(i)"]],"s":"On your certificate, the category is airplane and the class within it is single-engine land.","t":["PA.I.A.K1"]},{"f":[],"n":"Private pilot eligibility","o":["PA.I.A.K1"],"r":[["14 CFR 61.103(a) · Eligibility requirements: General","https://www.ecfr.gov/current/title-14/section-61.103#p-61.103(a):~:text=Be%20at%20least%2017,a%20glider%20or%20balloon","Opens at the cited lines in (a)","14 CFR 61.103(a)"],["14 CFR 61.103(d)(2) · Eligibility requirements: General","https://www.ecfr.gov/current/title-14/section-61.103#p-61.103(d)(2):~:text=Certified%20that%20the%20person,the%20required%20knowledge%20test","Opens at the cited lines in (d)(2)","14 CFR 61.103(d)(2)"],["14 CFR 61.103(f)(2) · Eligibility requirements: General","https://www.ecfr.gov/current/title-14/section-61.103#p-61.103(f)(2):~:text=Certified%20that%20the%20person%20is%20prepared%20for%20the%20required%20practical,test","Opens at the cited lines in (f)(2)","14 CFR 61.103(f)(2)"]],"s":"For an airplane rating you must be 17, and each test needs an instructor's endorsement first.","t":["PA.I.A.K1"]},{"f":[],"n":"The 40 hours","o":["PA.I.A.K1"],"r":[["14 CFR 61.109(a) · Aeronautical experience","https://www.ecfr.gov/current/title-14/section-61.109#p-61.109(a):~:text=must%20log%20at%20least,of%20solo%20flight%20training","Opens at the cited lines in (a)","14 CFR 61.109(a)"]],"s":"Under part 61, log 40 hours, with at least 20 hours of instruction and 10 hours solo.","t":["PA.I.A.K1"]},{"f":[],"n":"Student solo limits","o":["PA.I.A.K1"],"r":[["14 CFR 61.89(a)(1) · General limitations","https://www.ecfr.gov/current/title-14/section-61.89#p-61.89(a)(1):~:text=That%20is%20carrying%20a%20passenger","Opens at the cited lines in (a)(1)","14 CFR 61.89(a)(1)"],["14 CFR 61.89(a)(6) · General limitations","https://www.ecfr.gov/current/title-14/section-61.89#p-61.89(a)(6):~:text=With%20a%20flight%20or,statute%20miles%20at%20night","Opens at the cited lines in (a)(6)","14 CFR 61.89(a)(6)"]],"s":"Flying solo in training, you carry no passenger and need 3 SM by day and 5 SM at night.","t":["PA.I.A.K1"]}],"t":{"a":{"r":[["Private Pilot ACS · Task A. Pilot Qualifications","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=10","Opens at p. 2","Private Pilot ACS p. 2"]],"s":"Expect questions on the certification requirements, from the minimum ages to the aircraft categories."},"c":["PA.I.A.K1"],"q":{"k":0,"o":["10 hours","5 hours","20 hours"],"r":[["14 CFR 61.109(a)(5) · Aeronautical experience","https://www.ecfr.gov/current/title-14/section-61.109#p-61.109(a)(5):~:text=10%20hours%20of%20solo%20flight%20time,consisting%20of%20at%20least","Opens at the cited lines in (a)(5)","14 CFR 61.109(a)(5)"],["14 CFR 61.109(a)(5)(i) · Aeronautical experience","https://www.ecfr.gov/current/title-14/section-61.109#p-61.109(a)(5)(i):~:text=5%20hours%20of%20solo%20cross%2Dcountry%20time","Opens at the cited lines in (a)(5)(i)","14 CFR 61.109(a)(5)(i)"]],"s":"Under part 61, how many hours of solo flight does a private pilot certificate for single-engine airplanes require, at least?","w":"61.109 requires at least 10 hours of solo flight time, including 5 hours of solo cross-country."}}},"schema":1,"title":"Pilot certificates and the path to private pilot","ui":{"card_eb":"Try one, test style","card_tag":"Not scored","flight_fig_cap":"Certification requirements are tested on the knowledge test and the oral, not in the flight.","flight_fig_eb":"What the examiner watches","flight_fig_route":"Your route","flight_stand":"Your instructor signs off the flying.","mx_cols":["Point","Test","Oral","Flight"],"mx_legend":["Tested there","Flight: only if your route meets it","Not tested there"],"mx_vals":{"always":"Every flight","no":"No","route":"If your route meets it","yes":"Yes"},"oral_asks":"The examiner asks:","oral_fig_eb":"Be ready to sketch","oral_fig_note":"Draw it the way you would for the examiner","oral_hide":"Hide the strong answer","oral_main_eb":"The examiner's question","oral_more_eb":"More oral questions","oral_rate":["Nailed it","Partly","Missed it"],"oral_rate_eb":"How did you do?","oral_say_first":"Say your answer out loud first. Then compare.","oral_show":"Show a strong answer","rv_each_h":"Each place on its own","rv_eyebrow":"Test, oral and checkride","rv_h":"Where this is tested","rv_intro":"Points asked in more than one place come first, then each place on its own.","rv_mx_h":"Asked in more than one place","rv_tabs":["Knowledge test","Oral","Checkride flight"],"stand_eb":"Where you stand","stand_oral":"Add the codes from your test report on the Readiness tab. Any from this lesson show here.","stand_test_note":"From your answers in this lesson and in Practice.","test_asks_eb":"What the test asks","test_fig_cap":"A code you miss on the test comes back on the oral.","test_fig_eb":"From the test to the oral","test_more":"The questions in Check yourself are test style too, and they count in your readiness.","test_more_btn":"Go to Check yourself"},"where":"public"}</script>
+<script type="application/json" id="fd-lesson">{"acs":{"PA.I.A.K1":"Certification requirements, recent flight experience, and recordkeeping."},"free":true,"id":"pilot-certificates-and-the-path","lesson":{"back":{"cap":"The 40 hours must hold at least 20 hours with an instructor and 10 hours of solo flight.","fig":{"id":"gen-logbook-totals-40-35-5-3","kind":"image","marks":[{"r":50,"x":1195,"y":768},{"label":"10.0 solo needed","x1":1000,"x2":1165,"y1":650,"y2":745}],"zoom":[590,150,1480,830]},"nos":["61.109 also sets the dual and solo hours that must sit inside the 40 hour total.","","The experience requirements must be met before you apply for the practical test."],"p":"Under part 61, you must log at least 40 hours of flight time. At least 20 hours are training from an instructor, and at least 10 hours are solo. \u003cb>With only 5 hours solo, you still need 5 more solo hours before the checkride.\u003c/b>"},"chart_meta":{"commons-super-cub-on-floats":{"credit":"MAS pilot, CC0, via Wikimedia Commons","edition":"","h":739,"nav":false,"title":"A single-engine airplane on floats at a dock","w":1600},"gen-logbook-totals-40-35-5-3":{"credit":"Made for this course with OpenAI GPT Image 2.5 on Azure AI Foundry","edition":"","h":1024,"nav":false,"title":"A pilot logbook page with its totals row","w":1536}},"check":{"h":"Eight questions, FAA style","p":"Tap an answer, then lock it in as Sure or Guess. Wrong answers you were sure of come back first."},"cites":[{"cite":"14 CFR 1.1","link":"https://www.ecfr.gov/current/title-14/section-1.1"},{"cite":"14 CFR 61.5","link":"https://www.ecfr.gov/current/title-14/section-61.5"},{"cite":"14 CFR 61.87","link":"https://www.ecfr.gov/current/title-14/section-61.87"},{"cite":"14 CFR 61.89","link":"https://www.ecfr.gov/current/title-14/section-61.89"},{"cite":"14 CFR 61.103","link":"https://www.ecfr.gov/current/title-14/section-61.103"},{"cite":"14 CFR 61.105","link":"https://www.ecfr.gov/current/title-14/section-61.105"},{"cite":"14 CFR 61.109","link":"https://www.ecfr.gov/current/title-14/section-61.109"},{"cite":"PHAK chapter 1","link":"https://www.faa.gov/sites/faa.gov/files/03_phak_ch1.pdf#page=16"},{"cite":"Private Pilot ACS, FAA-S-ACS-6C","link":"https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf"}],"deeper":[{"hint":"Opens at the section","label":"14 CFR 61.109 · Aeronautical experience","url":"https://www.ecfr.gov/current/title-14/section-61.109","what":"The 40 hours and every item inside them, for each category and class."},{"hint":"Opens at the cited lines in (a)","label":"14 CFR 61.109(a) · The 40 hours","url":"https://www.ecfr.gov/current/title-14/section-61.109#p-61.109(a):~:text=must%20log%20at%20least,of%20solo%20flight%20training","what":"40 hours, with 20 hours from an instructor and 10 hours of solo."},{"hint":"Opens at the cited lines in (a)(2)","label":"14 CFR 61.109(a)(2) · Night training","url":"https://www.ecfr.gov/current/title-14/section-61.109#p-61.109(a)(2):~:text=3%20hours%20of%20night,single%2Dengine%20airplane%20that%20includes","what":"The 3 hours of night training and what they include."},{"hint":"Opens at the section","label":"14 CFR 61.103 · Eligibility requirements","url":"https://www.ecfr.gov/current/title-14/section-61.103","what":"Age, English, the endorsements and both tests for a private pilot certificate."},{"hint":"Opens at the cited lines in (a)","label":"14 CFR 61.103(a) · Minimum age","url":"https://www.ecfr.gov/current/title-14/section-61.103#p-61.103(a):~:text=Be%20at%20least%2017,a%20glider%20or%20balloon","what":"17 for an airplane rating, 16 for a glider or balloon."},{"hint":"Opens at the section","label":"14 CFR 61.105 · Aeronautical knowledge","url":"https://www.ecfr.gov/current/title-14/section-61.105","what":"The knowledge areas your ground training covers."},{"hint":"Opens at the cited lines in (a)","label":"14 CFR 61.83(a) · Student pilot age","url":"https://www.ecfr.gov/current/title-14/section-61.83#p-61.83(a):~:text=Be%20at%20least%2016,a%20glider%20or%20balloon","what":"16 for a student pilot certificate, 14 for a glider or balloon."},{"hint":"Opens at the section","label":"14 CFR 61.87 · Solo requirements","url":"https://www.ecfr.gov/current/title-14/section-61.87","what":"The pre-solo knowledge test, the pre-solo training and the solo endorsements."},{"hint":"Opens at the section","label":"14 CFR 61.89 · Student pilot limitations","url":"https://www.ecfr.gov/current/title-14/section-61.89","what":"The limits on a student pilot acting as pilot in command."},{"hint":"Opens at the cited lines in (a)(6)","label":"14 CFR 61.89(a)(6) · Solo visibility","url":"https://www.ecfr.gov/current/title-14/section-61.89#p-61.89(a)(6):~:text=With%20a%20flight%20or,statute%20miles%20at%20night","what":"3 SM by day and 5 SM at night."},{"hint":"Opens at the section","label":"14 CFR 61.5 · Certificates and ratings","url":"https://www.ecfr.gov/current/title-14/section-61.5","what":"Every pilot certificate and the ratings placed on it."},{"hint":"Opens at the cited lines in (b)(2)","label":"14 CFR 61.5(b)(2) · Airplane class ratings","url":"https://www.ecfr.gov/current/title-14/section-61.5#p-61.5(b)(2):~:text=2%29%20Airplane%20class%20ratings,iv%29%20Multiengine%20sea","what":"Single-engine land, multiengine land, single-engine sea, multiengine sea."},{"hint":"Opens at the section","label":"14 CFR 1.1 · Definitions","url":"https://www.ecfr.gov/current/title-14/section-1.1","what":"Category, class and type, in both of their meanings."},{"hint":"Opens at p. 1-16, in pp. 1-15 to 1-23","label":"PHAK ch. 1 · Pilot Certifications","url":"https://www.faa.gov/sites/faa.gov/files/03_phak_ch1.pdf#page=16","what":"The pilot certificates, from sport pilot to airline transport pilot."},{"hint":"Opens at the cover","label":"Private Pilot ACS · FAA-S-ACS-6C","url":"https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf","what":"Every task of the checkride, with its knowledge, risk and skill elements."}],"guess":{"ask":"Is that enough flight time to apply for the private pilot checkride?","cap":"You have logged 40 hours in a single-engine airplane, 35 with an instructor and 5 of them solo.","fig":{"id":"gen-logbook-totals-40-35-5-3","kind":"image","zoom":[590,150,1480,830]},"ok":1,"opts":["Yes, because 40 hours is the minimum total under part 61","No, because the 40 hours must include 10 hours of solo flight","Yes, as long as your instructor endorses your logbook"]},"key":"pilot-certificates-and-the-path","keys":["A class sits inside a category, and a type names one specific make and model.","For certifying aircraft, category means a grouping such as normal, utility or acrobatic.","A student pilot in command carries no passenger and needs 3 SM by day and 5 SM at night.","Solo needs a make and model endorsement, updated by an instructor every 90 days.","Private pilot eligibility means age 17, English, both tests passed and an endorsement before each.","Part 61 needs 40 hours, with at least 20 hours of instruction and 10 hours solo."],"mins":6,"objs":[["Tell apart","aircraft category, class and type, as pilot ratings and as certification groups.",["PA.I.A.K1"]],["List","the eligibility requirements for a private pilot certificate.",["PA.I.A.K1"]],["Explain","the student pilot solo limits and the endorsements that solo needs.",["PA.I.A.K1"]],["Describe","the knowledge test, the practical test and how the ACS defines what they cover.",["PA.I.A.K1"]]],"oral":{"ask":"You are a student pilot, and your instructor says you are nearly ready to solo. What has to happen first, and what limits will you fly under?","el":["PA.I.A.K1"],"find":{"el":["PA.I.A.K1"],"nos":["","61.109 sets the private pilot aeronautical experience, including the 40 hours.","61.103 sets the private pilot eligibility requirements."],"ok":0,"opts":["14 CFR 61.89","14 CFR 61.109","14 CFR 61.103"],"stem":"Which regulation lists what a student pilot acting as pilot in command may not do?","yes":"61.89 lists the student pilot limits, from passengers and pay to visibility."},"follow":["Your solo endorsement was signed 4 months ago, and nobody has updated it. May you fly solo today?","No. The endorsement stays current only if an instructor updates my logbook every 90 days, so I need that update first."],"strong":"I need a student pilot certificate and a pass on my instructor's pre-solo knowledge test. My instructor reviews every wrong answer with me. I need logged pre-solo flight training and a logbook endorsement for this make and model. Solo, I carry no passengers and fly for no pay. I keep 3 SM by day and 5 SM at night, with the surface in sight.","where":"14 CFR 61.83, 61.87 and 61.89."},"qs":[{"at":"s0","el":["PA.I.A.K1"],"id":"q-65548fc4b0","no":["","Rotorcraft is a category for pilot ratings, beside airplane, not an airplane class.","Acrobatic is a category used in certifying aircraft, not a pilot rating."],"ok":0,"opts":["Multiengine sea","Rotorcraft","Acrobatic"],"quick":true,"stem":"Which of these is an airplane class rating on a pilot certificate?","why":"The airplane class ratings are single-engine land, multiengine land, single-engine sea and multiengine sea."},{"at":"s1","el":["PA.I.A.K1"],"id":"q-8a8ad24d32","no":["","3 SM is the student pilot's minimum by day, not at night.","1 SM appears nowhere in the student pilot limits."],"ok":0,"opts":["5 SM","3 SM","1 SM"],"quick":true,"stem":"As a student pilot flying solo at night, what is the lowest flight or surface visibility you may fly in?","why":"A student pilot in command needs at least 3 SM by day and at least 5 SM at night."},{"at":"s2","el":["PA.I.A.K1"],"id":"q-f2d3ce36b8","no":["","17 is the minimum for a rating other than a glider or balloon, such as airplane.","14 is the minimum age for a student pilot certificate in a glider or balloon."],"ok":0,"opts":["16 years","17 years","14 years"],"stem":"What is the minimum age for a private pilot certificate with a glider rating?","why":"61.103 sets 16 for a glider or balloon rating and 17 for any other rating."},{"at":"s3","el":["PA.I.A.K1"],"id":"q-fdb97e7b7c","no":["","Over 100 NM is the night cross-country flown with an instructor.","More than 50 NM is the straight-line length of one leg, not the total."],"ok":0,"opts":["150 NM","100 NM","50 NM"],"stem":"Under 14 CFR 61.109, what total distance must the long solo cross-country flight in an airplane cover, at least?","why":"The long solo cross-country covers 150 NM in total. It has full-stop landings at three points and one leg over 50 NM."},{"at":"s3","el":["PA.I.A.K1"],"id":"q-2ea9914240","no":["","90 days is how often a student's solo endorsement must be updated.","6 calendar months appears nowhere in the private pilot experience rule."],"ok":0,"opts":["The preceding 2 calendar months from the month of the test","The 90 days before the date of the test","The 6 calendar months before the month of the test"],"stem":"Your 3 hours of practical test preparation with an instructor must fall within what period?","why":"61.109 places the 3 hours of checkride preparation within the preceding 2 calendar months from the month of the test."},{"at":"s1","el":["PA.I.A.K1"],"id":"q-7dd8f06f2e","no":["","Pay is a separate limit, and no passenger may be carried either way.","3 SM by day is a visibility limit, and it allows no passenger."],"ok":0,"opts":["No, a student pilot in command may not carry a passenger","Yes, if the friend pays no share of the cost","Yes, in daylight with at least 3 SM visibility"],"stem":"A student pilot with a current solo endorsement wants to take a friend up for a short local flight. Is that allowed?","why":"61.89 bars a student pilot acting as pilot in command from carrying any passenger."},{"at":"s0","el":["PA.I.A.K1"],"id":"q-3378bc3dd7","no":["","Glider is a category for pilot ratings.","Single-engine land is an airplane class rating."],"ok":0,"opts":["Utility","Glider","Single-engine land"],"stem":"Under 14 CFR 1.1, which of these is a category for certifying aircraft, not a pilot rating?","why":"Transport, normal, utility, acrobatic, limited, restricted and provisional group aircraft by intended use or operating limits."},{"at":"s2","el":["PA.I.A.K1"],"id":"q-dca8a41940","no":["","The FAA recommends a solo cross-country first, but the rule does not require it.","The 40 hours are needed before the practical test, not the knowledge test."],"ok":0,"opts":["An instructor's endorsement that you are prepared for it","A logged solo cross-country flight","At least 40 hours of flight time"],"stem":"What must you have before you take the private pilot knowledge test?","why":"61.103 requires an instructor's logbook endorsement certifying you are prepared for the knowledge test."},{"at":"s4","el":["PA.I.A.K1"],"id":"q-110ec77c53","no":["","The report lists codes for the missed elements, not the questions themselves.","The report does list codes, and the examiner must test those elements on the checkride."],"ok":0,"opts":["The ACS code of the element it tested","The question and its correct answer","Nothing, since only the score is reported"],"stem":"What does the knowledge test report show for each question you answered wrong?","why":"The test report lists the ACS codes of the task elements behind your incorrect answers."},{"at":"s4","el":["PA.I.A.K1"],"id":"q-c60fd73808","no":["","The examiner may sample, so testing every knowledge and risk management element is not required.","At least one risk management element is required in each task."],"ok":0,"opts":["At least one","Every one the task lists","None, since only skill elements are required"],"stem":"On the private pilot checkride, how many risk management elements must the examiner test in each task, at least?","why":"In each task, the examiner tests at least one knowledge and one risk management element. Every skill element is tested too."}],"segs":[{"cap":"A category is a broad group of aircraft, and a class sits inside it.","fig":{"id":"commons-super-cub-on-floats","kind":"image","marks":[{"label":"Floats: single-engine sea","r":60,"x":650,"y":465}],"zoom":[180,100,1560,620]},"h":"The certificates, and category, class and type","p":["The FAA issues six pilot certificates, from student pilot up to airline transport pilot.","Between those two sit the sport, recreational, private and commercial pilot certificates.","Category and class ratings go on pilot certificates, but not on a student or sport pilot certificate.","For pilot ratings, a category is a broad group, such as airplane, rotorcraft, glider or lighter-than-air.","A class groups aircraft inside a category that have similar operating characteristics.","The airplane class ratings are single-engine land, multiengine land, single-engine sea and multiengine sea.","A type is one specific make and basic model of aircraft. Type ratings cover large aircraft and turbojet-powered airplanes.","For certifying aircraft, category means something else, a grouping such as normal, utility or acrobatic."],"quick":"q-65548fc4b0"},{"cap":"A student pilot in command flies alone, for no pay, in good visibility and with the surface in sight.","fig":{"kind":"pc_path","mode":"solo"},"h":"Student pilot solo limits and endorsements","p":["For a student pilot certificate in an airplane, you must be at least 16 years old.","You must also be able to read, speak, write and understand the English language.","Before your first solo, your instructor tests you on parts 61 and 91, the airport's airspace and your aircraft. Part 61 covers pilot certificates, and part 91 holds the general flight rules.","Your instructor reviews every wrong answer with you before authorizing that solo flight.","To fly solo, you need logged pre-solo training and a logbook endorsement for that make and model.","That endorsement stays current only if an instructor updates your logbook every 90 days.","As pilot in command, a student pilot may not carry a passenger or fly for compensation or hire. A student pilot also may not fly in furtherance of a business.","You need at least 3 statute miles (SM) visibility by day and 5 SM at night. Keep the surface in sight."],"quick":"q-8a8ad24d32"},{"cap":"Each test comes after an instructor's endorsement that you are prepared for it.","fig":{"kind":"pc_path","mode":"path"},"h":"Private pilot eligibility, step by step","p":["For a private pilot certificate with an airplane rating, you must be at least 17 years old.","For a glider or balloon rating, the minimum age for a private pilot certificate is 16.","You must already hold a student, sport or recreational pilot certificate.","You take ground training from an instructor or a home-study course on the areas in 61.105.","Those areas include weather reports and forecasts, weight and balance, density altitude and decision making.","An instructor then endorses your logbook to certify you are prepared for the knowledge test.","After you pass it and meet the experience rules, a second endorsement clears you for the practical test.","Finally, you pass a practical test on the areas of operation for the rating you seek."]},{"cap":"Inside the 40 hours sit at least 20 hours with an instructor and 10 hours of solo flight.","fig":{"kind":"pc_path","mode":"hours"},"h":"The 40 hours of aeronautical experience","p":["Under part 61, you must log at least 40 hours of flight time for an airplane single-engine rating.","At least 20 hours are flight training from an authorized instructor, and at least 10 hours are solo.","A part 141 school lowers the minimum for the private pilot certificate to 35 hours.","The minimum is not the average, and most pilots need 60 to 75 hours of flight training.","Up to 2.5 hours in a full flight simulator or training device may count, when an instructor gives it."],"table":{"head":["Item, single-engine airplane","At least"],"note":"The checkride preparation counts back from the month of the test, not from its date.","rows":[["Cross-country training","3 hours"],["Night training","3 hours, with one cross-country over 100 nautical miles (NM), 10 takeoffs and 10 full-stop landings"],["Training by reference to instruments","3 hours"],["Practical test preparation","3 hours, within the preceding 2 calendar months"],["Solo flight","10 hours, with 5 hours of solo cross-country"],["Long solo cross-country","150 NM total, full-stop landings at three points, one leg over 50 NM"],["Solo at a towered airport","3 takeoffs and 3 full-stop landings"]]}},{"cap":"Every element of the ACS has a code, and your test report lists the codes you missed.","fig":{"kind":"pc_path","mode":"code"},"h":"The knowledge test, the practical test and the ACS","p":["The knowledge test is the computer portion, made up of objective, multiple-choice questions.","The FAA recommends taking it after you have completed a solo cross-country flight.","The practical test, the checkride, is given by an FAA inspector or a designated pilot examiner.","The Airman Certification Standards, or ACS, list the knowledge, risk management and skill elements for each checkride task.","A code such as PA.I.A.K1 names the ACS, the area of operation, the task and the element.","Your knowledge test report lists the ACS codes of the questions you answered wrong.","On the checkride, the examiner must test each element you were shown to be deficient in.","In each task, the examiner also tests all skill elements, plus at least one knowledge and one risk management element."]}],"task":["PA.I.A","Pilot Qualifications"],"title":"Pilot certificates and the path to private pilot","trap":{"h":"Category means two different things","kind":"pc_path","p":"For pilot ratings, a category is a broad group such as airplane or glider. For certifying aircraft, category means a grouping such as normal, utility or acrobatic. A question on pilot certification wants the first list.","rows":[["Category for pilot ratings","Airplane, rotorcraft, glider, lighter-than-air"],["Category for certifying aircraft","Transport, normal, utility, acrobatic and more"]],"src":"Source: 14 CFR 1.1."},"why":[["On the checkride","The examiner can ask what the private pilot certificate requires and what a student pilot may do."],["In your training","Knowing each step and its order lets you plan your flying, the knowledge test and the checkride."]]},"lesson_count":7,"lesson_num":1,"mins":6,"mod_title":"Becoming a pilot","module":{"id":"m01-becoming-a-pilot","num":2,"slug":"becoming-a-pilot","title":"Becoming a pilot"},"num":"2.1","r1":null,"rules":{"flight":{"r":[["Private Pilot ACS · Appendix 1: Practical Test Roles, Responsibilities, and Outcomes","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=75","Opens at p. 67","Private Pilot ACS p. 67"]],"s":"The examiner tests each skill element by watching you perform it."},"oral":{"r":[["Private Pilot ACS · Use of the ACS During a Practical Test","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=74","Opens at p. 66","Private Pilot ACS p. 66"]],"s":"The examiner tests every code you missed, plus at least one knowledge and one risk element per Task."},"test":{"r":[["Private Pilot ACS · Appendix 1: Practical Test Roles, Responsibilities, and Outcomes","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=75","Opens at p. 67","Private Pilot ACS p. 67"],["Private Pilot ACS · Use of the ACS During a Practical Test","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=74","Opens at p. 66","Private Pilot ACS p. 66"]],"s":"The knowledge test covers the knowledge (K) and risk (R) elements, and its report lists any codes you miss."}},"rv":{"c":["PA.I.A.K1"],"f":{"g":"pcground","h":null,"w":[],"x":{"r":[["Private Pilot ACS · Task A. Pilot Qualifications","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=10","Opens at p. 2","Private Pilot ACS p. 2"]],"s":"Certification requirements are not flown on the checkride, so the examiner asks about them on the ground. The task's skill element is a scenario the examiner gives you."}},"k":"pilot-certificates-and-the-path","o":{"a":false,"g":"pchours","k":{"r":[["14 CFR 61.109(a) · Aeronautical experience","https://www.ecfr.gov/current/title-14/section-61.109#p-61.109(a):~:text=must%20log%20at%20least,of%20solo%20flight%20training","Opens at the cited lines in (a)","14 CFR 61.109(a)"]],"s":"Sketch the 40 hours as one bar, with at least 20 hours of instruction and 10 hours solo."},"m":false,"q":[{"a":"You have logged 45 hours, but only 6 of them are solo, so can you take your checkride next week?","c":["PA.I.A.K1"],"r":[["14 CFR 61.109(a) · Aeronautical experience","https://www.ecfr.gov/current/title-14/section-61.109#p-61.109(a):~:text=must%20log%20at%20least,of%20solo%20flight%20training","Opens at the cited lines in (a)","14 CFR 61.109(a)"],["14 CFR 61.103(g) · Eligibility requirements: General","https://www.ecfr.gov/current/title-14/section-61.103#p-61.103(g):~:text=Meet%20the%20aeronautical%20experience,for%20the%20practical%20test","Opens at the cited lines in (g)","14 CFR 61.103(g)"]],"s":"Not yet, because part 61 needs at least 10 hours of solo flight inside the 40 hours. I need 4 more solo hours before I apply for the practical test."},{"a":"What is the difference between a category and a class on your pilot certificate?","c":["PA.I.A.K1"],"r":[["14 CFR 1.1 · General definitions: Category)(1","https://www.ecfr.gov/current/title-14/section-1.1#p-1.1(Category)(1):~:text=means%20a%20broad%20classification,rotorcraft%3B%20glider%3B%20and%20lighter%2Dthan%2Dair","Opens at the cited lines in the definition","14 CFR 1.1 (category)(1)"],["14 CFR 1.1(Class)(1) · General definitions","https://www.ecfr.gov/current/title-14/section-1.1#p-1.1(Class)(1):~:text=means%20a%20classification%20of,having%20similar%20operating%20characteristics","Opens at the cited lines in (Class)(1)","14 CFR 1.1(Class)(1)"]],"s":"A category is a broad group, such as airplane or glider. A class groups aircraft inside it with similar operating characteristics, such as single-engine land."}]},"p":[{"f":[],"n":"Category and class","o":["PA.I.A.K1"],"r":[["14 CFR 1.1 · General definitions: Category)(1","https://www.ecfr.gov/current/title-14/section-1.1#p-1.1(Category)(1):~:text=means%20a%20broad%20classification,rotorcraft%3B%20glider%3B%20and%20lighter%2Dthan%2Dair","Opens at the cited lines in the definition","14 CFR 1.1 (category)(1)"],["14 CFR 1.1(Class)(1) · General definitions","https://www.ecfr.gov/current/title-14/section-1.1#p-1.1(Class)(1):~:text=means%20a%20classification%20of,having%20similar%20operating%20characteristics","Opens at the cited lines in (Class)(1)","14 CFR 1.1(Class)(1)"],["14 CFR 61.5(b)(2)(i) · Certificates and ratings issued under this part","https://www.ecfr.gov/current/title-14/section-61.5#p-61.5(b)(2)(i):~:text=Single%2Dengine%20land","Opens at the cited lines in (b)(2)(i)","14 CFR 61.5(b)(2)(i)"]],"s":"On your certificate, the category is airplane and the class within it is single-engine land.","t":["PA.I.A.K1"]},{"f":[],"n":"Private pilot eligibility","o":["PA.I.A.K1"],"r":[["14 CFR 61.103(a) · Eligibility requirements: General","https://www.ecfr.gov/current/title-14/section-61.103#p-61.103(a):~:text=Be%20at%20least%2017,a%20glider%20or%20balloon","Opens at the cited lines in (a)","14 CFR 61.103(a)"],["14 CFR 61.103(d)(2) · Eligibility requirements: General","https://www.ecfr.gov/current/title-14/section-61.103#p-61.103(d)(2):~:text=Certified%20that%20the%20person,the%20required%20knowledge%20test","Opens at the cited lines in (d)(2)","14 CFR 61.103(d)(2)"],["14 CFR 61.103(f)(2) · Eligibility requirements: General","https://www.ecfr.gov/current/title-14/section-61.103#p-61.103(f)(2):~:text=Certified%20that%20the%20person%20is%20prepared%20for%20the%20required%20practical,test","Opens at the cited lines in (f)(2)","14 CFR 61.103(f)(2)"]],"s":"For an airplane rating you must be 17, and each test needs an instructor's endorsement first.","t":["PA.I.A.K1"]},{"f":[],"n":"The 40 hours","o":["PA.I.A.K1"],"r":[["14 CFR 61.109(a) · Aeronautical experience","https://www.ecfr.gov/current/title-14/section-61.109#p-61.109(a):~:text=must%20log%20at%20least,of%20solo%20flight%20training","Opens at the cited lines in (a)","14 CFR 61.109(a)"]],"s":"Under part 61, log 40 hours, with at least 20 hours of instruction and 10 hours solo.","t":["PA.I.A.K1"]},{"f":[],"n":"Student solo limits","o":["PA.I.A.K1"],"r":[["14 CFR 61.89(a)(1) · General limitations","https://www.ecfr.gov/current/title-14/section-61.89#p-61.89(a)(1):~:text=That%20is%20carrying%20a%20passenger","Opens at the cited lines in (a)(1)","14 CFR 61.89(a)(1)"],["14 CFR 61.89(a)(6) · General limitations","https://www.ecfr.gov/current/title-14/section-61.89#p-61.89(a)(6):~:text=With%20a%20flight%20or,statute%20miles%20at%20night","Opens at the cited lines in (a)(6)","14 CFR 61.89(a)(6)"]],"s":"Flying solo in training, you carry no passenger and need 3 SM by day and 5 SM at night.","t":["PA.I.A.K1"]}],"t":{"a":{"r":[["Private Pilot ACS · Task A. Pilot Qualifications","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=10","Opens at p. 2","Private Pilot ACS p. 2"]],"s":"Expect questions on the certification requirements, from the minimum ages to the aircraft categories."},"c":["PA.I.A.K1"],"q":{"k":0,"o":["10 hours","5 hours","20 hours"],"r":[["14 CFR 61.109(a)(5) · Aeronautical experience","https://www.ecfr.gov/current/title-14/section-61.109#p-61.109(a)(5):~:text=10%20hours%20of%20solo%20flight%20time,consisting%20of%20at%20least","Opens at the cited lines in (a)(5)","14 CFR 61.109(a)(5)"],["14 CFR 61.109(a)(5)(i) · Aeronautical experience","https://www.ecfr.gov/current/title-14/section-61.109#p-61.109(a)(5)(i):~:text=5%20hours%20of%20solo%20cross%2Dcountry%20time","Opens at the cited lines in (a)(5)(i)","14 CFR 61.109(a)(5)(i)"]],"s":"Under part 61, how many hours of solo flight does a private pilot certificate for single-engine airplanes require, at least?","w":"61.109 requires at least 10 hours of solo flight time, including 5 hours of solo cross-country."}}},"schema":1,"title":"Pilot certificates and the path to private pilot","ui":{"card_eb":"Try one, test style","card_tag":"Not scored","flight_fig_cap":"Certification requirements are tested on the knowledge test and the oral, not in the flight.","flight_fig_eb":"What the examiner watches","flight_fig_route":"Your route","flight_stand":"Your instructor signs off the flying.","mx_cols":["Point","Test","Oral","Flight"],"mx_legend":["Tested there","Flight: only if your route meets it","Not tested there"],"mx_vals":{"always":"Every flight","no":"No","route":"If your route meets it","yes":"Yes"},"oral_asks":"The examiner asks:","oral_fig_eb":"Be ready to sketch","oral_fig_note":"Draw it the way you would for the examiner","oral_hide":"Hide the strong answer","oral_main_eb":"The examiner's question","oral_more_eb":"More oral questions","oral_rate":["Nailed it","Partly","Missed it"],"oral_rate_eb":"How did you do?","oral_say_first":"Say your answer out loud first. Then compare.","oral_show":"Show a strong answer","rv_each_h":"Each place on its own","rv_eyebrow":"Test, oral and checkride","rv_h":"Where this is tested","rv_intro":"Points asked in more than one place come first, then each place on its own.","rv_mx_h":"Asked in more than one place","rv_tabs":["Knowledge test","Oral","Checkride flight"],"stand_eb":"Where you stand","stand_oral":"Add the codes from your test report on the Readiness tab. Any from this lesson show here.","stand_test_note":"From your answers in this lesson and in Practice.","test_asks_eb":"What the test asks","test_fig_cap":"A code you miss on the test comes back on the oral.","test_fig_eb":"From the test to the oral","test_more":"The questions in Check yourself are test style too, and they count in your readiness.","test_more_btn":"Go to Check yourself"},"where":"public"}</script>
 <script src="../fig.js"></script>
 <script>
 /* The ground school's lesson page (src/school/page/lesson.js), inlined into every lesson page by src/school/build.py.
@@ -584,7 +1077,9 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
        "paper" | "dark" | "night", spacing: 1..3}) restyles the page (defaults 4, system, auto, 1);
      - "#step=N" (and size=, font=, theme=, spacing=) in the address opens the page there;
      - with the bridge it keeps no state of its own; without it, the step is kept in localStorage, inside try/catch.
-   Figures come from fig.js (window.FDFig), loaded beside the page by relative path. */
+   Figures come from fig.js (window.FDFig), loaded beside the page by relative path. So do Practice (lesson.practice,
+   a step after "Back to your guess"), the app boxes (lesson.app) and the E6-B dock: window.FDCalc, src/school/fig/_calc.js.
+   A chart figure (FIG.chart) opens full screen on a tap, in the chart viewer below; "E6-B" never breaks at its hyphen. */
 (function () {
   'use strict';
   const root = document.getElementById('gs');
@@ -593,6 +1088,9 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
   const D = JSON.parse(dataEl.textContent);
   const L = D.lesson, U = D.ui || {}, RV = D.rv || null, KEY = D.id;
   const F = window.FDFig || null;
+  const C = window.FDCalc && window.FDCalc.ready ? window.FDCalc : null;   // Practice, the app boxes, the E6-B dock (fig.js)
+  const PR = !!(C && L.practice && (L.practice.items || []).length);
+  const appBox = at => C ? C.appHTML(at) : '';
   const HP = {};
   String(location.hash || '').replace(/^#/, '').split('&').forEach(kv => {
     if (!kv) return;
@@ -671,7 +1169,9 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
   const STEPS = (() => {
     const s = [['why', 'Why it matters'], ['objs', 'By the end you can'], ['guess', 'Guess first']];
     (L.segs || []).forEach((g, i) => s.push(['s' + i, g.h]));
-    s.push(['back', 'Back to your guess'], ['trap', 'The trap']);
+    s.push(['back', 'Back to your guess']);
+    if (PR) s.push(['practice', L.practice.h]);
+    s.push(['trap', 'The trap']);
     s.push(RV ? ['rv', 'Where this is tested'] : ['oral', 'The examiner’s question']);
     s.push(['keys', 'Key points']);
     return s;
@@ -682,10 +1182,13 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
   };
 
   /* ---------- figures ---------- */
+  // what this page can do with a figure: it has the chart viewer (ZV below), so a chart comes with its Enlarge button
+  // and opens on a tap (a page built before the viewer passes nothing, and the shared fig.js leaves both out there)
+  const FOPT = Object.freeze({ zoom: true });
   function figHTML(spec, cap, fl) {
     if (!spec || !F || !F.has(spec.kind)) return '';
     let r;
-    try { r = F.fig(spec, L, U); } catch (e) { later(e); return ''; }
+    try { r = F.fig(spec, L, U, FOPT); } catch (e) { later(e); return ''; }
     if (!r) return '';
     const capH = cap ? `<figcaption>${rich(cap)}</figcaption>` : '', lab = fl ? ` data-fl="${fl}"` : '';
     if (r.html) return `<figure class="fx" data-kind="${esc(spec.kind)}"${lab}>${r.html}${capH}</figure>`;
@@ -914,8 +1417,9 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
     if (m) {
       const i = +m[1], s = L.segs[i];
       return `<h2 class="a-h2">${esc(s.h)}</h2>${figHTML(s.fig, s.cap, figNum(i))}${s.p.map(t => `<p class="a-p">${rich(t)}</p>`).join('')}${s.table ? tableHTML(s.table) : ''}`
-        + calloutHTML(s) + (s.quick && QBY[s.quick] ? `<div style="margin-top:16px">${qHTML(QBY[s.quick], 'Quick check')}</div>` : '');
+        + calloutHTML(s) + (s.quick && QBY[s.quick] ? `<div style="margin-top:16px">${qHTML(QBY[s.quick], 'Quick check')}</div>` : '') + appBox(id);
     }
+    if (id === 'practice' && PR) return C.practiceHTML('phone') + appBox('practice');
     if (id === 'back') return `<h2 class="a-h2">Back to your guess</h2>${figHTML(L.back.fig, L.back.cap, 'F' + (nSegs() + 2))}<p class="a-p"><b>${esc(L.guess.ask)}</b></p><div data-backbox></div><p class="a-p" style="margin-top:12px">${rich(L.back.p)}</p>`;
     if (id === 'trap') return `<p class="a-eyebrow">The trap</p><h2 class="a-h2">${esc(L.trap.h)}</h2><p class="a-p">${rich(L.trap.p)}</p>${figHTML(L.trap, '', 'F' + (nSegs() + 3))}${trapExtra()}`;
     if (id === 'rv') return `<p class="a-eyebrow">${esc(U.rv_eyebrow)}</p><h2 class="a-h2">${esc(U.rv_h)}</h2>${rvBlock('phone')}`;
@@ -975,6 +1479,7 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
     (L.segs || []).forEach((s, i) => add(figNum(i), s.h, figHTML(s.fig, s.cap, figNum(i)), 'a-body'));
     add('F' + (n + 2), 'Back to your guess', figHTML(L.back.fig, L.back.cap, 'F' + (n + 2)), 'a-body');
     add('F' + (n + 3), 'The trap', figHTML(L.trap, '', 'F' + (n + 3)), 'a-body');
+    if (PR) L.practice.items.forEach((it, i) => { if (it.fig) add('P' + (i + 1), 'Practice ' + (i + 1), figHTML(it.fig, it.cap || '', 'P' + (i + 1)), 'a-body'); });
     if (RV) {
       add('R1', U.rv_mx_h, `<div class="rv">${rvMx()}</div>`, 'a-body');
       add('R2', U.test_fig_eb, `<div class="rv">${rvFig(testFig(), U.test_fig_cap, '', 'rv_test', 'R2')}</div>`, 'a-body');
@@ -992,7 +1497,9 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
   function webHTML() {
     const parts = [['why', 'Why it matters'], ['objs', 'By the end you can'], ['guess', 'Guess first']];
     (L.segs || []).forEach((s, i) => parts.push(['s' + i, s.h]));
-    parts.push(['back', 'Back to your guess'], ['trap', 'The trap'], ['check', 'Check yourself'], RV ? ['rv', 'Where this is tested'] : ['oral', 'The examiner’s question'], ['deeper', 'Go deeper']);
+    parts.push(['back', 'Back to your guess']);
+    if (PR) parts.push(['practice', L.practice.h]);
+    parts.push(['trap', 'The trap'], ['check', 'Check yourself'], RV ? ['rv', 'Where this is tested'] : ['oral', 'The examiner’s question'], ['deeper', 'Go deeper']);
     if (CARDS.length) parts.push(['cards', 'Flashcards']);
     parts.push(['keys', 'Key points']);
     if ((L.cites || []).length) parts.push(['sources', 'Sources']);
@@ -1000,9 +1507,10 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
     h += whySec() + objsSec();
     h += sec('guess', `<h2 class="eyebrow" id="h-guess">Guess first</h2>${figHTML(L.guess.fig, L.guess.cap, 'F1')}<div style="height:14px"></div>${guessHTML()}`);
     (L.segs || []).forEach((s, i) => {
-      h += sec('s' + i, `<div class="seghead"><span class="n" aria-hidden="true">${i + 1}</span><h2 id="h-s${i}">${esc(s.h)}</h2></div>${figHTML(s.fig, s.cap, figNum(i))}${s.p.map(t => `<p>${rich(t)}</p>`).join('')}${s.table ? tableHTML(s.table) : ''}${calloutHTML(s)}${s.quick && QBY[s.quick] ? qHTML(QBY[s.quick], 'Quick check') : ''}`);
+      h += sec('s' + i, `<div class="seghead"><span class="n" aria-hidden="true">${i + 1}</span><h2 id="h-s${i}">${esc(s.h)}</h2></div>${figHTML(s.fig, s.cap, figNum(i))}${s.p.map(t => `<p>${rich(t)}</p>`).join('')}${s.table ? tableHTML(s.table) : ''}${calloutHTML(s)}${s.quick && QBY[s.quick] ? qHTML(QBY[s.quick], 'Quick check') : ''}${appBox('s' + i)}`);
     });
     h += sec('back', `<h2 class="eyebrow" id="h-back">Back to your guess</h2>${figHTML(L.back.fig, L.back.cap, 'F' + (nSegs() + 2))}<p class="stem" style="margin-top:16px">${esc(L.guess.ask)}</p><div data-backbox></div><p style="margin-top:14px">${rich(L.back.p)}</p>`);
+    if (PR) h += sec('practice', C.practiceHTML('web') + appBox('practice'));
     h += sec('trap', `<p class="eyebrow">The trap</p><h2 id="h-trap">${esc(L.trap.h)}</h2><p>${rich(L.trap.p)}</p>${figHTML(L.trap, '', 'F' + (nSegs() + 3))}${trapExtra()}`);
     const cq = checkOf(), ch = L.check || {};
     h += sec('check', `<p class="eyebrow">Check yourself</p><h2 id="h-check">${esc(ch.h || `${NUMW[cq.length] || cq.length} questions, FAA style`)}</h2>${ch.p ? `<p class="small">${esc(ch.p)}</p>` : ''}${cq.map((q, i) => qHTML(q, `Question ${i + 1} of ${cq.length}`)).join('')}<p class="score" data-score aria-live="polite"></p>`);
@@ -1023,6 +1531,236 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
   }
   const previewHTML = () => whySec() + objsSec() + rvSec('preview');
 
+  /* ---------- "E6-B" never breaks at its hyphen ----------
+     (12-21, lesson 73 at 390 px: "then on the E6-" with "B." on the next line.) Every "E6-B" the page draws is
+     put in a <span class="nb"> that does not wrap, by a MutationObserver on the root, so it holds for every way a part
+     is drawn (render, a repainted question, Practice's steps). The words stay the lesson's own: textContent is
+     unchanged, and G1, search and the review read the same "E6-B". */
+  const NB = 'E6-B';
+  function nbText(t) {
+    const p = t.parentNode;
+    if (!p || p.nodeType !== 1 || t.nodeValue.indexOf(NB) < 0 || p.closest('svg, script, style, textarea, .nb')) return;
+    // one wrapper for the whole run of text: in a flex or grid parent (a button) the run stays one item, its spaces kept
+    const w = p.classList.contains('nbw') ? document.createDocumentFragment() : document.createElement('span');
+    if (w.nodeType === 1) w.className = 'nbw';
+    t.nodeValue.split(NB).forEach((s, i) => {
+      if (i) { const sp = document.createElement('span'); sp.className = 'nb'; sp.style.whiteSpace = 'nowrap'; sp.textContent = NB; w.appendChild(sp); }
+      if (s) w.appendChild(document.createTextNode(s));
+    });
+    p.replaceChild(w, t);
+  }
+  function nobr(n) {
+    if (!n) return;
+    if (n.nodeType === 3) { nbText(n); return; }
+    if (n.nodeType !== 1 || (n.textContent || '').indexOf(NB) < 0) return;
+    const w = document.createTreeWalker(n, NodeFilter.SHOW_TEXT), list = [];
+    for (let x = w.nextNode(); x; x = w.nextNode()) if (x.nodeValue.indexOf(NB) >= 0) list.push(x);
+    list.forEach(nbText);
+  }
+  if (window.MutationObserver) {
+    new MutationObserver(ms => ms.forEach(m => { if (m.type === 'characterData') nobr(m.target); else m.addedNodes.forEach(n => { nobr(n); armZoom(n); }); }))
+      .observe(root, { childList: true, subtree: true, characterData: true });
+  }
+
+  /* ---------- the chart viewer ----------
+     A chart (FIG.chart's .chartbox: tap it, or the Enlarge button under it) opens full screen, so a student can read a
+     chart's small print as on paper: a copy of the picture with its marks as they stand, on a dark layer above everything; on a
+     phone pinch to zoom and drag to move, on a computer the wheel, + and - (the buttons or the keys) and the arrow keys;
+     a double tap zooms in, and back out. It opens at least 1.25 times the area the page draws the chart at (open() below).
+     The close button and Escape close it. The Enlarge button is one toggle, as a disclosure is (aria-expanded,
+     aria-controls zv): while the viewer is open it is the viewer's close button, the x in its bar ("Close the chart"),
+     an empty box its size keeping its place under the chart, and a second tap on it closes the viewer and puts it back
+     (12-22: left open by a tap, the viewer stayed over the page, the site's WebKit check found). The picture is resized, not scaled, so
+     it is drawn sharp at every zoom (the crop's own pixels at about 4x on a phone). It sends no bridge event, keeps
+     nothing, and adds no history entry; while it is open the page's own navigation (FDSchool.go and tab(), the step and
+     tab buttons, which it covers) does nothing. It is built on the first tap, inside the page's .gs (its tokens and the
+     figures' styles: calc.css). */
+  const ZV = (() => {
+    let el = null, stage = null, pic = null, svg = null, back = null, ar = 1, vw = 0, vh = 0, fw = 0, fh = 0, s = 1, x = 0, y = 0;
+    let g = null, tap = null;
+    const MAX = 8, pts = new Map();
+    const isOpen = () => !!el && !el.hidden;
+    const IX = '<svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M5 5l10 10M15 5 5 15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
+    function build() {
+      if (el) return;
+      el = document.createElement('div');
+      el.className = 'zv'; el.id = 'zv'; el.hidden = true;
+      el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'zv-t');
+      el.innerHTML = '<div class="zv-bar"><p class="zv-t" id="zv-t"></p>'
+        + '<button type="button" class="zv-b" data-zv="out" aria-label="Zoom out">\u2212</button>'
+        + '<button type="button" class="zv-b" data-zv="in" aria-label="Zoom in">+</button>'
+        + `<button type="button" class="zv-b zv-x" data-zv="close" aria-label="Close the chart">${IX}</button></div>`
+        + '<div class="zv-stage"><div class="zv-pic fx"></div></div>'
+        + '<p class="zv-hint">Pinch or use + and \u2212 to zoom. Drag to move. Double-tap to zoom in or out.</p>';
+      stage = el.querySelector('.zv-stage'); pic = el.querySelector('.zv-pic');
+      (root.parentElement || document.body).appendChild(el);
+      el.addEventListener('click', e => {
+        const b = e.target.closest ? e.target.closest('[data-zv]') : null;
+        if (!b) return;
+        const a = b.getAttribute('data-zv');
+        if (a === 'close') { e.stopPropagation(); close(); }   // the Enlarge button, home again, is not tapped by it
+        else zoomAt(a === 'in' ? 1.6 : 1 / 1.6, vw / 2, vh / 2);
+      });
+      stage.addEventListener('pointerdown', down);
+      stage.addEventListener('pointermove', move);
+      stage.addEventListener('pointerup', up);
+      stage.addEventListener('pointercancel', up);
+      stage.addEventListener('wheel', e => { e.preventDefault(); const p = at(e); zoomAt(Math.exp(-e.deltaY * 0.0015), p.x, p.y); }, { passive: false });
+      el.addEventListener('touchmove', e => { e.preventDefault(); }, { passive: false });   // no page scroll or swipe under it
+      window.addEventListener('resize', () => { if (isOpen()) { fit(); clamp(); draw(); } });
+    }
+    const at = e => { const r = stage.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+    function fit() {
+      vw = stage.clientWidth; vh = stage.clientHeight;
+      fw = Math.max(1, Math.min(vw, vh * ar)); fh = fw / ar;
+    }
+    function clamp() {
+      const cw = fw * s, ch = fh * s;
+      x = cw <= vw ? (vw - cw) / 2 : Math.min(0, Math.max(vw - cw, x));
+      y = ch <= vh ? (vh - ch) / 2 : Math.min(0, Math.max(vh - ch, y));
+    }
+    function draw() {
+      if (!svg) return;
+      svg.style.width = (fw * s) + 'px'; svg.style.height = (fh * s) + 'px';
+      svg.style.left = x + 'px'; svg.style.top = y + 'px';
+      el.setAttribute('data-zoom', String(Math.round(s * 100) / 100));
+    }
+    function zoomAt(f, cx, cy) {
+      const ns = Math.max(1, Math.min(MAX, s * f)), k = ns / s;
+      x = cx - (cx - x) * k; y = cy - (cy - y) * k; s = ns;
+      clamp(); draw();
+    }
+    function two() { const v = Array.from(pts.values()); return { d: Math.hypot(v[0].x - v[1].x, v[0].y - v[1].y) || 1, m: { x: (v[0].x + v[1].x) / 2, y: (v[0].y + v[1].y) / 2 } }; }
+    function start() {
+      if (pts.size >= 2) { const t2 = two(); g = { k: 'pinch', d0: t2.d, m0: t2.m, s0: s, x0: x, y0: y }; }
+      else if (pts.size === 1) { const p = pts.values().next().value; g = { k: 'pan', p0: p, x0: x, y0: y, moved: false, t0: Date.now() }; }
+      else g = null;
+    }
+    function down(e) {
+      try { stage.setPointerCapture(e.pointerId); } catch (err) { /* capture is a nicety */ }
+      pts.set(e.pointerId, at(e));
+      if (pts.size > 1) tap = null;
+      start();
+      e.preventDefault();
+    }
+    function move(e) {
+      if (!pts.has(e.pointerId) || !g) return;
+      pts.set(e.pointerId, at(e));
+      if (g.k === 'pinch' && pts.size >= 2) {
+        const t2 = two(), ns = Math.max(1, Math.min(MAX, g.s0 * t2.d / g.d0)), k = ns / g.s0;
+        s = ns; x = t2.m.x - (g.m0.x - g.x0) * k; y = t2.m.y - (g.m0.y - g.y0) * k;
+      } else if (g.k === 'pan') {
+        const p = pts.get(e.pointerId), dx = p.x - g.p0.x, dy = p.y - g.p0.y;
+        if (Math.abs(dx) + Math.abs(dy) > 6) g.moved = true;
+        x = g.x0 + dx; y = g.y0 + dy;
+      }
+      clamp(); draw();
+    }
+    function up(e) {
+      if (!pts.has(e.pointerId)) return;
+      const p = pts.get(e.pointerId), was = g;
+      pts.delete(e.pointerId);
+      if (was && was.k === 'pan' && !was.moved && pts.size === 0 && Date.now() - was.t0 < 400) {
+        const now = Date.now();
+        if (tap && now - tap.t < 350 && Math.abs(p.x - tap.x) + Math.abs(p.y - tap.y) < 30) {   // a double tap
+          tap = null;
+          if (s > 1.01) { s = 1; clamp(); draw(); } else zoomAt(2.5, p.x, p.y);
+        } else tap = { t: now, x: p.x, y: p.y };
+      }
+      start();
+    }
+    function keys(e) {
+      if (!isOpen()) return;
+      const k = e.key;
+      if (k === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); return; }
+      if (k === 'Tab') {                                 // the focus stays in the viewer
+        const bs = Array.from(el.querySelectorAll('button')), i = bs.indexOf(document.activeElement);
+        e.preventDefault(); e.stopPropagation();
+        bs[(i + (e.shiftKey ? bs.length - 1 : 1) + bs.length) % bs.length].focus();
+        return;
+      }
+      const pan = { ArrowLeft: [60, 0], ArrowRight: [-60, 0], ArrowUp: [0, 60], ArrowDown: [0, -60] }[k];
+      if (k === '+' || k === '=') zoomAt(1.6, vw / 2, vh / 2);
+      else if (k === '-' || k === '_') zoomAt(1 / 1.6, vw / 2, vh / 2);
+      else if (k === '0') { s = 1; clamp(); draw(); }
+      else if (pan) { x += pan[0]; y += pan[1]; clamp(); draw(); }
+      else return;                                       // any other key (Enter on a button) as usual
+      e.preventDefault(); e.stopPropagation();
+    }
+    function open(fig, from) {
+      const src = fig && fig.querySelector('.chartbox svg.chartsvg');
+      if (!src || isOpen()) return;
+      const pw = src.getBoundingClientRect().width;   // the width the page draws it at, read before the page is covered
+      build();
+      svg = src.cloneNode(true);
+      svg.setAttribute('class', 'zv-svg');
+      pic.innerHTML = ''; pic.appendChild(svg);
+      const vb = String(src.getAttribute('viewBox') || '0 0 1 1').split(/[\s,]+/).map(Number);
+      ar = vb[2] > 0 && vb[3] > 0 ? vb[2] / vb[3] : 1;
+      const cap = fig.querySelector('figcaption'), cs = fig.querySelector('.chartsrc');
+      el.querySelector('.zv-t').textContent = ((cap && cap.textContent) || (cs && cs.textContent) || 'Chart').trim();
+      back = fig.querySelector('.chartzoom') || from || null;
+      if (back && back.classList.contains('chartzoom')) lend(back);
+      el.hidden = false;
+      document.documentElement.classList.add('zv-open');
+      document.addEventListener('keydown', keys, true);
+      // it opens larger than the page draws it, never about the same size: fitted to the screen (1x, the whole chart)
+      // when that is at least 1.25 times the page's picture by area, as on a phone; otherwise, where the page already
+      // draws a tall chart nearly the screen's height (the app on a computer or a tablet), zoomed in to 1.25 times the
+      // page's width and height, centred, ready to drag. 0, a pinch out or a double tap show it whole, as before.
+      s = 1; fit();
+      const k = pw > 0 ? fw / pw : 2;
+      if (k * k < 1.25) s = Math.min(MAX, 1.25 / k);
+      x = (vw - fw * s) / 2; y = (vh - fh * s) / 2;
+      clamp(); draw();
+      try { el.querySelector('.zv-x').focus({ preventScroll: true }); } catch (err) { /* focus is a nicety */ }
+    }
+    /* the Enlarge button as the viewer's x: its words and class lent, the bar's own x out meanwhile, a place-holder of
+       its size under the chart (sized inline); home again on close, as it was (if its chart was drawn again meanwhile,
+       the new chart has its own) */
+    let lent = null;
+    function lend(b) {
+      const r = b.getBoundingClientRect(), ph = document.createElement('span'), x0 = el.querySelector('.zv-bar > .zv-x');
+      ph.className = 'zv-ph'; ph.setAttribute('aria-hidden', 'true');
+      ph.style.display = 'inline-block'; ph.style.flex = 'none'; ph.style.visibility = 'hidden'; ph.style.pointerEvents = 'none';
+      if (r.width > 0) { ph.style.width = r.width + 'px'; ph.style.height = r.height + 'px'; }
+      lent = { b: b, ph: ph, x0: x0, cls: b.className, html: b.innerHTML, label: b.getAttribute('aria-label') };
+      if (b.parentNode) b.parentNode.replaceChild(ph, b);
+      b.className = 'zv-b zv-x'; b.innerHTML = IX; b.removeAttribute('data-act'); b.setAttribute('data-zv', 'close');
+      b.setAttribute('aria-label', 'Close the chart'); b.setAttribute('aria-expanded', 'true');
+      x0.parentNode.replaceChild(b, x0);
+    }
+    function giveBack() {
+      const t = lent;
+      if (!t) return;
+      lent = null;
+      const b = t.b;
+      b.className = t.cls; b.innerHTML = t.html; b.removeAttribute('data-zv'); b.setAttribute('data-act', 'zoom');
+      if (t.label == null) b.removeAttribute('aria-label'); else b.setAttribute('aria-label', t.label);
+      b.setAttribute('aria-expanded', 'false');
+      if (b.parentNode) b.parentNode.replaceChild(t.x0, b);
+      if (t.ph.parentNode && document.contains(t.ph)) t.ph.parentNode.replaceChild(b, t.ph);
+      else if (t.ph.parentNode) t.ph.parentNode.removeChild(t.ph);
+    }
+    function close() {
+      if (!isOpen()) return;
+      el.hidden = true; pic.innerHTML = ''; svg = null; pts.clear(); g = null; tap = null;
+      giveBack();
+      document.documentElement.classList.remove('zv-open');
+      document.removeEventListener('keydown', keys, true);
+      if (back && document.contains(back)) { try { back.focus({ preventScroll: true }); } catch (err) { /* nicety */ } }
+      back = null;
+    }
+    return { open: open, close: close, isOpen: isOpen, zoom: f => zoomAt(f, vw / 2, vh / 2), scale: () => s };
+  })();
+  /* every Enlarge button is that toggle from the start, the viewer shut: armZoom on each one the page draws */
+  function armZoom(n) {
+    if (!n || n.nodeType !== 1) return;
+    (n.matches('.chartzoom') ? [n] : Array.from(n.querySelectorAll('.chartzoom'))).forEach(b => {
+      if (!b.hasAttribute('aria-expanded')) { b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-controls', 'zv'); }
+    });
+  }
+
   /* ---------- painting ---------- */
   function paintBlocks(r) {
     $$('.q[data-q]', r).forEach(paintHost);
@@ -1036,6 +1774,7 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
   function render() {
     root.innerHTML = MODE === 'phone' ? phoneHTML() : MODE === 'web' ? webHTML() : MODE === 'preview' ? previewHTML() : sheetHTML();
     refresh();
+    if (C) C.paint(root);
   }
   function repaintDeck() {
     if (MODE === 'web') { const d = $('[data-deck]', root); if (d) d.innerHTML = deckWeb(); } else render();
@@ -1043,6 +1782,7 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
   const focusEl = el => { if (!el) return; if (!el.matches('button, a, [tabindex]')) el.setAttribute('tabindex', '-1'); try { el.focus({ preventScroll: true }); } catch (e) { /* focus is a nicety */ } };
   const topOf = el => el.getBoundingClientRect().top + window.scrollY;
   function goStep(n) {
+    if (ZV.isOpen()) return;                           // the chart viewer is open: the page stays where it is
     if (!Number.isInteger(n) || n < 0 || n >= STEPS.length || n === S.step) return;   // FDSchool.go("x") is NaN: ignored
     S.step = n; S.tab = 'lesson'; keepStep(); render();
     const st = $('#a-steps', root);
@@ -1051,6 +1791,7 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
     post('step');
   }
   function goTab(v) {
+    if (ZV.isOpen()) return;
     if (MODE !== 'phone') { const el = document.getElementById('p-' + v); if (el) el.scrollIntoView(); return; }
     if (!['lesson', 'check', 'cards'].includes(v)) return;
     S.tab = v; if (v === 'check') S.aq = null; render();
@@ -1090,7 +1831,8 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
     dreset: () => { S.known = {}; S.deck = CARDS.map(c => c.id); S.flip = false; repaintDeck(); focusEl($('[data-act="dflip"]', root)); },
     rvtab: t => { S.rv.tab = t.dataset.v; repaintRv(); focusEl($(`#rv-tab-${t.dataset.v}`, root)); },
     rvcard: t => { if (S.rv.card != null) return; S.rv.card = +t.dataset.j; rvPaint(); focusEl($('#rv-card .fb', root)); },
-    rvshow: t => { const i = t.dataset.i; S.rv.open[i] = !S.rv.open[i]; repaintRv(); focusEl($(`[data-act="rvshow"][data-i="${i}"]`, root)); }
+    rvshow: t => { const i = t.dataset.i; S.rv.open[i] = !S.rv.open[i]; repaintRv(); focusEl($(`[data-act="rvshow"][data-i="${i}"]`, root)); },
+    zoom: t => ZV.open(t.closest('figure'), t)
   };
   root.addEventListener('click', e => {
     const t = e.target.closest('[data-act]');
@@ -1107,7 +1849,9 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
     const want = HP.step != null ? parseInt(HP.step, 10) : keptStep();
     if (want != null && want >= 0 && want < STEPS.length) S.step = want;
   }
+  if (C) C.init({ root: root, D: D, L: L, esc: esc, rich: rich, figHTML: figHTML, mode: MODE, bridge: bridge });
   render();
+  armZoom(root);
   window.FDSchool = Object.freeze({
     version: 1, lesson: KEY, mode: MODE,
     setReader: setReader,
