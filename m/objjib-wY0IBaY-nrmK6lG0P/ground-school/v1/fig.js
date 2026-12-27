@@ -15571,6 +15571,36 @@ ROUTE.rtlahso = (ms, ui) => rvSvg(164, "Chart-style map. Your route runs east to
     + rvLine('M14 80H210') + rvMarks([[46, 80], [150, 80], [236, 80]], ms) + sprite('c172s-top', 100, 80, 30, 90)
     + rvT(14, 66, ui.flight_fig_route, { s: 12.5 }) + rvT(258, 152, 'Towered airport', { c: 'k-sblue', b: 1, a: 'middle' }));
 }
+/* ---- content/school/_fig/route_rtolm.js ---- */
+{
+/* ROUTE.rtolm: the checkride flight's figure ("What the examiner watches") for lesson radio-towered-airports-and-lahso,
+   on the real Seattle sectional crop around Olympia Regional (library picture sec-seattle-classd-olm-hoskins, 1400x1050
+   stored; the lesson's first step draws the same picture). The route runs in from the northwest toward the towered
+   airport. The marks follow rv.json's watch items in order: mark 1, outside the Class D ring, is finding and selecting
+   the tower frequency before you need it (III.A.S1); mark 2, on the way in, is the readback of the landing clearance
+   in standard words (III.A.S2); mark 3, at the airport, is the go-around after accepting LAHSO, clear of the crossing
+   traffic, with a prompt call to the tower (IV.N.S2, only if your flight meets it). */
+ROUTE.rtolm = (ms, ui) => {
+    const X0 = 150, Y0 = 250, W0 = 1000, H0 = 537.5, k = 320 / W0;
+    const at = (x, y) => [Math.round((x - X0) * k * 10) / 10, Math.round((y - Y0) * k * 10) / 10];
+    const a = at(170, 300), b = at(590, 630);
+    const line = `M${a[0]} ${a[1]}L${b[0]} ${b[1]}`;
+    const href = FIG_BASE + 'sprites/chart-sec-seattle-classd-olm-hoskins.webp';
+    const p = at(330, 425);
+    return rvSvg(172, 'A real sectional chart around Olympia Regional, a towered airport inside a dashed blue Class D ring. '
+        + 'Your route runs in from the northwest toward the airport. Mark 1 is outside the ring, where you find and select the tower frequency before you need it. '
+        + 'Mark 2 is on the way in, where you read back the landing clearance in standard words. '
+        + 'Mark 3 is at the airport, where you go around if you must after accepting LAHSO, clear of the crossing traffic, and tell the tower.',
+        `<svg x="0" y="0" width="320" height="172" viewBox="${X0} ${Y0} ${W0} ${H0}" preserveAspectRatio="none">`
+        + `<image href="${esc(href)}" x="0" y="0" width="1400" height="1050" preserveAspectRatio="none"/></svg>`
+        + '<rect class="k-none s-line" x="0.5" y="0.5" width="319" height="171" stroke-width="1"/>'
+        + `<path class="k-none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" opacity=".85" d="${line}"/>`
+        + `<path class="k-none s-ink" stroke-width="2.2" stroke-dasharray="6 4" d="${line}"/>`
+        + rvMarks([at(215, 335), at(455, 525), at(590, 630)], ms)
+        + sprite('c172s-top', p[0], p[1], 22, 128)
+        + rvT(14, 160, ui.flight_fig_route, { c: 'k-ink halo', s: 12.5, b: 1 }));
+};
+}
 /* ---- content/school/_fig/route_saground.js ---- */
 {
 /* ROUTE.saground: the checkride flight's figure ("What the examiner watches") for lesson
@@ -16143,7 +16173,7 @@ ROUTE.xwflight2 = (ms, ui) => rvSvg(258, "The checkride's view of this lesson. O
 /* FIG.rt_air: Radio calls, towered airports and LAHSO (lesson radio-towered-airports-and-lahso). Modes: 'ask' (the
    tower clears the airplane on final to land on runway 6R and hold short of taxiway Bravo; what do you read back?),
    'solved' (the same, with the full readback; `you`: its two lines, the default the draft's), 'freq' (towered: the tower frequency and two-way radio; nontowered: the
-   CTAF and your intentions), 'call' (the four parts of a first call to the tower, about 15 miles out), 'readback' (what
+   CTAF and your intentions), 'call' (the four parts of a first call to the tower, about 15 miles out; `who` and `want`: rows 1 and 4, the defaults the draft's), 'readback' (what
    goes back to the controller: the call sign, runway, altitude, vectors, hold short), 'lahso' (top view: the available
    landing distance from the threshold to the hold short point, and the 1,000 ft and 3 SM minimum), 'reject' (a go-around
    after accepting LAHSO: keep clear of the crossing traffic and tell the tower). */
@@ -16189,7 +16219,9 @@ FIG.rt_air = f => {
     return { vb: [360, 240], body: b, alt: 'Two cards. At an airport with an operating tower, you call the tower frequency, two-way radio is required, and you need a clearance to land. At an airport with no operating tower, you use the CTAF, which may be UNICOM, MULTICOM, FSS or a tower frequency, and you say your intentions.' };
   }
   if (mode === 'call') {
-    const parts = [['1', 'Who you call', 'Tower'], ['2', 'Who you are', 'Cessna 246L'], ['3', 'Where you are', '15 miles south'], ['4', 'What you want', 'Landing, with Charlie']];
+    const who = typeof f.who === 'string' && f.who ? f.who : 'Tower';
+    const want = typeof f.want === 'string' && f.want ? f.want : 'Landing, with Charlie';
+    const parts = [['1', 'Who you call', who], ['2', 'Who you are', 'Cessna 246L'], ['3', 'Where you are', '15 miles south'], ['4', 'What you want', want]];
     parts.forEach(([n, k, v], i) => {
       const y = 8 + i * 50;
       b += R(8, y, 344, 42, 'k-card s-line', 8, ' stroke-width="1.2"');
@@ -16197,7 +16229,7 @@ FIG.rt_air = f => {
       b += T(52, y + 18, k, 'z14 k-muted') + T(52, y + 35, v, 'z15 w8');
     });
     b += T(180, 228, 'First call about 15 miles out', 'am z14 w7');
-    return { vb: [360, 240], body: b, alt: 'Four numbered rows for a first call to the tower. One, who you call: the tower. Two, who you are: Cessna 246L. Three, where you are: 15 miles south. Four, what you want: landing, with information Charlie. Make the first call about 15 miles out.' };
+    return { vb: [360, 240], body: b, alt: `Four numbered rows for a first call to the tower. One, who you call: ${who}. Two, who you are: Cessna 246L. Three, where you are: 15 miles south. Four, what you want: ${want}. Make the first call about 15 miles out.` };
   }
   if (mode === 'readback') {
     const rows = [['Your call sign', 'every readback'], ['Runway', 'with left, right or center'], ['Altitude', 'one two thousand five hundred'], ['Heading', 'vectors, in their order'], ['Hold short of', 'every LAHSO clearance']];
