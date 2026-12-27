@@ -14520,6 +14520,35 @@ ROUTE.apground = (ms, ui) => rvSvg(150, "The Weather Information Task on the che
   + `<text class="k-ink" x="186" y="120" style="font-size:12.5px"><tspan class="k-acc mono">S3</tspan> Go or no-go</text>`
   + rvT(246, 140, 'All on the ground', { c: 'k-muted', s: 12.5, a: 'middle' }));
 }
+/* ---- content/school/_fig/route_asportland.js ---- */
+{
+/* ROUTE.asportland: the checkride flight's figure ("What the examiner watches") for lesson airspace-classes, on the
+   real chart (Mehdi, 12-25: "Why do we still have vectorized images where we need a real chart and a map"). It is the
+   lesson's own sectional crop, sec-portland-classc from the image library (the lesson's guess and back figures draw it,
+   so the page carries sprites/chart-sec-portland-classc.webp), shown northeast of Portland Intl: the outer ring of the
+   Portland Class C and its 40 over 20 shelf. The route runs southwest toward the airport, about 36.4 chart pixels a NM.
+   The marks follow rv.json's watch items in order: mark 1 is early on the route, where you name the airspace ahead
+   (I.E.S2); mark 2 is further on, where you keep the cloud distances of the class you are in (I.E.S1); mark 3 is just
+   before the outer ring, where you call and cross only after ATC answers with your call sign (I.E.S2, route). */
+ROUTE.asportland = (ms, ui) => {
+    // the part of the stored chart in view (its own pixels), drawn 320 wide
+    const X0 = 860, Y0 = 250, W0 = 500, H0 = 268.75, k = 320 / W0;
+    const at = (x, y) => [Math.round((x - X0) * k * 10) / 10, Math.round((y - Y0) * k * 10) / 10];
+    const a = at(1295, 270), b = at(1010, 466);
+    const line = `M${a[0]} ${a[1]}L${b[0]} ${b[1]}`;
+    const href = FIG_BASE + 'sprites/chart-sec-portland-classc.webp';
+    const p = at(1118, 395);
+    return rvSvg(172, 'The Seattle sectional northeast of Portland International, with the outer magenta ring of the Portland Class C. Your route runs southwest toward the airport. Mark 1 is early on the route, where you name the airspace ahead. Mark 2 is further on, where you keep your cloud distances. Mark 3 is just before the outer ring, where the airplane crosses the ring into the Class C.',
+        `<svg x="0" y="0" width="320" height="172" viewBox="${X0} ${Y0} ${W0} ${H0}" preserveAspectRatio="none">`
+        + `<image href="${esc(href)}" x="0" y="0" width="1600" height="1200" preserveAspectRatio="none"/></svg>`
+        + '<rect class="k-none s-line" x="0.5" y="0.5" width="319" height="171" stroke-width="1"/>'
+        + `<path class="k-none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" opacity=".85" d="${line}"/>`
+        + `<path class="k-none s-ink" stroke-width="2.2" stroke-dasharray="6 4" d="${line}"/>`
+        + rvMarks([at(1265, 291), at(1215, 325), at(1150, 370)], ms)
+        + sprite('c172s-top', p[0], p[1], 28, 235)
+        + rvT(230, 76, ui.flight_fig_route, { c: 'k-ink halo', s: 12.5, b: 1 }));
+};
+}
 /* ---- content/school/_fig/route_awground.js ---- */
 {
 /* ROUTE.awground: the checkride flight's figure ("What the examiner watches") for lesson airmets-sigmets-and-cwas.
@@ -14607,6 +14636,31 @@ ROUTE.ccflight2 = (ms, ui) => rvSvg(180, 'Climb, cruise and fuel on the checkrid
   + rvT(198, 118, '+10/-5 knots', { s: 12.5 })
   + `<text class="k-ink" x="186" y="150" style="font-size:12.5px"><tspan style="font-weight:700">3 </tspan><tspan class="k-acc mono">I.D S4</tspan> Redo</text>`
   + rvT(198, 166, 'the fuel reserve', { s: 12.5 }));
+}
+/* ---- content/school/_fig/route_cdolympia.js ---- */
+{
+/* ROUTE.cdolympia: the checkride flight's figure ("What the examiner watches") for Class C and D, on the real
+   Seattle sectional crop around Olympia Regional (library picture sec-seattle-classd-olm-hoskins, 1400x1050 stored).
+   The route runs in from the northwest toward the towered airport inside its dashed blue Class D ring. */
+ROUTE.cdolympia = (ms, ui) => {
+    const X0 = 0, Y0 = 330, W0 = 700, H0 = 376.25, k = 320 / W0;
+    const at = (x, y) => [Math.round((x - X0) * k * 10) / 10, Math.round((y - Y0) * k * 10) / 10];
+    const a = at(20, 400), b = at(560, 625);
+    const line = `M${a[0]} ${a[1]}L${b[0]} ${b[1]}`;
+    const href = FIG_BASE + 'sprites/chart-sec-seattle-classd-olm-hoskins.webp';
+    const p = at(196, 473);
+    return rvSvg(172, 'A real sectional chart around Olympia Regional, whose tower sits inside a dashed blue Class D ring. '
+        + 'Your route runs in from the northwest toward the airport. Mark 1 is where you name the airspace ahead. '
+        + 'Mark 2 is your call to the tower, well before the ring. Mark 3 is just outside the ring, where you hold if told to remain outside.',
+        `<svg x="0" y="0" width="320" height="172" viewBox="${X0} ${Y0} ${W0} ${H0}" preserveAspectRatio="none">`
+        + `<image href="${esc(href)}" x="0" y="0" width="1400" height="1050" preserveAspectRatio="none"/></svg>`
+        + '<rect class="k-none s-line" x="0.5" y="0.5" width="319" height="171" stroke-width="1"/>'
+        + `<path class="k-none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" opacity=".85" d="${line}"/>`
+        + `<path class="k-none s-ink" stroke-width="2.2" stroke-dasharray="6 4" d="${line}"/>`
+        + rvMarks([at(70, 421), at(150, 454), at(245, 494)], ms)
+        + sprite('c172s-top', p[0], p[1], 22, 113)
+        + rvT(14, 160, ui.flight_fig_route, { c: 'k-ink halo', s: 12.5, b: 1 }));
+};
 }
 /* ---- content/school/_fig/route_cgground.js ---- */
 {
