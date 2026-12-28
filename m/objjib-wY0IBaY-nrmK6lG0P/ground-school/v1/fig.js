@@ -15435,6 +15435,23 @@ ROUTE.ntflight = (ms, ui) => rvSvg(196, "The checkride's view of this lesson. Co
     + [['S7', 'Smooth power'], ['S9', 'Rotate, to VY'], ['S11', 'Pitch for VY'], ['S12', 'Configure'], ['S13', 'VY +10/-5'], ['S14', 'Track and drift'], ['S15', 'Noise rules*']].map(([c, t], i) => `<text class="k-ink" x="184" y="${46 + 17 * i}" style="font-size:12px"><tspan class="k-acc mono">${c}</tspan> ${t}</text>`).join('')
     + rvT(246, 184, '*where they apply', { c: 'k-muted', s: 11.5, a: 'middle' }));
 }
+/* ---- content/school/_fig/route_ntflight2.js ---- */
+{
+/* ROUTE.ntflight2: the checkride flight's figure ("What the examiner watches") for lesson normal-takeoff-and-climb,
+   with skill element S6 (clear the area, taxi into position, line up on the centerline), which the review found
+   missing from ntflight. Configuration (IV.A.K3), abnormal operations and their planning (R3, R3a, R3b), collision
+   hazards (R4), low-altitude risk (R5) and distractions (R6) are asked on the test and the oral. On the flight the
+   examiner watches the Task's skill elements every time: clearing and lining up (S6), power (S7), rotation (S9), pitch
+   for VY (S11), configuration (S12), VY to a safe altitude (S13) and directional control (S14); noise abatement (S15)
+   where the airport has it. */
+ROUTE.ntflight2 = (ms, ui) => rvSvg(196, "The checkride's view of this lesson. Configuration, rejected takeoff and engine failure planning, collision hazards, low-altitude risk and distractions, elements IV.A.K3, R3, R3a, R3b, R4, R5 and R6, are on the knowledge test and the oral. On the flight the examiner watches skill elements S6, S7, S9, S11, S12, S13 and S14 every time, and S15 where the airport has noise abatement procedures.",
+    '<rect class="k-card s-acc" x="4" y="4" width="80" height="188" rx="10" stroke-width="1.6"/><rect class="k-card s-acc" x="90" y="4" width="80" height="188" rx="10" stroke-width="1.6"/>'
+    + '<rect class="k-card s-acc" x="176" y="4" width="140" height="188" rx="10" stroke-width="1.6"/>'
+    + rvT(44, 24, 'Test', { b: 1, a: 'middle' }) + rvT(130, 24, 'Oral', { b: 1, a: 'middle' }) + rvT(246, 24, 'Flight', { b: 1, a: 'middle' })
+    + [44, 130].map(x => ['IV.A.K3', 'IV.A.R3', 'IV.A.R3a', 'IV.A.R3b', 'IV.A.R4', 'IV.A.R5', 'IV.A.R6'].map((c, i) => `<rect class="k-acc" x="${x - 34}" y="${34 + 22 * i}" width="68" height="18" rx="6"/>` + rvT(x, 47 + 22 * i, c, { c: 'k-on', m: 1, s: 11, a: 'middle' })).join('')).join('')
+    + [['S6', 'Clear, line up'], ['S7', 'Smooth power'], ['S9', 'Rotate, to VY'], ['S11', 'Pitch for VY'], ['S12', 'Configure'], ['S13', 'VY +10/-5'], ['S14', 'Track and drift'], ['S15', 'Noise rules*']].map(([c, t], i) => `<text class="k-ink" x="184" y="${46 + 17 * i}" style="font-size:12px"><tspan class="k-acc mono">${c}</tspan> ${t}</text>`).join('')
+    + rvT(246, 184, '*where they apply', { c: 'k-muted', s: 11.5, a: 'middle' }));
+}
 /* ---- content/school/_fig/route_pcground.js ---- */
 {
 /* ROUTE.pcground: the checkride flight's figure ("What the examiner watches") for lesson pilot-certificates-and-the-path.
