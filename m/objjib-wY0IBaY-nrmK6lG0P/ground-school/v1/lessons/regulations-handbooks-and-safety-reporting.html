@@ -559,11 +559,504 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
 .gs-web .gs-meta{color:var(--muted);font-size:calc(15px*var(--rs));margin:0 0 20px}
 .gs-web .gs-noscript{border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px 16px;color:var(--muted)}
 .gs-cta{margin:40px 0 0}
+
+/* Vendored for the ground school's E6-B dock (src/school/vendor/VENDOR.md): the website's
+   website/assets/classic-e6b.css, upstream sha256 a53b9d4044014e223d8d810a32562abf7a496877a47e3235491244206bb79b6e,
+   last changed upstream in cefe3614e6d74dc8f1b75b1de37a358c7f5179b0 (2026-12-04, FD-1094). No local change:
+   page/calc.css sizes the face inside the dock. Inlined only in pages that carry the dock. */
+/* FlightDecide Classic E6-B face (assets/classic-e6b.js). Everything is scoped under .fdc, the container
+   FDClassic.mount() renders into. Colours are the app's ClassicPalette (three LCD themes) and its dark keypad. */
+
+.fdc {
+  --fdc-lcd-bg: #0A0F14;
+  --fdc-text: #F2F5FA;
+  --fdc-dim: #9EABBF;
+  --fdc-hi: #14803D;
+  --fdc-hi-text: #FFFFFF;
+  --fdc-status-bg: #212B3D;
+  --fdc-status-text: #F2F5FA;
+  --fdc-good: #21C45E;
+  --fdc-missing: #F59E0A;
+  --fdc-global: #61A6FA;
+  --fdc-alert: #F77070;
+  --fdc-ink: var(--fdc-lcd-bg);
+  --fdc-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  --fdc-keyfont: ui-rounded, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --fdc-key-h: 48px;
+  --fdc-row-h: 44px;
+  /* Everything on screen but the LCD's lines: the nav (60), the status bar and
+     hint (76), the bezel (12), the keypad (7 keys and 6 gaps, 10 above), margins. */
+  --fdc-chrome: calc(60px + 76px + 12px + 10px + 7 * var(--fdc-key-h) + 36px + 24px);
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  max-width: 440px;
+  margin: 0 auto;
+  color: var(--fdc-text);
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: manipulation;
+  outline: none;
+}
+.fdc *, .fdc *::before, .fdc *::after { box-sizing: border-box; }
+@media (pointer: fine) { .fdc:focus-visible { outline: 2px solid #6EA8FA; outline-offset: 4px; border-radius: 18px; } }
+
+.fdc[data-theme="night"] {
+  --fdc-lcd-bg: #030805;
+  --fdc-text: #4ADE80;
+  --fdc-dim: #29944F;
+  --fdc-hi: #14542E;
+  --fdc-hi-text: #BAF7D1;
+  --fdc-status-bg: #0A1F12;
+  --fdc-status-text: #4ADE80;
+  --fdc-good: #4ADE80;
+  --fdc-missing: #EBB333;
+  --fdc-global: #73B3F2;
+  --fdc-alert: #F77070;
+}
+.fdc[data-theme="daylight"] {
+  --fdc-lcd-bg: #F5F7F0;
+  --fdc-text: #0F1729;
+  --fdc-dim: #475469;
+  --fdc-hi: #14803D;
+  --fdc-hi-text: #FFFFFF;
+  --fdc-status-bg: #0F1729;
+  --fdc-status-text: #FFFFFF;
+  --fdc-good: #14803D;
+  --fdc-missing: #B5540A;
+  --fdc-global: #1C4FD9;
+  --fdc-alert: #DB2626;
+}
+
+/* ---- LCD */
+.fdc .fdc-bezel {
+  background: #050505;
+  border-radius: 16px;
+  padding: 6px;
+}
+.fdc .fdc-lcd {
+  display: flex;
+  flex-direction: column;
+  background: var(--fdc-lcd-bg);
+  border-radius: 12px;
+  overflow: hidden;
+  font-family: var(--fdc-mono);
+}
+.fdc .fdc-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 30px;
+  padding: 6px 10px;
+  background: var(--fdc-status-bg);
+  color: var(--fdc-status-text);
+  border-bottom: 1px solid rgba(158, 171, 191, 0.35);
+  font: 700 11px/1.2 var(--fdc-mono);
+  letter-spacing: 0.02em;
+}
+.fdc .fdc-menu { flex: none; }
+.fdc .fdc-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.fdc .fdc-mflag {
+  flex: none;
+  padding: 0 4px;
+  border: 1px solid currentColor;
+  border-radius: 3px;
+}
+.fdc .fdc-mflag[hidden] { display: none; }
+.fdc .fdc-clock { flex: none; font-variant-numeric: tabular-nums; }
+
+/* The LCD's lines take the height the keypad leaves under the site's nav, so the
+   whole computer fits one screen (UX review r1 F1): at least 3 lines, at most 7. */
+.fdc .fdc-rows {
+  height: clamp(132px, calc(100vh - var(--fdc-chrome)), 312px);
+  height: clamp(132px, calc(100svh - var(--fdc-chrome)), 312px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 3px 0;
+  scrollbar-width: none;
+}
+.fdc .fdc-rows::-webkit-scrollbar { display: none; }
+
+.fdc .fdc-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: var(--fdc-row-h);
+  margin: 0 4px;
+  padding: 0 8px;
+  border-radius: 6px;
+  color: var(--fdc-text);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.fdc .fdc-row.is-sel { background: var(--fdc-hi); color: var(--fdc-hi-text); --fdc-ink: var(--fdc-hi); }
+.fdc .fdc-row.is-header { min-height: 28px; cursor: default; }
+.fdc .fdc-row.is-calc { cursor: default; min-height: 34px; }
+.fdc .fdc-row.is-calc .fdc-label { font-size: 15px; color: var(--fdc-text); }
+.fdc .fdc-row.is-entry { min-height: 48px; }
+.fdc .fdc-row.is-entry .fdc-val { font-size: 22px; }
+
+.fdc .fdc-ico {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  font: 800 10px/1 var(--fdc-mono);
+  color: var(--fdc-lcd-bg);
+}
+.fdc .fdc-ico svg { display: block; }
+.fdc .fdc-ico-q { background: var(--fdc-missing); }
+.fdc .fdc-ico-eq { background: var(--fdc-good); }
+.fdc .fdc-ico-ok { color: var(--fdc-good); }
+.fdc .is-sel .fdc-ico-ok { color: var(--fdc-hi-text); }
+.fdc .fdc-ico-dot::before {
+  content: "";
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--fdc-global);
+}
+.fdc .fdc-ico-act { color: var(--fdc-dim); border-radius: 0; font-size: 10px; }
+.fdc .is-sel .fdc-ico-act { color: var(--fdc-hi-text); }
+.fdc .fdc-ico-none { width: 2px; }
+
+.fdc .fdc-lab {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.fdc .fdc-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: pre;
+  font: 500 15px/1.25 var(--fdc-mono);
+}
+.fdc .is-header .fdc-label { font-size: 12px; font-weight: 700; color: var(--fdc-dim); letter-spacing: 0.03em; }
+.fdc .is-sel.is-header .fdc-label { color: var(--fdc-hi-text); }
+.fdc .fdc-detail {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 400 11px/1.2 var(--fdc-mono);
+  color: var(--fdc-dim);
+}
+.fdc .is-sel .fdc-detail { color: var(--fdc-hi-text); }
+.fdc .fdc-val {
+  flex: none;
+  max-width: 58%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: clip;
+  font: 600 17px/1.2 var(--fdc-mono);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.fdc .fdc-val.is-editing { box-shadow: inset 0 -2px 0 currentColor; }
+.fdc .fdc-val.is-remembered { color: var(--fdc-dim); }
+.fdc .is-sel .fdc-val.is-remembered { color: var(--fdc-hi-text); opacity: 0.85; }
+.fdc .fdc-val.is-alert { color: var(--fdc-alert); }
+.fdc .fdc-unit {
+  flex: none;
+  width: 50px;
+  overflow: hidden;
+  white-space: nowrap;
+  font: 500 10.5px/1 var(--fdc-mono);
+  color: var(--fdc-dim);
+}
+.fdc .is-sel .fdc-unit { color: var(--fdc-hi-text); }
+.fdc .fdc-chev { flex: none; width: 12px; font: 700 16px/1 var(--fdc-mono); color: var(--fdc-dim); text-align: right; }
+.fdc .is-sel .fdc-chev { color: var(--fdc-hi-text); }
+
+.fdc .fdc-hint {
+  height: 44px;
+  padding: 5px 10px 0;
+  border-top: 1px solid rgba(158, 171, 191, 0.35);
+  color: var(--fdc-dim);
+}
+.fdc .fdc-hint.is-msg { color: var(--fdc-text); }
+.fdc .fdc-hint-text {
+  font: 500 12px/1.35 var(--fdc-mono);
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+/* ---- keypad */
+.fdc .fdc-keys {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 10px;
+}
+.fdc .fdc-key {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  height: var(--fdc-key-h);
+  min-height: 44px;
+  margin: 0;
+  padding: 0 2px;
+  border: 1px solid rgba(0, 0, 0, 0.25);
+  border-radius: 12px;
+  background: #334160;
+  color: #FFFFFF;
+  font-family: var(--fdc-keyfont);
+  font-weight: 700;
+  text-align: center;
+  line-height: 1.05;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: manipulation;
+  transition: transform 0.06s ease-out, filter 0.06s ease-out;
+}
+.fdc .fdc-key:focus { outline: none; }
+.fdc .fdc-key:focus-visible { outline: 2px solid #6EA8FA; outline-offset: 2px; }
+.fdc .fdc-key.is-pressed,
+.fdc .fdc-key:active { transform: scale(0.95); filter: brightness(1.25); }
+.fdc .fdc-k-menu { background: #465880; }
+.fdc .fdc-k-fn { background: #334160; }
+.fdc .fdc-k-digit { background: #1C2540; }
+.fdc .fdc-k-op {
+  background: linear-gradient(rgba(30, 195, 94, 0.16), rgba(30, 195, 94, 0.16)), #0F172A;
+  color: #1EC35E;
+}
+.fdc .fdc-k-enter { background: #15803D; }
+.fdc .fdc-s-big { font-size: 22px; font-weight: 600; }
+.fdc .fdc-s-mid { font-size: 19px; }
+.fdc .fdc-s-small { font-size: 13px; letter-spacing: 0.02em; }
+.fdc .fdc-s-tiny { font-size: 10px; letter-spacing: 0.03em; }
+
+@media (pointer: fine) {
+  .fdc { --fdc-row-h: 40px; --fdc-key-h: 46px; }
+  .fdc .fdc-key:hover { filter: brightness(1.12); }
+}
+@media (max-width: 359px) {
+  .fdc .fdc-keys { gap: 5px; }
+  .fdc .fdc-s-small { font-size: 12px; letter-spacing: 0; }
+  .fdc .fdc-s-tiny { font-size: 9px; letter-spacing: 0; }
+  .fdc .fdc-label { font-size: 14px; }
+  .fdc .fdc-val { font-size: 16px; }
+  .fdc .fdc-unit { width: 44px; }
+}
+/* A short screen (a phone with the browser's bars showing): 44 px keys, a
+   tighter status bar, hint and bezel, and shorter LCD lines, so 4 or 5 lines
+   show above the keypad (UX review r2 R2-2). */
+@media (max-height: 760px) {
+  .fdc {
+    --fdc-key-h: 44px;
+    --fdc-row-h: 36px;
+    --fdc-chrome: calc(60px + 26px + 34px + 8px + 8px + 7 * 44px + 30px + 14px);
+  }
+  .fdc .fdc-bezel { padding: 4px; }
+  .fdc .fdc-status { min-height: 26px; padding: 4px 10px; }
+  .fdc .fdc-hint { height: 34px; padding-top: 3px; }
+  .fdc .fdc-hint-text { font-size: 10.5px; line-height: 1.3; }
+  .fdc .fdc-keys { gap: 5px; margin-top: 8px; }
+}
+/* The smallest phones (320 x 568): two and a half LCD lines, so the whole
+   keypad, its bottom row too, stays on screen (UX review r2 R2-1). */
+@media (max-height: 600px) {
+  .fdc .fdc-keys { gap: 4px; margin-top: 6px; }
+  .fdc .fdc-rows { height: clamp(88px, calc(100vh - var(--fdc-chrome)), 312px); height: clamp(88px, calc(100svh - var(--fdc-chrome)), 312px); }
+}
+/* The face takes focus for the keyboard; show where it is. */
+.fdc:focus { outline: none; }
+@media (pointer: fine) { .fdc:focus-visible { outline: 2px solid #6EA8FA; outline-offset: 4px; border-radius: 18px; } }
+@media (prefers-reduced-motion: reduce) {
+  .fdc .fdc-key { transition: none; }
+  .fdc .fdc-key.is-pressed,
+  .fdc .fdc-key:active { transform: none; }
+}
+/* The ground school's calculation parts (src/school/page/calc.css): Practice, the app boxes, the E6-B dock and its
+   button, and the real charts (FIG.chart) with their full-screen viewer. build.py inlines it, after lesson.css and the
+   vendored Classic face (src/school/vendor/classic-e6b.css), only in a lesson with lesson.practice, lesson.app,
+   lesson.e6b or a chart figure (calc.needs_calc). Practice, the app boxes, the button and the charts sit inside .gs
+   and use its tokens; the dock sits on body, so it carries its own colours: the Classic's face is dark in every theme,
+   and its panel matches it. */
+
+/* ---------- Practice ---------- */
+.gs .practice{margin-top:8px}
+.gs .pq .pact{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+/* a phone: the three buttons (Use the E6-B, Show the steps, New numbers) in one row, a little smaller; on a phone too
+   narrow for that, a label takes two lines in its button rather than a button going to a row of its own */
+@media (max-width:420px){.gs .pq .pact{flex-wrap:nowrap;gap:6px}.gs .pq .pact .btn.small{flex:0 1 auto;min-width:0;padding-left:8px;padding-right:8px;font-size:calc(13px*var(--rs))}.gs .pq .pact .btn.ghost{padding-left:4px;padding-right:4px}}
+.gs .psteps{list-style:none;margin:14px 0 0;padding:0;counter-reset:ps}
+.gs .pstep{position:relative;margin:0 0 10px;padding:12px 14px 10px 46px;border:1px solid var(--border);border-radius:12px;background:var(--bg-card);counter-increment:ps}
+.gs .pstep::before{content:counter(ps);position:absolute;left:12px;top:12px;width:24px;height:24px;border-radius:50%;background:var(--green-tint);color:var(--green-ink);font-weight:800;font-size:13px;line-height:24px;text-align:center}
+.gs .pstep.new{border-color:var(--green-line)}
+.gs .psh{margin:0 0 4px;font-weight:700;font-size:calc(15px*var(--rs));line-height:calc(1.4*var(--ls))}
+.gs .pstep p{margin:0 0 6px;font-size:calc(15px*var(--rs));line-height:calc(1.55*var(--ls));overflow-wrap:anywhere}
+.gs .e6keys{margin:8px 0 4px;padding:10px 12px;border-radius:10px;background:var(--code-bg)}
+.gs .klist{margin:6px 0;padding-left:22px}
+.gs .klist li{margin:0 0 4px;font-size:calc(14px*var(--rs));line-height:calc(1.6*var(--ls))}
+.gs .klist .kl{display:inline-block;min-width:4.5em;font-family:var(--mono);font-size:.9em;color:var(--muted)}
+.gs kbd{display:inline-block;font-family:var(--mono);font-size:.86em;line-height:1.5;padding:0 6px;border-radius:6px;border:1px solid var(--border-bright);background:var(--bg-card);color:var(--text);white-space:nowrap}
+.gs .ksub{margin:4px 0;font-size:calc(14px*var(--rs));line-height:calc(1.5*var(--ls))}
+.gs .e6keys .btn{margin-top:8px}
+.gs .ppager{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0 0}
+.gs .ppager .pn{color:var(--muted);font-size:calc(14px*var(--rs));white-space:nowrap}
+.gs .pq .fx .cmk{transition:opacity .25s}
+.gs .pq .fx .cmk-off{opacity:0}
+.gs .pq .fx .cmk-on .cmk-ring{stroke-width:4}
+.gs .nb{white-space:nowrap}
+
+/* ---------- the app boxes ---------- */
+.gs .appbox{display:flex;gap:14px;align-items:flex-start;margin:18px 0;padding:14px;border-radius:var(--radius);border:1px solid var(--green-line);background:var(--green-tint)}
+.gs .appbox .ab-shot{flex:none;width:96px;height:auto;border-radius:12px;border:1px solid var(--border)}
+.gs .appbox .ab-text{min-width:0;flex:1 1 auto}
+.gs .appbox .ab-eb{margin:0 0 2px;font-size:calc(12px*var(--rs));font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--green-ink)}
+.gs .appbox .ab-t{margin:0 0 6px;font-size:calc(17px*var(--rs));line-height:calc(1.35*var(--ls))}
+.gs .appbox .ab-p{margin:0 0 6px;font-size:calc(15px*var(--rs));line-height:calc(1.5*var(--ls))}
+.gs .appbox .ab-where{margin:8px 0 0;font-size:calc(14px*var(--rs));font-weight:600;color:var(--muted)}
+.gs .appbox .ab-link{display:inline-flex;align-items:center;min-height:40px;margin-top:8px;padding:8px 14px;border-radius:10px;background:var(--green);color:var(--btn-ink);font-weight:700;font-size:calc(14px*var(--rs));text-decoration:none}
+.gs .appbox .ab-link:hover{filter:brightness(1.08)}
+@media (max-width:420px){.gs .appbox{gap:12px;padding:12px}.gs .appbox .ab-shot{width:72px}}
+
+/* ---------- the real charts (FIG.chart) ----------
+   The picture, with its credit and Enlarge line and its caption's first line, is never taller than the screen between
+   the page's bars: its width is capped from its ratio (--ar, width over height, set by FIG.chart), so a tall test
+   figure shows whole, centred, and a chart centred on the screen keeps its Enlarge button on it. --chart-room is what
+   the bars and the figure's own frame take: on the website the 60 px menu bar, the Practice strip and the App Store bar,
+   in the app only the frame. --chart-below is what the figure puts under the picture: the credit and Enlarge line (8 px
+   and the 44 px button), a sectional's "Not for navigation" and the caption's first line, at the reader's text size. */
+.gs{--chart-room:56px}
+.gs-web{--chart-room:210px}
+.gs figure.fx{--chart-nav:0px;--chart-cap:0px;--chart-below:calc(52px + var(--chart-nav) + var(--chart-cap))}
+.gs figure.fx:has(.chartnav){--chart-nav:calc(2px + 21px * var(--rs) * var(--ls))}
+.gs figure.fx:has(> figcaption){--chart-cap:calc(10px + 22px * var(--rs) * var(--ls))}
+.gs .chartbox{max-width:520px;margin:0 auto;cursor:zoom-in}
+.gs .chartbox .chartsvg{display:block;width:100%;height:auto;max-width:calc((100vh - var(--chart-room) - var(--chart-below, 52px)) * var(--ar, 1));margin:0 auto}
+@supports (height:100svh){.gs .chartbox .chartsvg{max-width:calc((100svh - var(--chart-room) - var(--chart-below, 52px)) * var(--ar, 1))}}
+/* under the picture: the credit and the edition (page text at the caption's size, never scaled with the picture), and
+   the Enlarge button beside it, so nothing sits over the chart's own print */
+.gs figure.fx .chartfoot{display:flex;align-items:center;justify-content:space-between;gap:10px;max-width:520px;margin:8px auto 0;padding:0 2px}
+.gs figure.fx .chartsrc,.gs figure.fx .chartnav{font-size:calc(14px*var(--rs));line-height:calc(1.5*var(--ls));color:var(--muted);margin:0;overflow-wrap:anywhere}
+.gs figure.fx .chartfoot .chartsrc{flex:1 1 auto;min-width:0}
+.gs figure.fx .chartnav{max-width:520px;margin:2px auto 0;padding:0 2px;font-weight:700;color:var(--amber-ink)}
+.gs .a-stage figure.fx .chartsrc,.gs .a-stage figure.fx .chartnav{font-size:calc(13px*var(--rs))}
+.gs .a-stage figure.fx .chartsrc{color:var(--app-muted)}
+.gs .chartzoom{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;margin:0;padding:0 14px;border:1px solid var(--border-bright);border-radius:999px;background:var(--bg-card);color:var(--text);font-family:inherit;font-size:calc(14px*var(--rs));font-weight:700;line-height:1;white-space:nowrap;cursor:pointer}
+.gs .chartzoom svg{width:16px;height:16px;flex:none}
+.gs .chartzoom:hover{filter:brightness(1.08)}
+.gs .chartzoom:focus-visible{outline:3px solid #FBBF24;outline-offset:2px}
+.gs .a-stage .chartzoom{border-color:var(--app-line);background:var(--app-card-2);color:var(--app-fg)}
+.gs .sheet .chartzoom{display:none}
+
+/* ---------- the chart viewer (lesson.js): a chart full screen, pinch-zoom and drag ---------- */
+.gs .zv{position:fixed;inset:0;z-index:9700;display:flex;flex-direction:column;background:#05080F;color:#F2F5FA;font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;touch-action:none;overscroll-behavior:contain;padding:env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px)}
+.gs .zv[hidden]{display:none !important}
+.gs .zv-bar{flex:none;display:flex;align-items:center;gap:8px;min-height:56px;padding:6px 10px 6px 16px;border-bottom:1px solid rgba(255,255,255,.12)}
+.gs .zv-t{flex:1 1 auto;min-width:0;margin:0;font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gs .zv-b{flex:none;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.10);color:#F2F5FA;font:700 24px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;cursor:pointer}
+.gs .zv-b svg{width:20px;height:20px}
+.gs .zv-x{background:rgba(255,255,255,.18)}
+.gs .zv-b:focus-visible{outline:3px solid #FBBF24;outline-offset:2px}
+.gs .zv-stage{position:relative;flex:1 1 auto;min-height:0;overflow:hidden;touch-action:none;cursor:grab}
+.gs .zv-stage:active{cursor:grabbing}
+.gs .zv-pic{position:absolute;inset:0}
+.gs .zv-svg{position:absolute;left:0;top:0;display:block;max-width:none}
+.gs .zv .cmk-off{opacity:0}
+.gs .zv .cmk-on .cmk-ring{stroke-width:4}
+.gs .zv-hint{flex:none;margin:0;padding:8px 16px;font-size:13px;line-height:1.4;color:#9EABBF;text-align:center}
+html.zv-open,html.zv-open body{overflow:hidden}
+
+/* ---------- the E6-B button: in the page, never floating over it ----------
+   On the phone page it is the middle of the pager row at the foot of every step (Back, E6-B, Next); on the web page it
+   sits in the Practice strip, which stays under the site's menu bar while the problems are on screen (dock.seat in
+   fig/_calc.js). While the dock is open the button that opened it (this one, or a problem's) is the dock's close
+   control, the x in its bar (.e6b-x below), and an empty box its size (.e6b-ph, sized inline by fig/_calc.js) keeps
+   its place, so nothing moves; while a problem's opener is the x, this button keeps its place, unseen. */
+.gs .e6b-fab{display:inline-flex;align-items:center;justify-content:center;flex:none;box-sizing:border-box;margin:0;border:0;cursor:pointer;white-space:nowrap;font-family:inherit;font-weight:800;letter-spacing:.02em;line-height:1}
+.gs .e6b-fab:hover{filter:brightness(1.08)}
+.gs .e6b-fab:focus-visible{outline:3px solid #FBBF24;outline-offset:3px}
+.gs .a-nav.has-e6b{grid-template-columns:minmax(0,1fr) auto minmax(0,1.6fr)}
+.gs .a-nav.has-e6b .a-big{padding:0 10px}
+.gs .a-nav .e6b-fab{height:54px;min-width:64px;padding:0 14px;border-radius:27px;background:var(--app-card-2);color:var(--app-fg);box-shadow:inset 0 0 0 2px var(--app-green);font-size:calc(16px*var(--rs))}
+.gs .e6b-strip{position:sticky;top:60px;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;margin:0 0 14px;padding:6px 0;box-sizing:border-box;background:var(--bg);border-bottom:1px solid var(--border);box-shadow:-20px 0 0 var(--bg), 20px 0 0 var(--bg)}
+.gs .e6b-strip .e6b-sl{margin:0;min-width:0;font-size:calc(15px*var(--rs));line-height:calc(1.3*var(--ls));color:var(--muted)}
+.gs .e6b-strip .e6b-sl b{color:var(--text)}
+.gs .e6b-slot{flex:none;display:flex}
+.gs .e6b-slot .e6b-fab{height:44px;min-width:76px;padding:0 18px;border-radius:999px;background:#15803D;color:#FFFFFF;font-size:15px}
+.gs .a-nav .e6b-fab[hidden],.gs .e6b-slot .e6b-fab[hidden]{display:inline-flex !important;visibility:hidden}
+.gs .a-nav .e6b-ph{height:54px;min-width:64px}
+.gs .e6b-slot .e6b-ph{height:44px;min-width:76px}
+html.e6b-sheet .gs .e6b-strip,html.e6b-side .gs .e6b-strip{visibility:hidden}
+
+/* ---------- the E6-B dock (on body) ---------- */
+.e6b-dock{position:fixed;z-index:61;left:0;right:0;bottom:0;height:min(72vh, 600px);display:flex;flex-direction:column;box-sizing:border-box;padding:0 10px calc(8px + env(safe-area-inset-bottom, 0px));background:#0B1220;color:#F2F5FA;border-top:1px solid rgba(255,255,255,.14);border-radius:18px 18px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.45);font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif}
+.e6b-dock[hidden]{display:none}
+.e6b-dock *,.e6b-dock *::before,.e6b-dock *::after{box-sizing:border-box}
+.e6b-bar{flex:none;display:flex;align-items:center;gap:10px;min-height:44px;padding:2px 2px 2px 6px}
+.e6b-t{margin:0;font-weight:800;font-size:15px;letter-spacing:.02em;white-space:nowrap}
+.e6b-for{flex:1 1 auto;min-width:0;margin:0;color:#9EABBF;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.e6b-x{flex:none;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.08);color:#F2F5FA;cursor:pointer}
+.e6b-x svg{display:block;width:18px;height:18px}
+.e6b-x:focus-visible{outline:3px solid #FBBF24;outline-offset:2px}
+.e6b-face{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.e6b-dock .fdc{--fdc-key-h:44px;--fdc-row-h:36px;max-width:420px}
+/* a phone's sheet, compact: 44 px keys (a finger's size), a slim status line and hint, and the LCD's lines in the
+   height left over (fit() in fig/_calc.js sets it to the room under the problem's answer choices) */
+.e6b-dock .fdc .fdc-key{min-height:44px}
+.e6b-dock .fdc .fdc-keys{gap:4px;margin-top:6px}
+.e6b-dock .fdc .fdc-bezel{padding:4px}
+.e6b-dock .fdc .fdc-status{min-height:24px;padding:3px 10px}
+.e6b-dock .fdc .fdc-rows{height:clamp(44px, calc(72vh - 450px), 186px)}
+.e6b-dock .fdc .fdc-row.is-entry{min-height:38px}
+.e6b-dock .fdc .fdc-hint{height:30px;padding-top:3px}
+.e6b-dock .fdc .fdc-hint-text{font-size:10.5px;line-height:1.3}
+@media (max-height:700px){html:not(.e6b-side) .e6b-bar{min-height:40px;padding:0 2px 0 6px}html:not(.e6b-side) .e6b-dock .fdc .fdc-hint{height:26px;padding-top:2px}html:not(.e6b-side) .e6b-dock .fdc .fdc-keys{gap:3px;margin-top:2px}}
+html.e6b-sheet body{padding-bottom:min(72vh, 600px) !important}   /* over the site's App Store bar's inline padding (learn-app-bar.js), only while the sheet is open */
+/* while the sheet is open the answer choices sit a little closer, so they and the question fit above it */
+html.e6b-sheet .gs .pq .opts{gap:6px}
+html.e6b-sheet .gs .pq .opt{min-height:44px;padding:8px 12px}
+/* wide screens: a panel on the right, the lesson beside it */
+html.e6b-side .e6b-dock{left:auto;top:0;width:392px;height:auto;padding:0 14px 14px;border-top:0;border-left:1px solid rgba(255,255,255,.14);border-radius:0;box-shadow:-10px 0 30px rgba(0,0,0,.35)}
+html.e6b-side .e6b-dock .fdc{--fdc-key-h:44px;--fdc-row-h:40px}
+html.e6b-side .e6b-dock .fdc .fdc-row.is-entry{min-height:48px}
+html.e6b-side .e6b-dock .fdc .fdc-hint{height:38px}
+html.e6b-side .e6b-dock .fdc .fdc-rows{height:clamp(132px, calc(100vh - 520px), 312px)}
+html.e6b-side body{padding-right:392px}
+@media (prefers-reduced-motion:no-preference){.e6b-dock{animation:e6b-in .18s ease-out}html.e6b-side .e6b-dock{animation:none}}
+@keyframes e6b-in{from{transform:translateY(24px);opacity:.6}to{transform:none;opacity:1}}
+/* the web page: the dock above the site's bars (the sticky menu bar is z 100, the App Store bar at the bottom z 9000,
+   an open site menu z 9500); a problem scrolled to clear the 60 px menu bar and the 56 px Practice strip under it */
+html.e6b-web .e6b-dock{z-index:9200}
+.pq .stem{scroll-margin-top:12px}
+html.e6b-web .pq .stem{scroll-margin-top:128px}
+/* the web page at phone width: while the sheet is open the site's sticky menu bar is moved up out of the way (and the
+   Practice strip with it), so the problem and its choices get the room above the sheet, and both are back the moment
+   the sheet closes. Only a transform and visibility, no transition (a frame that is not painting never runs one): the
+   nav stays first in <body>, where the site's iOS top-bar fill needs it. */
+html.e6b-web.e6b-sheet nav.site-nav{transform:translateY(calc(-100% - 2px));visibility:hidden}
+html.e6b-web.e6b-sheet .pq .stem{scroll-margin-top:8px}
+@media print{.e6b-fab,.e6b-dock,.e6b-strip,.chartzoom,.zv{display:none}}
 </style>
 </head>
 <body class="gs gs-phone">
 <main id="gs" data-mode="phone"></main>
-<script type="application/json" id="fd-lesson">{"acs":{"PA.III.A.K8":"National Transportation Safety Board (NTSB) accident/incident reporting."},"free":false,"id":"regulations-handbooks-and-safety-reporting","lesson":{"back":{"cap":"Nobody was hurt, and damage to wingtips and tires is left out of substantial damage.","fig":{"kind":"rh_ntsb","mode":"solved"},"nos":["Damage makes an accident only when it is substantial damage.","","The $25,000 limit counts damage to property other than the aircraft."],"p":"With no death or serious injury, only substantial damage could make this an accident. Part 830 leaves damage to the wingtips, tires and landing gear out of substantial damage. \u003cb>So it is not an accident, none of the listed incidents happened, and no immediate notice is due.\u003c/b>"},"check":{"h":"Seven questions, FAA style","p":"Tap an answer, then lock it in as Sure or Guess. Wrong answers you were sure of come back first."},"cites":[{"cite":"49 CFR part 830","link":"https://www.ecfr.gov/current/title-49/section-830.5"},{"cite":"14 CFR 91.3","link":"https://www.ecfr.gov/current/title-14/section-91.3#p-91.3(b):~:text=In%20an%20in%2Dflight%20emergency,to%20meet%20that%20emergency"},{"cite":"AIM chapter 7, section 7","link":"https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap7_section_7.html#7-7-2"},{"cite":"PHAK chapter 1","link":"https://www.faa.gov/sites/faa.gov/files/03_phak_ch1.pdf#page=11"}],"deeper":[{"hint":"Opens at the section","label":"49 CFR 830.2 · Definitions","url":"https://www.ecfr.gov/current/title-49/section-830.2","what":"Aircraft accident, incident, serious injury and substantial damage."},{"hint":"Opens at the cited lines","label":"49 CFR 830.2 · Substantial damage","url":"https://www.ecfr.gov/current/title-49/section-830.2#p-830.2(Substantial%20damage):~:text=Engine%20failure%20or%20damage,or%20cowling%2C%20dented%20skin","what":"The damage that does not count as substantial."},{"hint":"Opens at the cited lines","label":"49 CFR 830.5 · When to notify the NTSB","url":"https://www.ecfr.gov/current/title-49/section-830.5#830.5:~:text=shall%20immediately%2C%20and%20by,Safety%20Board%20%28NTSB%29%20office","what":"When to call the nearest NTSB office, and the list of serious incidents."},{"hint":"Opens at the three reasons in (b)","label":"49 CFR 830.10(b) · Moving wreckage","url":"https://www.ecfr.gov/current/title-49/section-830.10#p-830.10(b):~:text=such%20wreckage%2C%20mail%2C%20or,the%20public%20from%20injury","what":"The three reasons wreckage may be moved before the NTSB takes custody."},{"hint":"Opens at the deadlines in (a)","label":"49 CFR 830.15(a) · The written report","url":"https://www.ecfr.gov/current/title-49/section-830.15#p-830.15(a):~:text=within%2010%20days%20after,aircraft%20is%20still%20missing","what":"10 days after an accident, or after 7 days for a missing aircraft."},{"hint":"Opens at the paragraph","label":"AIM 7-7-2 · Accident and incident reporting","url":"https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap7_section_7.html#7-7-2","what":"How to notify the NTSB and what the notice should say."},{"hint":"Opens at the cited lines","label":"AIM 7-7-1 · NASA safety reports","url":"https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap7_section_7.html#7-7-1:~:text=To%20be%20considered%20timely,extended%20for%20good%20cause","what":"The 10-day limit for a timely NASA safety report."},{"hint":"Opens at the emergency rule in (b)","label":"14 CFR 91.3(b) · Emergency authority","url":"https://www.ecfr.gov/current/title-14/section-91.3#p-91.3(b):~:text=In%20an%20in%2Dflight%20emergency,to%20meet%20that%20emergency","what":"How far the pilot in command may deviate in an emergency."},{"hint":"Opens at the cited lines","label":"14 CFR 91.25 · Reports and enforcement","url":"https://www.ecfr.gov/current/title-14/section-91.25#91.25:~:text=in%20any%20enforcement%20action,excluded%20from%20the%20Program","what":"NASA safety reports are kept out of enforcement, with two exceptions."},{"hint":"Opens at p. 1-7","label":"PHAK ch. 1 · The Code of Federal Regulations","url":"https://www.faa.gov/sites/faa.gov/files/03_phak_ch1.pdf#page=7","what":"The 50 titles, Title 14 and the parts a pilot uses most."},{"hint":"Opens at p. 1-11","label":"PHAK ch. 1 · FAA reference material","url":"https://www.faa.gov/sites/faa.gov/files/03_phak_ch1.pdf#page=11","what":"The AIM, handbooks and how an advisory circular is numbered."}],"guess":{"ask":"Must the NTSB be notified right away?","cap":"After landing, a gust pushes you off the runway. A wingtip scrapes the ground and a tire bursts, but nobody is hurt.","fig":{"kind":"rh_ntsb","mode":"ask"},"ok":1,"opts":["Yes, any damage on landing makes it an aircraft accident","No, wingtip and tire damage is not substantial damage","Yes, if the airplane's repairs cost more than $25,000"]},"key":"regulations-handbooks-and-safety-reporting","keys":["Regulations bind you. The AIM, advisory circulars and handbooks are guidance that explains them.","Death, serious injury or substantial damage makes an aircraft accident.","Damage only to landing gear, tires, flaps, brakes or wingtips is not substantial damage.","An accident or a listed serious incident means an immediate notice to the nearest NTSB office.","Leave the wreckage in place except to save people, the wreckage or the public.","The written report is due within 10 days of an accident, and a NASA report within 10 days."],"mins":6,"objs":[["Tell","the rules you must follow from the guidance that helps you follow them.",["PA.III.A.K8"]],["Decide","whether an event is an aircraft accident, an incident or neither.",["PA.III.A.K8"]],["State","which events need an immediate NTSB notice and when the written report is due.",["PA.III.A.K8"]],["Explain","how to treat the wreckage and the other reports a pilot may file, such as a NASA safety report.",["PA.III.A.K8"]]],"oral":{"ask":"You run off the runway and hit a fence. Nobody is hurt. Walk me through what part 830 asks of you.","el":["PA.III.A.K8"],"find":{"el":["PA.III.A.K8"],"nos":["","830.15 covers the written reports that follow.","91.25 keeps NASA safety reports out of enforcement."],"ok":0,"opts":["49 CFR 830.5","49 CFR 830.15","14 CFR 91.25"],"stem":"Which regulation lists the events that need an immediate notice to the NTSB?","yes":"830.5 sets out the immediate notice and lists the serious incidents that need it."},"follow":["The airplane is blocking the only runway. May you move it before the NTSB arrives?","Only to free people, to protect the wreckage from more damage or to protect the public. If I must move it, I first make sketches, notes and photos of how it lay, if I can."],"strong":"First I decide whether it is an accident. Nobody died or was seriously injured, so only substantial damage to the airplane would make it one. Damage to the fence estimated over $25,000 would be a listed incident. If either applies, I notify the nearest NTSB office right away. I leave the wreckage where it is unless it must be moved, and I keep the records. A written report follows within 10 days after an accident, or for a listed incident only if the NTSB asks.","where":"49 CFR 830.2, 830.5, 830.10 and 830.15, and AIM 7-7-2."},"qs":[{"at":"s0","el":["PA.III.A.K8"],"id":"q-29670fee79","no":["","An AC is not a regulation, so it does not bind you the way a rule does.","The number only matches the AC's subject to a part, and the rule still stands."],"ok":0,"opts":["They are for information only and are not regulations","They carry the same force as the regulations they explain","They replace the regulations of the part they are numbered for"],"quick":true,"stem":"Which statement about FAA advisory circulars is true?","why":"The FAA issues ACs for information only. They may explain one acceptable way to comply with a rule."},{"at":"s1","el":["PA.III.A.K8"],"id":"q-c302f7731a","no":["","Part 830 counts more than 48 hours in the hospital as serious.","A fatal injury is one that causes death within 30 days."],"ok":0,"opts":["A serious injury","A minor injury","A fatal injury"],"quick":true,"stem":"A passenger is admitted to the hospital on the day of a crash and stays 4 days. What kind of injury is it?","why":"A hospital stay of more than 48 hours, starting within 7 days of the injury, is a serious injury."},{"at":"s2","el":["PA.III.A.K8"],"id":"q-e157b13609","no":["","Tire damage is not substantial damage, and it is not a listed incident.","Dented skin is not substantial damage, and it is not a listed incident."],"ok":0,"opts":["A fire in flight","A tire that bursts on landing","A dented skin panel found after a flight"],"quick":true,"stem":"Which event needs an immediate notice to the NTSB, even if nobody is hurt?","why":"An in-flight fire is one of the serious incidents that need an immediate notice."},{"at":"s0","el":["PA.III.A.K8"],"id":"q-885e1f0449","no":["","The letter marks a revision, not a subject.","The subject comes from the first part, 61, which matches part 61."],"ok":0,"opts":["The AC has been revised, and E marks the revision","The AC covers emergency procedures","The AC applies only to flight examiners"],"stem":"What does the letter E at the end of advisory circular 61-65E show?","why":"The last letter shows the revision sequence. The first version of an AC has no letter."},{"at":"s1","el":["PA.III.A.K8"],"id":"q-0fe5808cd2","no":["","Landing gear damage is listed as not substantial damage.","Flap damage is listed as not substantial damage."],"ok":0,"opts":["No, that damage is not substantial damage","Yes, any landing gear damage is substantial damage","Yes, because a damaged flap always needs a major repair"],"stem":"After a hard landing, only the landing gear and one flap are damaged, and nobody is hurt. Is it an aircraft accident?","why":"Part 830 leaves damage to landing gear and flaps out of substantial damage, and nobody was hurt."},{"at":"s2","el":["PA.III.A.K8"],"id":"q-31d6672473","no":["","10 days is the deadline for the written report after an accident.","7 days is when the written report is due if the aircraft is still missing."],"ok":0,"opts":["Immediately","Within 10 days","Only if it is still missing after 7 days"],"stem":"An aircraft is overdue and is believed to have been in an accident. When must its operator notify the NTSB?","why":"An overdue aircraft believed to be in an accident needs an immediate notice to the nearest NTSB office."},{"at":"s3","el":["PA.III.A.K8"],"id":"q-7103eb6f67","no":["","No permission is needed to move wreckage to protect the public.","The operator must preserve the records, not remove them."],"ok":0,"opts":["Make sketches, notes and photos of how it lies","Get written permission from the FAA","Take the records out of the aircraft"],"stem":"Wreckage must be moved before the NTSB arrives, to protect the public. What should be done first, if possible?","why":"Before wreckage is moved, sketches, notes and photos of its positions should be made, if possible."},{"at":"s3","el":["PA.III.A.K8"],"id":"q-5a2eacaef1","no":["","The 10-day report is for an accident, not a listed incident.","48 hours is the report ATC may ask for after giving priority."],"ok":0,"opts":["Only if the NTSB asks for one","Within 10 days of the fire","Within 48 hours of landing"],"stem":"You told the NTSB at once about a fire in flight, and nobody was hurt. When must you file a written report?","why":"A report on a listed incident is filed only when an authorized NTSB representative asks for it."},{"at":"s4","el":["PA.III.A.K8"],"id":"q-1a204393f4","no":["","A NASA report is voluntary, and ATC does not ask for it.","That NTSB form is the written report after an accident."],"ok":0,"opts":["A detailed report to the facility manager within 48 hours","A NASA safety report within 10 days","An NTSB Form 6120.1 within 10 days"],"stem":"ATC gave you priority in an emergency, and you broke no rule. What report may ATC ask you for?","why":"If ATC asks, a pilot given priority in an emergency sends a detailed report within 48 hours."},{"at":"s4","el":["PA.III.A.K8"],"id":"q-e038d82b61","no":["","An airspace mistake is the kind of event the program covers.","Communication problems are among the events the program covers."],"ok":0,"opts":["Information about accidents or criminal offenses","Information about an airspace mistake","Information about a missed radio call"],"stem":"Which information from a NASA safety report may the FAA still use in an enforcement action?","why":"The FAA does not use these reports for enforcement, but accidents and criminal offenses are left out of the program."}],"segs":[{"cap":"Regulations are binding. The AIM, advisory circulars and handbooks explain how to fly by them.","fig":{"kind":"rh_ntsb","mode":"books"},"h":"Rules you must follow, and guidance that helps","p":["The FAA promotes aviation safety and sets safety standards for civil aviation through its regulations.","The Code of Federal Regulations is split into 50 titles, and FAA rules sit in Title 14.","Part 61 covers pilot certificates, and part 91 holds the general, VFR and IFR flight rules.","Accident and incident reporting is a rule of the NTSB, found in Title 49, part 830.","The AIM is the official guide to basic flight information and ATC procedures.","Advisory circulars (ACs) are for information only and are not regulations.","An AC may show one acceptable way to comply with a rule, or clear up a misunderstanding.","In AC 61-65E, the 61 matches part 61, and the letter E marks a revised version."],"quick":"q-29670fee79"},{"cap":"Death, serious injury or substantial damage makes an accident. Anything less that touches safety is an incident.","fig":{"kind":"rh_ntsb","mode":"define","span":"From boarding for flight until all get off"},"h":"Accident, incident or neither","p":["An aircraft accident takes place between boarding with the intention of flight and everyone getting off.","It is an accident if anyone dies or is seriously injured, or if the aircraft is substantially damaged.","A fatal injury is one that causes death within 30 days of the accident.","A hospital stay of more than 48 hours, starting within 7 days, counts as a serious injury.","A broken bone counts as a serious injury too, except a simple fracture of a finger, toe or nose. Severe bleeding counts as well, and so does damage to a nerve, muscle, tendon or internal organ. So do second-degree or third-degree burns, or burns over more than 5 percent of the body.","Substantial damage hurts the strength, performance or flight characteristics and normally needs a major repair.","Damage only to the landing gear, tires, flaps, brakes or wingtips is not substantial damage. Neither is dented skin, a small hole in the skin, bent cowling or ground damage to a propeller blade. An engine failure, or damage limited to the engine, is left out too when only one engine is affected.","An incident is any other event in the operation of an aircraft that affects or could affect safety."],"quick":"q-c302f7731a","table":{"head":["What happened","It is"],"note":"An event that is not an accident may still be an incident.","rows":[["A passenger dies of injuries 20 days later","An accident"],["A pilot is admitted that day for 3 days","An accident"],["A dented skin panel and a burst tire","Not an accident"]]}},{"cap":"An accident, or one of the listed serious incidents, means an immediate call to the nearest NTSB office.","fig":{"kind":"rh_ntsb","mode":"notify"},"h":"Events the NTSB must hear about right away","p":["After an accident, the operator must notify the nearest NTSB office immediately, by the fastest means available.","A list of serious incidents needs the same immediate notice, even though none of them is an accident.","The list includes a flight control failure, and a required crewmember too injured or ill to fly.","An in-flight fire and an aircraft collision in flight are on the list as well.","So is damage to property other than the aircraft estimated at more than $25,000 to repair. If that property is a total loss, its fair market value counts instead when it is lower.","Losing all or part of a propeller blade counts, unless ground contact alone caused it.","An overdue aircraft believed to be in an accident also needs an immediate notice.","You may phone the NTSB directly, or tell the FAA, which then notifies the NTSB."],"quick":"q-e157b13609","table":{"head":["Event","Immediate notice?"],"note":"Your notice gives the aircraft type and registration, the pilot's name and the number of people aboard.","rows":[["A fire in flight, then a safe landing","Yes"],["A flight crewmember too ill to fly","Yes"],["A propeller blade lost in a ground strike","No"],["A burst tire on landing, nobody hurt","No"]]}},{"cap":"Leave the wreckage where it lies unless people or the wreckage need protecting, then file the written report.","fig":{"kind":"rh_ntsb","mode":"wreck"},"h":"Wreckage and the written report","p":["The operator must preserve the wreckage, cargo, mail and records until the NTSB takes custody or releases them.","Before the NTSB takes custody, you may move the wreckage to remove people who are hurt or trapped.","You may also move it to protect it from more damage, or to protect the public from injury.","Where it must be moved, make sketches, notes and photos of how it lay, if possible.","After an accident, the operator files NTSB Form 6120.1 or 6120.2 within 10 days.","If an overdue aircraft is still missing, the written report is due after 7 days.","For a listed incident, you file a written report only if the NTSB asks for one.","Each crewmember who is able attaches a statement, and the report goes to the nearest NTSB field office."],"table":{"head":["Report","When"],"note":"Keep every record of the event until the NTSB says otherwise.","rows":[["Notice of an accident or listed incident","Immediately"],["Written report after an accident","Within 10 days"],["Written report, overdue aircraft still missing","After 7 days"],["Written report after a listed incident","Only if the NTSB asks"]]}},{"cap":"Your emergency authority comes with reports on request, and a NASA safety report rewards honesty.","fig":{"kind":"rh_ntsb","mode":"other"},"h":"Other reports, and the NASA safety report","p":["The pilot in command is directly responsible for the flight and is its final authority.","In an in-flight emergency that needs immediate action, you may deviate from any part 91 rule as far as needed.","If the FAA asks, you then send it a written report of that deviation.","If ATC gave you priority in an emergency, it may ask for a detailed report within 48 hours.","The voluntary Aviation Safety Reporting Program collects reports of problems in the aviation system.","NASA receives and analyzes these reports for the FAA, as an independent third party.","A report delivered or postmarked within 10 days can waive certain disciplinary actions against you.","The FAA never uses these reports for enforcement, but accidents and criminal offenses are left out of the program."]}],"task":["PA.III.A","Communications, Light Signals, and Runway Lighting Systems"],"title":"The rulebook: regulations, AIM, advisory circulars and NTSB reporting","trap":{"h":"The $25,000 rule is not about your airplane","kind":"rh_ntsb","p":"The $25,000 in part 830 counts damage to property other than the aircraft. Damage to your own airplane matters only if it is substantial damage, whatever the repair bill.","rows":[["$30,000 of repairs to your own landing gear and wingtip","Not an accident, and no immediate notice"],["About $30,000 of damage to a fence and a sign","Notify the NTSB right away"]],"src":"Source: 49 CFR 830.2 and 830.5."},"why":[["On the checkride","The examiner can ask what counts as an accident and when the NTSB must hear about it."],["After a mishap","Knowing the rules tells you who to call, what to leave alone and which report is due."]]},"lesson_count":7,"lesson_num":5,"mins":6,"mod_title":"Becoming a pilot","module":{"id":"m01-becoming-a-pilot","num":2,"slug":"becoming-a-pilot","title":"Becoming a pilot"},"num":"2.5","r1":null,"rules":{"flight":{"r":[["Private Pilot ACS · Appendix 1: Practical Test Roles, Responsibilities, and Outcomes","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=75","Opens at p. 67","Private Pilot ACS p. 67"]],"s":"The examiner tests each skill element by watching you perform it."},"oral":{"r":[["Private Pilot ACS · Use of the ACS During a Practical Test","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=74","Opens at p. 66","Private Pilot ACS p. 66"]],"s":"The examiner tests every code you missed, plus at least one knowledge and one risk element per Task."},"test":{"r":[["Private Pilot ACS · Appendix 1: Practical Test Roles, Responsibilities, and Outcomes","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=75","Opens at p. 67","Private Pilot ACS p. 67"],["Private Pilot ACS · Use of the ACS During a Practical Test","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=74","Opens at p. 66","Private Pilot ACS p. 66"]],"s":"The knowledge test covers the knowledge (K) and risk (R) elements, and its report lists any codes you miss."}},"rv":{"c":["PA.III.A.K8"],"f":{"g":"rhground","h":null,"w":[],"x":{"r":[["Private Pilot ACS · Task A. Communications, Light Signals, and Runway Lighting Systems","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=24","Opens at p. 16","Private Pilot ACS p. 16"]],"s":"NTSB accident and incident reporting is not flown on the checkride, so the examiner asks about it on the ground."}},"k":"regulations-handbooks-and-safety-reporting","o":{"a":false,"g":"rhclock","k":{"r":[["49 CFR 830.15(a) · Reports and statements to be filed","https://www.ecfr.gov/current/title-49/section-830.15#p-830.15(a):~:text=within%2010%20days%20after,aircraft%20is%20still%20missing","Opens at the cited lines in (a)","49 CFR 830.15(a)"]],"s":"Sketch the report clock: notify now, report by day 10, day 7 if missing, incidents only if asked."},"m":false,"q":[{"a":"After landing you veer off the runway and bend a wingtip and the landing gear, but nobody is hurt. Under the NTSB rules, would that event count as an aircraft accident?","c":["PA.III.A.K8"],"r":[["49 CFR 830.2 · Definitions: Substantial damage","https://www.ecfr.gov/current/title-49/section-830.2#p-830.2(Substantial%20damage):~:text=tires%2C%20flaps%2C%20engine%20accessories,wingtips%20are%20not%20considered","Opens at the cited lines in the definition","49 CFR 830.2"]],"s":"It is not an accident, because nobody died or was seriously injured in it. Damage to the landing gear and wingtips is not substantial damage, so no immediate notice is due."},{"a":"You filed a NASA safety report after an airspace mistake. What does it give you, and what does it not cover?","c":["PA.III.A.K8"],"r":[["AIM 7-7-1 · Aviation Safety Reporting Program","https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap7_section_7.html#7-7-1:~:text=To%20be%20considered%20timely,days%20of%20the%20incident","Opens at the cited lines in 7-7-1","AIM 7-7-1"],["14 CFR 91.25 · Aviation Safety Reporting Program: Prohibition against use of reports for enforcement purposes","https://www.ecfr.gov/current/title-14/section-91.25#91.25:~:text=except%20information%20concerning%20accidents,excluded%20from%20the%20Program","Opens at the cited lines","14 CFR 91.25"]],"s":"A report sent within 10 days can waive certain disciplinary actions, and the FAA does not use it for enforcement. Accidents and criminal offenses are left out of the program."}]},"p":[{"f":[],"n":"What an accident is","o":["PA.III.A.K8"],"r":[["49 CFR 830.2 · Definitions: Aircraft accident","https://www.ecfr.gov/current/title-49/section-830.2#p-830.2(Aircraft%20accident):~:text=in%20which%20any%20person,aircraft%20receives%20substantial%20damage","Opens at the cited lines in the definition","49 CFR 830.2"]],"s":"Death, serious injury or substantial damage, between boarding for flight and everyone getting off, makes an accident.","t":["PA.III.A.K8"]},{"f":[],"n":"Not substantial damage","o":["PA.III.A.K8"],"r":[["49 CFR 830.2 · Definitions: Substantial damage","https://www.ecfr.gov/current/title-49/section-830.2#p-830.2(Substantial%20damage):~:text=tires%2C%20flaps%2C%20engine%20accessories,wingtips%20are%20not%20considered","Opens at the cited lines in the definition","49 CFR 830.2"]],"s":"Damage only to landing gear, tires, flaps, brakes or wingtips is not substantial damage.","t":["PA.III.A.K8"]},{"f":[],"n":"Notify the NTSB immediately","o":["PA.III.A.K8"],"r":[["49 CFR 830.5(a) · Immediate notification","https://www.ecfr.gov/current/title-49/section-830.5#p-830.5(a):~:text=An%20aircraft%20accident%20or,listed%20serious%20incidents%20occur","Opens at the cited lines in (a)","49 CFR 830.5(a)"],["49 CFR 830.5(b) · Immediate notification","https://www.ecfr.gov/current/title-49/section-830.5#p-830.5(b):~:text=An%20aircraft%20is%20overdue,involved%20in%20an%20accident","Opens at the cited lines in (b)","49 CFR 830.5(b)"]],"s":"An accident, a listed serious incident or an overdue aircraft means an immediate call to the NTSB.","t":["PA.III.A.K8"]},{"f":[],"n":"Wreckage stays put","o":["PA.III.A.K8"],"r":[["49 CFR 830.10(b)(1) · Preservation of aircraft wreckage, mail, cargo, and records","https://www.ecfr.gov/current/title-49/section-830.10#p-830.10(b)(1):~:text=To%20remove%20persons%20injured%20or%20trapped","Opens at the cited lines in (b)(1)","49 CFR 830.10(b)(1)"],["49 CFR 830.10(b)(3) · Preservation of aircraft wreckage, mail, cargo, and records","https://www.ecfr.gov/current/title-49/section-830.10#p-830.10(b)(3):~:text=To%20protect%20the%20public%20from%20injury","Opens at the cited lines in (b)(3)","49 CFR 830.10(b)(3)"]],"s":"Move wreckage only to free people, protect the wreckage or protect the public.","t":["PA.III.A.K8"]},{"f":[],"n":"The written report","o":["PA.III.A.K8"],"r":[["49 CFR 830.15(a) · Reports and statements to be filed","https://www.ecfr.gov/current/title-49/section-830.15#p-830.15(a):~:text=within%2010%20days%20after,aircraft%20is%20still%20missing","Opens at the cited lines in (a)","49 CFR 830.15(a)"]],"s":"You file the written report within 10 days of an accident, and an incident report only if asked.","t":["PA.III.A.K8"]}],"t":{"a":{"r":[["Private Pilot ACS · Task A. Communications, Light Signals, and Runway Lighting Systems","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=24","Opens at p. 16","Private Pilot ACS p. 16"]],"s":"Expect questions on what counts as an accident, when to notify the NTSB and when reports are due."},"c":["PA.III.A.K8"],"q":{"k":0,"o":["Immediately, by the fastest means available","Within 10 days, on the written report form","Once the damage to the airplane has been assessed"],"r":[["49 CFR 830.5(a)(4) · Immediate notification","https://www.ecfr.gov/current/title-49/section-830.5#p-830.5(a)(4):~:text=In%2Dflight%20fire","Opens at the cited lines in (a)(4)","49 CFR 830.5(a)(4)"],["49 CFR 830.5 · Immediate notification","https://www.ecfr.gov/current/title-49/section-830.5#830.5:~:text=shall%20immediately%2C%20and%20by,Safety%20Board%20%28NTSB%29%20office","Opens at the cited lines","49 CFR 830.5"]],"s":"You land safely after a fire in flight, and nobody on board is hurt. When must you notify the nearest NTSB office about it?","w":"An in-flight fire is a listed serious incident, so it needs an immediate notice even with nobody hurt."}}},"schema":1,"title":"The rulebook: regulations, AIM, advisory circulars and NTSB reporting","ui":{"card_eb":"Try one, test style","card_tag":"Not scored","flight_fig_cap":"NTSB accident and incident reporting is tested on the knowledge test and the oral, not in the flight.","flight_fig_eb":"What the examiner watches","flight_fig_route":"Your route","flight_stand":"Your instructor signs off the flying.","mx_cols":["Point","Test","Oral","Flight"],"mx_legend":["Tested there","Flight: only if your route meets it","Not tested there"],"mx_vals":{"always":"Every flight","no":"No","route":"If your route meets it","yes":"Yes"},"oral_asks":"The examiner asks:","oral_fig_eb":"Be ready to sketch","oral_fig_note":"Draw it the way you would for the examiner","oral_hide":"Hide the strong answer","oral_main_eb":"The examiner's question","oral_more_eb":"More oral questions","oral_rate":["Nailed it","Partly","Missed it"],"oral_rate_eb":"How did you do?","oral_say_first":"Say your answer out loud first. Then compare.","oral_show":"Show a strong answer","rv_each_h":"Each place on its own","rv_eyebrow":"Test, oral and checkride","rv_h":"Where this is tested","rv_intro":"Points asked in more than one place come first, then each place on its own.","rv_mx_h":"Asked in more than one place","rv_tabs":["Knowledge test","Oral","Checkride flight"],"stand_eb":"Where you stand","stand_oral":"Add the codes from your test report on the Readiness tab. Any from this lesson show here.","stand_test_note":"From your answers in this lesson and in Practice.","test_asks_eb":"What the test asks","test_fig_cap":"A code you miss on the test comes back on the oral.","test_fig_eb":"From the test to the oral","test_more":"The questions in Check yourself are test style too, and they count in your readiness.","test_more_btn":"Go to Check yourself"},"where":"members"}</script>
+<script type="application/json" id="fd-lesson">{"acs":{"PA.III.A.K8":"National Transportation Safety Board (NTSB) accident/incident reporting."},"free":false,"id":"regulations-handbooks-and-safety-reporting","lesson":{"back":{"cap":"Nobody was hurt, and damage to wingtips and tires is left out of substantial damage.","fig":{"id":"gen-172-runway-excursion-wingtip-tire","kind":"image","marks":[{"label":"Wingtip","r":50,"x":385,"y":455},{"label":"Tire","r":60,"x":765,"y":648}]},"nos":["Damage makes an accident only when it is substantial damage.","","The $25,000 limit counts damage to property other than the aircraft."],"p":"With no death or serious injury, only substantial damage could make this an accident. Part 830 leaves damage to the wingtips, tires and landing gear out of substantial damage. \u003cb>So it is not an accident, none of the listed incidents happened, and no immediate notice is due.\u003c/b>"},"chart_meta":{"commons-ntsb-investigator-photographs-wreckage":{"credit":"NTSBgov, Public domain, via Wikimedia Commons","edition":"","h":1339,"nav":false,"title":"An NTSB investigator photographs light-airplane wreckage where it lies","w":1600},"form-nasa-arc-277b-asrs-general":{"credit":"NASA Aviation Safety Reporting System","edition":"May 2009","h":1600,"nav":false,"title":"NASA ASRS General Report Form (NASA ARC 277B), first page","w":1237},"gen-172-runway-excursion-wingtip-tire":{"credit":"Made for this course with OpenAI GPT Image 2.5 on Azure AI Foundry","edition":"","h":1024,"nav":false,"title":"A Cessna 172 stopped in the grass beside a runway after a landing excursion","w":1536},"phak-fig-1-17-ac":{"credit":"Pilot's Handbook of Aeronautical Knowledge (FAA-H-8083-25C), Figure 1-17","edition":"","h":1512,"nav":false,"title":"Example of an Advisory Circular in its fifth revision","w":1116}},"check":{"h":"Seven questions, FAA style","p":"Tap an answer, then lock it in as Sure or Guess. Wrong answers you were sure of come back first."},"cites":[{"cite":"49 CFR part 830","link":"https://www.ecfr.gov/current/title-49/section-830.5"},{"cite":"14 CFR 91.3","link":"https://www.ecfr.gov/current/title-14/section-91.3#p-91.3(b):~:text=In%20an%20in%2Dflight%20emergency,to%20meet%20that%20emergency"},{"cite":"AIM chapter 7, section 7","link":"https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap7_section_7.html#7-7-2"},{"cite":"PHAK chapter 1","link":"https://www.faa.gov/sites/faa.gov/files/03_phak_ch1.pdf#page=11"}],"deeper":[{"hint":"Opens at the section","label":"49 CFR 830.2 · Definitions","url":"https://www.ecfr.gov/current/title-49/section-830.2","what":"Aircraft accident, incident, serious injury and substantial damage."},{"hint":"Opens at the cited lines","label":"49 CFR 830.2 · Substantial damage","url":"https://www.ecfr.gov/current/title-49/section-830.2#p-830.2(Substantial%20damage):~:text=Engine%20failure%20or%20damage,or%20cowling%2C%20dented%20skin","what":"The damage that does not count as substantial."},{"hint":"Opens at the cited lines","label":"49 CFR 830.5 · When to notify the NTSB","url":"https://www.ecfr.gov/current/title-49/section-830.5#830.5:~:text=shall%20immediately%2C%20and%20by,Safety%20Board%20%28NTSB%29%20office","what":"When to call the nearest NTSB office, and the list of serious incidents."},{"hint":"Opens at the three reasons in (b)","label":"49 CFR 830.10(b) · Moving wreckage","url":"https://www.ecfr.gov/current/title-49/section-830.10#p-830.10(b):~:text=such%20wreckage%2C%20mail%2C%20or,the%20public%20from%20injury","what":"The three reasons wreckage may be moved before the NTSB takes custody."},{"hint":"Opens at the deadlines in (a)","label":"49 CFR 830.15(a) · The written report","url":"https://www.ecfr.gov/current/title-49/section-830.15#p-830.15(a):~:text=within%2010%20days%20after,aircraft%20is%20still%20missing","what":"10 days after an accident, or after 7 days for a missing aircraft."},{"hint":"Opens at the paragraph","label":"AIM 7-7-2 · Accident and incident reporting","url":"https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap7_section_7.html#7-7-2","what":"How to notify the NTSB and what the notice should say."},{"hint":"Opens at the cited lines","label":"AIM 7-7-1 · NASA safety reports","url":"https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap7_section_7.html#7-7-1:~:text=To%20be%20considered%20timely,extended%20for%20good%20cause","what":"The 10-day limit for a timely NASA safety report."},{"hint":"Opens at the emergency rule in (b)","label":"14 CFR 91.3(b) · Emergency authority","url":"https://www.ecfr.gov/current/title-14/section-91.3#p-91.3(b):~:text=In%20an%20in%2Dflight%20emergency,to%20meet%20that%20emergency","what":"How far the pilot in command may deviate in an emergency."},{"hint":"Opens at the cited lines","label":"14 CFR 91.25 · Reports and enforcement","url":"https://www.ecfr.gov/current/title-14/section-91.25#91.25:~:text=in%20any%20enforcement%20action,excluded%20from%20the%20Program","what":"NASA safety reports are kept out of enforcement, with two exceptions."},{"hint":"Opens at p. 1-7","label":"PHAK ch. 1 · The Code of Federal Regulations","url":"https://www.faa.gov/sites/faa.gov/files/03_phak_ch1.pdf#page=7","what":"The 50 titles, Title 14 and the parts a pilot uses most."},{"hint":"Opens at p. 1-11","label":"PHAK ch. 1 · FAA reference material","url":"https://www.faa.gov/sites/faa.gov/files/03_phak_ch1.pdf#page=11","what":"The AIM, handbooks and how an advisory circular is numbered."}],"guess":{"ask":"Must the NTSB be notified right away?","cap":"After landing, a gust pushes you off the runway. A wingtip scrapes the ground and a tire bursts, but nobody is hurt.","fig":{"id":"gen-172-runway-excursion-wingtip-tire","kind":"image"},"ok":1,"opts":["Yes, any damage on landing makes it an aircraft accident","No, wingtip and tire damage is not substantial damage","Yes, if the airplane's repairs cost more than $25,000"]},"key":"regulations-handbooks-and-safety-reporting","keys":["Regulations bind you. The AIM, advisory circulars and handbooks are guidance that explains them.","Death, serious injury or substantial damage makes an aircraft accident.","Damage only to landing gear, tires, flaps, brakes or wingtips is not substantial damage.","An accident or a listed serious incident means an immediate notice to the nearest NTSB office.","Leave the wreckage in place except to save people, the wreckage or the public.","The written report is due within 10 days of an accident, and a NASA report within 10 days."],"mins":6,"objs":[["Tell","the rules you must follow from the guidance that helps you follow them.",["PA.III.A.K8"]],["Decide","whether an event is an aircraft accident, an incident or neither.",["PA.III.A.K8"]],["State","which events need an immediate NTSB notice and when the written report is due.",["PA.III.A.K8"]],["Explain","how to treat the wreckage and the other reports a pilot may file, such as a NASA safety report.",["PA.III.A.K8"]]],"oral":{"ask":"You run off the runway and hit a fence. Nobody is hurt. Walk me through what part 830 asks of you.","el":["PA.III.A.K8"],"find":{"el":["PA.III.A.K8"],"nos":["","830.15 covers the written reports that follow.","91.25 keeps NASA safety reports out of enforcement."],"ok":0,"opts":["49 CFR 830.5","49 CFR 830.15","14 CFR 91.25"],"stem":"Which regulation lists the events that need an immediate notice to the NTSB?","yes":"830.5 sets out the immediate notice and lists the serious incidents that need it."},"follow":["The airplane is blocking the only runway. May you move it before the NTSB arrives?","Only to free people, to protect the wreckage from more damage or to protect the public. If I must move it, I first make sketches, notes and photos of how it lay, if I can."],"strong":"First I decide whether it is an accident. Nobody died or was seriously injured, so only substantial damage to the airplane would make it one. Damage to the fence estimated over $25,000 would be a listed incident. If either applies, I notify the nearest NTSB office right away. I leave the wreckage where it is unless it must be moved, and I keep the records. A written report follows within 10 days after an accident, or for a listed incident only if the NTSB asks.","where":"49 CFR 830.2, 830.5, 830.10 and 830.15, and AIM 7-7-2."},"qs":[{"at":"s0","el":["PA.III.A.K8"],"id":"q-29670fee79","no":["","An AC is not a regulation, so it does not bind you the way a rule does.","The number only matches the AC's subject to a part, and the rule still stands."],"ok":0,"opts":["They are for information only and are not regulations","They carry the same force as the regulations they explain","They replace the regulations of the part they are numbered for"],"quick":true,"stem":"Which statement about FAA advisory circulars is true?","why":"The FAA issues ACs for information only. They may explain one acceptable way to comply with a rule."},{"at":"s1","el":["PA.III.A.K8"],"id":"q-c302f7731a","no":["","Part 830 counts more than 48 hours in the hospital as serious.","A fatal injury is one that causes death within 30 days."],"ok":0,"opts":["A serious injury","A minor injury","A fatal injury"],"quick":true,"stem":"A passenger is admitted to the hospital on the day of a crash and stays 4 days. What kind of injury is it?","why":"A hospital stay of more than 48 hours, starting within 7 days of the injury, is a serious injury."},{"at":"s2","el":["PA.III.A.K8"],"id":"q-e157b13609","no":["","Tire damage is not substantial damage, and it is not a listed incident.","Dented skin is not substantial damage, and it is not a listed incident."],"ok":0,"opts":["A fire in flight","A tire that bursts on landing","A dented skin panel found after a flight"],"quick":true,"stem":"Which event needs an immediate notice to the NTSB, even if nobody is hurt?","why":"An in-flight fire is one of the serious incidents that need an immediate notice."},{"at":"s0","el":["PA.III.A.K8"],"id":"q-885e1f0449","no":["","The letter marks a revision, not a subject.","The subject comes from the first part, 61, which matches part 61."],"ok":0,"opts":["The AC has been revised, and E marks the revision","The AC covers emergency procedures","The AC applies only to flight examiners"],"stem":"What does the letter E at the end of advisory circular 61-65E show?","why":"The last letter shows the revision sequence. The first version of an AC has no letter."},{"at":"s1","el":["PA.III.A.K8"],"id":"q-0fe5808cd2","no":["","Landing gear damage is listed as not substantial damage.","Flap damage is listed as not substantial damage."],"ok":0,"opts":["No, that damage is not substantial damage","Yes, any landing gear damage is substantial damage","Yes, because a damaged flap always needs a major repair"],"stem":"After a hard landing, only the landing gear and one flap are damaged, and nobody is hurt. Is it an aircraft accident?","why":"Part 830 leaves damage to landing gear and flaps out of substantial damage, and nobody was hurt."},{"at":"s2","el":["PA.III.A.K8"],"id":"q-31d6672473","no":["","10 days is the deadline for the written report after an accident.","7 days is when the written report is due if the aircraft is still missing."],"ok":0,"opts":["Immediately","Within 10 days","Only if it is still missing after 7 days"],"stem":"An aircraft is overdue and is believed to have been in an accident. When must its operator notify the NTSB?","why":"An overdue aircraft believed to be in an accident needs an immediate notice to the nearest NTSB office."},{"at":"s3","el":["PA.III.A.K8"],"id":"q-7103eb6f67","no":["","No permission is needed to move wreckage to protect the public.","The operator must preserve the records, not remove them."],"ok":0,"opts":["Make sketches, notes and photos of how it lies","Get written permission from the FAA","Take the records out of the aircraft"],"stem":"Wreckage must be moved before the NTSB arrives, to protect the public. What should be done first, if possible?","why":"Before wreckage is moved, sketches, notes and photos of its positions should be made, if possible."},{"at":"s3","el":["PA.III.A.K8"],"id":"q-5a2eacaef1","no":["","The 10-day report is for an accident, not a listed incident.","48 hours is the report ATC may ask for after giving priority."],"ok":0,"opts":["Only if the NTSB asks for one","Within 10 days of the fire","Within 48 hours of landing"],"stem":"You told the NTSB at once about a fire in flight, and nobody was hurt. When must you file a written report?","why":"A report on a listed incident is filed only when an authorized NTSB representative asks for it."},{"at":"s4","el":["PA.III.A.K8"],"id":"q-1a204393f4","no":["","A NASA report is voluntary, and ATC does not ask for it.","That NTSB form is the written report after an accident."],"ok":0,"opts":["A detailed report to the facility manager within 48 hours","A NASA safety report within 10 days","An NTSB Form 6120.1 within 10 days"],"stem":"ATC gave you priority in an emergency, and you broke no rule. What report may ATC ask you for?","why":"If ATC asks, a pilot given priority in an emergency sends a detailed report within 48 hours."},{"at":"s4","el":["PA.III.A.K8"],"id":"q-e038d82b61","no":["","An airspace mistake is the kind of event the program covers.","Communication problems are among the events the program covers."],"ok":0,"opts":["Information about accidents or criminal offenses","Information about an airspace mistake","Information about a missed radio call"],"stem":"Which information from a NASA safety report may the FAA still use in an enforcement action?","why":"The FAA does not use these reports for enforcement, but accidents and criminal offenses are left out of the program."}],"segs":[{"cap":"Regulations are binding. The AIM, advisory circulars and handbooks explain how to fly by them.","fig":{"id":"phak-fig-1-17-ac","kind":"image","marks":[{"label":"The rule it explains","x1":330,"x2":590,"y1":820,"y2":540}]},"h":"Rules you must follow, and guidance that helps","p":["The FAA promotes aviation safety and sets safety standards for civil aviation through its regulations.","The Code of Federal Regulations is split into 50 titles, and FAA rules sit in Title 14.","Part 61 covers pilot certificates, and part 91 holds the general, VFR and IFR flight rules.","Accident and incident reporting is a rule of the NTSB, found in Title 49, part 830.","The AIM is the official guide to basic flight information and ATC procedures.","Advisory circulars (ACs) are for information only and are not regulations.","An AC may show one acceptable way to comply with a rule, or clear up a misunderstanding.","In AC 61-65E, the 61 matches part 61, and the letter E marks a revised version."],"quick":"q-29670fee79"},{"cap":"Death, serious injury or substantial damage makes an accident. Anything less that touches safety is an incident.","fig":{"kind":"rh_ntsb","mode":"define","span":"Accident: from boarding for flight until all get off"},"h":"Accident, incident or neither","p":["An aircraft accident takes place between boarding with the intention of flight and everyone getting off.","It is an accident if anyone dies or is seriously injured, or if the aircraft is substantially damaged.","A fatal injury is one that causes death within 30 days of the accident.","A hospital stay of more than 48 hours, starting within 7 days, counts as a serious injury.","A broken bone counts as a serious injury too, except a simple fracture of a finger, toe or nose. Severe bleeding counts as well, and so does damage to a nerve, muscle, tendon or internal organ. So do second-degree or third-degree burns, or burns over more than 5 percent of the body.","Substantial damage hurts the strength, performance or flight characteristics and normally needs a major repair.","Damage only to the landing gear, tires, flaps, brakes or wingtips is not substantial damage. Neither is dented skin, a small hole in the skin, bent cowling or ground damage to a propeller blade. An engine failure, or damage limited to the engine, is left out too when only one engine is affected.","An incident is any other event in the operation of an aircraft that affects or could affect safety."],"quick":"q-c302f7731a","table":{"head":["What happened","It is"],"note":"An event that is not an accident may still be an incident.","rows":[["A passenger dies of injuries 20 days later","An accident"],["A pilot is admitted that day for 3 days","An accident"],["A dented skin panel and a burst tire","Not an accident"]]}},{"cap":"An accident, or one of the listed serious incidents, means an immediate call to the nearest NTSB office.","fig":{"items":["Flight control malfunction or failure","Crewmember unable to fly","Fire in flight","Collision in flight","Over $25,000 to other property","Propeller blade lost, not by ground contact","Overdue, likely crashed","Any aircraft accident"],"kind":"rh_ntsb","mode":"notify"},"h":"Events the NTSB must hear about right away","p":["After an accident, the operator must notify the nearest NTSB office immediately, by the fastest means available.","A list of serious incidents needs the same immediate notice, even though none of them is an accident.","The list includes a flight control malfunction or failure, and a required flight crewmember too injured or ill to fly.","An in-flight fire and an aircraft collision in flight are on the list as well.","So is damage to property other than the aircraft estimated at more than $25,000 to repair. If that property is a total loss, its fair market value counts instead when it is lower.","Losing all or part of a propeller blade counts, unless ground contact alone caused it.","An overdue aircraft believed to be in an accident also needs an immediate notice.","You may phone the NTSB directly, or tell the FAA, which then notifies the NTSB."],"quick":"q-e157b13609","table":{"head":["Event","Immediate notice?"],"note":"Your notice gives the aircraft type and registration, the pilot's name and the number of people aboard.","rows":[["A fire in flight, then a safe landing","Yes"],["A flight crewmember too ill to fly","Yes"],["A propeller blade lost in a ground strike","No"],["A burst tire on landing, nobody hurt","No"]]}},{"cap":"Leave the wreckage where it lies unless people or the wreckage need protecting, then file the written report.","fig":{"id":"commons-ntsb-investigator-photographs-wreckage","kind":"image"},"h":"Wreckage and the written report","p":["The operator must preserve the wreckage, cargo, mail and records until the NTSB takes custody or releases them.","Before the NTSB takes custody, you may move the wreckage to remove people who are hurt or trapped.","You may also move it to protect it from more damage, or to protect the public from injury.","Where it must be moved, make sketches, notes and photos of how it lay, if possible.","After an accident, the operator files NTSB Form 6120.1 or 6120.2 within 10 days.","If an overdue aircraft is still missing, the written report is due after 7 days.","For a listed incident, you file a written report only if the NTSB asks for one.","Each crewmember who is able attaches a statement, and the report goes to the nearest NTSB field office."],"table":{"head":["Report","When"],"note":"Keep every record of the event until the NTSB says otherwise.","rows":[["Notice of an accident or listed incident","Immediately"],["Written report after an accident","Within 10 days"],["Written report, overdue aircraft still missing","After 7 days"],["Written report after a listed incident","Only if the NTSB asks"]]}},{"cap":"Your emergency authority comes with reports on request, and a NASA safety report rewards honesty.","fig":{"id":"form-nasa-arc-277b-asrs-general","kind":"image","marks":[{"label":"Returned to you","x1":960,"x2":712,"y1":240,"y2":196}],"zoom":[70,60,1170,520]},"h":"Other reports, and the NASA safety report","p":["The pilot in command is directly responsible for the flight and is its final authority.","In an in-flight emergency that needs immediate action, you may deviate from any part 91 rule as far as needed.","If the FAA asks, you then send it a written report of that deviation.","If ATC gave you priority in an emergency, it may ask for a detailed report within 48 hours. This holds even when you broke no rule, and the report goes to the manager of that ATC facility.","The voluntary Aviation Safety Reporting Program collects reports of problems in the aviation system.","NASA receives and analyzes these reports for the FAA, as an independent third party.","A report delivered or postmarked within 10 days can waive certain disciplinary actions against you.","The FAA does not use these reports for enforcement. Information about accidents or criminal offenses is the exception, since the program leaves them out."]}],"task":["PA.III.A","Communications, Light Signals, and Runway Lighting Systems"],"title":"The rulebook: regulations, AIM, advisory circulars and NTSB reporting","trap":{"h":"The $25,000 rule is not about your airplane","kind":"rh_ntsb","p":"The $25,000 in part 830 counts damage to property other than the aircraft. Damage to your own airplane matters only if it is substantial damage, whatever the repair bill.","rows":[["$30,000 of repairs to your own landing gear and wingtip","Not an accident, and no immediate notice"],["About $30,000 of damage to a fence and a sign","Notify the NTSB right away"]],"src":"Source: 49 CFR 830.2 and 830.5."},"why":[["On the checkride","The examiner can ask what counts as an accident and when the NTSB must hear about it."],["After a mishap","Knowing the rules tells you who to call, what to leave alone and which report is due."]]},"lesson_count":7,"lesson_num":5,"mins":6,"mod_title":"Becoming a pilot","module":{"id":"m01-becoming-a-pilot","num":2,"slug":"becoming-a-pilot","title":"Becoming a pilot"},"num":"2.5","r1":null,"rules":{"flight":{"r":[["Private Pilot ACS · Appendix 1: Practical Test Roles, Responsibilities, and Outcomes","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=75","Opens at p. 67","Private Pilot ACS p. 67"]],"s":"The examiner tests each skill element by watching you perform it."},"oral":{"r":[["Private Pilot ACS · Use of the ACS During a Practical Test","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=74","Opens at p. 66","Private Pilot ACS p. 66"]],"s":"The examiner tests every code you missed, plus at least one knowledge and one risk element per Task."},"test":{"r":[["Private Pilot ACS · Appendix 1: Practical Test Roles, Responsibilities, and Outcomes","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=75","Opens at p. 67","Private Pilot ACS p. 67"],["Private Pilot ACS · Use of the ACS During a Practical Test","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=74","Opens at p. 66","Private Pilot ACS p. 66"]],"s":"The knowledge test covers the knowledge (K) and risk (R) elements, and its report lists any codes you miss."}},"rv":{"c":["PA.III.A.K8"],"f":{"g":"rhground","h":null,"w":[],"x":{"r":[["Private Pilot ACS · Task A. Communications, Light Signals, and Runway Lighting Systems","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=24","Opens at p. 16","Private Pilot ACS p. 16"]],"s":"NTSB accident and incident reporting is not flown on the checkride, so the examiner asks about it on the ground."}},"k":"regulations-handbooks-and-safety-reporting","o":{"a":false,"g":"rhclock","k":{"r":[["49 CFR 830.15(a) · Reports and statements to be filed","https://www.ecfr.gov/current/title-49/section-830.15#p-830.15(a):~:text=within%2010%20days%20after,aircraft%20is%20still%20missing","Opens at the cited lines in (a)","49 CFR 830.15(a)"]],"s":"Sketch the report clock: notify now, report by day 10, day 7 if missing, incidents only if asked."},"m":false,"q":[{"a":"After landing you veer off the runway and bend a wingtip and the landing gear, but nobody is hurt. Under the NTSB rules, would that event count as an aircraft accident?","c":["PA.III.A.K8"],"r":[["49 CFR 830.2 · Definitions: Substantial damage","https://www.ecfr.gov/current/title-49/section-830.2#p-830.2(Substantial%20damage):~:text=tires%2C%20flaps%2C%20engine%20accessories,wingtips%20are%20not%20considered","Opens at the cited lines in the definition","49 CFR 830.2"]],"s":"It is not an accident, because nobody died or was seriously injured in it. Damage to the landing gear and wingtips is not substantial damage, so no immediate notice is due."},{"a":"You filed a NASA safety report after an airspace mistake. What does it give you, and what does it not cover?","c":["PA.III.A.K8"],"r":[["AIM 7-7-1 · Aviation Safety Reporting Program","https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap7_section_7.html#7-7-1:~:text=To%20be%20considered%20timely,days%20of%20the%20incident","Opens at the cited lines in 7-7-1","AIM 7-7-1"],["14 CFR 91.25 · Aviation Safety Reporting Program: Prohibition against use of reports for enforcement purposes","https://www.ecfr.gov/current/title-14/section-91.25#91.25:~:text=except%20information%20concerning%20accidents,excluded%20from%20the%20Program","Opens at the cited lines","14 CFR 91.25"]],"s":"A report sent within 10 days can waive certain disciplinary actions, and the FAA does not use it for enforcement. Accidents and criminal offenses are left out of the program."}]},"p":[{"f":[],"n":"What an accident is","o":["PA.III.A.K8"],"r":[["49 CFR 830.2 · Definitions: Aircraft accident","https://www.ecfr.gov/current/title-49/section-830.2#p-830.2(Aircraft%20accident):~:text=in%20which%20any%20person,aircraft%20receives%20substantial%20damage","Opens at the cited lines in the definition","49 CFR 830.2"]],"s":"Death, serious injury or substantial damage, between boarding for flight and everyone getting off, makes an accident.","t":["PA.III.A.K8"]},{"f":[],"n":"Not substantial damage","o":["PA.III.A.K8"],"r":[["49 CFR 830.2 · Definitions: Substantial damage","https://www.ecfr.gov/current/title-49/section-830.2#p-830.2(Substantial%20damage):~:text=tires%2C%20flaps%2C%20engine%20accessories,wingtips%20are%20not%20considered","Opens at the cited lines in the definition","49 CFR 830.2"]],"s":"Damage only to landing gear, tires, flaps, brakes or wingtips is not substantial damage.","t":["PA.III.A.K8"]},{"f":[],"n":"Notify the NTSB immediately","o":["PA.III.A.K8"],"r":[["49 CFR 830.5(a) · Immediate notification","https://www.ecfr.gov/current/title-49/section-830.5#p-830.5(a):~:text=An%20aircraft%20accident%20or,listed%20serious%20incidents%20occur","Opens at the cited lines in (a)","49 CFR 830.5(a)"],["49 CFR 830.5(b) · Immediate notification","https://www.ecfr.gov/current/title-49/section-830.5#p-830.5(b):~:text=An%20aircraft%20is%20overdue,involved%20in%20an%20accident","Opens at the cited lines in (b)","49 CFR 830.5(b)"]],"s":"An accident, a listed serious incident or an overdue aircraft believed crashed needs an immediate call to the NTSB.","t":["PA.III.A.K8"]},{"f":[],"n":"Wreckage stays put","o":["PA.III.A.K8"],"r":[["49 CFR 830.10(b)(1) · Preservation of aircraft wreckage, mail, cargo, and records","https://www.ecfr.gov/current/title-49/section-830.10#p-830.10(b)(1):~:text=To%20remove%20persons%20injured%20or%20trapped","Opens at the cited lines in (b)(1)","49 CFR 830.10(b)(1)"],["49 CFR 830.10(b)(3) · Preservation of aircraft wreckage, mail, cargo, and records","https://www.ecfr.gov/current/title-49/section-830.10#p-830.10(b)(3):~:text=To%20protect%20the%20public%20from%20injury","Opens at the cited lines in (b)(3)","49 CFR 830.10(b)(3)"]],"s":"Move wreckage only to free people, protect the wreckage or protect the public.","t":["PA.III.A.K8"]},{"f":[],"n":"The written report","o":["PA.III.A.K8"],"r":[["49 CFR 830.15(a) · Reports and statements to be filed","https://www.ecfr.gov/current/title-49/section-830.15#p-830.15(a):~:text=within%2010%20days%20after,aircraft%20is%20still%20missing","Opens at the cited lines in (a)","49 CFR 830.15(a)"]],"s":"You file the written report within 10 days of an accident, and an incident report only if asked.","t":["PA.III.A.K8"]}],"t":{"a":{"r":[["Private Pilot ACS · Task A. Communications, Light Signals, and Runway Lighting Systems","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=24","Opens at p. 16","Private Pilot ACS p. 16"]],"s":"Expect questions on what counts as an accident, when to notify the NTSB and when reports are due."},"c":["PA.III.A.K8"],"q":{"k":0,"o":["Immediately, by the fastest means available","Within 10 days, on the written report form","Once the damage to the airplane has been assessed"],"r":[["49 CFR 830.5(a)(4) · Immediate notification","https://www.ecfr.gov/current/title-49/section-830.5#p-830.5(a)(4):~:text=In%2Dflight%20fire","Opens at the cited lines in (a)(4)","49 CFR 830.5(a)(4)"],["49 CFR 830.5 · Immediate notification","https://www.ecfr.gov/current/title-49/section-830.5#830.5:~:text=shall%20immediately%2C%20and%20by,Safety%20Board%20%28NTSB%29%20office","Opens at the cited lines","49 CFR 830.5"]],"s":"You land safely after a fire in flight, and nobody on board is hurt. When must you notify the nearest NTSB office about it?","w":"An in-flight fire is a listed serious incident, so it needs an immediate notice even with nobody hurt."}}},"schema":1,"title":"The rulebook: regulations, AIM, advisory circulars and NTSB reporting","ui":{"card_eb":"Try one, test style","card_tag":"Not scored","flight_fig_cap":"NTSB accident and incident reporting is tested on the knowledge test and the oral, not in the flight.","flight_fig_eb":"What the examiner watches","flight_fig_route":"Your route","flight_stand":"Your instructor signs off the flying.","mx_cols":["Point","Test","Oral","Flight"],"mx_legend":["Tested there","Flight: only if your route meets it","Not tested there"],"mx_vals":{"always":"Every flight","no":"No","route":"If your route meets it","yes":"Yes"},"oral_asks":"The examiner asks:","oral_fig_eb":"Be ready to sketch","oral_fig_note":"Draw it the way you would for the examiner","oral_hide":"Hide the strong answer","oral_main_eb":"The examiner's question","oral_more_eb":"More oral questions","oral_rate":["Nailed it","Partly","Missed it"],"oral_rate_eb":"How did you do?","oral_say_first":"Say your answer out loud first. Then compare.","oral_show":"Show a strong answer","rv_each_h":"Each place on its own","rv_eyebrow":"Test, oral and checkride","rv_h":"Where this is tested","rv_intro":"Points asked in more than one place come first, then each place on its own.","rv_mx_h":"Asked in more than one place","rv_tabs":["Knowledge test","Oral","Checkride flight"],"stand_eb":"Where you stand","stand_oral":"Add the codes from your test report on the Readiness tab. Any from this lesson show here.","stand_test_note":"From your answers in this lesson and in Practice.","test_asks_eb":"What the test asks","test_fig_cap":"A code you miss on the test comes back on the oral.","test_fig_eb":"From the test to the oral","test_more":"The questions in Check yourself are test style too, and they count in your readiness.","test_more_btn":"Go to Check yourself"},"where":"members"}</script>
 <script src="../fig.js"></script>
 <script>
 /* The ground school's lesson page (src/school/page/lesson.js), inlined into every lesson page by src/school/build.py.
@@ -584,7 +1077,9 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
        "paper" | "dark" | "night", spacing: 1..3}) restyles the page (defaults 4, system, auto, 1);
      - "#step=N" (and size=, font=, theme=, spacing=) in the address opens the page there;
      - with the bridge it keeps no state of its own; without it, the step is kept in localStorage, inside try/catch.
-   Figures come from fig.js (window.FDFig), loaded beside the page by relative path. */
+   Figures come from fig.js (window.FDFig), loaded beside the page by relative path. So do Practice (lesson.practice,
+   a step after "Back to your guess"), the app boxes (lesson.app) and the E6-B dock: window.FDCalc, src/school/fig/_calc.js.
+   A chart figure (FIG.chart) opens full screen on a tap, in the chart viewer below; "E6-B" never breaks at its hyphen. */
 (function () {
   'use strict';
   const root = document.getElementById('gs');
@@ -593,6 +1088,9 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
   const D = JSON.parse(dataEl.textContent);
   const L = D.lesson, U = D.ui || {}, RV = D.rv || null, KEY = D.id;
   const F = window.FDFig || null;
+  const C = window.FDCalc && window.FDCalc.ready ? window.FDCalc : null;   // Practice, the app boxes, the E6-B dock (fig.js)
+  const PR = !!(C && L.practice && (L.practice.items || []).length);
+  const appBox = at => C ? C.appHTML(at) : '';
   const HP = {};
   String(location.hash || '').replace(/^#/, '').split('&').forEach(kv => {
     if (!kv) return;
@@ -671,7 +1169,9 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
   const STEPS = (() => {
     const s = [['why', 'Why it matters'], ['objs', 'By the end you can'], ['guess', 'Guess first']];
     (L.segs || []).forEach((g, i) => s.push(['s' + i, g.h]));
-    s.push(['back', 'Back to your guess'], ['trap', 'The trap']);
+    s.push(['back', 'Back to your guess']);
+    if (PR) s.push(['practice', L.practice.h]);
+    s.push(['trap', 'The trap']);
     s.push(RV ? ['rv', 'Where this is tested'] : ['oral', 'The examiner’s question']);
     s.push(['keys', 'Key points']);
     return s;
@@ -682,10 +1182,13 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
   };
 
   /* ---------- figures ---------- */
+  // what this page can do with a figure: it has the chart viewer (ZV below), so a chart comes with its Enlarge button
+  // and opens on a tap (a page built before the viewer passes nothing, and the shared fig.js leaves both out there)
+  const FOPT = Object.freeze({ zoom: true });
   function figHTML(spec, cap, fl) {
     if (!spec || !F || !F.has(spec.kind)) return '';
     let r;
-    try { r = F.fig(spec, L, U); } catch (e) { later(e); return ''; }
+    try { r = F.fig(spec, L, U, FOPT); } catch (e) { later(e); return ''; }
     if (!r) return '';
     const capH = cap ? `<figcaption>${rich(cap)}</figcaption>` : '', lab = fl ? ` data-fl="${fl}"` : '';
     if (r.html) return `<figure class="fx" data-kind="${esc(spec.kind)}"${lab}>${r.html}${capH}</figure>`;
@@ -914,8 +1417,9 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
     if (m) {
       const i = +m[1], s = L.segs[i];
       return `<h2 class="a-h2">${esc(s.h)}</h2>${figHTML(s.fig, s.cap, figNum(i))}${s.p.map(t => `<p class="a-p">${rich(t)}</p>`).join('')}${s.table ? tableHTML(s.table) : ''}`
-        + calloutHTML(s) + (s.quick && QBY[s.quick] ? `<div style="margin-top:16px">${qHTML(QBY[s.quick], 'Quick check')}</div>` : '');
+        + calloutHTML(s) + (s.quick && QBY[s.quick] ? `<div style="margin-top:16px">${qHTML(QBY[s.quick], 'Quick check')}</div>` : '') + appBox(id);
     }
+    if (id === 'practice' && PR) return C.practiceHTML('phone') + appBox('practice');
     if (id === 'back') return `<h2 class="a-h2">Back to your guess</h2>${figHTML(L.back.fig, L.back.cap, 'F' + (nSegs() + 2))}<p class="a-p"><b>${esc(L.guess.ask)}</b></p><div data-backbox></div><p class="a-p" style="margin-top:12px">${rich(L.back.p)}</p>`;
     if (id === 'trap') return `<p class="a-eyebrow">The trap</p><h2 class="a-h2">${esc(L.trap.h)}</h2><p class="a-p">${rich(L.trap.p)}</p>${figHTML(L.trap, '', 'F' + (nSegs() + 3))}${trapExtra()}`;
     if (id === 'rv') return `<p class="a-eyebrow">${esc(U.rv_eyebrow)}</p><h2 class="a-h2">${esc(U.rv_h)}</h2>${rvBlock('phone')}`;
@@ -975,6 +1479,7 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
     (L.segs || []).forEach((s, i) => add(figNum(i), s.h, figHTML(s.fig, s.cap, figNum(i)), 'a-body'));
     add('F' + (n + 2), 'Back to your guess', figHTML(L.back.fig, L.back.cap, 'F' + (n + 2)), 'a-body');
     add('F' + (n + 3), 'The trap', figHTML(L.trap, '', 'F' + (n + 3)), 'a-body');
+    if (PR) L.practice.items.forEach((it, i) => { if (it.fig) add('P' + (i + 1), 'Practice ' + (i + 1), figHTML(it.fig, it.cap || '', 'P' + (i + 1)), 'a-body'); });
     if (RV) {
       add('R1', U.rv_mx_h, `<div class="rv">${rvMx()}</div>`, 'a-body');
       add('R2', U.test_fig_eb, `<div class="rv">${rvFig(testFig(), U.test_fig_cap, '', 'rv_test', 'R2')}</div>`, 'a-body');
@@ -992,7 +1497,9 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
   function webHTML() {
     const parts = [['why', 'Why it matters'], ['objs', 'By the end you can'], ['guess', 'Guess first']];
     (L.segs || []).forEach((s, i) => parts.push(['s' + i, s.h]));
-    parts.push(['back', 'Back to your guess'], ['trap', 'The trap'], ['check', 'Check yourself'], RV ? ['rv', 'Where this is tested'] : ['oral', 'The examiner’s question'], ['deeper', 'Go deeper']);
+    parts.push(['back', 'Back to your guess']);
+    if (PR) parts.push(['practice', L.practice.h]);
+    parts.push(['trap', 'The trap'], ['check', 'Check yourself'], RV ? ['rv', 'Where this is tested'] : ['oral', 'The examiner’s question'], ['deeper', 'Go deeper']);
     if (CARDS.length) parts.push(['cards', 'Flashcards']);
     parts.push(['keys', 'Key points']);
     if ((L.cites || []).length) parts.push(['sources', 'Sources']);
@@ -1000,9 +1507,10 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
     h += whySec() + objsSec();
     h += sec('guess', `<h2 class="eyebrow" id="h-guess">Guess first</h2>${figHTML(L.guess.fig, L.guess.cap, 'F1')}<div style="height:14px"></div>${guessHTML()}`);
     (L.segs || []).forEach((s, i) => {
-      h += sec('s' + i, `<div class="seghead"><span class="n" aria-hidden="true">${i + 1}</span><h2 id="h-s${i}">${esc(s.h)}</h2></div>${figHTML(s.fig, s.cap, figNum(i))}${s.p.map(t => `<p>${rich(t)}</p>`).join('')}${s.table ? tableHTML(s.table) : ''}${calloutHTML(s)}${s.quick && QBY[s.quick] ? qHTML(QBY[s.quick], 'Quick check') : ''}`);
+      h += sec('s' + i, `<div class="seghead"><span class="n" aria-hidden="true">${i + 1}</span><h2 id="h-s${i}">${esc(s.h)}</h2></div>${figHTML(s.fig, s.cap, figNum(i))}${s.p.map(t => `<p>${rich(t)}</p>`).join('')}${s.table ? tableHTML(s.table) : ''}${calloutHTML(s)}${s.quick && QBY[s.quick] ? qHTML(QBY[s.quick], 'Quick check') : ''}${appBox('s' + i)}`);
     });
     h += sec('back', `<h2 class="eyebrow" id="h-back">Back to your guess</h2>${figHTML(L.back.fig, L.back.cap, 'F' + (nSegs() + 2))}<p class="stem" style="margin-top:16px">${esc(L.guess.ask)}</p><div data-backbox></div><p style="margin-top:14px">${rich(L.back.p)}</p>`);
+    if (PR) h += sec('practice', C.practiceHTML('web') + appBox('practice'));
     h += sec('trap', `<p class="eyebrow">The trap</p><h2 id="h-trap">${esc(L.trap.h)}</h2><p>${rich(L.trap.p)}</p>${figHTML(L.trap, '', 'F' + (nSegs() + 3))}${trapExtra()}`);
     const cq = checkOf(), ch = L.check || {};
     h += sec('check', `<p class="eyebrow">Check yourself</p><h2 id="h-check">${esc(ch.h || `${NUMW[cq.length] || cq.length} questions, FAA style`)}</h2>${ch.p ? `<p class="small">${esc(ch.p)}</p>` : ''}${cq.map((q, i) => qHTML(q, `Question ${i + 1} of ${cq.length}`)).join('')}<p class="score" data-score aria-live="polite"></p>`);
@@ -1023,6 +1531,236 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
   }
   const previewHTML = () => whySec() + objsSec() + rvSec('preview');
 
+  /* ---------- "E6-B" never breaks at its hyphen ----------
+     (12-21, lesson 73 at 390 px: "then on the E6-" with "B." on the next line.) Every "E6-B" the page draws is
+     put in a <span class="nb"> that does not wrap, by a MutationObserver on the root, so it holds for every way a part
+     is drawn (render, a repainted question, Practice's steps). The words stay the lesson's own: textContent is
+     unchanged, and G1, search and the review read the same "E6-B". */
+  const NB = 'E6-B';
+  function nbText(t) {
+    const p = t.parentNode;
+    if (!p || p.nodeType !== 1 || t.nodeValue.indexOf(NB) < 0 || p.closest('svg, script, style, textarea, .nb')) return;
+    // one wrapper for the whole run of text: in a flex or grid parent (a button) the run stays one item, its spaces kept
+    const w = p.classList.contains('nbw') ? document.createDocumentFragment() : document.createElement('span');
+    if (w.nodeType === 1) w.className = 'nbw';
+    t.nodeValue.split(NB).forEach((s, i) => {
+      if (i) { const sp = document.createElement('span'); sp.className = 'nb'; sp.style.whiteSpace = 'nowrap'; sp.textContent = NB; w.appendChild(sp); }
+      if (s) w.appendChild(document.createTextNode(s));
+    });
+    p.replaceChild(w, t);
+  }
+  function nobr(n) {
+    if (!n) return;
+    if (n.nodeType === 3) { nbText(n); return; }
+    if (n.nodeType !== 1 || (n.textContent || '').indexOf(NB) < 0) return;
+    const w = document.createTreeWalker(n, NodeFilter.SHOW_TEXT), list = [];
+    for (let x = w.nextNode(); x; x = w.nextNode()) if (x.nodeValue.indexOf(NB) >= 0) list.push(x);
+    list.forEach(nbText);
+  }
+  if (window.MutationObserver) {
+    new MutationObserver(ms => ms.forEach(m => { if (m.type === 'characterData') nobr(m.target); else m.addedNodes.forEach(n => { nobr(n); armZoom(n); }); }))
+      .observe(root, { childList: true, subtree: true, characterData: true });
+  }
+
+  /* ---------- the chart viewer ----------
+     A chart (FIG.chart's .chartbox: tap it, or the Enlarge button under it) opens full screen, so a student can read a
+     chart's small print as on paper: a copy of the picture with its marks as they stand, on a dark layer above everything; on a
+     phone pinch to zoom and drag to move, on a computer the wheel, + and - (the buttons or the keys) and the arrow keys;
+     a double tap zooms in, and back out. It opens at least 1.25 times the area the page draws the chart at (open() below).
+     The close button and Escape close it. The Enlarge button is one toggle, as a disclosure is (aria-expanded,
+     aria-controls zv): while the viewer is open it is the viewer's close button, the x in its bar ("Close the chart"),
+     an empty box its size keeping its place under the chart, and a second tap on it closes the viewer and puts it back
+     (12-22: left open by a tap, the viewer stayed over the page, the site's WebKit check found). The picture is resized, not scaled, so
+     it is drawn sharp at every zoom (the crop's own pixels at about 4x on a phone). It sends no bridge event, keeps
+     nothing, and adds no history entry; while it is open the page's own navigation (FDSchool.go and tab(), the step and
+     tab buttons, which it covers) does nothing. It is built on the first tap, inside the page's .gs (its tokens and the
+     figures' styles: calc.css). */
+  const ZV = (() => {
+    let el = null, stage = null, pic = null, svg = null, back = null, ar = 1, vw = 0, vh = 0, fw = 0, fh = 0, s = 1, x = 0, y = 0;
+    let g = null, tap = null;
+    const MAX = 8, pts = new Map();
+    const isOpen = () => !!el && !el.hidden;
+    const IX = '<svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M5 5l10 10M15 5 5 15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
+    function build() {
+      if (el) return;
+      el = document.createElement('div');
+      el.className = 'zv'; el.id = 'zv'; el.hidden = true;
+      el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'zv-t');
+      el.innerHTML = '<div class="zv-bar"><p class="zv-t" id="zv-t"></p>'
+        + '<button type="button" class="zv-b" data-zv="out" aria-label="Zoom out">\u2212</button>'
+        + '<button type="button" class="zv-b" data-zv="in" aria-label="Zoom in">+</button>'
+        + `<button type="button" class="zv-b zv-x" data-zv="close" aria-label="Close the chart">${IX}</button></div>`
+        + '<div class="zv-stage"><div class="zv-pic fx"></div></div>'
+        + '<p class="zv-hint">Pinch or use + and \u2212 to zoom. Drag to move. Double-tap to zoom in or out.</p>';
+      stage = el.querySelector('.zv-stage'); pic = el.querySelector('.zv-pic');
+      (root.parentElement || document.body).appendChild(el);
+      el.addEventListener('click', e => {
+        const b = e.target.closest ? e.target.closest('[data-zv]') : null;
+        if (!b) return;
+        const a = b.getAttribute('data-zv');
+        if (a === 'close') { e.stopPropagation(); close(); }   // the Enlarge button, home again, is not tapped by it
+        else zoomAt(a === 'in' ? 1.6 : 1 / 1.6, vw / 2, vh / 2);
+      });
+      stage.addEventListener('pointerdown', down);
+      stage.addEventListener('pointermove', move);
+      stage.addEventListener('pointerup', up);
+      stage.addEventListener('pointercancel', up);
+      stage.addEventListener('wheel', e => { e.preventDefault(); const p = at(e); zoomAt(Math.exp(-e.deltaY * 0.0015), p.x, p.y); }, { passive: false });
+      el.addEventListener('touchmove', e => { e.preventDefault(); }, { passive: false });   // no page scroll or swipe under it
+      window.addEventListener('resize', () => { if (isOpen()) { fit(); clamp(); draw(); } });
+    }
+    const at = e => { const r = stage.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+    function fit() {
+      vw = stage.clientWidth; vh = stage.clientHeight;
+      fw = Math.max(1, Math.min(vw, vh * ar)); fh = fw / ar;
+    }
+    function clamp() {
+      const cw = fw * s, ch = fh * s;
+      x = cw <= vw ? (vw - cw) / 2 : Math.min(0, Math.max(vw - cw, x));
+      y = ch <= vh ? (vh - ch) / 2 : Math.min(0, Math.max(vh - ch, y));
+    }
+    function draw() {
+      if (!svg) return;
+      svg.style.width = (fw * s) + 'px'; svg.style.height = (fh * s) + 'px';
+      svg.style.left = x + 'px'; svg.style.top = y + 'px';
+      el.setAttribute('data-zoom', String(Math.round(s * 100) / 100));
+    }
+    function zoomAt(f, cx, cy) {
+      const ns = Math.max(1, Math.min(MAX, s * f)), k = ns / s;
+      x = cx - (cx - x) * k; y = cy - (cy - y) * k; s = ns;
+      clamp(); draw();
+    }
+    function two() { const v = Array.from(pts.values()); return { d: Math.hypot(v[0].x - v[1].x, v[0].y - v[1].y) || 1, m: { x: (v[0].x + v[1].x) / 2, y: (v[0].y + v[1].y) / 2 } }; }
+    function start() {
+      if (pts.size >= 2) { const t2 = two(); g = { k: 'pinch', d0: t2.d, m0: t2.m, s0: s, x0: x, y0: y }; }
+      else if (pts.size === 1) { const p = pts.values().next().value; g = { k: 'pan', p0: p, x0: x, y0: y, moved: false, t0: Date.now() }; }
+      else g = null;
+    }
+    function down(e) {
+      try { stage.setPointerCapture(e.pointerId); } catch (err) { /* capture is a nicety */ }
+      pts.set(e.pointerId, at(e));
+      if (pts.size > 1) tap = null;
+      start();
+      e.preventDefault();
+    }
+    function move(e) {
+      if (!pts.has(e.pointerId) || !g) return;
+      pts.set(e.pointerId, at(e));
+      if (g.k === 'pinch' && pts.size >= 2) {
+        const t2 = two(), ns = Math.max(1, Math.min(MAX, g.s0 * t2.d / g.d0)), k = ns / g.s0;
+        s = ns; x = t2.m.x - (g.m0.x - g.x0) * k; y = t2.m.y - (g.m0.y - g.y0) * k;
+      } else if (g.k === 'pan') {
+        const p = pts.get(e.pointerId), dx = p.x - g.p0.x, dy = p.y - g.p0.y;
+        if (Math.abs(dx) + Math.abs(dy) > 6) g.moved = true;
+        x = g.x0 + dx; y = g.y0 + dy;
+      }
+      clamp(); draw();
+    }
+    function up(e) {
+      if (!pts.has(e.pointerId)) return;
+      const p = pts.get(e.pointerId), was = g;
+      pts.delete(e.pointerId);
+      if (was && was.k === 'pan' && !was.moved && pts.size === 0 && Date.now() - was.t0 < 400) {
+        const now = Date.now();
+        if (tap && now - tap.t < 350 && Math.abs(p.x - tap.x) + Math.abs(p.y - tap.y) < 30) {   // a double tap
+          tap = null;
+          if (s > 1.01) { s = 1; clamp(); draw(); } else zoomAt(2.5, p.x, p.y);
+        } else tap = { t: now, x: p.x, y: p.y };
+      }
+      start();
+    }
+    function keys(e) {
+      if (!isOpen()) return;
+      const k = e.key;
+      if (k === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); return; }
+      if (k === 'Tab') {                                 // the focus stays in the viewer
+        const bs = Array.from(el.querySelectorAll('button')), i = bs.indexOf(document.activeElement);
+        e.preventDefault(); e.stopPropagation();
+        bs[(i + (e.shiftKey ? bs.length - 1 : 1) + bs.length) % bs.length].focus();
+        return;
+      }
+      const pan = { ArrowLeft: [60, 0], ArrowRight: [-60, 0], ArrowUp: [0, 60], ArrowDown: [0, -60] }[k];
+      if (k === '+' || k === '=') zoomAt(1.6, vw / 2, vh / 2);
+      else if (k === '-' || k === '_') zoomAt(1 / 1.6, vw / 2, vh / 2);
+      else if (k === '0') { s = 1; clamp(); draw(); }
+      else if (pan) { x += pan[0]; y += pan[1]; clamp(); draw(); }
+      else return;                                       // any other key (Enter on a button) as usual
+      e.preventDefault(); e.stopPropagation();
+    }
+    function open(fig, from) {
+      const src = fig && fig.querySelector('.chartbox svg.chartsvg');
+      if (!src || isOpen()) return;
+      const pw = src.getBoundingClientRect().width;   // the width the page draws it at, read before the page is covered
+      build();
+      svg = src.cloneNode(true);
+      svg.setAttribute('class', 'zv-svg');
+      pic.innerHTML = ''; pic.appendChild(svg);
+      const vb = String(src.getAttribute('viewBox') || '0 0 1 1').split(/[\s,]+/).map(Number);
+      ar = vb[2] > 0 && vb[3] > 0 ? vb[2] / vb[3] : 1;
+      const cap = fig.querySelector('figcaption'), cs = fig.querySelector('.chartsrc');
+      el.querySelector('.zv-t').textContent = ((cap && cap.textContent) || (cs && cs.textContent) || 'Chart').trim();
+      back = fig.querySelector('.chartzoom') || from || null;
+      if (back && back.classList.contains('chartzoom')) lend(back);
+      el.hidden = false;
+      document.documentElement.classList.add('zv-open');
+      document.addEventListener('keydown', keys, true);
+      // it opens larger than the page draws it, never about the same size: fitted to the screen (1x, the whole chart)
+      // when that is at least 1.25 times the page's picture by area, as on a phone; otherwise, where the page already
+      // draws a tall chart nearly the screen's height (the app on a computer or a tablet), zoomed in to 1.25 times the
+      // page's width and height, centred, ready to drag. 0, a pinch out or a double tap show it whole, as before.
+      s = 1; fit();
+      const k = pw > 0 ? fw / pw : 2;
+      if (k * k < 1.25) s = Math.min(MAX, 1.25 / k);
+      x = (vw - fw * s) / 2; y = (vh - fh * s) / 2;
+      clamp(); draw();
+      try { el.querySelector('.zv-x').focus({ preventScroll: true }); } catch (err) { /* focus is a nicety */ }
+    }
+    /* the Enlarge button as the viewer's x: its words and class lent, the bar's own x out meanwhile, a place-holder of
+       its size under the chart (sized inline); home again on close, as it was (if its chart was drawn again meanwhile,
+       the new chart has its own) */
+    let lent = null;
+    function lend(b) {
+      const r = b.getBoundingClientRect(), ph = document.createElement('span'), x0 = el.querySelector('.zv-bar > .zv-x');
+      ph.className = 'zv-ph'; ph.setAttribute('aria-hidden', 'true');
+      ph.style.display = 'inline-block'; ph.style.flex = 'none'; ph.style.visibility = 'hidden'; ph.style.pointerEvents = 'none';
+      if (r.width > 0) { ph.style.width = r.width + 'px'; ph.style.height = r.height + 'px'; }
+      lent = { b: b, ph: ph, x0: x0, cls: b.className, html: b.innerHTML, label: b.getAttribute('aria-label') };
+      if (b.parentNode) b.parentNode.replaceChild(ph, b);
+      b.className = 'zv-b zv-x'; b.innerHTML = IX; b.removeAttribute('data-act'); b.setAttribute('data-zv', 'close');
+      b.setAttribute('aria-label', 'Close the chart'); b.setAttribute('aria-expanded', 'true');
+      x0.parentNode.replaceChild(b, x0);
+    }
+    function giveBack() {
+      const t = lent;
+      if (!t) return;
+      lent = null;
+      const b = t.b;
+      b.className = t.cls; b.innerHTML = t.html; b.removeAttribute('data-zv'); b.setAttribute('data-act', 'zoom');
+      if (t.label == null) b.removeAttribute('aria-label'); else b.setAttribute('aria-label', t.label);
+      b.setAttribute('aria-expanded', 'false');
+      if (b.parentNode) b.parentNode.replaceChild(t.x0, b);
+      if (t.ph.parentNode && document.contains(t.ph)) t.ph.parentNode.replaceChild(b, t.ph);
+      else if (t.ph.parentNode) t.ph.parentNode.removeChild(t.ph);
+    }
+    function close() {
+      if (!isOpen()) return;
+      el.hidden = true; pic.innerHTML = ''; svg = null; pts.clear(); g = null; tap = null;
+      giveBack();
+      document.documentElement.classList.remove('zv-open');
+      document.removeEventListener('keydown', keys, true);
+      if (back && document.contains(back)) { try { back.focus({ preventScroll: true }); } catch (err) { /* nicety */ } }
+      back = null;
+    }
+    return { open: open, close: close, isOpen: isOpen, zoom: f => zoomAt(f, vw / 2, vh / 2), scale: () => s };
+  })();
+  /* every Enlarge button is that toggle from the start, the viewer shut: armZoom on each one the page draws */
+  function armZoom(n) {
+    if (!n || n.nodeType !== 1) return;
+    (n.matches('.chartzoom') ? [n] : Array.from(n.querySelectorAll('.chartzoom'))).forEach(b => {
+      if (!b.hasAttribute('aria-expanded')) { b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-controls', 'zv'); }
+    });
+  }
+
   /* ---------- painting ---------- */
   function paintBlocks(r) {
     $$('.q[data-q]', r).forEach(paintHost);
@@ -1036,6 +1774,7 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
   function render() {
     root.innerHTML = MODE === 'phone' ? phoneHTML() : MODE === 'web' ? webHTML() : MODE === 'preview' ? previewHTML() : sheetHTML();
     refresh();
+    if (C) C.paint(root);
   }
   function repaintDeck() {
     if (MODE === 'web') { const d = $('[data-deck]', root); if (d) d.innerHTML = deckWeb(); } else render();
@@ -1043,6 +1782,7 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
   const focusEl = el => { if (!el) return; if (!el.matches('button, a, [tabindex]')) el.setAttribute('tabindex', '-1'); try { el.focus({ preventScroll: true }); } catch (e) { /* focus is a nicety */ } };
   const topOf = el => el.getBoundingClientRect().top + window.scrollY;
   function goStep(n) {
+    if (ZV.isOpen()) return;                           // the chart viewer is open: the page stays where it is
     if (!Number.isInteger(n) || n < 0 || n >= STEPS.length || n === S.step) return;   // FDSchool.go("x") is NaN: ignored
     S.step = n; S.tab = 'lesson'; keepStep(); render();
     const st = $('#a-steps', root);
@@ -1051,6 +1791,7 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
     post('step');
   }
   function goTab(v) {
+    if (ZV.isOpen()) return;
     if (MODE !== 'phone') { const el = document.getElementById('p-' + v); if (el) el.scrollIntoView(); return; }
     if (!['lesson', 'check', 'cards'].includes(v)) return;
     S.tab = v; if (v === 'check') S.aq = null; render();
@@ -1090,7 +1831,8 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
     dreset: () => { S.known = {}; S.deck = CARDS.map(c => c.id); S.flip = false; repaintDeck(); focusEl($('[data-act="dflip"]', root)); },
     rvtab: t => { S.rv.tab = t.dataset.v; repaintRv(); focusEl($(`#rv-tab-${t.dataset.v}`, root)); },
     rvcard: t => { if (S.rv.card != null) return; S.rv.card = +t.dataset.j; rvPaint(); focusEl($('#rv-card .fb', root)); },
-    rvshow: t => { const i = t.dataset.i; S.rv.open[i] = !S.rv.open[i]; repaintRv(); focusEl($(`[data-act="rvshow"][data-i="${i}"]`, root)); }
+    rvshow: t => { const i = t.dataset.i; S.rv.open[i] = !S.rv.open[i]; repaintRv(); focusEl($(`[data-act="rvshow"][data-i="${i}"]`, root)); },
+    zoom: t => ZV.open(t.closest('figure'), t)
   };
   root.addEventListener('click', e => {
     const t = e.target.closest('[data-act]');
@@ -1107,7 +1849,9 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
     const want = HP.step != null ? parseInt(HP.step, 10) : keptStep();
     if (want != null && want >= 0 && want < STEPS.length) S.step = want;
   }
+  if (C) C.init({ root: root, D: D, L: L, esc: esc, rich: rich, figHTML: figHTML, mode: MODE, bridge: bridge });
   render();
+  armZoom(root);
   window.FDSchool = Object.freeze({
     version: 1, lesson: KEY, mode: MODE,
     setReader: setReader,

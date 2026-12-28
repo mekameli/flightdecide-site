@@ -11873,7 +11873,7 @@ FIG.ma_air = f => {
 
   if (mode === 'aero') {
     const items = ['Over a congested area of a city or town', 'Over an open air assembly of persons', 'In a Class B, C, D or E surface area',
-      'Within 4 NM of a Federal airway', 'Below 1,500 feet above the surface', 'In flight visibility under 3 SM'];
+      f.airway || 'Within 4 NM of a Federal airway', 'Below 1,500 feet above the surface', 'In flight visibility under 3 SM'];
     b += T(180, 22, 'No aerobatic flight', 'am z15 w8 k-amber');
     items.forEach((t, i) => {
       const y = 32 + i * 30;
@@ -14189,7 +14189,7 @@ FIG.ra_acs = f => {
    question mark), 'solved' (no injury and no substantial damage, so no accident and no immediate notice), 'books' (the
    rules you must follow beside the guidance that explains them), 'define' (death or serious injury, or substantial
    damage, makes an accident, anything less that touches safety is an incident; `span` replaces its bottom line), 'notify' (the events that need an
-   immediate notice to the NTSB), 'wreck' (leave the wreckage, with the three reasons it may be moved), 'report' (the
+   immediate notice to the NTSB; `items`, eight labels, replaces the list, the last one drawn as the accident), 'wreck' (leave the wreckage, with the three reasons it may be moved), 'report' (the
    report clock: immediately, 10 days, 7 days, only on request), 'other' (the deviation report, the 48-hour report and
    the NASA report). The trap passes the lesson's trap object, which has rows: with no mode it draws 'trap' (two cards,
    one per row). */
@@ -14265,13 +14265,14 @@ FIG.rh_ntsb = f => {
   }
 
   if (mode === 'notify') {
-    const items = ['Flight control failure', 'Crewmember unable to fly', 'Fire in flight', 'Collision in flight', 'Over $25,000 to other property', 'Propeller blade lost', 'Overdue, likely crashed', 'Any aircraft accident'];
+    const items = (Array.isArray(f.items) && f.items.length === 8) ? f.items : ['Flight control failure', 'Crewmember unable to fly', 'Fire in flight', 'Collision in flight', 'Over $25,000 to other property', 'Propeller blade lost', 'Overdue, likely crashed', 'Any aircraft accident'];
     items.forEach((t, i) => {
       const y = 8 + i * 30;
       b += card(8, y, 344, 25, i === 7 ? 'k-none s-amber' : 'k-card s-line');
       b += T(180, y + 17.5, t, i === 7 ? 'am z14 w8 k-amber' : 'am z14');
     });
     b += T(180, 268, 'Call the nearest NTSB office right away', 'am z15 w8');
+    if (f.items) return { vb: [360, 280], body: b, alt: 'Eight events that need an immediate notice to the NTSB: ' + items.join(', ') + '. Call the nearest NTSB office right away.' };
     return { vb: [360, 280], body: b, alt: 'Eight events that need an immediate notice to the NTSB: a flight control failure, a crewmember unable to fly, a fire in flight, a collision in flight, more than $25,000 of damage to other property, a lost propeller blade, an overdue aircraft that likely crashed, and any aircraft accident. Call the nearest NTSB office right away.' };
   }
 
@@ -17387,6 +17388,28 @@ SKETCH.dgsoft = ui => rvSvg(160, 'A soft-field takeoff. A shaded band reaches on
     + rvT(196, 154, 'VX or VY', { s: 12.5, b: 1, c: 'k-acc', a: 'middle' })
     + rvT(150, 30, 'Climb out: induced drag returns', { s: 12.5, b: 1, c: 'k-amber', a: 'middle' }));
 }
+/* ---- content/school/_fig/sketch_dgsoft2.js ---- */
+{
+/* SKETCH.dgsoft2: the oral's figure ("Be ready to sketch") for lesson drag-and-ground-effect, on the real FAA figure.
+   It replaces SKETCH.dgsoft (a drawn soft-field takeoff over the ground) in the picture rework of 2026-12-28. The
+   Airplane Flying Handbook's Figure 6-10, "Soft-field takeoff" (library id afh-fig-6-10, 1600 x 392 px, the picture
+   step 5 of the lesson draws), in two rows so its labels stay readable on a phone: the first row is [15, 88, 955, 345]
+   of the stored file's pixels (accelerate, raise the nose wheel, lift off), the second [955, 88, 1595, 345] (level off
+   in ground effect, accelerate in ground effect to VX or VY). One kind per file. */
+SKETCH.dgsoft2 = ui => {
+  const W = 320, GAP = 6;
+  const rows = [[15, 88, 940, 257], [955, 88, 640, 257]];
+  let y = 0, body = '';
+  rows.forEach(Z => {
+    const h = Math.round(Z[3] * W / Z[2] * 10) / 10;
+    body += `<svg x="0" y="${y}" width="${W}" height="${h}" viewBox="${Z.join(' ')}" preserveAspectRatio="none">`
+      + `<image href="${esc(FIG_BASE + 'sprites/chart-afh-fig-6-10.webp')}" x="0" y="0" width="1600" height="392" preserveAspectRatio="none"/></svg>`
+      + `<rect class="k-none s-line" x="0.5" y="${y + 0.5}" width="${W - 1}" height="${h - 1}" stroke-width="1"/>`;
+    y = Math.round((y + h + GAP) * 10) / 10;
+  });
+  return rvSvg(Math.round((y - GAP) * 10) / 10, 'The FAA soft-field takeoff figure. Accelerate, raise the nose wheel as soon as possible and lift off. Then level off in ground effect and accelerate in ground effect to VX or VY before the climb.', body);
+};
+}
 /* ---- content/school/_fig/sketch_dvlost.js ---- */
 {
 /* SKETCH.dvlost: the oral's figure ("Be ready to sketch") for lesson diversions-and-lost-procedures. How you fix your
@@ -17591,6 +17614,22 @@ SKETCH.fofuel = ui => rvSvg(186, 'A gravity-feed fuel system drawn from the top 
     + rvT(48, 20, 'Vent', { c: 'k-muted', s: 12.5 }) + rvT(160, 62, 'Selector', { s: 12.5, a: 'middle' })
     + rvT(160, 145, 'Strainer', { s: 12.5, a: 'middle' }) + rvT(266, 165, 'Carburetor', { s: 12.5, a: 'middle' })
     + rvT(122, 180, 'Drain', { c: 'k-muted', s: 12.5, a: 'end' }));
+}
+/* ---- content/school/_fig/sketch_fofuel2.js ---- */
+{
+/* SKETCH.fofuel2: the oral's figure ("Be ready to sketch") for lesson fuel-and-oil-systems, on the real FAA figure.
+   It replaces SKETCH.fofuel (a drawn gravity-feed fuel system) in the picture rework of 2026-12-28. The Pilot's
+   Handbook of Aeronautical Knowledge's Figure 7-30, "Gravity-feed and fuel-pump systems" (library id phak-fig-7-30,
+   842 x 1600 px, the picture step 1 of the lesson draws), cropped to its top panel, the gravity-feed system:
+   [14, 14, 802, 756] of the stored file's pixels (the two vented wing tanks, the selector valve, the strainer, the
+   primer and the carburetor, with the panel's own title). One kind per file. */
+SKETCH.fofuel2 = ui => {
+  const Z = [14, 14, 802, 756], W = 320, H = Math.round(Z[3] * W / Z[2] * 10) / 10;
+  const body = `<svg x="0" y="0" width="${W}" height="${H}" viewBox="${Z.join(' ')}" preserveAspectRatio="none">`
+    + `<image href="${esc(FIG_BASE + 'sprites/chart-phak-fig-7-30.webp')}" x="0" y="0" width="842" height="1600" preserveAspectRatio="none"/></svg>`
+    + `<rect class="k-none s-line" x="0.5" y="0.5" width="${W - 1}" height="${H - 1}" stroke-width="1"/>`;
+  return rvSvg(H, 'The FAA gravity-feed fuel system. Two vented wing tanks feed down to the selector valve. From the selector the fuel goes through the strainer and on to the carburetor. The primer sits beside them.', body);
+};
 }
 /* ---- content/school/_fig/sketch_fpplan.js ---- */
 {
@@ -19276,16 +19315,20 @@ FIG.ss_air = f => {
   }
 
   if (mode === 'recover') {
+    /* lead: 'Without one, the six general steps' sits right above step 1, under the banner, so the six steps never
+       read as the POH procedure itself (the review draft drew it under step 6 when lead is not given). */
+    const lead = !!f.lead, y0 = lead ? 102 : 70;
     b += R(10, 8, 340, 34, 'k-amberlo s-amber', 10, ' stroke-width="1.4"') + T(180, 30, 'The POH procedure comes first', 'am z15 w8');
+    if (lead) b += T(14, 70, 'Without one, the six general steps:', 'z14 w7');
     const steps = [['Power to idle', 'ink'], ['Ailerons neutral', 'ink'], ['Full opposite rudder', 'amber'], ['Elevator briskly forward', 'amber'], ['Rudder neutral when it stops', 'ink'], ['Ease back to level flight', 'green']];
     steps.forEach(([t, c], i) => {
-      const yy = 70 + i * 36;
+      const yy = y0 + i * 36;
       b += Ci(30, yy - 5, 13, c === 'ink' ? 'k-card s-ink' : `k-card s-${c}`, ' stroke-width="2"') + T(30, yy, String(i + 1), `am z14 w8 mono${c === 'ink' ? '' : ' k-' + c}`);
       b += T(54, yy, t, `z15 w7${c === 'ink' ? '' : ' k-' + c}`);
       if (i < 5) b += L(30, yy + 9, 30, yy + 18, 's-muted', 1.4);
     });
-    b += T(180, 290, 'Without one, the six general steps', 'am z14 k-muted');
-    return { vb: [360, 300], body: b, alt: 'The POH procedure comes first. Without one, the six general steps: power to idle, ailerons neutral, full opposite rudder, elevator briskly forward, rudder neutral when the rotation stops, then ease back to level flight.' };
+    if (!lead) b += T(180, 290, 'Without one, the six general steps', 'am z14 k-muted');
+    return { vb: [360, lead ? 296 : 300], body: b, alt: 'The POH procedure comes first. Without one, the six general steps: power to idle, ailerons neutral, full opposite rudder, elevator briskly forward, rudder neutral when the rotation stops, then ease back to level flight.' };
   }
 
   if (mode === 'trap') {
