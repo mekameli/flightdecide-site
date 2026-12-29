@@ -18194,6 +18194,22 @@ SKETCH.psalt = ui => rvSvg(176, 'The pitot-static system. The pitot tube feeds o
   + rvT(312, 128, 'Alternate static', { c: 'k-green', b: 1, s: 12.5, a: 'end' })
   + rvT(160, 164, 'Static only: the altimeter and the VSI', { c: 'k-muted', s: 12.5, a: 'middle' }));
 }
+/* ---- content/school/_fig/sketch_psalt2.js ---- */
+{
+/* SKETCH.psalt2: the oral's figure ("Be ready to sketch") for lesson altimeter-vsi-and-pitot-static-failures, on the
+   real FAA figure. It replaces SKETCH.psalt (a drawn pitot-static system) in the picture rework of 2026-12-28. The
+   Pilot's Handbook of Aeronautical Knowledge's Figure 8-1, "Pitot-static system and instruments" (library id
+   phak-fig-8-1, 1600 x 985 px, the picture step 5 of the lesson draws), shown whole
+   (the pitot tube and its heater, the pitot line to the airspeed indicator, the static line to the
+   airspeed indicator, the VSI and the altimeter, the static port and the alternate static source). One kind per file. */
+SKETCH.psalt2 = ui => {
+  const Z = [0, 0, 1600, 985], W = 320, H = Math.round(Z[3] * W / Z[2] * 10) / 10;
+  const body = `<svg x="0" y="0" width="${W}" height="${H}" viewBox="${Z.join(' ')}" preserveAspectRatio="none">`
+    + `<image href="${esc(FIG_BASE + 'sprites/chart-phak-fig-8-1.webp')}" x="0" y="0" width="1600" height="985" preserveAspectRatio="none"/></svg>`
+    + `<rect class="k-none s-line" x="0.5" y="0.5" width="${W - 1}" height="${H - 1}" stroke-width="1"/>`;
+  return rvSvg(H, 'The FAA pitot-static system. The pitot tube feeds only the airspeed indicator. The static port feeds the airspeed indicator, the vertical speed indicator and the altimeter. The alternate static source joins the static line below the altimeter.', body);
+};
+}
 /* ---- content/school/_fig/sketch_rhclock.js ---- */
 {
 /* SKETCH.rhclock: the oral's figure ("Be ready to sketch") for lesson regulations-handbooks-and-safety-reporting: the
