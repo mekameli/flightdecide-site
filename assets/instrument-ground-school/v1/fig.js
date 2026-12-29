@@ -327,6 +327,54 @@ FIG.av_vor = f => {
 };
 
 }
+/* ---- instrument/ca_missed.js ---- */
+{
+/* FIG.ca_missed: flying the missed approach at Cedar Flats. "Climb to 1500, then climbing left turn to 3000 direct CFT VOR and
+   hold." Modes: 'ask' and 'solved' (missed two miles early), 'when' (what sends you around), 'steps' (power, pitch, climbing,
+   clean up), 'path' (the three parts of the chart's words), 'call' (the call, the GPS and the autopilot). */
+FIG.ca_missed = f => {
+  const mode = f.mode || (f.rows ? 'trap' : 'ask'); let b = '';
+  if (mode === 'trap') return trapCard(f.rows);
+  const nd = (x, y, n, c) => Ci(x, y, 11, 'k-' + c) + T(x, y + 5, n, 'am z14 w8 k-on');
+  const plan = () => L(14, 132, 236, 132, 's-ink', 3) + R(252, 128, 62, 8, 'k-ink', 1) + vorAt(56, 44) + T(14, 74, 'CFT VOR', 'z14 w8 k-sblue') + T(294, 154, 'Runway 9', 'am z14 w8') + L(236, 122, 236, 142, 's-ink', 2.4);
+  const miss = (cls, w, x0) => P(`M${x0 || 236} 132 H306 A36 36 0 0 0 306 60 L74 45`, 'k-none ' + cls, ` stroke-width="${w}"` + (cls === 's-ink' ? ' stroke-dasharray="7 4"' : ''));
+  const chart = y => R(6, y, 348, 46, 'k-card s-ink', 0, ' stroke-width="1.4"') + T(16, y + 19, 'Climb to 1500, then climbing left turn', 'z14 w7') + T(16, y + 37, 'to 3000 direct CFT VOR and hold.', 'z14 w7');
+  if (mode === 'ask' || mode === 'solved') {
+    const s = mode === 'solved';
+    b += plan() + (s ? miss('s-green', 3.4, 140) + head(70, 44.6, 184, 'k-green', 12) + P('M128 118 C126 92 112 74 88 62', 'k-none s-red', ' stroke-width="2.8" stroke-dasharray="6 5"') + head(83, 59, 208, 'k-red', 11) : miss('s-ink', 1.8) + head(70, 44.6, 184, 'k-ink', 9)) + sprite('c172s-top', 126, 132, 34, 90);
+    b += s ? T(142, 100, 'Nobody checked', 'z14 w8 k-red') + T(142, 117, 'this for hills', 'z14 w8 k-red') + T(236, 160, 'MAP', 'am z14 w8 k-green') : T(8, 126, '2 miles to go', 'z14 w8') + T(8, 160, '1,530 feet', 'z14 w8') + T(230, 160, 'MAP', 'ae z14 w7 k-muted');
+    b += chart(178) + (s ? R(6, 232, 348, 54, 'k-greenlo s-green', 10, ' stroke-width="1.6"') + T(180, 254, 'Climb now. Turn later.', 'am z16 w8 k-green') + T(180, 275, 'Follow the course to the MAP before you turn', 'am z14 w7') : T(180, 248, 'You go missed here. What do you do?', 'am z16 w8 k-amber'));
+    return { vb: [360, s ? 296 : 262], body: b, alt: s ? 'You climb right away and stay on the final course to the missed approach point. Then you fly the climbing left turn to the VOR. A turn two miles early crosses ground that nobody checked for hills.' : 'You are two miles from runway 9 at 1,530 feet and you decide to go missed. The chart says: climb to 1500, then climbing left turn to 3000 direct CFT VOR and hold. What do you do?' };
+  }
+  if (mode === 'when') {
+    const y = x => 36 + (x - 14) * .4342, go = (x, n, dx, dy) => P(`M${x} ${f1(y(x))} Q${x + dx * .5} ${f1(y(x) + 2)} ${x + dx} ${f1(y(x) - dy)}`, 'k-none s-red', ' stroke-width="3"') + head(x + dx + 4, y(x) - dy - 6, -54, 'k-red', 11) + nd(x, y(x), n, 'red');
+    b += ground(172, 300, 348) + L(14, 36, 324, y(324), 's-green', 3) + L(14, 129, 346, 129, 's-line', 1.4, ' stroke-dasharray="5 4"') + T(16, 122, '1,040: DA', 'z14 w8') + go(92, '1', 34, 24) + go(228, '2', 32, 26) + go(284, '3', 30, 28);
+    b += T(142, 36, 'It isn\u2019t stable', 'z14 w8') + T(346, 78, 'At the DA, nothing in sight', 'ae z14 w8') + T(16, 154, 'Below the DA, it goes wrong', 'z14 w8') + T(180, 198, 'Any one of these, and you climb', 'am z16 w8 k-red');
+    return { vb: [360, 210], body: b, alt: 'Final approach from the side, with three places you might go missed. One: on the way down, when the approach is not stable. Two: at the DA with nothing in sight. Three: below the DA, when the landing goes wrong. In each one you climb.' };
+  }
+  if (mode === 'steps') {
+    const box = (i, n, h) => { const x = 6 + (i % 2) * 178, y = 6 + (i > 1 ? 112 : 0); return [x, y, R(x, y, 170, 104, 'k-card s-line', 10, ' stroke-width="1.4"') + nd(x + 20, y + 20, n, 'green') + T(x + 38, y + 25, h, 'z15 w8')]; };
+    let [x, y, c] = box(0, '1', 'Power'); b += c + R(x + 24, y + 48, 40, 40, 'k-bg s-ink', 6, ' stroke-width="1.8"') + L(x + 64, y + 68, x + 78, y + 68, 's-ink', 5) + Ci(x + 86, y + 68, 11, 'k-ink') + arrow(x + 150, y + 68, x + 106, y + 68, 'green', 3.4, 12);
+    [x, y, c] = box(1, '2', 'Pitch'); { const cx = x + 85, cy = y + 66, r = 32; b += c + Ci(cx, cy, r, 'k-bluelo s-ink', ' stroke-width="2"') + P(`M${f1(cx - 29.7)} ${cy + 12} A${r} ${r} 0 0 0 ${f1(cx + 29.7)} ${cy + 12} Z`, 'k-amberlo s-ink', ' stroke-width="1.6"') + L(cx - 20, cy, cx - 7, cy, 's-amber', 4) + L(cx + 7, cy, cx + 20, cy, 's-amber', 4) + Ci(cx, cy, 2.8, 'k-amber') + arrow(cx + 52, cy + 20, cx + 52, cy - 14, 'green', 3.4, 12); }
+    [x, y, c] = box(2, '3', 'Climbing?'); { const g = (cx, a, t) => Ci(cx, y + 62, 24, 'k-bg s-ink', ' stroke-width="2"') + L(cx, y + 62, cx + 17 * Math.cos(a), y + 62 + 17 * Math.sin(a), 's-green', 3.4) + Ci(cx, y + 62, 3, 'k-ink') + T(cx, y + 101, t, 'am z14 w7'); b += c + g(x + 46, -2.4, 'VSI') + g(x + 122, -.7, 'Altimeter'); }
+    [x, y, c] = box(3, '4', 'Clean up'); b += c + L(x + 20, y + 56, x + 84, y + 50, 's-ink', 7, ' stroke-linecap="round"') + [[38, 's-line'], [20, 's-line'], [4, 's-green']].map(([a, k]) => { const r = a * Math.PI / 180; return L(x + 90, y + 51, x + 90 + 46 * Math.cos(r), y + 51 + 46 * Math.sin(r), k, k === 's-green' ? 6 : 4, ' stroke-linecap="round"'); }).join('') + P(`M${x + 144} ${y + 84} A54 54 0 0 0 ${x + 150} ${y + 64}`, 'k-none s-green', ' stroke-width="2.6"') + head(x + 150, y + 57, -86, 'k-green', 10);
+    return { vb: [360, 230], body: b, alt: 'Four pictures in order. One, power: the throttle goes all the way in. Two, pitch: the attitude indicator shows the nose above the horizon. Three, climbing: the vertical speed needle and the altimeter both show a climb. Four, clean up: the flaps come up in steps.' };
+  }
+  if (mode === 'path') {
+    b += plan() + miss('s-green', 3.2) + head(70, 44.6, 184, 'k-green', 12) + sprite('c172s-top', 190, 132, 32, 90) + nd(236, 132, '1', 'green') + nd(338, 96, '2', 'green') + nd(130, 48, '3', 'green');
+    b += T(236, 162, 'MAP', 'am z14 w8') + chart(174) + L(16, 197, 98, 197, 's-green', 2.4) + L(110, 197, 292, 197, 's-green', 2.4) + L(16, 215, 262, 215, 's-green', 2.4);
+    return { vb: [360, 228], body: b, alt: 'The missed approach from above, in three parts. One, at the missed approach point: climb straight ahead to 1,500 feet. Two: a climbing left turn. Three: on to 3,000 feet, direct to the CFT VOR, and hold.' };
+  }
+  if (mode === 'call') {
+    b += R(6, 6, 348, 70, 'k-bluelo s-blue', 12, ' stroke-width="1.5"') + P('M46 75 L40 92 L64 75 Z', 'k-bluelo s-blue', ' stroke-width="1.5"') + R(44, 70, 24, 6, 'k-bluelo', 0) + T(18, 29, '\u201cCedar Approach, Skyhawk 45 Bravo,', 'z14 w7') + T(18, 47, 'missed approach, no runway in sight,', 'z14 w7') + T(18, 65, 'climbing to 3,000.\u201d', 'z14 w7');
+    b += R(6, 102, 170, 104, 'k-card s-ink', 10, ' stroke-width="1.5"') + T(91, 122, 'GPS', 'am z15 w8') + R(26, 132, 130, 34, 'k-bg s-line', 4, ' stroke-width="1.4"') + T(91, 154, 'SUSP', 'am mono z16 w8 k-amber') + T(91, 190, 'Press to go on', 'am z14 w7');
+    b += R(184, 102, 170, 104, 'k-card s-ink', 10, ' stroke-width="1.5"') + T(269, 122, 'Autopilot', 'am z15 w8') + ['GA', 'HDG', 'ALT'].map((t, i) => annun(196 + i * 50, 134, 46, t, i ? '' : 'green')).join('') + T(269, 190, 'Know what GA does', 'am z14 w7');
+    return { vb: [360, 214], body: b, alt: 'The call to ATC: Cedar Approach, Skyhawk 45 Bravo, missed approach, no runway in sight, climbing to 3,000. Below it, a GPS that shows SUSP, which you press to go on to the missed approach. Next to it, an autopilot with a go-around mode, and you have to know what that does.' };
+  }
+  return null;
+};
+
+}
 /* ---- instrument/hc_hold.js ---- */
 {
 /* FIG.hc_hold: the hold and its clearance. Modes: 'ask' and 'solved' (hold northeast on the 045 radial, which side?),
@@ -381,6 +429,22 @@ FIG.hc_hold = f => {
   b += R(184, 144, 170, 76, 'k-greenlo s-green', 10, ' stroke-width="1.4"') + T(269, 167, 'Report leaving it', 'am z14 w8') + T(269, 188, 'Every time you', 'am z14') + T(269, 206, 'depart the hold', 'am z14');
   return { vb: [360, 232], body: b, alt: 'Two reports ATC expects without asking. On reaching the holding fix, report the time and the altitude or flight level. On leaving the holding fix, report leaving it.' };
 };
+
+}
+/* ---- instrument/pl_climb.js ---- */
+{
+/* FIG.pl_climb: the climb a missed approach asks for, against an airplane that climbs 500 feet a minute today. One nautical
+   mile is 150 units across, and 100 feet is 14 units up. */
+play('pl_climb', {
+  ask: 'Change your groundspeed or the chart, and see if you still clear it.', start: { g: 90, n: 200 },
+  ctl: [{ k: 'n', label: 'The chart asks for', wide: 1, opts: [[200, '200 ft/NM'], [270, '270 ft/NM'], [350, '350 ft/NM']] }, { k: 'g', label: 'Groundspeed', min: 60, max: 140, step: 10, text: v => v + ' knots' }]
+}, v => {
+  const need = Math.round(v.n * v.g / 60), have = 500, per = have * 60 / v.g, go = have >= need, X = d => 24 + d * 150, Y = h => 160 - h * .14, end = 2, ax = 1.15, col = go ? 'green' : 'red', deg = Math.atan2(per * .14, 150) * 180 / Math.PI;
+  let b = ground(160) + P(`M${X(1.62)} 160 L${X(2)} ${f1(Y(v.n * 2) + 9)} L${X(2.2)} 160 Z`, 'k-card s-muted', ' stroke-width="1.6"') + L(X(0), Y(0), X(end), Y(v.n * end), 's-amber', 2.6, ' stroke-dasharray="7 5"') + L(X(0), Y(0), X(end), Y(per * end), 's-' + col, 3.2) + sprite('c172s-side', X(ax), Y(per * ax) - 5, 48, -deg);
+  b += T(14, 26, 'Dashed: what the chart needs', 'z14 w8 k-amber') + T(14, 44, 'Solid: your climb', 'z14 w8 k-' + col) + T(X(1), 178, '1 NM', 'am z14 w7 k-muted') + T(X(2), 178, '2 NM', 'am z14 w7 k-muted') + L(X(1), 156, X(1), 164, 's-ink', 2) + L(X(2), 156, X(2), 164, 's-ink', 2);
+  b += R(6, 188, 170, 50, 'k-amberlo s-amber', 10, ' stroke-width="1.4"') + T(91, 210, need + ' ft/min', 'am mono z16 w8') + T(91, 229, 'needed', 'am z14 w7') + R(184, 188, 170, 50, 'k-card s-line', 10, ' stroke-width="1.4"') + T(269, 210, '500 ft/min', 'am mono z16 w8') + T(269, 229, 'yours today', 'am z14 w7');
+  return { vb: [360, 246], body: b, on: go ? 1 : 0, say: go ? `${v.n} feet a mile at ${v.g} knots is ${need} feet a minute. You can climb 500, so you can do it.` : `${v.n} feet a mile at ${v.g} knots is ${need} feet a minute, and you have 500. Use the higher minimums or another approach.`, alt: `The chart needs ${v.n} feet for each nautical mile. At ${v.g} knots over the ground that is ${need} feet a minute. Your airplane climbs 500 feet a minute today, so it ${go ? 'can' : 'cannot'} do it.` };
+});
 
 }
 /* ---- instrument/pl_line.js ---- */
@@ -453,6 +517,16 @@ SKETCH.holdclear = ui => rvSvg(150, 'A hold drawn from the words hold west on th
   L(20, 56, 300, 56, 's-line', 1.2, ' stroke-dasharray="4 4"') + mini(212, 56, 90, 'R', 120, 24) + rvT(224, 48, 'Fix', { b: 1 }) + rvT(150, 46, 'Inbound 090\u00b0', { b: 1, a: 'middle' }) + rvT(150, 86, 'Holding side', { c: 'k-muted', s: 12.5, a: 'middle' }) + rvT(160, 24, 'Hold west, 270\u00b0 radial', { c: 'k-muted', s: 12.5, a: 'middle' }) + rvT(160, 140, 'Right turn at the fix, so south', { b: 1, a: 'middle' }));
 const holdRoute = (label, xy, ms, foot) => rvSvg(156, label, L(10, 58, 310, 58, 's-line', 1.2, ' stroke-dasharray="4 4"') + mini(222, 58, 90, 'R', 124, 26) + sprite('c172s-top', 44, 58, 38, 90) + rvMarks(xy, ms) + rvT(160, 148, foot, { c: 'k-muted', s: 12.5, a: 'middle' }));
 ROUTE.holdclear = (ms, ui) => holdRoute('The hold on the checkride. The examiner watches you recognize the fix and start the entry, then make the reports.', [[222, 34], [262, 84]], ms, 'Recognize the fix, then report');
+
+}
+/* ---- instrument/z_missreview.js ---- */
+{
+/* Module 15's review figures: SKETCH (what to draw at the oral) and ROUTE (what the examiner watches). */
+const mid = { b: 1, a: 'middle' }, mut = { c: 'k-muted', s: 12.5, a: 'middle' };
+SKETCH.missfly = ui => rvSvg(168, 'The final course with the missed approach point on it. You start to climb early, stay on the course to the point, and then turn left to the VOR.',
+  L(12, 112, 212, 112, 's-ink', 2.6) + R(226, 109, 48, 6, 'k-ink') + L(212, 102, 212, 122, 's-ink', 2.2) + `<path class="k-none s-green" stroke-width="2.8" d="M96 112 H262 A30 30 0 0 0 262 52 L66 38"/>` + head(60, 37.6, 184, 'k-green', 10) + vorAt(46, 36) + Ci(96, 112, 5, 'k-green') + rvT(96, 134, 'Climb from here', { b: 1, a: 'middle', c: 'k-green' }) + rvT(212, 134, 'MAP', mid) + rvT(238, 94, 'Turn after it', { b: 1, a: 'middle', c: 'k-green' }) + rvT(46, 60, 'VOR', { b: 1, a: 'middle', c: 'k-sblue' }) + rvT(160, 160, 'Climb now, turn at the point', mid));
+ROUTE.missfly = (ms, ui) => rvSvg(164, 'A missed approach on the checkride. The examiner watches you start it at once, set power and pitch, clean up, run the checklist, follow the procedure, speak up when you can\u2019t, and hold your numbers.',
+  rvGround(122) + R(222, 120, 40, 4, 'k-ink') + `<path class="k-none s-ink" stroke-width="2.4" d="M10 30 L104 92"/>` + `<path class="k-none s-green" stroke-width="2.8" d="M104 92 C120 102 136 94 156 82 L262 24 H312"/>` + sprite('c172s-side', 34, 36, 40, 33) + rvMarks([[104, 92], [134, 72], [164, 100], [192, 84], [218, 24], [248, 54], [292, 24]], ms) + rvT(160, 150, 'Climb first, then the chart, then talk', mut));
 
 }
 /* ---- instrument/z_rvtest.js ---- */
