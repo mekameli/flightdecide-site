@@ -28,122 +28,189 @@
   <meta name="twitter:image:alt" content="Instrument Ground School: holding and instrument approaches" />
   <link rel="stylesheet" href="/assets/pages.css" />
 <style>
-/* The ground school's hub and module pages (src/school/page/course.css), inlined by src/school/build.py after the
-   site's pages.css. Scoped under .gs-hero, .gs-wrap and the gs- classes, so the site's styles and these never meet.
-   The layout: the hero carries the start button; the hub's modules are collapsible blocks; a lesson row
-   is one tap target with its minutes and its tag beside the title on a wide screen and under it on a phone. */
-.gs-wrap,.gs-hero{--gs-line:rgba(255,255,255,.08);--gs-card:rgba(255,255,255,.035);--gs-hover:rgba(255,255,255,.07);--gs-muted:#94A3B8;--gs-green:#4ADE80;--gs-blue:#93C5FD}
-/* the hero: its text on the content column's edge, then the actions and the facts */
-.gs-hero .hero-inner{max-width:calc(var(--max-content) - 80px)}
-.gs-hero .page-sub{max-width:600px}
-.gs-hero .gs-mm{margin:8px 0 0;font-size:14px;color:var(--gs-muted)}
-.gs-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:16px 0 0}
-.gs-actions .btn-primary{padding:11px 20px}
-.gs-facts{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--gs-muted)}
-.gs-facts li{display:flex;align-items:center;gap:7px}
-.gs-facts li::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--gs-green);flex:none}
-.gs-wrap .crumbs{margin-bottom:18px}
-.gs-course p{margin:0 0 14px;line-height:1.7}
-.gs-course .gs-h{font-size:22px;font-weight:750;letter-spacing:-.3px;margin:40px 0 12px;scroll-margin-top:120px}
-.gs-course .gs-bar{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
-.gs-course .gs-bar .gs-h{margin-top:0}
-.gs-all{font:inherit;font-size:14px;font-weight:650;color:var(--link,#6EA8FA);background:none;border:0;padding:8px 2px;cursor:pointer}
-.gs-all:hover{color:var(--link-hover,#9BC1FF)}
-.gs-course p.gs-key{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13px;line-height:1.5;color:var(--gs-muted);margin:0 0 16px}
-.gs-key > span{display:inline-flex;align-items:center;gap:7px}
-/* a module on the hub: a collapsible block */
-.gs-modwrap{position:relative}
-.gs-mods{display:grid;gap:10px}
-/* the modules index: only where it fits beside the column (course.js opens every module there) */
-.gs-toc{display:none}
-@media (min-width:1260px){
-  .gs-toc{display:block;position:absolute;top:0;bottom:0;right:calc(100% + 28px);width:200px}
-  .gs-toc > div{position:sticky;top:88px;max-height:calc(100vh - 180px);overflow:auto}
-  .gs-toc p{margin:0 0 8px;font-size:11px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:var(--gs-muted)}
-  .gs-toc ol{list-style:none;margin:0;padding:0;border-left:1px solid var(--gs-line)}
-  .gs-toc a{display:flex;gap:6px;padding:5px 0 5px 12px;margin-left:-1px;border-left:2px solid transparent;font-size:13px;line-height:1.35;color:var(--gs-muted);text-decoration:none}
-  .gs-toc a span{flex:0 0 1.5em;font-variant-numeric:tabular-nums}
-  .gs-toc a:hover{color:var(--text,#F0F0F5)}
-  .gs-toc a[aria-current]{color:var(--text,#F0F0F5);border-left-color:var(--gs-green)}
+/* A ground school course page, its lessons grouped by the FAA's exam topics (Mehdi, 2026-12-29). The private pilot page
+   (flightdecide-social, src/school/build.py) and the instrument page (flightdecide, docs/ground-school-instrument/site.js)
+   carry this same file: change both copies together. Inlined after the site's pages.css; every class starts with gt-. */
+/* a topic reached with the Tab key stops above the site's app bar */
+html{scroll-padding-bottom:96px}
+.gt-top,.gt-wrap{--gt-line:rgba(255,255,255,.08);--gt-soft:#CBD5E1;--gt-muted:#94A3B8;--gt-green:#4ADE80;--gt-blue:#93C5FD;--gt-cols:44px minmax(0,1fr) 148px 60px 16px;--gt-gap:12px;--gt-x:20px;--gt-in:76px}
+.gt-top *,.gt-wrap *{box-sizing:border-box}
+.gt-in,.gt-wrap{box-sizing:border-box;max-width:1200px;margin:0 auto;padding:0 40px}
+/* the top: which course, its name, four words of facts, one button */
+.gt-top{border-bottom:1px solid var(--gt-line)}
+.gt-in{padding-top:14px;padding-bottom:28px}
+.gt-tabs{display:flex;gap:22px;margin:0 0 18px}
+.gt-tabs a{min-height:44px;display:inline-flex;align-items:center;font-size:15px;font-weight:650;text-decoration:none;color:var(--gt-muted);border-bottom:2px solid transparent}
+.gt-tabs a:hover{color:var(--text,#F0F0F5)}
+.gt-tabs a[aria-current]{color:var(--text,#F0F0F5);border-bottom-color:var(--gt-green)}
+.gt-head{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"name facts" "go facts";column-gap:48px;align-items:end}
+.gt-name{grid-area:name}
+.gt-name h1{margin:0;font-size:34px;line-height:1.2;font-weight:800;letter-spacing:-.6px}
+.gt-name p{margin:6px 0 0;font-size:17px;line-height:1.45;color:#B6C2D3}
+.gt-go{grid-area:go;justify-self:start;margin-top:20px}
+.gt-top .btn-primary,.gt-app .btn-primary,.gt-app .gt-plain{min-height:48px;padding:0 20px;justify-content:center;border-radius:12px;font-size:15px}
+.gt-facts{grid-area:facts;list-style:none;margin:0;padding:0;display:flex;gap:40px}
+.gt-facts li{font-size:14px;line-height:20px;color:var(--gt-muted);white-space:nowrap}
+.gt-facts b{display:block;font-size:28px;line-height:34px;font-weight:750;letter-spacing:-.4px;color:var(--text,#F0F0F5)}
+.gt-facts .gt-is-free b{color:var(--gt-green)}
+/* the bar over the topics: all lessons or the free ones, and open or close them all (topics.js shows it) */
+.gt-wrap{padding-top:28px;padding-bottom:48px}
+.gt-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px 24px;margin:0 0 6px;scroll-margin-top:72px}
+.gt-bar h2{margin:0;font-size:22px;line-height:28px;font-weight:750;letter-spacing:-.3px}
+.gt-note{margin:0 0 18px;font-size:15px;line-height:22px;color:#B6C2D3}
+.gt-note a{display:inline-block;padding:11px 0;color:var(--link,#6EA8FA);font-weight:650}
+.gt-note a:hover{color:var(--link-hover,#9BC1FF)}
+.gt-tools{display:flex;align-items:center;gap:6px 14px}
+.gt-tools[hidden],.gt-all[hidden]{display:none}
+.gt-view{display:flex;gap:4px;padding:4px;border:1px solid rgba(255,255,255,.15);border-radius:13px}
+.gt-view label{position:relative;display:flex}
+.gt-view input{position:absolute;inset:0;margin:0;opacity:0;cursor:pointer}
+.gt-view span{min-height:44px;padding:0 16px;display:flex;flex:1;align-items:center;justify-content:center;border-radius:9px;color:var(--gt-soft);font-size:14px;font-weight:650;white-space:nowrap}
+.gt-view input:hover + span{background:rgba(255,255,255,.07)}
+.gt-view input:checked + span{background:#F0F0F5;color:#0F172A}
+.gt-view input:focus-visible + span{outline:2px solid var(--link,#6EA8FA);outline-offset:2px}
+.gt-all{min-width:88px;min-height:44px;padding:0 2px;border:0;background:none;color:var(--link,#6EA8FA);font:inherit;font-size:14px;font-weight:650;text-align:right;cursor:pointer}
+.gt-all:hover{color:var(--link-hover,#9BC1FF)}
+/* a group: its name on the left, its topics in one card */
+.gt-group{display:flex;flex-wrap:wrap;align-items:flex-start;gap:12px 32px;margin:0 0 28px}
+.gt-label{flex:1 1 180px;padding-top:14px}
+.gt-label h3{margin:0;font-size:18px;line-height:24px;font-weight:700;letter-spacing:-.2px}
+.gt-label p{margin:4px 0 0;font-size:13px;line-height:20px;color:var(--gt-muted)}
+.gt-card{flex:999 1 600px;min-width:0;max-width:900px;border:1px solid var(--gt-line);border-radius:14px;background:rgba(255,255,255,.035);overflow:hidden}
+.gt-list{margin-top:-1px}
+/* a topic: code, name, share of the test, lessons and time, how many are free */
+.gt-topic{border-top:1px solid var(--gt-line);scroll-margin-top:72px}
+.gt-topic > summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:44px minmax(0,1fr) 84px 150px 60px 16px;column-gap:var(--gt-gap);align-items:center;padding:14px var(--gt-x);scroll-margin-top:72px}
+.gt-topic > summary::-webkit-details-marker{display:none}
+.gt-topic > summary:hover{background:rgba(255,255,255,.04)}
+.gt-code{grid-area:1 / 1;align-self:start;font-size:14px;line-height:24px;font-weight:700;color:var(--gt-muted);white-space:nowrap}
+.gt-h{grid-area:1 / 2;margin:0;font-size:17px;line-height:24px;font-weight:700;letter-spacing:0}
+.gt-desc{grid-area:2 / 2;font-size:14px;line-height:20px;color:var(--gt-muted);text-wrap:balance}
+.gt-meta{display:contents}
+.gt-share,.gt-sum,.gt-nfree{font-size:14px;line-height:20px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.gt-share{grid-area:1 / 3 / span 2;font-weight:650;color:var(--text,#F0F0F5)}
+.gt-sum{grid-area:1 / 4 / span 2;color:var(--gt-muted)}
+.gt-nfree{grid-area:1 / 5 / span 2;font-weight:700;color:var(--gt-green)}
+.gt-nfree.gt-none{font-weight:400;color:var(--gt-muted)}
+.gt-chev{grid-area:1 / 6 / span 2;display:block;color:var(--gt-muted);transition:transform .2s}
+.gt-topic[open] > summary .gt-chev{transform:rotate(180deg)}
+.gt-topic > summary.gt-one{grid-template-columns:minmax(0,1fr) 16px;min-height:56px;padding-left:var(--gt-in)}
+.gt-one .gt-h{grid-area:1 / 1}
+.gt-one .gt-chev{grid-area:1 / 2}
+/* the lessons of an open topic: the free ones, then the rest under one line */
+.gt-ls,.gt-mods,.gt-plan{list-style:none;margin:0;padding:0}
+.gt-ls{background:rgba(0,0,0,.16)}
+.gt-ls li{border-top:1px solid rgba(255,255,255,.06);scroll-margin-top:72px}
+.gt-row{display:grid;grid-template-columns:var(--gt-cols);column-gap:var(--gt-gap);align-items:center;padding:12px var(--gt-x);color:var(--gt-soft);text-decoration:none}
+a.gt-row:hover{background:rgba(255,255,255,.05)}
+a.gt-row:hover .gt-t{text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(255,255,255,.35)}
+.gt-num{grid-area:1 / 1;font-size:14px;line-height:22px;color:var(--gt-muted);font-variant-numeric:tabular-nums}
+.gt-t{grid-area:1 / 2;font-size:15.5px;line-height:22px;font-weight:500}
+.gt-min{grid-area:1 / 3;font-size:14px;line-height:22px;color:var(--gt-muted);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.gt-tag{grid-area:1 / 4;font-size:14px;line-height:22px;font-weight:700;color:var(--gt-green);text-align:right}
+.gt-go-i{grid-area:1 / 5;justify-self:end;display:block}
+.gt-free .gt-row{color:var(--text,#F0F0F5)}
+.gt-free .gt-row:visited{color:#C4B5FD}
+.gt-free .gt-t{font-weight:650}
+.gt-free .gt-go-i{color:var(--gt-green)}
+.gt-app-l .gt-go-i,.gt-app-l .gt-tag{color:var(--gt-blue)}
+.gt-app-l .gt-tag{font-weight:500}
+.gt-soon .gt-row{color:#A9B5C6}
+.gt-soon .gt-tag{font-weight:400;color:var(--gt-muted)}
+.gt-more{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0;padding:10px var(--gt-x) 10px var(--gt-in);border-top:1px solid var(--gt-line);background:rgba(147,197,253,.06)}
+.gt-more p{margin:0;font-size:14px;line-height:20px;color:var(--gt-muted)}
+.gt-more b{font-weight:700;color:var(--gt-blue)}
+.gt-get{flex:none;min-height:44px;padding:0 14px;display:inline-flex;align-items:center;gap:7px;border:1px solid rgba(147,197,253,.45);border-radius:10px;font-size:14px;font-weight:650;color:#BFDBFE;text-decoration:none}
+.gt-get:hover{background:rgba(147,197,253,.1);color:#DBEAFE}
+/* the modules, in the order the course teaches them */
+.gt-mods{display:grid;grid-template-columns:1fr 1fr;padding:4px 0 8px;border-top:1px solid var(--gt-line);background:rgba(0,0,0,.16)}
+.gt-mods li{scroll-margin-top:72px}
+.gt-mods a{min-height:44px;display:grid;grid-template-columns:44px minmax(0,1fr);column-gap:var(--gt-gap);align-items:center;padding:6px var(--gt-x);font-size:15px;line-height:22px;color:var(--gt-soft);text-decoration:none}
+.gt-mods a:hover{background:rgba(255,255,255,.05)}
+.gt-mods li:target a{background:rgba(147,197,253,.12);color:var(--text,#F0F0F5)}
+.gt-mods span{font-size:14px;color:var(--gt-muted);font-variant-numeric:tabular-nums}
+/* topics whose lessons aren't written yet: plain rows */
+.gt-plan li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;column-gap:var(--gt-gap);align-items:center;min-height:48px;padding:11px var(--gt-x);border-top:1px solid var(--gt-line);font-size:16px;line-height:22px;font-weight:600;color:#A9B5C6}
+.gt-plan span{font-size:14px;font-weight:700;color:var(--gt-muted)}
+.gt-plan .gt-share{font-weight:400}
+/* only the free lessons */
+[data-gt=free] .gt-nofree,[data-gt=free] .gt-more,[data-gt=free] .gt-rest{display:none}
+/* the end: how it works, then the app */
+.gt-how{display:flex;flex-wrap:wrap;gap:12px 32px;margin:44px 0 0;padding:30px 0 0;border-top:1px solid var(--gt-line)}
+.gt-how h2{flex:1 1 180px;margin:0;font-size:18px;line-height:24px;font-weight:700}
+.gt-how > div{flex:999 1 600px;min-width:0;max-width:900px}
+.gt-how p{max-width:680px;margin:0 0 12px;font-size:15px;line-height:1.65;color:var(--gt-soft)}
+.gt-how p:last-child{margin-bottom:0}
+.gt-how a{color:var(--link,#6EA8FA)}
+.gt-how a:hover{color:var(--link-hover,#9BC1FF)}
+.gt-app{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px 28px;margin:36px 0 0;padding:24px 28px;border:1px solid rgba(255,255,255,.1);border-radius:14px;background:rgba(255,255,255,.035)}
+.gt-app > div{flex:1 1 420px}
+.gt-app h2{margin:0;font-size:19px;line-height:26px;font-weight:750}
+.gt-app p{max-width:620px;margin:6px 0 0;font-size:15px;line-height:1.55;color:#B6C2D3}
+.gt-app .gt-plain{display:inline-flex;align-items:center;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.04);color:var(--text,#F0F0F5);font-weight:700;text-decoration:none}
+.gt-app .gt-plain:hover{background:rgba(255,255,255,.09)}
+.gt-top a:focus-visible,.gt-wrap a:focus-visible,.gt-wrap button:focus-visible,.gt-wrap summary:focus-visible{outline:2px solid var(--link,#6EA8FA);outline-offset:-2px}
+.gt-top .btn-primary:focus-visible,.gt-app a:focus-visible{outline-offset:2px}
+/* between a phone and a wide screen the group's name sits over its card */
+@media (max-width:920px){
+  .gt-label{flex-basis:100%;padding-top:0}
+  .gt-card{max-width:none}
+  .gt-how h2{flex-basis:100%}
 }
-.gs-mod{border:1px solid var(--gs-line);border-radius:14px;background:var(--gs-card);scroll-margin-top:120px}
-.gs-mod > summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:16px;align-items:center;padding:16px 18px;border-radius:14px}
-.gs-mod > summary > *{grid-column:1}
-.gs-mod > summary > .gs-chev{grid-column:2;grid-row:1 / span 4}
-.gs-mod > summary::-webkit-details-marker{display:none}
-.gs-mod > summary:hover{background:var(--gs-hover)}
-.gs-mod > summary:focus-visible{outline:2px solid var(--link,#6EA8FA);outline-offset:-2px}
-.gs-mod[open] > summary{border-radius:14px 14px 0 0;border-bottom:1px solid var(--gs-line)}
-.gs-mn{display:block;font-size:11px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:var(--gs-green);margin:0 0 3px}
-.gs-mod .gs-mt{font-size:18px;font-weight:700;line-height:1.3;margin:0}
-.gs-mb{display:block;font-size:14px;line-height:1.5;color:var(--gs-muted);margin:4px 0 0}
-.gs-mm{display:block;font-size:13px;color:var(--gs-muted);margin:6px 0 0;font-variant-numeric:tabular-nums}
-.gs-chev{flex:none;color:var(--gs-muted);transition:transform .2s}
-.gs-mod[open] .gs-chev{transform:rotate(180deg)}
-.gs-mod .gs-mlink{margin:0;padding:0;border-top:1px solid var(--gs-line);font-size:14px}
-.gs-mod .gs-mlink a{display:block;box-sizing:border-box;min-height:44px;padding:12px 18px;color:var(--link,#6EA8FA);text-decoration:none}
-.gs-mod .gs-mlink a:hover{text-decoration:underline}
-/* the hub's last row, after the last module: "Credits and references" (12-25), one link in a module's frame */
-.gs-crow{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:16px;align-items:center;padding:16px 18px;color:inherit;text-decoration:none}
-.gs-crow > span{grid-column:1}
-.gs-crow > .gs-go{grid-column:2;grid-row:1 / span 2}
-.gs-crow .gs-mt{display:block}
-.gs-crow:hover{background:var(--gs-hover)}
-.gs-crow:hover .gs-mt{text-decoration:underline;text-underline-offset:3px}
-.gs-crow:focus-visible{outline:2px solid var(--link,#6EA8FA);outline-offset:-2px}
-/* a lesson row: the <a> holds the number and the title; its ::after makes the whole row the tap target */
-.gs-ls{list-style:none;margin:0;padding:0}
-.gs-ls.gs-card{border:1px solid var(--gs-line);border-radius:14px;overflow:hidden;background:var(--gs-card)}
-.gs-ls li{position:relative;display:flex;align-items:center;gap:12px;padding:13px 18px;border-top:1px solid var(--gs-line)}
-.gs-ls li:first-child{border-top:0}
-.gs-ls li > a{flex:1 1 auto;min-width:0;display:flex;gap:12px;color:inherit;text-decoration:none}
-.gs-ls li > a::after{content:"";position:absolute;inset:0}
-.gs-ls li:not(.gs-in-app) > a:visited{color:#C4B5FD}
-.gs-ls li > a:focus-visible{outline:none}
-.gs-ls li > a:focus-visible::after{outline:2px solid var(--link,#6EA8FA);outline-offset:-2px}
-.gs-ls li:has(> a):hover{background:var(--gs-hover)}
-.gs-ls li:has(> a):hover .gs-t{text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(255,255,255,.35)}
-.gs-num{flex:0 0 44px;font-variant-numeric:tabular-nums;color:var(--gs-muted)}
-.gs-t{font-weight:600;line-height:1.45;min-width:0}
-.gs-ls .gs-min{flex:0 0 4.2em;text-align:right;font-size:14px;color:var(--gs-muted);white-space:nowrap;font-variant-numeric:tabular-nums}
-.gs-ls .gs-tag{flex:0 0 auto;min-width:6.6em;text-align:center}
-.gs-ls .gs-soon{color:var(--gs-muted)}
-.gs-ls .gs-soon > .gs-t{flex:1 1 auto;font-weight:500}
-.gs-ls .gs-soon > .gs-num{align-self:flex-start}
-/* the tags (gs-tag in a row, gs-k in the key line) */
-.gs-tag,.gs-k{display:inline-flex;align-items:center;justify-content:center;gap:4px;font-size:12px;font-weight:700;line-height:1.5;border-radius:999px;padding:2px 9px;white-space:nowrap;border:1px solid var(--gs-line)}
-.gs-tag.free,.gs-k.free{color:var(--gs-green);border-color:rgba(74,222,128,.45);background:rgba(74,222,128,.08)}
-.gs-tag.app,.gs-k.app{color:var(--gs-blue);border-color:rgba(147,197,253,.45);background:rgba(147,197,253,.06)}
-.gs-tag.soon,.gs-k.soon{color:var(--gs-muted);border-style:dashed}
-.gs-ext{flex:none}
-/* the module page */
-.gs-course p.gs-sum{font-size:14px;color:var(--gs-muted);margin:18px 0 0}
-.gs-pn{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:26px 0 0}
-.gs-pn a{display:block;border:1px solid var(--gs-line);border-radius:12px;padding:12px 16px;color:var(--text,#F0F0F5);text-decoration:none;font-weight:600;line-height:1.4;background:var(--gs-card)}
-.gs-pn a:hover{background:var(--gs-hover)}
-.gs-pn a span{display:block;font-size:12px;font-weight:600;color:var(--gs-muted);margin:0 0 2px}
-.gs-pn .gs-pn-next{grid-column:2;text-align:right}
-.gs-next{margin:22px 0 0;font-size:15px}
-.gs-course .gs-next a{color:var(--link,#6EA8FA);text-decoration:none}
-.gs-course .gs-next a:hover{text-decoration:underline}
-/* keyboard focus and in-page jumps land below the site bar */
-.gs-mod > summary,.gs-ls li > a,.gs-mlink a,.gs-pn a,.gs-next a,.gs-crow{scroll-margin-top:80px}
-.gs-cta{margin:40px 0 0}
-/* phones: the minutes and the tag go under the title, the hero's buttons share the width */
-@media (max-width:600px){
-  .gs-ls li{flex-wrap:wrap;row-gap:6px;padding:12px 16px}
-  .gs-ls li > a{flex:1 0 100%}
-  .gs-ls .gs-soon > .gs-t{flex:1 1 calc(100% - 56px)}
-  .gs-ls .gs-min{flex:none;text-align:left;margin-left:56px}
-  .gs-ls .gs-tag{min-width:0}
-  .gs-mod > summary,.gs-crow{padding:14px 16px;column-gap:12px}
-  .gs-mod .gs-mt{font-size:17px}
-  .gs-mod .gs-mlink a{padding:12px 16px}
-  .gs-actions .btn-primary{flex:1 1 auto;justify-content:center}
-  .gs-actions .btn-secondary-sm{display:none}
-  .gs-pn{grid-template-columns:1fr}
-  .gs-pn .gs-pn-next{grid-column:auto;text-align:left}
+@media (max-width:700px){
+  .gt-top,.gt-wrap{--gt-cols:34px minmax(0,1fr) 54px 16px;--gt-gap:8px;--gt-x:14px;--gt-in:56px}
+  .gt-in,.gt-wrap{padding-left:16px;padding-right:16px}
+  .gt-in{padding-top:8px;padding-bottom:20px}
+  .gt-tabs{margin-bottom:14px}
+  .gt-head{grid-template-columns:minmax(0,1fr);grid-template-areas:"name" "facts" "go";row-gap:18px}
+  .gt-name h1{font-size:27px}
+  .gt-name p{font-size:16px}
+  .gt-go{justify-self:stretch;margin-top:0}
+  .gt-facts{gap:8px}
+  .gt-facts li{flex:1 1 auto;font-size:13px}
+  .gt-facts b{font-size:22px;line-height:28px}
+  .gt-wrap{padding-top:20px;padding-bottom:32px}
+  .gt-bar{gap:8px;margin-bottom:10px}
+  .gt-note{margin-bottom:14px;font-size:14px;line-height:20px}
+  .gt-note a{padding:12px 0}
+  .gt-tools{flex:1 1 100%;flex-wrap:wrap}
+  .gt-view{flex:1 1 100%}
+  .gt-view label{flex:1 1 0}
+  .gt-view span{padding:0 8px}
+  /* Expand all moves up beside the heading */
+  .gt-bar{position:relative}
+  .gt-bar h2{min-height:44px;display:flex;align-items:center}
+  .gt-all{position:absolute;top:0;right:0}
+  .gt-group{gap:10px;margin-bottom:26px}
+  .gt-topic > summary{grid-template-columns:34px minmax(0,1fr) 54px 16px;padding:13px var(--gt-x)}
+  .gt-h{font-size:16px}
+  /* closed, a topic says what it covers and its share of the test; open, also its lessons and their time */
+  .gt-desc{grid-area:2 / 2 / auto / -1;font-size:13.5px;text-wrap:pretty}
+  .gt-meta{display:block;grid-area:3 / 2 / auto / -1;font-size:13px;line-height:20px;color:var(--gt-muted)}
+  .gt-topic:not([open]) > summary .gt-sum{display:none}
+  .gt-meta .gt-share,.gt-meta .gt-sum{font-size:13px;font-weight:400;color:var(--gt-muted);white-space:normal}
+  .gt-topic[open] > summary .gt-share::after{content:" · "}
+  .gt-nfree{grid-area:1 / 3;align-self:start;font-size:13px;line-height:24px}
+  .gt-chev{grid-area:1 / 4;align-self:start;margin-top:4px}
+  .gt-one .gt-chev{grid-area:1 / 2;align-self:center;margin-top:0}
+  [data-gt=free] .gt-desc,[data-gt=free] .gt-meta{display:none}
+  .gt-row{grid-template-rows:auto 1fr;align-items:start;padding:11px var(--gt-x)}
+  .gt-num,.gt-min{font-size:14px}
+  .gt-t{grid-row:1 / span 2;font-size:15px}
+  .gt-min,.gt-tag{font-size:13px}
+  .gt-tag{grid-area:2 / 3}
+  .gt-soon .gt-tag{grid-area:1 / 3}
+  .gt-go-i{grid-area:1 / 4;margin-top:4px}
+  .gt-more p span{display:block;font-size:13px}
+  .gt-mods{grid-template-columns:1fr}
+  .gt-mods a{grid-template-columns:34px minmax(0,1fr)}
+  .gt-plan li{grid-template-columns:34px minmax(0,1fr) auto;font-size:15px}
+  .gt-plan .gt-share{font-size:13px}
+  .gt-how{gap:10px;margin-top:34px;padding-top:24px}
+  .gt-app{margin-top:28px;padding:20px 16px}
+  .gt-app > div,.gt-app > a{flex:1 1 100%}
 }
+@media (prefers-reduced-motion:reduce){.gt-chev{transition:none}}
 </style>
 <script type="application/ld+json">
 {
@@ -290,108 +357,190 @@
   </nav>
   <script defer src="/assets/site-nav.js"></script>
 
-  <div class="page-hero tool-hero gs-hero">
-  <div class="hero-inner">
-    <span class="page-label">Ground School</span>
-    <h1>Instrument ground school</h1>
-    <p class="page-sub">Short lessons on holding and instrument approaches, for the knowledge test and the checkride.</p>
-    <div class="gs-actions">
-      <a class="btn-primary" href="/instrument-ground-school/holding-clearances/">Start free with lesson 12.1</a>
-      <a class="btn-secondary-sm" href="#course">See the lessons</a>
+  <div class="gt-top">
+  <div class="gt-in">
+    <nav class="gt-tabs" aria-label="Courses"><a href="/ground-school/">Private pilot</a><a href="/instrument-ground-school/" aria-current="page">Instrument</a></nav>
+    <div class="gt-head">
+      <div class="gt-name"><h1>Instrument ground school</h1><p>Holding and approaches, for the knowledge test and the checkride.</p></div>
+      <ul class="gt-facts"><li><b>2 of 8</b> exam areas started</li><li class="gt-is-free"><b>4</b> free lessons out now</li></ul>
+      <a class="btn-primary gt-go" href="/instrument-ground-school/holding-clearances/">Start free with lesson 12.1</a>
     </div>
-    <ul class="gs-facts"><li>About 10 minutes each</li><li>Drawings you can move</li><li>Questions the way the FAA asks</li><li>Mapped to the instrument ACS</li></ul>
   </div>
   </div>
 
-  <div class="page-wrap gs-wrap">
-
-    <p class="crumbs"><a href="/">Home</a> › Instrument Ground School</p>
-
-    <div class="gs-course">
-      <div class="gs-bar">
-        <h2 class="gs-h" id="course">The course</h2>
+  <div class="gt-wrap">
+    <div class="gt-course" data-gt="all">
+      <div class="gt-bar" id="course">
+        <h2>The course</h2>
+        <div class="gt-tools" hidden>
+          <div class="gt-view" role="radiogroup" aria-label="Which lessons to show"><label><input type="radio" name="gt-view" value="all" autocomplete="off" checked><span>All lessons</span></label><label><input type="radio" name="gt-view" value="free" autocomplete="off"><span>Free here</span></label></div>
+          <button type="button" class="gt-all">Expand all</button>
+        </div>
       </div>
-      <p>Holding and approaches are out first. They're modules 12 to 15 of the course, and the other modules are being written.</p>
-      <p class="gs-key"><span><span class="gs-k free">Free</span> read it here</span> <span><span class="gs-k soon">Coming to the app</span> for members, not out yet</span></p>
-      <div class="gs-mods">
-        <details class="gs-mod" id="holding" open>
-          <summary>
-            <span class="gs-mn">Module 12</span>
-            <h3 class="gs-mt">Holding</h3>
-            <span class="gs-mb">The clearance, the entry, timing, wind and fuel.</span>
-            <span class="gs-mm">4 lessons · 43 min · 1 free · 3 coming to the app</span>
-            <svg class="gs-chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-          </summary>
-          <ol class="gs-ls">
-            <li><a href="/instrument-ground-school/holding-clearances/"><span class="gs-num">12.1</span> <span class="gs-t">The hold, and the clearance that puts you there</span></a> <span class="gs-min">10 min</span> <span class="gs-tag free">Free</span></li>
-            <li class="gs-soon"><span class="gs-num">12.2</span> <span class="gs-t">Choosing the entry: direct, teardrop or parallel</span> <span class="gs-min">11 min</span> <span class="gs-tag soon">Coming to the app</span></li>
-            <li class="gs-soon"><span class="gs-num">12.3</span> <span class="gs-t">Speed, timing and wind in the hold</span> <span class="gs-min">11 min</span> <span class="gs-tag soon">Coming to the app</span></li>
-            <li class="gs-soon"><span class="gs-num">12.4</span> <span class="gs-t">Hold times, fuel, and holding with GPS</span> <span class="gs-min">11 min</span> <span class="gs-tag soon">Coming to the app</span></li>
+      <p class="gt-note">The free lessons are out now. The rest are coming to the app.</p>
+      <section class="gt-group">
+        <div class="gt-label"><h3>Talking to ATC</h3><p>Air Traffic Control Clearances and Procedures: 7% of the knowledge test. Clearances are being written.</p></div>
+        <div class="gt-card"><div class="gt-list">
+          <details class="gt-topic" id="topic-iii-b">
+            <summary>
+              <span class="gt-code">III.B</span>
+              <h4 class="gt-h">Holding Procedures</h4>
+              <span class="gt-desc">The clearance, the entry, timing, wind and fuel.</span>
+              <span class="gt-meta"><span class="gt-sum">4 lessons · 3 coming</span></span>
+              <span class="gt-nfree">1 free</span>
+              <svg class="gt-chev" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </summary>
+            <ol class="gt-ls">
+              <li class="gt-free"><a class="gt-row" href="/instrument-ground-school/holding-clearances/"><span class="gt-num">12.1</span><span class="gt-t">The hold, and the clearance that puts you there</span><span class="gt-min">10 min</span><span class="gt-tag">Free</span><svg class="gt-go-i" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M6 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a></li>
+            </ol>
+            <div class="gt-more"><p><b>3 more coming to the app</b> <span>for members</span></p></div>
+            <ol class="gt-ls gt-rest">
+              <li class="gt-soon"><div class="gt-row"><span class="gt-num">12.2</span><span class="gt-t">Choosing the entry: direct, teardrop or parallel</span><span class="gt-tag">Coming</span></div></li>
+              <li class="gt-soon"><div class="gt-row"><span class="gt-num">12.3</span><span class="gt-t">Speed, timing and wind in the hold</span><span class="gt-tag">Coming</span></div></li>
+              <li class="gt-soon"><div class="gt-row"><span class="gt-num">12.4</span><span class="gt-t">Hold times, fuel, and holding with GPS</span><span class="gt-tag">Coming</span></div></li>
+            </ol>
+          </details>
+        </div></div>
+      </section>
+      <section class="gt-group">
+        <div class="gt-label"><h3>Flying the approach</h3><p>Instrument Approach Procedures: 26% of the knowledge test</p></div>
+        <div class="gt-card"><div class="gt-list">
+          <details class="gt-topic" id="topic-vi">
+            <summary>
+              <span class="gt-code">VI</span>
+              <h4 class="gt-h">Basics for every approach</h4>
+              <span class="gt-desc">The chart, the segments, MDA and DA, and the setup.</span>
+              <span class="gt-meta"><span class="gt-sum">6 lessons · 5 coming</span></span>
+              <span class="gt-nfree">1 free</span>
+              <svg class="gt-chev" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </summary>
+            <ol class="gt-ls">
+              <li class="gt-free"><a class="gt-row" href="/instrument-ground-school/reading-an-approach-chart/"><span class="gt-num">13.1</span><span class="gt-t">Reading an approach chart, top to bottom</span><span class="gt-min">13 min</span><span class="gt-tag">Free</span><svg class="gt-go-i" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M6 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a></li>
+            </ol>
+            <div class="gt-more"><p><b>5 more coming to the app</b> <span>for members</span></p></div>
+            <ol class="gt-ls gt-rest">
+              <li class="gt-soon"><div class="gt-row"><span class="gt-num">13.2</span><span class="gt-t">Segments, feeder routes and course reversals</span><span class="gt-tag">Coming</span></div></li>
+              <li class="gt-soon"><div class="gt-row"><span class="gt-num">13.3</span><span class="gt-t">Minimums, categories and broken equipment</span><span class="gt-tag">Coming</span></div></li>
+              <li class="gt-soon"><div class="gt-row"><span class="gt-num">13.4</span><span class="gt-t">Tune, identify, load and brief</span><span class="gt-tag">Coming</span></div></li>
+              <li class="gt-soon"><div class="gt-row"><span class="gt-num">13.5</span><span class="gt-t">The stabilized approach</span><span class="gt-tag">Coming</span></div></li>
+              <li class="gt-soon"><div class="gt-row"><span class="gt-num">14.6</span><span class="gt-t">When the approach changes on you</span><span class="gt-tag">Coming</span></div></li>
+            </ol>
+          </details>
+          <details class="gt-topic" id="topic-vi-a">
+            <summary>
+              <span class="gt-code">VI.A</span>
+              <h4 class="gt-h">Non-precision Approach</h4>
+              <span class="gt-desc">VOR, localizer, RNAV (GPS) and step-downs.</span>
+              <span class="gt-meta"><span class="gt-sum">3 lessons · 2 coming</span></span>
+              <span class="gt-nfree">1 free</span>
+              <svg class="gt-chev" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </summary>
+            <ol class="gt-ls">
+              <li class="gt-free"><a class="gt-row" href="/instrument-ground-school/vor-and-localizer-approaches/"><span class="gt-num">14.1</span><span class="gt-t">VOR and localizer approaches</span><span class="gt-min">10 min</span><span class="gt-tag">Free</span><svg class="gt-go-i" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M6 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a></li>
+            </ol>
+            <div class="gt-more"><p><b>2 more coming to the app</b> <span>for members</span></p></div>
+            <ol class="gt-ls gt-rest">
+              <li class="gt-soon"><div class="gt-row"><span class="gt-num">14.2</span><span class="gt-t">RNAV (GPS): LPV, LNAV/VNAV, LP and LNAV</span><span class="gt-tag">Coming</span></div></li>
+              <li class="gt-soon"><div class="gt-row"><span class="gt-num">14.4</span><span class="gt-t">Step-downs, the MDA and the visual descent point</span><span class="gt-tag">Coming</span></div></li>
+            </ol>
+          </details>
+          <details class="gt-topic gt-nofree" id="topic-vi-b">
+            <summary>
+              <span class="gt-code">VI.B</span>
+              <h4 class="gt-h">Precision Approach</h4>
+              <span class="gt-desc">The ILS, and what you must see to go lower.</span>
+              <span class="gt-meta"><span class="gt-sum">2 lessons</span></span>
+              <span class="gt-nfree gt-none">Coming</span>
+              <svg class="gt-chev" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </summary>
+            <div class="gt-more"><p><b>2 lessons coming to the app</b> <span>for members</span></p></div>
+            <ol class="gt-ls gt-rest">
+              <li class="gt-soon"><div class="gt-row"><span class="gt-num">14.3</span><span class="gt-t">The ILS</span><span class="gt-tag">Coming</span></div></li>
+              <li class="gt-soon"><div class="gt-row"><span class="gt-num">14.5</span><span class="gt-t">Going below minimums: what you must see</span><span class="gt-tag">Coming</span></div></li>
+            </ol>
+          </details>
+          <details class="gt-topic" id="topic-vi-c">
+            <summary>
+              <span class="gt-code">VI.C</span>
+              <h4 class="gt-h">Missed Approach</h4>
+              <span class="gt-desc">When to go missed, how to fly it, and what to do after.</span>
+              <span class="gt-meta"><span class="gt-sum">2 lessons · 1 coming</span></span>
+              <span class="gt-nfree">1 free</span>
+              <svg class="gt-chev" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </summary>
+            <ol class="gt-ls">
+              <li class="gt-free"><a class="gt-row" href="/instrument-ground-school/flying-the-missed-approach/"><span class="gt-num">15.1</span><span class="gt-t">Flying the missed approach</span><span class="gt-min">11 min</span><span class="gt-tag">Free</span><svg class="gt-go-i" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M6 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a></li>
+            </ol>
+            <div class="gt-more"><p><b>1 more coming to the app</b> <span>for members</span></p></div>
+            <ol class="gt-ls gt-rest">
+              <li class="gt-soon"><div class="gt-row"><span class="gt-num">15.2</span><span class="gt-t">After the miss: hold, try again or divert</span><span class="gt-tag">Coming</span></div></li>
+            </ol>
+          </details>
+          <details class="gt-topic gt-nofree" id="topic-vi-d">
+            <summary>
+              <span class="gt-code">VI.D</span>
+              <h4 class="gt-h">Circling Approach</h4>
+              <span class="gt-desc">Speeds, protected airspace, and circling at night.</span>
+              <span class="gt-meta"><span class="gt-sum">2 lessons</span></span>
+              <span class="gt-nfree gt-none">Coming</span>
+              <svg class="gt-chev" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </summary>
+            <div class="gt-more"><p><b>2 lessons coming to the app</b> <span>for members</span></p></div>
+            <ol class="gt-ls gt-rest">
+              <li class="gt-soon"><div class="gt-row"><span class="gt-num">15.3</span><span class="gt-t">Circling: categories, speeds and protected airspace</span><span class="gt-tag">Coming</span></div></li>
+              <li class="gt-soon"><div class="gt-row"><span class="gt-num">15.4</span><span class="gt-t">Circling at night, losing sight and going missed</span><span class="gt-tag">Coming</span></div></li>
+            </ol>
+          </details>
+          <details class="gt-topic gt-nofree" id="topic-vi-e">
+            <summary>
+              <span class="gt-code">VI.E</span>
+              <h4 class="gt-h">Landing from an Instrument Approach</h4>
+              <span class="gt-desc">Approach lights, runway markings and the landing.</span>
+              <span class="gt-meta"><span class="gt-sum">2 lessons</span></span>
+              <span class="gt-nfree gt-none">Coming</span>
+              <svg class="gt-chev" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </summary>
+            <div class="gt-more"><p><b>2 lessons coming to the app</b> <span>for members</span></p></div>
+            <ol class="gt-ls gt-rest">
+              <li class="gt-soon"><div class="gt-row"><span class="gt-num">15.5</span><span class="gt-t">Approach lights, VASI, PAPI and runway markings</span><span class="gt-tag">Coming</span></div></li>
+              <li class="gt-soon"><div class="gt-row"><span class="gt-num">15.6</span><span class="gt-t">Landing out of an approach</span><span class="gt-tag">Coming</span></div></li>
+            </ol>
+          </details>
+        </div></div>
+      </section>
+      <section class="gt-group gt-nofree">
+        <div class="gt-label"><h3>Being written</h3><p>The other 67% of the knowledge test</p></div>
+        <div class="gt-card"><div class="gt-list">
+          <ol class="gt-plan">
+            <li><span>I</span>Preflight Preparation<span class="gt-share">26% of test</span></li>
+            <li><span>II</span>Preflight Procedures<span class="gt-share">14% of test</span></li>
+            <li><span>IV</span>Flight by Reference to Instruments<span class="gt-share">11% of test</span></li>
+            <li><span>V</span>Navigation Systems<span class="gt-share">8% of test</span></li>
+            <li><span>VII</span>Emergency Operations<span class="gt-share">6% of test</span></li>
+            <li><span>VIII</span>Postflight Procedures<span class="gt-share">2% of test</span></li>
+            <li><span></span>Checkride prep</li>
           </ol>
-        </details>
-        <details class="gs-mod" id="approach-basics" open>
-          <summary>
-            <span class="gs-mn">Module 13</span>
-            <h3 class="gs-mt">Reading and setting up an approach</h3>
-            <span class="gs-mb">The chart, the segments, the minimums and the setup.</span>
-            <span class="gs-mm">5 lessons · 53 min · 1 free · 4 coming to the app</span>
-            <svg class="gs-chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-          </summary>
-          <ol class="gs-ls">
-            <li><a href="/instrument-ground-school/reading-an-approach-chart/"><span class="gs-num">13.1</span> <span class="gs-t">Reading an approach chart, top to bottom</span></a> <span class="gs-min">13 min</span> <span class="gs-tag free">Free</span></li>
-            <li class="gs-soon"><span class="gs-num">13.2</span> <span class="gs-t">Segments, feeder routes and course reversals</span> <span class="gs-min">11 min</span> <span class="gs-tag soon">Coming to the app</span></li>
-            <li class="gs-soon"><span class="gs-num">13.3</span> <span class="gs-t">Minimums, categories and broken equipment</span> <span class="gs-min">11 min</span> <span class="gs-tag soon">Coming to the app</span></li>
-            <li class="gs-soon"><span class="gs-num">13.4</span> <span class="gs-t">Tune, identify, load and brief</span> <span class="gs-min">9 min</span> <span class="gs-tag soon">Coming to the app</span></li>
-            <li class="gs-soon"><span class="gs-num">13.5</span> <span class="gs-t">The stabilized approach</span> <span class="gs-min">9 min</span> <span class="gs-tag soon">Coming to the app</span></li>
-          </ol>
-        </details>
-        <details class="gs-mod" id="approaches" open>
-          <summary>
-            <span class="gs-mn">Module 14</span>
-            <h3 class="gs-mt">Flying the approaches</h3>
-            <span class="gs-mb">VOR, localizer, RNAV (GPS) and ILS, down to minimums and below.</span>
-            <span class="gs-mm">6 lessons · 63 min · 1 free · 5 coming to the app</span>
-            <svg class="gs-chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-          </summary>
-          <ol class="gs-ls">
-            <li><a href="/instrument-ground-school/vor-and-localizer-approaches/"><span class="gs-num">14.1</span> <span class="gs-t">VOR and localizer approaches</span></a> <span class="gs-min">10 min</span> <span class="gs-tag free">Free</span></li>
-            <li class="gs-soon"><span class="gs-num">14.2</span> <span class="gs-t">RNAV (GPS): LPV, LNAV/VNAV, LP and LNAV</span> <span class="gs-min">12 min</span> <span class="gs-tag soon">Coming to the app</span></li>
-            <li class="gs-soon"><span class="gs-num">14.3</span> <span class="gs-t">The ILS</span> <span class="gs-min">12 min</span> <span class="gs-tag soon">Coming to the app</span></li>
-            <li class="gs-soon"><span class="gs-num">14.4</span> <span class="gs-t">Step-downs, the MDA and the visual descent point</span> <span class="gs-min">9 min</span> <span class="gs-tag soon">Coming to the app</span></li>
-            <li class="gs-soon"><span class="gs-num">14.5</span> <span class="gs-t">Going below minimums: what you must see</span> <span class="gs-min">11 min</span> <span class="gs-tag soon">Coming to the app</span></li>
-            <li class="gs-soon"><span class="gs-num">14.6</span> <span class="gs-t">When the approach changes on you</span> <span class="gs-min">9 min</span> <span class="gs-tag soon">Coming to the app</span></li>
-          </ol>
-        </details>
-        <details class="gs-mod" id="missed-landing" open>
-          <summary>
-            <span class="gs-mn">Module 15</span>
-            <h3 class="gs-mt">Missed, circling and landing</h3>
-            <span class="gs-mb">The missed approach, circling, the approach lights and the landing.</span>
-            <span class="gs-mm">6 lessons · 59 min · 1 free · 5 coming to the app</span>
-            <svg class="gs-chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-          </summary>
-          <ol class="gs-ls">
-            <li><a href="/instrument-ground-school/flying-the-missed-approach/"><span class="gs-num">15.1</span> <span class="gs-t">Flying the missed approach</span></a> <span class="gs-min">11 min</span> <span class="gs-tag free">Free</span></li>
-            <li class="gs-soon"><span class="gs-num">15.2</span> <span class="gs-t">After the miss: hold, try again or divert</span> <span class="gs-min">8 min</span> <span class="gs-tag soon">Coming to the app</span></li>
-            <li class="gs-soon"><span class="gs-num">15.3</span> <span class="gs-t">Circling: categories, speeds and protected airspace</span> <span class="gs-min">11 min</span> <span class="gs-tag soon">Coming to the app</span></li>
-            <li class="gs-soon"><span class="gs-num">15.4</span> <span class="gs-t">Circling at night, losing sight and going missed</span> <span class="gs-min">10 min</span> <span class="gs-tag soon">Coming to the app</span></li>
-            <li class="gs-soon"><span class="gs-num">15.5</span> <span class="gs-t">Approach lights, VASI, PAPI and runway markings</span> <span class="gs-min">10 min</span> <span class="gs-tag soon">Coming to the app</span></li>
-            <li class="gs-soon"><span class="gs-num">15.6</span> <span class="gs-t">Landing out of an approach</span> <span class="gs-min">9 min</span> <span class="gs-tag soon">Coming to the app</span></li>
-          </ol>
-        </details>
-      </div>
-      <h2 class="gs-h">How the lessons work</h2>
-      <p>Each lesson starts with a guess, teaches one idea at a time, and has a drawing you can change to see what happens. It ends with questions written the way the FAA asks them.</p>
-      <p>Each lesson names the ACS elements it covers and links to the FAA pages behind it. The approach charts are practice charts we drew, so don't fly them.</p>
-      <p>This course doesn't come with an instructor's endorsement. You need one for the knowledge test and one for the checkride.</p>
+        </div></div>
+      </section>
     </div>
 
-    <div class="cta-band gs-cta">
-      <h2>Not a private pilot yet?</h2>
-      <p>The whole private pilot course is in the FlightDecide app's Learn tab, and its free lessons are on this site.</p>
-      <a class="btn-primary" href="/ground-school/">See the private pilot course</a>
-    </div>
+    <section class="gt-how">
+      <h2>How the lessons work</h2>
+      <div>
+        <p>Each lesson starts with a guess, teaches one idea at a time, and has a drawing you can change to see what happens. It ends with questions written the way the FAA asks them.</p>
+        <p>Lesson numbers follow the course order. These are modules 12 to 15, and the others are being written.</p>
+        <p>Each lesson names the parts of the FAA's test standards (the ACS) it covers and links to the FAA pages behind it. The exam areas and their share of the knowledge test are from the <a href="https://media.psiexams.com/faa/IRA_Information_Bulletin.pdf">official test bulletin</a>, March 2024. The approach charts are practice charts we drew, so don't fly them.</p>
+        <p>This course doesn't come with an instructor's endorsement. You need one for the knowledge test and one for the checkride.</p>
+      </div>
+    </section>
 
+    <section class="gt-app">
+      <div>
+        <h2>Not a private pilot yet?</h2>
+        <p>The whole private pilot course is in the FlightDecide app's Learn tab, and its free lessons are on this site.</p>
+      </div>
+      <a class="gt-plain" href="/ground-school/">See the private pilot course</a>
+    </section>
   </div>
 
   <footer class="site-footer">
@@ -444,5 +593,94 @@
     <!-- social-links:end -->
     <p class="footer-copy">2026 FlightDecide. All rights reserved.</p>
   </footer>
+<script>
+/* A course page grouped by exam topics (the same file as topics.css says: change both copies together). Each topic is a
+   <details>, closed at first, so the page works with no script. This adds the switch between all lessons and the free
+   ones, "Expand all", and the address: an opened topic goes into it (replaceState), so Back from a lesson finds the
+   topic open again (the others are kept with the page's history entry); #free opens the free lessons, and a link to a module (/ground-school/#airspace) opens the modules. */
+(function () {
+  var slice = Array.prototype.slice, root = document.querySelector('[data-gt]');
+  if (!root) return;
+  var topics = slice.call(root.querySelectorAll('details.gt-topic:not(.gt-order)'));
+  var tools = root.querySelector('.gt-tools'), all = root.querySelector('.gt-all');
+  var views = slice.call(root.querySelectorAll('.gt-view input')), kept = null;
+
+  function address(hash) {
+    if (!window.history || !history.replaceState) return;
+    try { history.replaceState(history.state, '', hash || location.pathname + location.search); } catch (e) { /* a sandboxed frame */ }
+  }
+  // Which topics are open goes with the history entry, so Back finds them all, not only the one in the address.
+  function keep() {
+    if (root.getAttribute('data-gt') === 'free' || !window.history || !history.replaceState) return;
+    var ids = slice.call(root.querySelectorAll('details.gt-topic[open]')).map(function (d) { return d.id; });
+    try { history.replaceState({ gt: ids }, '', location.href); } catch (e) { /* a sandboxed frame */ }
+  }
+  function shown() {
+    return topics.filter(function (d) { return root.getAttribute('data-gt') !== 'free' || !d.classList.contains('gt-nofree'); });
+  }
+  function allOpen() { return shown().every(function (d) { return d.open; }); }
+  function sync() {
+    var open = allOpen();
+    all.textContent = open ? 'Collapse all' : 'Expand all';
+    views.forEach(function (r) { r.checked = r.value === root.getAttribute('data-gt'); });
+  }
+  // The free lessons show with their topics open. Going back puts each topic as it was.
+  function view(v) {
+    if (v === root.getAttribute('data-gt')) return;
+    if (v === 'free') kept = topics.map(function (d) { return d.open; });
+    root.setAttribute('data-gt', v);
+    topics.forEach(function (d, i) { d.open = v === 'free' ? true : !!(kept && kept[i]); });
+    sync();
+  }
+
+  tools.hidden = false;
+  views.forEach(function (r) {
+    r.addEventListener('change', function () {
+      view(r.value);
+      address(r.value === 'free' ? '#free' : '');
+    });
+  });
+  all.addEventListener('click', function () {
+    var open = !allOpen();
+    shown().forEach(function (d) { d.open = open; });
+    sync();
+  });
+  slice.call(root.querySelectorAll('details.gt-topic')).forEach(function (d) {
+    d.addEventListener('toggle', function () { sync(); keep(); });
+    // The click fires before the <details> flips, so d.open is still the old state here.
+    d.querySelector('summary').addEventListener('click', function () {
+      if (root.getAttribute('data-gt') === 'free') return;
+      if (!d.open) address('#' + d.id);
+      else if (location.hash === '#' + d.id) address('');
+    });
+  });
+
+  function back() {
+    try {
+      var n = performance.getEntriesByType('navigation')[0];
+      return !!n && n.type === 'back_forward';
+    } catch (e) { return false; }
+  }
+  function fromHash(ev) {
+    var id = '';
+    try { id = decodeURIComponent(String(location.hash || '').slice(1)); } catch (e) { id = ''; }
+    if (id === 'free') { view('free'); return; }
+    var el = id ? document.getElementById(id) : null, d = el && root.contains(el) ? el.closest('details') : null;
+    if (!d) return;
+    view('all');
+    var was = d.open;
+    d.open = true;
+    // A closed topic moved the page as it opened, so jump again; but Back from a lesson keeps the browser's own scroll,
+    // which puts the visitor where they were. On load it's a jump: the site's smooth scrolling is for taps.
+    if (ev ? !was : !back()) el.scrollIntoView({ behavior: ev ? 'auto' : 'instant' });
+  }
+  if (back() && history.state && history.state.gt) {
+    history.state.gt.forEach(function (id) { var d = document.getElementById(id); if (d && root.contains(d)) d.open = true; });
+  }
+  sync();
+  fromHash();
+  window.addEventListener('hashchange', fromHash);
+})();
+</script>
 </body>
 </html>
