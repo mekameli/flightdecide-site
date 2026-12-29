@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<!-- Built by scripts/build_site.py from site/content/partner__index.html.j2. Edit that file, not this one (FD-748). -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Open Your Partner Dashboard | FlightDecide</title>
+  <meta name="description" content="Open your FlightDecide partner dashboard link on the iPhone where FlightDecide is installed." />
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="48x48" href="/assets/brand/favicon-48.png" />
+  <link rel="icon" type="image/png" sizes="96x96" href="/assets/brand/favicon-96.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/assets/brand/favicon-192.png" />
+  <link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png" />
+  <link rel="stylesheet" href="/assets/tokens.css" />
+  <meta name="referrer" content="no-referrer" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self'; connect-src https://flightdecide-api.thankfulrock-c175e9be.canadacentral.azurecontainerapps.io; form-action 'none'; base-uri 'none'" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', system-ui, sans-serif;
+      background:
+        radial-gradient(ellipse 70% 90% at 50% 0%, rgba(34,197,94,0.08) 0%, transparent 60%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    [hidden] { display: none !important; }
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 44px 32px;
+      max-width: 520px;
+      width: 100%;
+    }
+    .logo {
+      display: inline-flex; align-items: center; gap: 8px;
+      text-decoration: none; color: var(--text);
+      font-weight: 700; font-size: 15px; margin-bottom: 26px;
+    }
+    .logo-icon { width: 28px; height: 28px; border-radius: 7px; box-shadow: 0 0 0 1px rgba(255,255,255,0.1); display: block; }
+    h1 { font-size: 24px; font-weight: 700; line-height: 1.3; margin-bottom: 10px; }
+    h2 { font-size: 16px; font-weight: 700; margin: 26px 0 8px; }
+    p, li { color: var(--text-muted); font-size: 15px; }
+    .sub { margin-bottom: 22px; }
+    strong { color: var(--text); font-weight: 600; }
+    .label { margin-bottom: 10px; }
+    .key-box {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px;
+      background: rgba(255,255,255,0.06);
+      border: 1px dashed rgba(255,255,255,0.25);
+      border-radius: 14px; padding: 14px 16px; margin-bottom: 10px;
+    }
+    .key {
+      flex: 1 1 200px; min-width: 0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 17px; font-weight: 600; letter-spacing: 0.5px; color: var(--text);
+      overflow-wrap: anywhere; user-select: all; -webkit-user-select: all;
+    }
+    .copy-btn {
+      flex: none; display: inline-flex; align-items: center; justify-content: center;
+      min-height: 44px; min-width: 76px; padding: 0 16px;
+      border: 1px solid var(--border-bright); background: transparent; color: var(--text);
+      border-radius: 10px; font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer;
+    }
+    .copy-btn:active, .copy-btn.done { color: var(--accent-green); border-color: var(--accent-green); }
+    .private { font-size: 13px; }
+    ul { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+    li { background: rgba(255,255,255,0.03); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; }
+    .paid { margin-top: 26px; background: rgba(255,255,255,0.03); border: 1px solid var(--border); border-radius: 14px; padding: 18px 16px; }
+    .paid h2 { margin: 0 0 6px; }
+    .paid-email { color: var(--text); font-weight: 600; overflow-wrap: anywhere; }
+    .paid label { display: block; margin-bottom: 10px; color: var(--text-muted); font-size: 15px; }
+    .paid input {
+      display: block; width: 100%; min-height: 48px; padding: 12px 14px;
+      border: 1px solid var(--border-bright); border-radius: 10px; background: rgba(255,255,255,0.06);
+      color: var(--text); font-family: inherit; font-size: 17px; line-height: 1.3; outline: none;
+    }
+    .paid input::placeholder { color: var(--text-dim); }
+    .paid input:focus { border-color: var(--accent-green); }
+    .problem { color: #F87171; font-size: 14px; margin-top: 8px; }
+    .paid-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; margin-top: 12px; }
+    .save-btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-height: 44px; min-width: 96px; padding: 0 22px;
+      border: none; border-radius: 22px; background: var(--accent-green); color: #02200C;
+      font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer;
+    }
+    .save-btn:disabled { opacity: 0.6; cursor: default; }
+    .text-btn {
+      display: inline-flex; align-items: center; min-height: 44px; padding: 0 2px;
+      border: none; background: none; color: var(--accent-green);
+      font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer;
+    }
+    .store { display: inline-block; margin-top: 22px; }
+    .store img { display: block; width: 156px; height: 52px; }
+    .fine { font-size: 13px; margin-top: 18px; }
+    .fine a { color: var(--link); text-underline-offset: 3px; text-decoration-thickness: 1px; }
+    @media (max-width: 480px) {
+      body { padding: 16px; }
+      .card { padding: 36px 20px; }
+      .key { font-size: 15px; }
+    }
+  </style>
+<!-- no-analytics: this page reads a secret from its address, so it loads no analytics beacon and no pixel (FD-1200; scripts/add_cf_web_analytics.py skips it) -->
+</head>
+<body>
+  <main class="card">
+    <a class="logo" href="/"><img class="logo-icon" src="/assets/brand/logo-mark.svg" width="28" height="28" alt="" /> FlightDecide</a>
+
+    <h1 id="title">Open this link on your iPhone</h1>
+    <p class="sub" id="lead">This is your FlightDecide partner dashboard link. Open it on the iPhone where FlightDecide is installed, and the app opens your dashboard: your students, their payments, your share and your payouts.</p>
+
+    <div id="with-key" hidden>
+      <p class="label">Or enter your key by hand. In the app, open <strong>Settings ▸ Partner Dashboard</strong> and paste this key:</p>
+      <div class="key-box">
+        <span class="key" id="key"></span>
+        <button class="copy-btn" id="copy" type="button" aria-label="Copy the key">Copy</button>
+      </div>
+      <p class="private">This key is private. Anyone who has it can see your earnings and change where you're paid, so don't share it. This page sends it only to FlightDecide, to show and save your PayPal email.</p>
+
+      <section class="paid" id="get-paid">
+        <h2>Get paid</h2>
+        <p id="paid-loading">Loading your PayPal email…</p>
+        <div id="paid-current" hidden>
+          <p>Paid monthly to <span class="paid-email" id="paid-email"></span></p>
+          <button class="text-btn" id="paid-change" type="button">Change</button>
+        </div>
+        <form id="paid-form" novalidate hidden>
+          <label for="paid-input">Add your PayPal email to get paid</label>
+          <input id="paid-input" type="email" autocomplete="email" maxlength="256" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="name@example.com" />
+          <p class="problem" id="paid-problem" hidden></p>
+          <div class="paid-actions">
+            <button class="save-btn" id="paid-save" type="submit">Save</button>
+            <button class="text-btn" id="paid-cancel" type="button" hidden>Cancel</button>
+          </div>
+        </form>
+        <div id="paid-failed" hidden>
+          <p id="paid-failed-line"></p>
+          <button class="text-btn" id="paid-retry" type="button">Try Again</button>
+        </div>
+      </section>
+    </div>
+
+    <p id="no-key" class="sub">This page needs the dashboard link from your welcome email. Open the email and tap the link again.</p>
+    <p id="key-ended" class="sub" hidden>It was replaced or has ended. Use the newest dashboard link we emailed you.</p>
+
+    <div id="how-to-open">
+      <h2>Seeing this page on your iPhone?</h2>
+      <ul>
+        <li><strong>FlightDecide isn't installed.</strong> Get it from the App Store, then tap the link in your welcome email again.</li>
+        <li><strong>The link opened in Safari.</strong> In the email, press and hold the link, then choose Open in FlightDecide.</li>
+        <li id="computer"><strong>On a computer?</strong> Send the link to your iPhone with AirDrop, Messages or email, and tap it there.</li>
+        <li id="computer-key" hidden><strong>On a computer?</strong> You can add your PayPal email above. For the rest of your dashboard, send the link to your iPhone with AirDrop, Messages or email, and tap it there.</li>
+      </ul>
+    </div>
+
+    <a class="store" href="https://apps.apple.com/app/flightdecide/id6761793626?ct=website-partner-dashboard"><img src="/assets/brand/app-store-badge.svg" alt="Download on the App Store" width="156" height="52" decoding="async" /></a>
+    <p class="fine">How the program works: <a href="/partners/instructors/">the instructor partner program</a>. Lost your link? Email <a href="mailto:mehdi@flightdecide.com">mehdi@flightdecide.com</a> and we'll send a new one.</p>
+  </main>
+
+  <script>
+    (function () {
+      // The key is read from #k= and taken out of the address. It is sent to one place:
+      // our backend (API, the one origin the CSP allows), in the X-Partner-Key header, by
+      // call() below. Never in a URL, a log or storage; this page has no beacon or pixel.
+      var API = "https://flightdecide-api.thankfulrock-c175e9be.canadacentral.azurecontainerapps.io";
+      // The key is the fragment's first 16 to 128 key characters; anything after them (a mail
+      // client's trailing punctuation, a stray parameter) is ignored.
+      var hash = location.hash;
+      var m = /^#k=([A-Za-z0-9_-]{16,128})/.exec(hash);
+      // Any #k= leaves the address bar and this tab's history, key or not; the copy box below
+      // still has a key.
+      if (hash.indexOf("#k=") === 0) {
+        try { history.replaceState(null, "", location.pathname); } catch (e) { /* no History API: nothing to do */ }
+      }
+      if (!m) { return; }
+      var key = m[1];
+      var title = document.getElementById("title");
+      var lead = document.getElementById("lead");
+      title.textContent = "Your partner dashboard";
+      lead.textContent = "On the iPhone where FlightDecide is installed, this link opens your dashboard in the app: " +
+        "your students, their payments, your share and your payouts.";
+      document.getElementById("computer").hidden = true;
+      document.getElementById("computer-key").hidden = false;
+      document.getElementById("no-key").hidden = true;
+      document.getElementById("with-key").hidden = false;
+      var keyEl = document.getElementById("key");
+      keyEl.textContent = key;
+      var btn = document.getElementById("copy");
+      function done() {
+        btn.textContent = "Copied";
+        btn.classList.add("done");
+        setTimeout(function () { btn.textContent = "Copy"; btn.classList.remove("done"); }, 1600);
+      }
+      function fallback() {
+        var range = document.createRange();
+        range.selectNodeContents(keyEl);
+        var sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(range);
+        try { document.execCommand("copy"); } catch (e) { /* the selection stays for a manual copy */ }
+        done();
+      }
+      btn.addEventListener("click", function () {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(key).then(done, fallback);
+        } else { fallback(); }
+      });
+
+      // Get paid: the iOS app's PartnerPayPalCard, its check and its lines. The rules are the
+      // Input conventions in backlog/items/FD-1200-*.md.
+      var NOT_ACCEPTED = "PayPal email not accepted. Use letters, numbers, dots, dashes, underscores or plus signs.";
+      var NOT_AN_EMAIL = "That doesn't look like an email address.";
+      var TOO_MANY = "Too many tries in a row. Wait a minute, then try again.";
+      var SAVE_FAILED = "Couldn't save it. Check your connection, then try again.";
+      var LOAD_FAILED = "Couldn't load your PayPal email. Check your connection, then try again.";
+      var MAX_LENGTH = 256;   // what the server stores
+      var parts = {loading: "paid-loading", current: "paid-current", form: "paid-form", failed: "paid-failed"};
+      var input = document.getElementById("paid-input");
+      var save = document.getElementById("paid-save");
+      var cancel = document.getElementById("paid-cancel");
+      var problemEl = document.getElementById("paid-problem");
+      var fullEmail = null;   // the stored email in full, once the server has given it
+      var saving = false;
+
+      function show(name) {
+        for (var p in parts) { document.getElementById(parts[p]).hidden = p !== name; }
+      }
+      function say(line) {
+        problemEl.textContent = line;
+        problemEl.hidden = !line;
+      }
+      // The key no longer opens a dashboard (replaced or ended): the key box, Get paid and every
+      // line that says to open this link go.
+      function ended() {
+        keyEl.textContent = "";
+        title.textContent = "This dashboard link no longer works";
+        lead.hidden = true;
+        document.getElementById("with-key").hidden = true;
+        document.getElementById("how-to-open").hidden = true;
+        document.getElementById("key-ended").hidden = false;
+      }
+      // Characters first, then the shape: iOS's payPalProblem. Null when it passes.
+      function problem(text) {
+        if (/[^ \t\n\v\f\r!-~]|[,;<>"']/.test(text)) { return NOT_ACCEPTED; }
+        var at = text.split("@");
+        if (text.length > MAX_LENGTH || /\s/.test(text) || at.length !== 2 || !at[0]) { return NOT_AN_EMAIL; }
+        var dot = at[1].lastIndexOf(".");
+        if (dot < 1 || at[1].length - dot - 1 < 2) { return NOT_AN_EMAIL; }
+        return null;
+      }
+      // One request to the backend with the key in its header: no cookies, no referrer,
+      // nothing cached, given up after 20 s. Resolves {status, data}; status 0 when no answer came.
+      function call(path, body) {
+        var options = {method: body ? "POST" : "GET", headers: {"X-Partner-Key": key}, credentials: "omit",
+                       cache: "no-store", referrerPolicy: "no-referrer"};
+        if (body) {
+          options.headers["Content-Type"] = "application/json";
+          options.body = JSON.stringify(body);
+        }
+        var timer = null;
+        if (typeof AbortController === "function") {
+          var abort = new AbortController();
+          options.signal = abort.signal;
+          timer = setTimeout(function () { abort.abort(); }, 20000);
+        }
+        function answer(status, data) {
+          clearTimeout(timer);
+          return {status: status, data: data && typeof data === "object" ? data : null};
+        }
+        return fetch(API + path, options).then(function (resp) {
+          return resp.json().then(function (data) { return answer(resp.status, data); },
+                                  function () { return answer(resp.status, null); });
+        }, function () { return answer(0, null); });
+      }
+      // Where payouts go, with Change; or, with none, the field (and no Cancel: there is nothing
+      // to go back to).
+      function showEmail(email) {
+        if (email) {
+          document.getElementById("paid-email").textContent = email;
+          show("current");
+        } else {
+          input.value = "";
+          say("");
+          cancel.hidden = true;
+          show("form");
+        }
+      }
+      function load() {
+        show("loading");
+        call("/partners/dashboard").then(function (r) {
+          if (r.status === 401) { return ended(); }
+          if (r.status !== 200 || !r.data) {
+            document.getElementById("paid-failed-line").textContent = r.status === 429 ? TOO_MANY : LOAD_FAILED;
+            return show("failed");
+          }
+          // A server from before FD-1240's has only the masked email (iOS's payoutEmail).
+          var full = typeof r.data.paypal_email === "string" ? r.data.paypal_email.trim() : "";
+          var masked = r.data.partner && typeof r.data.partner.paypal_email_masked === "string"
+            ? r.data.partner.paypal_email_masked.trim() : "";
+          fullEmail = full || null;
+          showEmail(full || masked);
+        });
+      }
+      document.getElementById("paid-change").addEventListener("click", function () {
+        input.value = fullEmail || "";
+        say("");
+        cancel.hidden = false;
+        show("form");
+        input.focus();
+      });
+      // Back to where payouts go, unchanged (nothing is sent).
+      cancel.addEventListener("click", function () {
+        if (saving) { return; }
+        input.value = "";
+        say("");
+        show("current");
+      });
+      document.getElementById("paid-retry").addEventListener("click", load);
+      document.getElementById("paid-form").addEventListener("submit", function (event) {
+        event.preventDefault();
+        if (saving) { return; }
+        var email = input.value.trim();
+        var refused = problem(email);
+        if (refused) { return say(refused); }
+        saving = true;
+        save.disabled = true;
+        cancel.disabled = true;
+        save.textContent = "Saving…";
+        say("");
+        call("/partners/dashboard/paypal", {paypal_email: email}).then(function (r) {
+          saving = false;
+          save.disabled = false;
+          cancel.disabled = false;
+          save.textContent = "Save";
+          if (r.status === 401) { return ended(); }
+          if (r.status === 200 && r.data && typeof r.data.paypal_email === "string") {
+            fullEmail = r.data.paypal_email;
+            input.value = "";
+            return showEmail(fullEmail);
+          }
+          say(r.status === 422 ? NOT_ACCEPTED : r.status === 429 ? TOO_MANY : SAVE_FAILED);
+        });
+      });
+      load();
+    })();
+  </script>
+</body>
+</html>

@@ -138,6 +138,13 @@
     // sessionStorage marker caps it at one hop per target per session.
     (function () {
       var path = location.pathname;
+      // FD-1200: a partner's dashboard key (#k=) on a mistyped address must not
+      // reach this page's analytics, which read the address: take it out of the
+      // address bar before they load, and carry it only to the healed page.
+      var hash = location.hash;
+      if (/^#k=/.test(hash)) {
+        try { history.replaceState(null, "", path + location.search); } catch (e) { /* no History API: nothing to do */ }
+      }
       var healed = path.toLowerCase().replace(/(?:%20|[\s.,)\];:])+$/, "");
       if (healed === "") { healed = "/"; }
       if (healed === path) { return; }
@@ -146,7 +153,7 @@
         if (sessionStorage.getItem(marker)) { return; }
         sessionStorage.setItem(marker, "1");
       } catch (e) { /* storage blocked; the differs-check alone prevents loops */ }
-      location.replace(healed + location.search + location.hash);
+      location.replace(healed + location.search + hash);
     })();
   </script>
 </body>

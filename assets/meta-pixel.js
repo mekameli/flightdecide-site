@@ -44,6 +44,15 @@
  */
 (function () {
   "use strict";
+  // FD-1200: a partner's dashboard key (#k=...) must not reach Meta. /partner/ loads no pixel and no beacon; this is
+  // for a key that lands on any other page (a mistyped link): it leaves the address here, before the pixel starts.
+  // 404.html takes it out earlier still, in an inline script that runs before any deferred script, the Cloudflare
+  // beacon included.
+  try {
+    if (typeof location !== "undefined" && typeof history !== "undefined" && /^#k=/.test(location.hash)) {
+      history.replaceState(null, "", location.pathname + location.search);
+    }
+  } catch (e) { /* no History API */ }
   var PIXEL_ID = "1058922163570601";
   // The US and Canadian zones of the IANA time zone database (zone.tab: US, CA, PR, VI, GU, MP, AS, UM), plus the
   // older names some browsers still report for them: CLDR's ids (America/Indianapolis, America/Louisville,
