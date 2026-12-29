@@ -15373,6 +15373,33 @@ ROUTE.msground = (ms, ui) => rvSvg(164, 'Top view of a taxi route. It runs from 
     + rvLine('M80 132H265V80') + rvMarks([[190, 133], [265, 88]], ms) + sprite('c172s-top', 112, 132, 26, 90)
     + rvT(30, 106, 'Ramp', { b: 1 }) + rvT(14, 70, ui.flight_fig_route, { s: 12.5 }) + '<text x="160" y="34" text-anchor="middle" style="fill:#F8FAFC;font-size:13px">Runway</text>');
 }
+/* ---- content/school/_fig/route_msground2.js ---- */
+{
+/* ROUTE.msground2: the checkride flight's figure ("What the examiner watches") for lesson airport-markings-and-signs,
+   on a picture. It replaces ROUTE.msground (a drawn taxi route) in the picture rework of 2026-12-29. The library's
+   phak-fig-14-13 (PHAK Figure 14-13, 1471 x 1009 px stored, the picture the lesson's guess and back cards draw): a
+   taxiway with its enhanced centerline running up to a runway holding position marking, the two solid lines nearest
+   the camera and the two dashed lines beyond them. Cropped to [250, 240, 900, 640] (x, y, width, height). The route
+   runs up the centerline toward the runway. Mark 1 (PA.II.D.S7) sits on the taxiway: follow the markings, signs and
+   clearances. Mark 2 (PA.II.D.S8) sits just short of the solid lines: stop there until cleared. One kind per file. */
+ROUTE.msground2 = (ms, ui) => {
+  const Z = [250, 240, 900, 640], W = 320, k = W / Z[2], H = Math.round(Z[3] * k * 10) / 10;
+  const at = (x, y) => [Math.round((x - Z[0]) * k * 10) / 10, Math.round((y - Z[1]) * k * 10) / 10];
+  const [x0, y0] = at(642, 875), [x1, y1] = at(628, 440);
+  const line = `M${x0} ${y0}L${x1} ${y1}`;
+  const pic = `<svg x="0" y="0" width="${W}" height="${H}" viewBox="${Z.join(' ')}" preserveAspectRatio="none">`
+    + `<image href="${esc(FIG_BASE + 'sprites/chart-phak-fig-14-13.webp')}" x="0" y="0" width="1471" height="1009" preserveAspectRatio="none"/></svg>`;
+  const route = `<path class="k-none" stroke="#FFFFFF" stroke-width="6" opacity=".85" stroke-linecap="round" d="${line}"/>`
+    + `<path class="k-none s-ink" stroke-width="2.2" stroke-dasharray="6 4" d="${line}"/>`;
+  const p = at(642, 830);
+  return rvSvg(H, 'A real taxiway, its yellow centerline running up to a runway holding position marking. The two solid lines face you and the two dashed lines lie beyond them, on the runway side. Mark 1 is on the taxiway, where you follow the markings, signs and clearances. Mark 2 is just short of the solid lines, where you stop until you are cleared.',
+    pic + `<rect class="k-none s-line" x="0.5" y="0.5" width="${W - 1}" height="${H - 1}" stroke-width="1"/>` + route
+    + rvMarks([at(700, 690), at(700, 450)], ms)
+    + sprite('c172s-top', p[0], p[1], 24, 0)
+    + rvT(W - 10, 22, 'Runway ahead', { c: 'k-ink halo', s: 12.5, b: 1, a: 'end' })
+    + rvT(10, H - 12, ui.flight_fig_route, { c: 'k-ink halo', s: 12.5, b: 1 }));
+};
+}
 /* ---- content/school/_fig/route_mtground.js ---- */
 {
 /* ROUTE.mtground: the checkride flight's figure ("What the examiner watches") for lesson metar-speci-and-pireps.
@@ -15942,6 +15969,27 @@ ROUTE.tpflight = (ms, ui) => rvSvg(164, 'Chart-style map of a nontowered airport
     + rvMarks([[128, 140], [232, 24], [176, 50], [134, 118]], ms) + sprite('c172s-top', 212, 43, 26, 225)
     + rvT(14, 24, ui.flight_fig_route, { s: 12.5 }) + rvT(215, 156, 'Nontowered airport', { c: 'k-sblue', b: 1, a: 'middle' }));
 }
+/* ---- content/school/_fig/route_tpflight2.js ---- */
+{
+/* ROUTE.tpflight2: the checkride flight's figure ("What the examiner watches") for lesson
+   nontowered-airports-and-traffic-patterns, on a picture. It replaces ROUTE.tpflight (a drawn airport map) in the
+   picture rework of 2026-12-29. The library's afh-fig-8-1 (AFH Figure 8-1, Traffic Patterns, 1469 x 1600 px stored, the
+   picture step 5 of the lesson draws), cropped to its top panel, the left-hand pattern for runway 36: [10, 10, 1450, 785]
+   (x, y, width, height). The figure's own red line is the route. Mark 1 (PA.II.D.S3) sits by the runway 36 threshold,
+   where you taxi with the controls set for the wind. Mark 2 (PA.III.B.S2) is on the 45 degree entry. Mark 3
+   (PA.III.B.S5) is on the downwind leg at pattern altitude. Mark 4 (PA.III.B.S6) is at the turn from base to final.
+   One kind per file. */
+ROUTE.tpflight2 = (ms, ui) => {
+  const Z = [10, 10, 1450, 785], W = 320, k = W / Z[2], H = Math.round(Z[3] * k * 10) / 10;
+  const at = (x, y) => [Math.round((x - Z[0]) * k * 10) / 10, Math.round((y - Z[1]) * k * 10) / 10];
+  const pic = `<svg x="0" y="0" width="${W}" height="${H}" viewBox="${Z.join(' ')}" preserveAspectRatio="none">`
+    + `<image href="${esc(FIG_BASE + 'sprites/chart-afh-fig-8-1.webp')}" x="0" y="0" width="1469" height="1600" preserveAspectRatio="none"/></svg>`;
+  return rvSvg(H, 'An FAA picture of a left-hand traffic pattern for runway 36, with the wind sock beside the runway. Mark 1 is by the runway end, where you taxi with the controls set for the wind. Mark 2 is on the 45 degree entry. Mark 3 is on the downwind leg, flown at pattern altitude. Mark 4 is at the turn from base to final.',
+    pic + `<rect class="k-none s-line" x="0.5" y="0.5" width="${W - 1}" height="${H - 1}" stroke-width="1"/>`
+    + rvMarks([at(1255, 525), at(905, 255), at(640, 455), at(880, 625)], ms)
+    + rvT(10, H - 12, ui.flight_fig_route, { c: 'k-ink halo', s: 12.5, b: 1 }));
+};
+}
 /* ---- content/school/_fig/route_tsground.js ---- */
 {
 /* ROUTE.tsground: the checkride flight's figure ("What the examiner watches") for lesson
@@ -15977,6 +16025,33 @@ ROUTE.txground = (ms, ui) => rvSvg(164, "Top view of an airport. Your taxi route
     + rvLine('M40 150V119H290V35H60') + rvMarks([[40, 148], [66, 119], [152, 119], [120, 35]], ms)
     + sprite('c172s-top', 108, 119, 26, 90)
     + rvT(14, 96, ui.flight_fig_route, { s: 12.5 }) + rvT(240, 18, 'Departure runway', { c: 'k-sblue', b: 1, a: 'middle' }));
+}
+/* ---- content/school/_fig/route_txground2.js ---- */
+{
+/* ROUTE.txground2: the checkride flight's figure ("What the examiner watches") for lesson
+   taxiing-hot-spots-and-runway-incursions, on a picture. It replaces ROUTE.txground (a drawn airport) in the picture
+   rework of 2026-12-29. The library's phak-fig-14-11 (PHAK Figure 14-11, 1422 x 1600 px stored, the picture the
+   lesson's guess and back cards draw), cropped to inset A, [28, 280, 742, 490] (x, y, width, height): taxiway Bravo
+   running up to the holding marking for runways 31-13 and 35-17, where they cross. The route runs up Bravo's
+   centerline to just short of the solid lines. Mark 1 (PA.II.D.S1, the readback) and mark 2 (PA.II.D.S2, the diagram
+   in view) sit on Bravo, mark 3 (PA.II.D.S8) just short of the first solid line, and mark 4 (PA.IV.A.S3, the heading
+   check) on runway 31-13, toward its 13 end. One kind per file. */
+ROUTE.txground2 = (ms, ui) => {
+  const Z = [28, 280, 742, 490], W = 320, k = W / Z[2], H = Math.round(Z[3] * k * 10) / 10;
+  const at = (x, y) => [Math.round((x - Z[0]) * k * 10) / 10, Math.round((y - Z[1]) * k * 10) / 10];
+  const [x0, y0] = at(424, 768), [x1, y1] = at(424, 596);
+  const line = `M${x0} ${y0}L${x1} ${y1}`;
+  const pic = `<svg x="0" y="0" width="${W}" height="${H}" viewBox="${Z.join(' ')}" preserveAspectRatio="none">`
+    + `<image href="${esc(FIG_BASE + 'sprites/chart-phak-fig-14-11.webp')}" x="0" y="0" width="1422" height="1600" preserveAspectRatio="none"/></svg>`;
+  const route = `<path class="k-none" stroke="#FFFFFF" stroke-width="6" opacity=".85" stroke-linecap="round" d="${line}"/>`
+    + `<path class="k-none s-ink" stroke-width="2.2" stroke-dasharray="6 4" d="${line}"/>`;
+  const p = at(424, 700);
+  return rvSvg(H, 'Taxiway Bravo at Sioux Gateway runs up to the holding marking for two runways that cross, 31-13 and 35-17. Mark 1 is on Bravo, your readback before you move. Mark 2 is on Bravo too, your airport diagram in view as you taxi. Mark 3 is just short of the first solid line, where you hold short. Mark 4 is on runway 31-13, where you check your heading before you add power.',
+    pic + `<rect class="k-none s-line" x="0.5" y="0.5" width="${W - 1}" height="${H - 1}" stroke-width="1"/>` + route
+    + rvMarks([at(490, 745), at(490, 680), at(490, 612), at(546, 330)], ms)
+    + sprite('c172s-top', p[0], p[1], 24, 0)
+    + rvT(10, H - 12, ui.flight_fig_route, { c: 'k-ink halo', s: 12.5, b: 1 }));
+};
 }
 /* ---- content/school/_fig/route_uaflight.js ---- */
 {
@@ -17561,6 +17636,41 @@ SKETCH.esrunup = ui => rvSvg(160, 'The run-up spot seen from above. The airplane
     + rvT(246, 130, 'A slipping brake', { s: 12.5, a: 'middle', c: 'k-amber' })
     + rvT(246, 146, 'is seen at once', { s: 12.5, a: 'middle', c: 'k-amber' }));
 }
+/* ---- content/school/_fig/sketch_esrunup2.js ---- */
+{
+/* SKETCH.esrunup2: the oral's figure ("Be ready to sketch") for lesson engine-start-and-before-takeoff-check, on a
+   picture. It replaces SKETCH.esrunup (a drawn run-up spot seen from above) in the picture rework of 2026-12-29. The
+   library's gen-c172-runup-pad-into-wind (1536 x 1024 px, the picture step 4 of the lesson draws): a Cessna 172
+   stopped on a paved run-up pad beside the taxiway near the runway end, its nose pointing the way the windsock's open
+   mouth points, into the wind, with nothing behind it. Shown whole, with one line under it: one item inside, then one
+   look outside. One kind per file. */
+SKETCH.esrunup2 = ui => {
+  const Z = [0, 0, 1536, 1024], W = 320, H = Math.round(Z[3] * W / Z[2] * 10) / 10;
+  const body = `<svg x="0" y="0" width="${W}" height="${H}" viewBox="${Z.join(' ')}" preserveAspectRatio="none">`
+    + `<image href="${esc(FIG_BASE + 'sprites/chart-gen-c172-runup-pad-into-wind.webp')}" x="0" y="0" width="1536" height="1024" preserveAspectRatio="none"/></svg>`
+    + `<rect class="k-none s-line" x="0.5" y="0.5" width="${W - 1}" height="${H - 1}" stroke-width="1"/>`
+    + rvT(W / 2, H + 18, 'One item inside, then one look outside.', { c: 'k-ink', s: 12, b: 1, a: 'middle' });
+  return rvSvg(Math.round((H + 26) * 10) / 10, 'A trainer stopped on a firm, paved run-up pad beside the taxiway near the runway end. Its nose points the same way as the open mouth of the windsock, into the wind, and nothing lies behind it. During the check you go one item inside, then one look outside, so a slipping brake is seen at once.', body);
+};
+}
+/* ---- content/school/_fig/sketch_esrunup3.js ---- */
+{
+/* SKETCH.esrunup3: the oral's figure ("Be ready to sketch") for lesson engine-start-and-before-takeoff-check, on a
+   picture. It replaces SKETCH.esrunup2 at the verify of 2026-12-29: the review found its line under the picture (the
+   scan rule of the trap) did not match the sketch it asks for. The library's gen-c172-runup-pad-into-wind (1536 x 1024
+   px, the picture step 4 of the lesson draws): a Cessna 172 stopped on a paved run-up pad beside the taxiway near the
+   runway end, its nose pointing the way the windsock's open mouth points, into the wind, with nothing behind it. Shown
+   whole, with one line under it naming what the sketch shows: the wind, the taxiway and clear space behind. One kind
+   per file. */
+SKETCH.esrunup3 = ui => {
+  const Z = [0, 0, 1536, 1024], W = 320, H = Math.round(Z[3] * W / Z[2] * 10) / 10;
+  const body = `<svg x="0" y="0" width="${W}" height="${H}" viewBox="${Z.join(' ')}" preserveAspectRatio="none">`
+    + `<image href="${esc(FIG_BASE + 'sprites/chart-gen-c172-runup-pad-into-wind.webp')}" x="0" y="0" width="1536" height="1024" preserveAspectRatio="none"/></svg>`
+    + `<rect class="k-none s-line" x="0.5" y="0.5" width="${W - 1}" height="${H - 1}" stroke-width="1"/>`
+    + rvT(W / 2, H + 18, 'Wind, taxiway and clear space behind.', { c: 'k-ink', s: 12, b: 1, a: 'middle' });
+  return rvSvg(Math.round((H + 26) * 10) / 10, 'A trainer stopped on a firm, paved run-up pad beside the taxiway near the runway end. Its nose points the same way as the open mouth of the windsock, into the wind, and it sits clear of the taxiway with nothing behind it.', body);
+};
+}
 /* ---- content/school/_fig/sketch_ffaoa.js ---- */
 {
 /* SKETCH.ffaoa: the oral's figure ("Be ready to sketch") for lesson four-forces-lift-and-angle-of-attack: a wing section
@@ -17797,6 +17907,62 @@ SKETCH.gyvac = ui => rvSvg(176, 'The vacuum system. Air comes in through the fil
   + '<rect class="k-greenlo s-green" x="8" y="130" width="304" height="34" rx="6" stroke-width="1.6"/>'
   + rvT(160, 152, 'Turn coordinator: electric, a backup', { b: 1, s: 12.5, a: 'middle' }));
 }
+/* ---- content/school/_fig/sketch_gyvac2.js ---- */
+{
+/* SKETCH.gyvac2: the oral's figure ("Be ready to sketch") for lesson gyroscopic-instruments-and-vacuum, on the real FAA
+   figure. It replaces SKETCH.gyvacp (a drawn vacuum system) in the picture rework of 2026-12-29. The Pilot's Handbook's
+   Figure 8-20, "Typical vacuum system" (library id phak-fig-8-20, 1600 x 825 px, the picture step 4 of the lesson
+   draws), in two rows so its labels stay readable on a phone: the first row is [15, 20, 900, 770] of the stored file's
+   pixels (the heading indicator, the suction gauge and the attitude indicator), the second [800, 20, 1590, 805] (the
+   relief valve, the pump, the overboard vent line and the air filter). No cut misses every label, so each row covers
+   the part of a label the other row shows whole, in the figure's own background colour (#F8FAFB): the start of
+   "Vacuum relief valve" in the first row, the end of "Attitude indicator" in the second. One kind per file. */
+SKETCH.gyvac2 = ui => {
+  const W = 320, GAP = 6;
+  const rows = [[[15, 20, 885, 750], [808, 30, 92, 64]], [[800, 20, 790, 785], [800, 544, 93, 58]]];
+  let y = 0, body = '';
+  rows.forEach(([Z, C]) => {
+    const h = Math.round(Z[3] * W / Z[2] * 10) / 10;
+    body += `<svg x="0" y="${y}" width="${W}" height="${h}" viewBox="${Z.join(' ')}" preserveAspectRatio="none">`
+      + `<image href="${esc(FIG_BASE + 'sprites/chart-phak-fig-8-20.webp')}" x="0" y="0" width="1600" height="825" preserveAspectRatio="none"/>`
+      + `<rect x="${C[0]}" y="${C[1]}" width="${C[2]}" height="${C[3]}" fill="#F8FAFB"/></svg>`
+      + `<rect class="k-none s-line" x="0.5" y="${y + 0.5}" width="${W - 1}" height="${h - 1}" stroke-width="1"/>`;
+    y = Math.round((y + h + GAP) * 10) / 10;
+  });
+  return rvSvg(Math.round((y - GAP) * 10) / 10, 'The FAA typical vacuum system figure. Air comes in through the vacuum air filter and spins the gyros in the heading indicator and the attitude indicator. The lines join, pass the vacuum relief valve and the vacuum pump, and leave through the overboard vent line. The suction gauge shows the vacuum.', body);
+};
+}
+/* ---- content/school/_fig/sketch_gyvac3.js ---- */
+{
+/* SKETCH.gyvac3: the oral's figure ("Be ready to sketch") for lesson gyroscopic-instruments-and-vacuum. It is
+   SKETCH.gyvac2 (the Pilot's Handbook's Figure 8-20, library id phak-fig-8-20, 1600 x 825 px, in two rows so its labels
+   stay readable on a phone) with the cut pipes matched: the review of 2026-12-29 found the loop hard to trace across
+   the two rows. Lettered marks sit at the same picture pixels in both rows, where each row cuts a pipe: A on the joined
+   line from the two gyros to the relief valve (870, 345), B between the two lines from the air filter (870, 707). The
+   first row is [15, 20, 885, 750], the second [800, 20, 790, 785], so x 870 is inside both. A line between the rows
+   says the lettered pipes carry on. One kind per file. */
+SKETCH.gyvac3 = ui => {
+  const W = 320, GAP = 24;
+  const rows = [[[15, 20, 885, 750], [808, 30, 92, 64]], [[800, 20, 790, 785], [800, 544, 93, 58]]];
+  const cuts = [['A', 870, 345], ['B', 870, 707]];
+  let y = 0, body = '';
+  rows.forEach(([Z, C], i) => {
+    const h = Math.round(Z[3] * W / Z[2] * 10) / 10, s = W / Z[2];
+    body += `<svg x="0" y="${y}" width="${W}" height="${h}" viewBox="${Z.join(' ')}" preserveAspectRatio="none">`
+      + `<image href="${esc(FIG_BASE + 'sprites/chart-phak-fig-8-20.webp')}" x="0" y="0" width="1600" height="825" preserveAspectRatio="none"/>`
+      + `<rect x="${C[0]}" y="${C[1]}" width="${C[2]}" height="${C[3]}" fill="#F8FAFB"/></svg>`
+      + `<rect class="k-none s-line" x="0.5" y="${y + 0.5}" width="${W - 1}" height="${h - 1}" stroke-width="1"/>`;
+    cuts.forEach(([n, px, py]) => {
+      const cx = Math.round((px - Z[0]) * s * 10) / 10, cy = Math.round((y + (py - Z[1]) * h / Z[3]) * 10) / 10;
+      body += `<circle class="k-acc s-card" cx="${cx}" cy="${cy}" r="9" stroke-width="1.5"/>`
+        + rvT(cx, cy + 4.3, n, { c: 'k-on', s: 12, b: 1, a: 'middle' });
+    });
+    if (i === 0) body += rvT(W / 2, Math.round((h + GAP / 2 + 4) * 10) / 10, 'Pipes A and B carry on from the top picture to the bottom one.', { c: 'k-ink', s: 11, a: 'middle' });
+    y = Math.round((y + h + GAP) * 10) / 10;
+  });
+  return rvSvg(Math.round((y - GAP) * 10) / 10, 'The FAA typical vacuum system figure, in two parts. Air comes in through the vacuum air filter and spins the gyros in the heading indicator and the attitude indicator. The lines join, pass the vacuum relief valve and the vacuum pump, and leave through the overboard vent line. The suction gauge shows the vacuum. The pipes marked A and B in the top part carry on at A and B in the bottom part.', body);
+};
+}
 /* ---- content/school/_fig/sketch_gyvacp.js ---- */
 {
 /* SKETCH.gyvacp: the oral's figure ("Be ready to sketch") for lesson gyroscopic-instruments-and-vacuum, plumbed as PHAK
@@ -17888,6 +18054,24 @@ SKETCH.lppark = ui => rvSvg(160, 'The parked airplane seen from above. Its nose 
     + '<path class="k-none s-green" stroke-width="2" d="M180 104H300"/><path class="k-green" d="M306 104L297 99L297 109Z"/>'
     + rvT(246, 126, 'Passengers walk', { s: 12.5, b: 1, a: 'middle', c: 'k-green' })
     + rvT(246, 142, 'away from the prop', { s: 12.5, a: 'middle', c: 'k-green' }));
+}
+/* ---- content/school/_fig/sketch_lppark2.js ---- */
+{
+/* SKETCH.lppark2: the oral's figure ("Be ready to sketch") for lesson after-landing-parking-and-securing, on a
+   picture. It replaces SKETCH.lppark (a drawn top view of the parked airplane) in the picture rework of 2026-12-29:
+   a real-world scene is a picture from the library, never a drawing. The library's commons-c172-tied-down-ramp
+   (1600 x 1071 px, the picture step 3 of the lesson draws): a Cessna 172 parked on a paved apron, a rope from its tail
+   ring to the ground and another from its wing strut to the ground. Cropped to the airplane and the ground under it
+   (the viewBox is x, y, width, height in the file's pixels), with one line under it naming what the sketch shows: the
+   tie-downs. One kind per file. */
+SKETCH.lppark2 = ui => {
+  const Z = [100, 280, 1500, 600], W = 320, H = Math.round(Z[3] * W / Z[2] * 10) / 10;
+  const body = `<svg x="0" y="0" width="${W}" height="${H}" viewBox="${Z.join(' ')}" preserveAspectRatio="none">`
+    + `<image href="${esc(FIG_BASE + 'sprites/chart-commons-c172-tied-down-ramp.webp')}" x="0" y="0" width="1600" height="1071" preserveAspectRatio="none"/></svg>`
+    + `<rect class="k-none s-line" x="0.5" y="0.5" width="${W - 1}" height="${H - 1}" stroke-width="1"/>`
+    + rvT(W / 2, H + 18, 'Tied down at the wing and the tail.', { c: 'k-ink', s: 12, b: 1, a: 'middle' });
+  return rvSvg(Math.round((H + 26) * 10) / 10, 'A high-wing trainer parked on a paved apron. A rope runs from the ring under its tail to the ground, and another runs from its wing strut to the ground.', body);
+};
 }
 /* ---- content/school/_fig/sketch_lsnordo.js ---- */
 {
@@ -18026,6 +18210,27 @@ SKETCH.mshold = ui => rvSvg(176, 'Top view of a taxiway meeting a runway. Across
     + rvT(160, 96, 'Solid: you stop here', { c: 'k-green', b: 1 })
     + '<text x="160" y="36" text-anchor="middle" style="fill:#F8FAFC;font-size:13px">Runway</text>'
     + sprite('c172s-top', 120, 140, 34, 0));
+}
+/* ---- content/school/_fig/sketch_mshold2.js ---- */
+{
+/* SKETCH.mshold2: the oral's figure ("Be ready to sketch") for lesson airport-markings-and-signs, on a picture. It
+   replaces SKETCH.mshold (a drawn top view of a taxiway meeting a runway) in the picture rework of 2026-12-29. The
+   library's phak-fig-14-13 (PHAK Figure 14-13, 1471 x 1009 px stored, the picture the lesson's guess and back cards
+   draw), cropped to [250, 200, 1100, 560] (x, y, width, height): the taxiway's centerline running up to the runway
+   holding position marking, its two solid lines nearest you and its two dashed lines beyond, on the runway side.
+   Two labels name the pairs, and one line under it says where you stop. One kind per file. */
+SKETCH.mshold2 = ui => {
+  const Z = [250, 200, 1100, 560], W = 320, k = W / Z[2], H = Math.round(Z[3] * k * 10) / 10;
+  const at = (x, y) => [Math.round((x - Z[0]) * k * 10) / 10, Math.round((y - Z[1]) * k * 10) / 10];
+  const d = at(1000, 300), s = at(1000, 470);
+  const body = `<svg x="0" y="0" width="${W}" height="${H}" viewBox="${Z.join(' ')}" preserveAspectRatio="none">`
+    + `<image href="${esc(FIG_BASE + 'sprites/chart-phak-fig-14-13.webp')}" x="0" y="0" width="1471" height="1009" preserveAspectRatio="none"/></svg>`
+    + `<rect class="k-none s-line" x="0.5" y="0.5" width="${W - 1}" height="${H - 1}" stroke-width="1"/>`
+    + rvT(d[0], d[1], 'Dashed: runway side', { c: 'k-ink halo', s: 12.5, b: 1, a: 'middle' })
+    + rvT(s[0], s[1], 'Solid: you stop here', { c: 'k-ink halo', s: 12.5, b: 1, a: 'middle' })
+    + rvT(W / 2, H + 18, 'The solid pair faces you. Stop before it.', { c: 'k-ink', s: 12, b: 1, a: 'middle' });
+  return rvSvg(Math.round((H + 26) * 10) / 10, 'A real taxiway meeting a runway. Across the taxiway, two solid yellow lines face the taxiing airplane and two dashed yellow lines lie beyond them, on the runway side. You stop before the solid lines until you are cleared.', body);
+};
 }
 /* ---- content/school/_fig/sketch_mtceil.js ---- */
 {
@@ -18575,6 +18780,23 @@ SKETCH.tppattern = ui => rvSvg(170, 'Top view of runway 9 with a left traffic pa
     + rvT(256, 92, 'Crosswind', { c: 'k-green', b: 1, a: 'end' }) + rvT(240, 146, 'Departure', { c: 'k-green', b: 1, a: 'middle' })
     + rvT(165, 162, '1,000 ft AGL, turns to the left', { s: 12.5, a: 'middle' }));
 }
+/* ---- content/school/_fig/sketch_tppattern2.js ---- */
+{
+/* SKETCH.tppattern2: the oral's figure ("Be ready to sketch") for lesson nontowered-airports-and-traffic-patterns, on a
+   picture. It replaces SKETCH.tppattern (a drawn top view of a runway and its pattern) in the picture rework of
+   2026-12-29. The library's afh-fig-8-1 (AFH Figure 8-1, Traffic Patterns, 1469 x 1600 px stored, the picture step 5 of
+   the lesson draws), cropped to its top panel: the left-hand pattern for runway 36, with the entry at 45 degrees to the
+   downwind leg, then downwind, base and final, and the crosswind and departure legs. One line under it names what the
+   sketch shows. One kind per file. */
+SKETCH.tppattern2 = ui => {
+  const Z = [10, 10, 1450, 785], W = 320, H = Math.round(Z[3] * W / Z[2] * 10) / 10;
+  const body = `<svg x="0" y="0" width="${W}" height="${H}" viewBox="${Z.join(' ')}" preserveAspectRatio="none">`
+    + `<image href="${esc(FIG_BASE + 'sprites/chart-afh-fig-8-1.webp')}" x="0" y="0" width="1469" height="1600" preserveAspectRatio="none"/></svg>`
+    + `<rect class="k-none s-line" x="0.5" y="0.5" width="${W - 1}" height="${H - 1}" stroke-width="1"/>`
+    + rvT(W / 2, H + 18, 'Enter on the 45 at midfield, then turn left.', { c: 'k-ink', s: 12, b: 1, a: 'middle' });
+  return rvSvg(Math.round((H + 26) * 10) / 10, 'An FAA picture of a left-hand traffic pattern for runway 36. The entry meets the downwind leg at 45 degrees near midfield. The legs are labelled entry, downwind, base, final, crosswind and departure, and every turn is to the left.', body);
+};
+}
 /* ---- content/school/_fig/sketch_tsmicro.js ---- */
 {
 /* SKETCH.tsmicro: the oral's figure ("Be ready to sketch") for lesson thunderstorms-microbursts-and-wind-shear: a
@@ -18611,6 +18833,23 @@ SKETCH.txhot = ui => rvSvg(170, 'An airport diagram with two crossing runways. A
     + rvT(236, 146, 'Hot spot', { c: 'k-red', b: 1 })
     + rvT(186, 100, 'Hold short', { c: 'k-amber', b: 1, a: 'end' })
     + rvT(14, 30, 'Trace the route before you move', { s: 12.5 }));
+}
+/* ---- content/school/_fig/sketch_txhot2.js ---- */
+{
+/* SKETCH.txhot2: the oral's figure ("Be ready to sketch") for lesson taxiing-hot-spots-and-runway-incursions, on a
+   picture. It replaces SKETCH.txhot (a drawn airport diagram) in the picture rework of 2026-12-29. The library's
+   phak-fig-14-11 (PHAK Figure 14-11, 1422 x 1600 px stored, the picture the lesson's guess and back cards draw),
+   cropped to its diagram B around the hot spot, [560, 840, 420, 300] (x, y, width, height): the red outline of HS 1
+   where taxiway Bravo meets runways 31-13 and 35-17 at Sioux Gateway. One line under it says what to draw. One kind
+   per file. */
+SKETCH.txhot2 = ui => {
+  const Z = [560, 840, 420, 300], W = 320, k = W / Z[2], H = Math.round(Z[3] * k * 10) / 10;
+  const body = `<svg x="0" y="0" width="${W}" height="${H}" viewBox="${Z.join(' ')}" preserveAspectRatio="none">`
+    + `<image href="${esc(FIG_BASE + 'sprites/chart-phak-fig-14-11.webp')}" x="0" y="0" width="1422" height="1600" preserveAspectRatio="none"/></svg>`
+    + `<rect class="k-none s-line" x="0.5" y="0.5" width="${W - 1}" height="${H - 1}" stroke-width="1"/>`
+    + rvT(W / 2, H + 18, 'Trace your route, then circle the hot spot.', { c: 'k-ink', s: 12, b: 1, a: 'middle' });
+  return rvSvg(Math.round((H + 26) * 10) / 10, 'The Sioux Gateway airport diagram, where taxiway Bravo meets runways 31-13 and 35-17. A red outline marks hot spot HS 1 around the spot where they meet.', body);
+};
 }
 /* ---- content/school/_fig/sketch_uarecover.js ---- */
 {
