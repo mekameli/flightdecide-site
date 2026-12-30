@@ -16220,6 +16220,30 @@ ROUTE.xpflight = (ms, ui) => rvSvg(164, 'Chart-style map. Your route runs east a
     + rvApt(296, 80)
     + rvT(14, 66, ui.flight_fig_route, { s: 12.5 }) + rvT(160, 156, 'Radar service area', { c: 'k-sblue', b: 1, a: 'middle' }));
 }
+/* ---- content/school/_fig/route_xpflight2.js ---- */
+{
+/* ROUTE.xpflight2: the checkride flight's figure ("What the examiner watches") for lesson
+   transponders-ads-b-and-radar-services, on a picture. It replaces ROUTE.xpflight (a drawn map) in the picture rework of
+   2026-12-29. The library's sec-seattle-modec-veil (the FAA Seattle sectional around Seattle-Tacoma, 1600 x 1506 px
+   stored, the picture step 3 of the lesson draws), cropped west of the Seattle Class B: [0, 560, 560, 980] (x0, y0, x1,
+   y1). A route line runs north-east from outside the Mode C veil toward Bremerton, a nontowered field. Mark 1
+   (PA.VI.B.S6) sits by the veil's edge, the first call to approach for flight following and the code it assigns. Mark 2
+   is on the way, a traffic call you answer while you follow its instructions. Mark 3 is short of the field, where you
+   tell the controller you are done, then squawk 1200. One kind per file. */
+ROUTE.xpflight2 = (ms, ui) => {
+  const Z = [0, 560, 560, 980], W = 320, k = W / (Z[2] - Z[0]), H = Math.round((Z[3] - Z[1]) * k * 10) / 10;
+  const at = (x, y) => [Math.round((x - Z[0]) * k * 10) / 10, Math.round((y - Z[1]) * k * 10) / 10];
+  const pic = `<svg x="0" y="0" width="${W}" height="${H}" viewBox="${Z[0]} ${Z[1]} ${Z[2] - Z[0]} ${Z[3] - Z[1]}" preserveAspectRatio="none">`
+    + `<image href="${esc(FIG_BASE + 'sprites/chart-sec-seattle-modec-veil.webp')}" x="0" y="0" width="1600" height="1506" preserveAspectRatio="none"/></svg>`;
+  const [ax, ay] = at(10, 860), [bx, by] = at(352, 694);
+  const route = `<path class="k-none" stroke="#FFFFFF" stroke-width="7" opacity=".85" stroke-linecap="round" d="M${ax} ${ay}L${bx} ${by}"/>`
+    + `<path class="k-none s-amber" stroke-width="3" stroke-linecap="round" d="M${ax} ${ay}L${bx} ${by}"/>`;
+  return rvSvg(H, 'An FAA sectional chart west of the Seattle Class B. A route runs north-east from outside the Mode C veil toward a nontowered field. Mark 1 is your first call to approach for flight following, with the code it assigns. Mark 2 is a traffic call you answer while you follow its instructions. Mark 3 is where you tell the controller you are done, then squawk 1200.',
+    pic + `<rect class="k-none s-line" x="0.5" y="0.5" width="${W - 1}" height="${H - 1}" stroke-width="1"/>`
+    + route + rvMarks([at(90, 821), at(230, 753), at(322, 709)], ms)
+    + rvT(10, H - 12, ui.flight_fig_route, { c: 'k-ink halo', s: 12.5, b: 1 }));
+};
+}
 /* ---- content/school/_fig/route_xwflight.js ---- */
 {
 /* ROUTE.xwflight: the checkride flight's figure ("What the examiner watches") for lesson crosswind-component-and-technique.
@@ -18967,6 +18991,22 @@ SKETCH.wtland = ui => rvSvg(170, 'Side view of a runway. A larger airplane\'s da
   + sprite('c172s-side', 40, 26, 36, 16)
   + rvT(300, 30, 'Stay above its path', { c: 'k-green', b: 1, a: 'end' }));
 }
+/* ---- content/school/_fig/sketch_wtland2.js ---- */
+{
+/* SKETCH.wtland2: the oral's figure ("Be ready to sketch") for lesson wake-turbulence, on a picture. It replaces
+   SKETCH.wtland (a drawn side view of a runway with two approach paths) in the picture rework of 2026-12-29. The
+   library's phak-fig-14-47 (PHAK Figure 14-47, Vortex avoidance procedures, 1252 x 1600 px stored, the picture steps 2
+   and 3 of the lesson draw), cropped to panel A: the larger aircraft's touchdown point on the runway, and the side view
+   with its wake sinking below its approach path. One line under it names what the sketch shows. One kind per file. */
+SKETCH.wtland2 = ui => {
+  const Z = [400, 90, 830, 395], W = 320, H = Math.round(Z[3] * W / Z[2] * 10) / 10;
+  const body = `<svg x="0" y="0" width="${W}" height="${H}" viewBox="${Z.join(' ')}" preserveAspectRatio="none">`
+    + `<image href="${esc(FIG_BASE + 'sprites/chart-phak-fig-14-47.webp')}" x="0" y="0" width="1252" height="1600" preserveAspectRatio="none"/></svg>`
+    + `<rect class="k-none s-line" x="0.5" y="0.5" width="${W - 1}" height="${H - 1}" stroke-width="1"/>`
+    + rvT(W / 2, H + 18, 'Stay above its path. Land beyond its touchdown.', { c: 'k-ink', s: 12, b: 1, a: 'middle' });
+  return rvSvg(Math.round((H + 26) * 10) / 10, 'An FAA picture of landing behind a larger airplane. On the runway, a mark shows the larger airplane\'s touchdown point. In the side view below it, the wake sinks below its approach path.', body);
+};
+}
 /* ---- content/school/_fig/sketch_xcplan.js ---- */
 {
 /* SKETCH.xcplan: the oral's figure ("Be ready to sketch") for lesson planning-the-cross-country. The leg in profile,
@@ -18999,6 +19039,22 @@ SKETCH.xpveil = ui => rvSvg(176, 'Side view of Class B airspace around its prima
     + rvDimH(16, 232, 166, 's-amber')
     + rvT(124, 146, 'Mode C veil, 30 NM', { c: 'k-amber', b: 1, a: 'middle', s: 12.5 })
     + rvT(94, 56, 'Above it, to 10,000', { s: 12.5, a: 'middle' }));
+}
+/* ---- content/school/_fig/sketch_xpveil2.js ---- */
+{
+/* SKETCH.xpveil2: the oral's figure ("Be ready to sketch") for lesson transponders-ads-b-and-radar-services, on a
+   picture. It replaces SKETCH.xpveil (a drawn side view of Class B and the veil) in the picture rework of 2026-12-29.
+   The library's sec-seattle-modec-veil (the FAA Seattle sectional around Seattle-Tacoma, 1600 x 1506 px stored, the
+   picture step 3 of the lesson draws), whole: the Seattle Class B shelves inside the thin ring labelled MODE C and
+   ADS-B OUT, 30 NM from the primary airport. One line under it names what the sketch shows. One kind per file. */
+SKETCH.xpveil2 = ui => {
+  const W = 320, H = Math.round(1506 * W / 1600 * 10) / 10;
+  const body = `<svg x="0" y="0" width="${W}" height="${H}" viewBox="0 0 1600 1506" preserveAspectRatio="none">`
+    + `<image href="${esc(FIG_BASE + 'sprites/chart-sec-seattle-modec-veil.webp')}" x="0" y="0" width="1600" height="1506" preserveAspectRatio="none"/></svg>`
+    + `<rect class="k-none s-line" x="0.5" y="0.5" width="${W - 1}" height="${H - 1}" stroke-width="1"/>`
+    + rvT(W / 2, H + 18, 'The veil: 30 NM out, surface to 10,000 ft MSL.', { c: 'k-ink', s: 12, b: 1, a: 'middle' });
+  return rvSvg(Math.round((H + 26) * 10) / 10, 'An FAA sectional chart around Seattle-Tacoma. The Seattle Class B shelves sit inside a thin ring labelled Mode C and ADS-B Out, 30 nautical miles from the primary airport. The veil reaches from the surface to 10,000 feet MSL.', body);
+};
 }
 /* ---- content/school/_fig/sketch_xwcomp.js ---- */
 {
@@ -22088,14 +22144,16 @@ FIG.xc_plan = f => {
 /* ---- content/school/_fig/xp_air.js ---- */
 {
 /* FIG.xp_air: Transponders, ADS-B and radar services (lesson transponders-ads-b-and-radar-services). Modes: 'ask' (a VFR
-   airplane on flight following with code 4621 nears a nontowered field; what do you do before you leave the frequency?),
+   airplane on flight following with code 7051 nears a nontowered field; what do you do before you leave the frequency?),
    'solved' (the same: tell approach first, then squawk 1200), 'radar' (how ATC sees you: a primary echo, a transponder
    reply with its code and Mode C altitude, ADS-B Out sending its satellite position about once a second), 'codes' (1200,
    7700, 7500, 7777 and ident, and the safe way from 2700 to 7200), 'airspace' (side view: Class B, above its ceiling to
    10,000 ft MSL, the 30 NM Mode C veil and Class E at and above 10,000 ft MSL), 'clock' (top view: a traffic call on the
    12-hour clock from your track, while a wind crab turns your nose), 'limits' (a traffic display shows only targets that
-   transmit; an airplane with no transponder is missing, so keep looking outside). Option lit (true): every code on a
-   dark chip ('codes', 'solved') is drawn in white, for contrast on a phone, and 7700 reads "Emergency, or squawk mayday". */
+   transmit; an airplane with no transponder is missing, so keep looking outside). Every code sits on a light tint of
+   its colour with an outline and is drawn in the page's ink ('codes', 'solved'), so it reads in the light and the dark
+   theme on a phone (2026-12-29: dark digits on dark chips could not be read). Option lit (true): 7700 reads "Emergency, or
+   squawk mayday". */
 FIG.xp_air = f => {
   f = f || {};
   const mode = f.mode || 'ask';
@@ -22106,16 +22164,16 @@ FIG.xp_air = f => {
     b += R(244, 182, 100, 10, 'k-slate', 2);
     b += T(294, 212, 'Nontowered field', 'am z14 w7 halo');
     b += sprite('c172s-side', 104, 156, 56, 4);
-    b += R(10, 10, 160, 56, 'k-slate', 8);
-    b += T(22, 31, 'Transponder', 'z14 k-on');
-    b += T(22, 54, solved ? '1200  ALT' : '4621  ALT', `z15 w8 ${solved && !f.lit ? 'k-green' : 'k-on'}`);
+    b += R(10, 10, 160, 56, solved ? 'k-greenlo s-green' : 'k-card s-line', 8, ' stroke-width="1.6"');
+    b += T(22, 31, 'Transponder', 'z14 k-muted');
+    b += T(22, 54, solved ? '1200  ALT' : '7051  ALT', 'z15 w8 k-ink');
     b += R(184, 10, 168, 56, 'k-card s-line', 10, ' stroke-width="1.2"');
     b += T(196, 31, 'Flight following', 'z14 w8 k-sblue');
     b += T(196, 52, 'with approach', 'z14');
     if (!solved) {
       b += T(250, 128, '?', 'am z30 w8 k-amber');
       b += T(180, 246, 'You want to leave. What comes first?', 'am z14 w7');
-      return { vb: [360, 256], body: b, alt: 'A VFR airplane on flight following with approach control, its transponder set to code 4621 with altitude reporting. It nears a nontowered field and wants to leave the frequency. What comes first?' };
+      return { vb: [360, 256], body: b, alt: 'A VFR airplane on flight following with approach control, its transponder set to code 7051 with altitude reporting. It nears a nontowered field and wants to leave the frequency. What comes first?' };
     }
     b += R(8, 76, 344, 64, 'k-card s-green', 10, ' stroke-width="1.6"');
     b += T(20, 100, '1  Tell approach you are done', 'z14 w8');
@@ -22137,12 +22195,13 @@ FIG.xp_air = f => {
     return { vb: [360, 258], body: b, alt: 'Three rows of how ATC sees you. Primary radar: a radio echo off the airplane, with no altitude unless you have Mode C. Transponder: it replies with its four-digit code, and Mode C adds pressure altitude. ADS-B Out: it sends the position from satellites about once a second. Altitude is reported in 100-foot steps.' };
   }
   if (mode === 'codes') {
+    const LO = { green: 'k-greenlo', red: 'k-redlo', muted: 'k-mutedlo', sblue: 'k-sblo' };
     const rows = [['1200', 'VFR, unless ATC gives a code', 'green'], ['7700', f.lit ? 'Emergency, or squawk mayday' : 'Emergency, squawk mayday', 'red'], ['7500', 'Hijack', 'red'],
       ['7777', 'Never, military only', 'muted'], ['IDENT', 'Only when ATC asks', 'sblue']];
     rows.forEach(([c, t, col], i) => {
       const y = 8 + i * 40;
       b += R(8, y, 344, 34, 'k-card s-line', 8, ' stroke-width="1.2"');
-      b += R(14, y + 5, 74, 24, 'k-slate', 5) + T(51, y + 22, c, `am z15 w8 k-${col === 'muted' || f.lit ? 'on' : col}`);
+      b += R(14, y + 5, 74, 24, `${LO[col]} s-${col}`, 5, ' stroke-width="1.6"') + T(51, y + 22, c, 'am z15 w8 k-ink');
       b += T(100, y + 22, t, 'z14');
     });
     b += T(180, 228, '2700 to 7200: go through 2200,', 'am z14 w7');
