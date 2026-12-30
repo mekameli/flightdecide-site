@@ -15434,6 +15434,33 @@ ROUTE.msground2 = (ms, ui) => {
     + rvT(10, H - 12, ui.flight_fig_route, { c: 'k-ink halo', s: 12.5, b: 1 }));
 };
 }
+/* ---- content/school/_fig/route_msground3.js ---- */
+{
+/* ROUTE.msground3: the checkride flight's figure ("What the examiner watches") for lesson airport-markings-and-signs,
+   on the redrawn tile. It replaces ROUTE.msground2 (the FAA original) in the figure redraw of 2026-12-30: library id
+   nb3-phak-fig-14-13 (PHAK Figure 14-13, redrawn with Nano Banana 3, class L, 1620 x 1080 px stored): a taxiway with
+   its enhanced centerline running up to a runway holding position marking, the two solid lines nearest you and the two
+   dashed lines beyond them. Cropped to [290, 200, 960, 800] (x, y, width, height). The route runs up the centerline
+   toward the runway. Mark 1 (PA.II.D.S7) sits on the taxiway: follow the markings, signs and clearances. Mark 2
+   (PA.II.D.S8) sits just short of the solid lines: stop there until cleared. One kind per file. */
+ROUTE.msground3 = (ms, ui) => {
+  const Z = [290, 200, 960, 800], W = 320, k = W / Z[2], H = Math.round(Z[3] * k * 10) / 10;
+  const at = (x, y) => [Math.round((x - Z[0]) * k * 10) / 10, Math.round((y - Z[1]) * k * 10) / 10];
+  const [x0, y0] = at(715, 990), [x1, y1] = at(695, 425);
+  const line = `M${x0} ${y0}L${x1} ${y1}`;
+  const pic = `<svg x="0" y="0" width="${W}" height="${H}" viewBox="${Z.join(' ')}" preserveAspectRatio="none">`
+    + `<image href="${esc(FIG_BASE + 'sprites/chart-nb3-phak-fig-14-13.webp')}" x="0" y="0" width="1620" height="1080" preserveAspectRatio="none"/></svg>`;
+  const route = `<path class="k-none" stroke="#FFFFFF" stroke-width="6" opacity=".85" stroke-linecap="round" d="${line}"/>`
+    + `<path class="k-none s-ink" stroke-width="2.2" stroke-dasharray="6 4" d="${line}"/>`;
+  const p = at(715, 935);
+  return rvSvg(H, 'A taxiway, redrawn from the FAA picture, its yellow centerline running up to a runway holding position marking. The two solid lines face you and the two dashed lines lie beyond them, on the runway side. Mark 1 is on the taxiway, where you follow the markings, signs and clearances. Mark 2 is just short of the solid lines, where you stop until you are cleared.',
+    pic + route
+    + rvMarks([at(960, 720), at(880, 450)], ms)
+    + sprite('c172s-top', p[0], p[1], 24, 0)
+    + rvT(W - 10, 22, 'Runway ahead', { c: 'k-ink halo', s: 12.5, b: 1, a: 'end' })
+    + rvT(10, H - 12, ui.flight_fig_route, { c: 'k-ink halo', s: 12.5, b: 1 }));
+};
+}
 /* ---- content/school/_fig/route_mtground.js ---- */
 {
 /* ROUTE.mtground: the checkride flight's figure ("What the examiner watches") for lesson metar-speci-and-pireps.
@@ -16021,6 +16048,26 @@ ROUTE.tpflight2 = (ms, ui) => {
   return rvSvg(H, 'An FAA picture of a left-hand traffic pattern for runway 36, with the wind sock beside the runway. Mark 1 is by the runway end, where you taxi with the controls set for the wind. Mark 2 is on the 45 degree entry. Mark 3 is on the downwind leg, flown at pattern altitude. Mark 4 is at the turn from base to final.',
     pic + `<rect class="k-none s-line" x="0.5" y="0.5" width="${W - 1}" height="${H - 1}" stroke-width="1"/>`
     + rvMarks([at(1255, 525), at(905, 255), at(640, 455), at(880, 625)], ms)
+    + rvT(10, H - 12, ui.flight_fig_route, { c: 'k-ink halo', s: 12.5, b: 1 }));
+};
+}
+/* ---- content/school/_fig/route_tpflight3.js ---- */
+{
+/* ROUTE.tpflight3: the checkride flight's figure ("What the examiner watches") for lesson
+   nontowered-airports-and-traffic-patterns, on the redrawn tile. It replaces ROUTE.tpflight2 (the FAA original) in
+   the figure redraw of 2026-12-30: library id nb3-afh-fig-8-1 (AFH Figure 8-1, "Traffic patterns", redrawn with Nano
+   Banana 3, class X, 1200 x 1500 px stored), cropped to its top panel, the left-hand pattern: [40, 55, 1120, 565]
+   (x, y, width, height). The picture's own red line is the route. Mark 1 (PA.II.D.S3) sits by the runway's approach
+   end, where you taxi with the controls set for the wind. Mark 2 (PA.III.B.S2) is beside the 45 degree entry. Mark 3
+   (PA.III.B.S5) is inside the downwind leg, flown at pattern altitude. Mark 4 (PA.III.B.S6) is at the turn from base
+   to final. Transparent, on the theme's own background. One kind per file. */
+ROUTE.tpflight3 = (ms, ui) => {
+  const Z = [40, 55, 1120, 565], W = 320, k = W / Z[2], H = Math.round(Z[3] * k * 10) / 10;
+  const at = (x, y) => [Math.round((x - Z[0]) * k * 10) / 10, Math.round((y - Z[1]) * k * 10) / 10];
+  const pic = `<svg x="0" y="0" width="${W}" height="${H}" viewBox="${Z.join(' ')}" preserveAspectRatio="none">`
+    + `<image href="${esc(FIG_BASE + 'sprites/chart-nb3-afh-fig-8-1.webp')}" x="0" y="0" width="1200" height="1500" preserveAspectRatio="none"/></svg>`;
+  return rvSvg(H, 'A left-hand traffic pattern, redrawn from the FAA figure, with the wind sock beside the runway. Mark 1 is by the runway end, where you taxi with the controls set for the wind. Mark 2 is on the 45 degree entry. Mark 3 is on the downwind leg, flown at pattern altitude. Mark 4 is at the turn from base to final.',
+    pic + rvMarks([at(455, 530), at(630, 175), at(540, 285), at(300, 420)], ms)
     + rvT(10, H - 12, ui.flight_fig_route, { c: 'k-ink halo', s: 12.5, b: 1 }));
 };
 }
@@ -17543,6 +17590,28 @@ SKETCH.dgsoft2 = ui => {
   return rvSvg(Math.round((y - GAP) * 10) / 10, 'The FAA soft-field takeoff figure. Accelerate, raise the nose wheel as soon as possible and lift off. Then level off in ground effect and accelerate in ground effect to VX or VY before the climb.', body);
 };
 }
+/* ---- content/school/_fig/sketch_dgsoft3.js ---- */
+{
+/* SKETCH.dgsoft3: the oral's figure ("Be ready to sketch") for lesson drag-and-ground-effect, on the redrawn tile. It
+   replaces SKETCH.dgsoft2 (the same figure on the FAA original) in the figure redraw of 2026-12-30: library id
+   nb3-afh-fig-6-10 (AFH Figure 6-10, "Soft-field takeoff", redrawn with Nano Banana 3, class L, 1620 x 1080 px
+   stored), in two rows so its labels stay readable on a phone: the first row is [70, 300, 880, 480] (x, y, width,
+   height) of the stored file's pixels (accelerate, raise the nose wheel as soon as possible, lift off), the second
+   [950, 300, 610, 480] (level off in ground effect, accelerate in ground effect to Vx or Vy). The tile is transparent,
+   so it sits on the theme's own background with no frame. One kind per file. */
+SKETCH.dgsoft3 = ui => {
+  const W = 320, GAP = 8;
+  const rows = [[70, 300, 880, 480], [950, 300, 610, 480]];
+  let y = 0, body = '';
+  rows.forEach(Z => {
+    const h = Math.round(Z[3] * W / Z[2] * 10) / 10;
+    body += `<svg x="0" y="${y}" width="${W}" height="${h}" viewBox="${Z.join(' ')}" preserveAspectRatio="none">`
+      + `<image href="${esc(FIG_BASE + 'sprites/chart-nb3-afh-fig-6-10.webp')}" x="0" y="0" width="1620" height="1080" preserveAspectRatio="none"/></svg>`;
+    y = Math.round((y + h + GAP) * 10) / 10;
+  });
+  return rvSvg(Math.round((y - GAP) * 10) / 10, 'The soft-field takeoff, redrawn from the FAA figure. Accelerate, raise the nose wheel as soon as possible and lift off. Then level off in ground effect and accelerate in ground effect to VX or VY before the climb.', body);
+};
+}
 /* ---- content/school/_fig/sketch_dvlost.js ---- */
 {
 /* SKETCH.dvlost: the oral's figure ("Be ready to sketch") for lesson diversions-and-lost-procedures. How you fix your
@@ -17799,6 +17868,21 @@ SKETCH.fofuel2 = ui => {
   return rvSvg(H, 'The FAA gravity-feed fuel system. Two vented wing tanks feed down to the selector valve. From the selector the fuel goes through the strainer and on to the carburetor. The primer sits beside them.', body);
 };
 }
+/* ---- content/school/_fig/sketch_fofuel3.js ---- */
+{
+/* SKETCH.fofuel3: the oral's figure ("Be ready to sketch") for lesson fuel-and-oil-systems, on the redrawn tile. It
+   replaces SKETCH.fofuel2 (the FAA original) in the figure redraw of 2026-12-30: library id nb3-phak-fig-7-30 (PHAK
+   Figure 7-30, "Gravity-feed and fuel-pump systems", redrawn with Nano Banana 3, class X, 1200 x 1500 px stored),
+   cropped to its top panel, the gravity-feed system: [120, 40, 940, 700] (x, y, width, height) of the stored file's
+   pixels (the panel's own title, the left and right tanks, the vent, the selector valve, the strainer, the primer and
+   the carburetor). Transparent, on the theme's own background. One kind per file. */
+SKETCH.fofuel3 = ui => {
+  const Z = [120, 40, 940, 700], W = 320, H = Math.round(Z[3] * W / Z[2] * 10) / 10;
+  const body = `<svg x="0" y="0" width="${W}" height="${H}" viewBox="${Z.join(' ')}" preserveAspectRatio="none">`
+    + `<image href="${esc(FIG_BASE + 'sprites/chart-nb3-phak-fig-7-30.webp')}" x="0" y="0" width="1200" height="1500" preserveAspectRatio="none"/></svg>`;
+  return rvSvg(H, 'The gravity-feed fuel system, redrawn from the FAA figure. The left and right tanks feed down to the selector valve, and the left tank has its vent. From the selector the fuel goes through the strainer and on to the carburetor. The primer draws from the strainer.', body);
+};
+}
 /* ---- content/school/_fig/sketch_fpplan.js ---- */
 {
 /* SKETCH.fpplan: the oral's figure ("Be ready to sketch") for lesson vfr-flight-plans. The life of a VFR flight plan
@@ -18019,6 +18103,22 @@ SKETCH.gyvac3 = ui => {
     y = Math.round((y + h + GAP) * 10) / 10;
   });
   return rvSvg(Math.round((y - GAP) * 10) / 10, 'The FAA typical vacuum system figure, in two parts. Air comes in through the vacuum air filter and spins the gyros in the heading indicator and the attitude indicator. The lines join, pass the vacuum relief valve and the vacuum pump, and leave through the overboard vent line. The suction gauge shows the vacuum. The pipes marked A and B in the top part carry on at A and B in the bottom part.', body);
+};
+}
+/* ---- content/school/_fig/sketch_gyvac4.js ---- */
+{
+/* SKETCH.gyvac4: the oral's figure ("Be ready to sketch") for lesson gyroscopic-instruments-and-vacuum, on the
+   redrawn tile. It replaces SKETCH.gyvac3 (the FAA original in two rows, with lettered cut pipes) in the figure redraw
+   of 2026-12-30: library id nb3-phak-fig-8-20 (PHAK Figure 8-20, "Typical vacuum system", redrawn with Nano Banana 3,
+   class X, 1200 x 1500 px stored) is drawn tall, so it is shown whole in one picture and no pipe is cut: the vacuum
+   air filter, the attitude indicator and the heading indicator, the suction gauge, the vacuum relief valve, the
+   vacuum pump and the overboard vent line, with the airflow arrows along the pipes. Transparent, on the theme's own
+   background. One kind per file. */
+SKETCH.gyvac4 = ui => {
+  const Z = [0, 0, 1200, 1500], W = 320, H = Math.round(Z[3] * W / Z[2] * 10) / 10;
+  const body = `<svg x="0" y="0" width="${W}" height="${H}" viewBox="${Z.join(' ')}" preserveAspectRatio="none">`
+    + `<image href="${esc(FIG_BASE + 'sprites/chart-nb3-phak-fig-8-20.webp')}" x="0" y="0" width="1200" height="1500" preserveAspectRatio="none"/></svg>`;
+  return rvSvg(H, 'A typical vacuum system, redrawn from the FAA figure. Air comes in through the vacuum air filter and spins the gyros in the attitude indicator and the heading indicator. The lines join, pass the vacuum relief valve and the vacuum pump, and leave through the overboard vent line. The suction gauge shows the vacuum.', body);
 };
 }
 /* ---- content/school/_fig/sketch_gyvacp.js ---- */
@@ -18331,6 +18431,26 @@ SKETCH.mshold2 = ui => {
   return rvSvg(Math.round((H + 26) * 10) / 10, 'A real taxiway meeting a runway. Across the taxiway, two solid yellow lines face the taxiing airplane and two dashed yellow lines lie beyond them, on the runway side. You stop before the solid lines until you are cleared.', body);
 };
 }
+/* ---- content/school/_fig/sketch_mshold3.js ---- */
+{
+/* SKETCH.mshold3: the oral's figure ("Be ready to sketch") for lesson airport-markings-and-signs, on the redrawn
+   tile. It replaces SKETCH.mshold2 (the FAA original) in the figure redraw of 2026-12-30: library id nb3-phak-fig-14-13
+   (PHAK Figure 14-13, redrawn with Nano Banana 3, class L, 1620 x 1080 px stored), cropped to [500, 250, 900, 300]
+   (x, y, width, height): the taxiway's enhanced centerline running up to the runway holding position marking, its two
+   solid lines nearest you and its two dashed lines beyond, on the runway side. Two labels name the pairs, on the plain
+   pavement right of the centerline, and one line under it says where you stop. One kind per file. */
+SKETCH.mshold3 = ui => {
+  const Z = [500, 250, 900, 300], W = 320, k = W / Z[2], H = Math.round(Z[3] * k * 10) / 10;
+  const at = (x, y) => [Math.round((x - Z[0]) * k * 10) / 10, Math.round((y - Z[1]) * k * 10) / 10];
+  const d = at(1150, 300), s = at(1150, 455);
+  const body = `<svg x="0" y="0" width="${W}" height="${H}" viewBox="${Z.join(' ')}" preserveAspectRatio="none">`
+    + `<image href="${esc(FIG_BASE + 'sprites/chart-nb3-phak-fig-14-13.webp')}" x="0" y="0" width="1620" height="1080" preserveAspectRatio="none"/></svg>`
+    + rvT(d[0], d[1], 'Dashed: runway side', { c: 'k-ink halo', s: 12.5, b: 1, a: 'middle' })
+    + rvT(s[0], s[1], 'Solid: you stop here', { c: 'k-ink halo', s: 12.5, b: 1, a: 'middle' })
+    + rvT(W / 2, H + 18, 'The solid pair faces you. Stop before it.', { c: 'k-ink', s: 12, b: 1, a: 'middle' });
+  return rvSvg(Math.round((H + 26) * 10) / 10, 'A taxiway meeting a runway, redrawn from the FAA picture. Across the taxiway, two solid yellow lines face the taxiing airplane and two dashed yellow lines lie beyond them, on the runway side. You stop before the solid lines until you are cleared.', body);
+};
+}
 /* ---- content/school/_fig/sketch_mtceil.js ---- */
 {
 /* SKETCH.mtceil: the oral's figure ("Be ready to sketch") for lesson metar-speci-and-pireps: the three cloud layers of
@@ -18512,6 +18632,21 @@ SKETCH.psalt2 = ui => {
     + `<image href="${esc(FIG_BASE + 'sprites/chart-phak-fig-8-1.webp')}" x="0" y="0" width="1600" height="985" preserveAspectRatio="none"/></svg>`
     + `<rect class="k-none s-line" x="0.5" y="0.5" width="${W - 1}" height="${H - 1}" stroke-width="1"/>`;
   return rvSvg(H, 'The FAA pitot-static system. The pitot tube feeds only the airspeed indicator. The static port feeds the airspeed indicator, the vertical speed indicator and the altimeter. The alternate static source joins the static line below the altimeter.', body);
+};
+}
+/* ---- content/school/_fig/sketch_psalt3.js ---- */
+{
+/* SKETCH.psalt3: the oral's figure ("Be ready to sketch") for lesson altimeter-vsi-and-pitot-static-failures, on the
+   redrawn tile. It replaces SKETCH.psalt2 (the FAA original) in the figure redraw of 2026-12-30: library id
+   nb3-phak-fig-8-1 (PHAK Figure 8-1, "Pitot-static system and instruments", redrawn with Nano Banana 3, class X,
+   1200 x 1500 px stored), shown whole: the pitot tube with its heaters, drain hole and ram air inlet, the red pitot
+   line to the airspeed indicator only, the blue static lines to the airspeed indicator, the VSI and the altimeter,
+   the static port and the alternate static source. Transparent, on the theme's own background. One kind per file. */
+SKETCH.psalt3 = ui => {
+  const Z = [0, 0, 1200, 1500], W = 320, H = Math.round(Z[3] * W / Z[2] * 10) / 10;
+  const body = `<svg x="0" y="0" width="${W}" height="${H}" viewBox="${Z.join(' ')}" preserveAspectRatio="none">`
+    + `<image href="${esc(FIG_BASE + 'sprites/chart-nb3-phak-fig-8-1.webp')}" x="0" y="0" width="1200" height="1500" preserveAspectRatio="none"/></svg>`;
+  return rvSvg(H, 'The pitot-static system, redrawn from the FAA figure. The pitot tube feeds only the airspeed indicator. The static port feeds the airspeed indicator, the vertical speed indicator and the altimeter. The alternate static source joins the static line below the altimeter.', body);
 };
 }
 /* ---- content/school/_fig/sketch_rhclock.js ---- */
@@ -18894,6 +19029,23 @@ SKETCH.tppattern2 = ui => {
     + `<rect class="k-none s-line" x="0.5" y="0.5" width="${W - 1}" height="${H - 1}" stroke-width="1"/>`
     + rvT(W / 2, H + 18, 'Enter on the 45 at midfield, then turn left.', { c: 'k-ink', s: 12, b: 1, a: 'middle' });
   return rvSvg(Math.round((H + 26) * 10) / 10, 'An FAA picture of a left-hand traffic pattern for runway 36. The entry meets the downwind leg at 45 degrees near midfield. The legs are labelled entry, downwind, base, final, crosswind and departure, and every turn is to the left.', body);
+};
+}
+/* ---- content/school/_fig/sketch_tppattern3.js ---- */
+{
+/* SKETCH.tppattern3: the oral's figure ("Be ready to sketch") for lesson nontowered-airports-and-traffic-patterns, on
+   the redrawn tile. It replaces SKETCH.tppattern2 (the FAA original) in the figure redraw of 2026-12-30: library id
+   nb3-afh-fig-8-1 (AFH Figure 8-1, "Traffic patterns", redrawn with Nano Banana 3, class X, 1200 x 1500 px stored),
+   cropped to its top panel, the left-hand traffic pattern: [40, 55, 1120, 565] (x, y, width, height) of the stored
+   file's pixels, with the entry at 45 degrees to the downwind leg near midfield, then downwind, base and final, and
+   the departure and crosswind legs, the wind sock and the wind arrow. One line under it names what the sketch shows.
+   Transparent, on the theme's own background. One kind per file. */
+SKETCH.tppattern3 = ui => {
+  const Z = [40, 55, 1120, 565], W = 320, H = Math.round(Z[3] * W / Z[2] * 10) / 10;
+  const body = `<svg x="0" y="0" width="${W}" height="${H}" viewBox="${Z.join(' ')}" preserveAspectRatio="none">`
+    + `<image href="${esc(FIG_BASE + 'sprites/chart-nb3-afh-fig-8-1.webp')}" x="0" y="0" width="1200" height="1500" preserveAspectRatio="none"/></svg>`
+    + rvT(W / 2, H + 18, 'Enter on the 45 at midfield, then turn left.', { c: 'k-ink', s: 12, b: 1, a: 'middle' });
+  return rvSvg(Math.round((H + 26) * 10) / 10, 'A left-hand traffic pattern, redrawn from the FAA figure. The entry meets the downwind leg at 45 degrees near midfield. The legs are labelled entry, downwind, base, final, departure and crosswind, every turn is to the left, and the landing is into the wind.', body);
 };
 }
 /* ---- content/school/_fig/sketch_tsmicro.js ---- */
