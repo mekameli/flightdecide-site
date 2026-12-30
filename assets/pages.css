@@ -480,6 +480,15 @@ span.nav-logo-icon > * { display: none; }
 }
 .crumbs a { color: var(--text-muted); text-decoration: none; }
 .crumbs a:hover { color: var(--text); }
+/* The links that end a ground school lesson ("More in Module 8", "The whole course"). They sit outside the lesson's own
+   styles, so without this they are the browser's blue on navy. The course and module pages set their own. */
+.gs-next { margin: 32px 0 0; }
+.gs-next a {
+  color: var(--link);
+  text-decoration-color: var(--link-underline);
+  text-underline-offset: 3px;
+}
+.gs-next a:hover { color: var(--link-hover); }
 
 /* PROSE (articles) */
 .prose h2 {
