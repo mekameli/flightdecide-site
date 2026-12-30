@@ -165,7 +165,9 @@ const rvAnd = xs => xs.length === 1 ? xs[0] : xs.slice(0, -1).join(', ') + ' and
 function libPic(spec, lesson, o, noun) {
   const M = lesson && lesson.chart_meta && spec && lesson.chart_meta[spec.id];
   if (!M || !(M.w > 0) || !(M.h > 0)) return null;
-  const Ws = +M.w, Hs = +M.h, rot = [90, 180, 270].indexOf(+M.rot) >= 0 ? +M.rot : 0;
+  // a redrawn tile is drawn upright in its size class: never turned, even by a `rot` that reached its meta
+  const tile = ['S', 'M', 'L', 'X'].indexOf(M.cls) >= 0 || M.alpha === true;
+  const Ws = +M.w, Hs = +M.h, rot = !tile && [90, 180, 270].indexOf(+M.rot) >= 0 ? +M.rot : 0;
   // a stored pixel on the upright picture
   const up = (x, y) => rot === 90 ? [Hs - y, x] : rot === 180 ? [Ws - x, Hs - y] : rot === 270 ? [y, Ws - x] : [x, y];
   const z0 = Array.isArray(spec.zoom) && spec.zoom.length === 4 ? spec.zoom.map(Number) : [0, 0, Ws, Hs];
@@ -175,11 +177,14 @@ function libPic(spec, lesson, o, noun) {
   if (!(zw > 0) || !(zh > 0)) return null;
   const W = 360, k = W / zw, ih = Math.round(zh * k * 10) / 10;
   const href = FIG_BASE + 'sprites/chart-' + spec.id + '.webp';
+  // a redrawn tile (2026-12-29, chart_meta's cls and alpha): its size class on the box, and a transparent one marked
+  // `alpha` with no frame, so tiles.css sets it on the theme's own background; every other picture's markup as before
+  const cls = ['S', 'M', 'L', 'X'].indexOf(M.cls) >= 0 ? M.cls : '', alpha = M.alpha === true;
   const turn = rot === 90 ? ` transform="matrix(0 1 -1 0 ${Hs} 0)"` : rot === 180 ? ` transform="matrix(-1 0 0 -1 ${Ws} ${Hs})"`
     : rot === 270 ? ` transform="matrix(0 -1 1 0 0 ${Ws})"` : '';
   let b = `<svg x="0" y="0" width="${W}" height="${f1(ih)}" viewBox="${f1(z[0])} ${f1(z[1])} ${f1(zw)} ${f1(zh)}" preserveAspectRatio="none">`
-    + `<image class="chartimg" href="${esc(href)}" x="0" y="0" width="${Ws}" height="${Hs}" preserveAspectRatio="none"${turn}/></svg>`;
-  b += R(0.5, 0.5, W - 1, ih - 1, 'k-none s-line', 0, ' stroke-width="1"');
+    + `<image class="chartimg${alpha ? ' alpha' : ''}" href="${esc(href)}" x="0" y="0" width="${Ws}" height="${Hs}" preserveAspectRatio="none"${turn}/></svg>`;
+  if (!alpha) b += R(0.5, 0.5, W - 1, ih - 1, 'k-none s-line', 0, ' stroke-width="1"');
   const labels = [];
   const at = (x, y) => { const p = up(+x, +y); return [(p[0] - z[0]) * k, (p[1] - z[1]) * k]; };
   // a mark's words, kept inside the picture: anchored at their start (right of the point), end (left) or middle
@@ -226,7 +231,8 @@ function libPic(spec, lesson, o, noun) {
   const zoom = !zv ? '' : '<div class="chartfoot" style="justify-content:flex-end"><button type="button" class="chartzoom" data-act="zoom" aria-label="Enlarge the ' + esc(noun || 'picture') + ', full screen">'
     + '<svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M3 8V3h5M17 8V3h-5M3 12v5h5M17 12v5h-5" '
     + 'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Enlarge</button></div>';
-  const html = `<div class="chartbox"${zv ? ' data-act="zoom"' : ''} data-title="${esc(title)}" style="--ar:${ar}"><svg class="chartsvg" viewBox="0 0 ${W} ${f1(ih)}" role="img" aria-label="${esc(alt)}">${b}</svg></div>` + zoom;
+  const box = 'chartbox' + (cls ? ' cls-' + cls : '') + (alpha ? ' alpha' : '');
+  const html = `<div class="${box}"${zv ? ' data-act="zoom"' : ''} data-title="${esc(title)}" style="--ar:${ar}"><svg class="chartsvg" viewBox="0 0 ${W} ${f1(ih)}" role="img" aria-label="${esc(alt)}">${b}</svg></div>` + zoom;
   return { html: html };
 }
 /* ---- src/school/vendor/classic-e6b.js ---- */
@@ -6538,6 +6544,33 @@ FIG.aw_air = f => {
   return { vb: [360, 246], body: b, alt: 'How long each advisory is valid, on one scale of hours. AIRMET, issued every 6 hours: valid 6 hours. SIGMET, unscheduled: up to 4 hours. Convective SIGMET, issued hourly at 55 past: 2 hours. CWA, a nowcast: up to 2 hours.' };
 };
 }
+/* ---- content/school/_fig/aw_snaps.js ---- */
+{
+/* FIG.aw_snaps: real G-AIRMET snapshots of one issuance, one under the other, each a picture of the image library
+   drawn as FIG.image draws it (libPic in _lib.js: its zoom, its rings and arrows, no credit under it), for lesson
+   airmets-sigmets-and-cwas (the guess and its answer). spec: {"kind": "aw_snaps", "pics": [{"kind": "image", "id",
+   "zoom"?, "marks"?}, ...], "labels": ["the words over each picture", ...], "span"?: "the words of an amber bar under
+   the last picture"}. A label or the span is one short line, set in its own small svg so it stays inside it. Any
+   picture the page lacks leaves the whole figure out, as FIG.image does. One kind per file. */
+FIG.aw_snaps = (spec, lesson, ui, o) => {
+  const pics = spec && Array.isArray(spec.pics) ? spec.pics : [];
+  const labels = spec && Array.isArray(spec.labels) ? spec.labels : [];
+  if (!pics.length) return null;
+  const line = (s, h, y, cls, box) => `<svg viewBox="0 0 360 ${h}" role="img" aria-label="${esc(s)}">`
+    + (box ? R(4, 3, 352, h - 6, 'k-amberlo s-amber', 6, ' stroke-width="1.6"') : '')
+    + T(box ? 180 : 4, y, s, cls) + '</svg>';
+  let html = '';
+  for (let i = 0; i < pics.length; i++) {
+    const r = libPic(pics[i], lesson, o, 'picture');
+    if (!r) return null;
+    const lab = labels[i] != null ? String(labels[i]) : '';
+    if (lab) html += line(lab, 28, 20, 'z15 w8');
+    html += r.html;
+  }
+  if (spec.span) html += line(String(spec.span), 34, 22, 'am z15 w8 k-amber', 1);
+  return { html: html };
+};
+}
 /* ---- content/school/_fig/ca_air.js ---- */
 {
 /* FIG.ca_air: Collision avoidance and right-of-way (lesson collision-avoidance-and-right-of-way). Modes: 'ask' (top
@@ -11499,7 +11532,7 @@ FIG.lp_air = f => {
    each), 'squawk' (the transponder set to 7600, continue VFR and land as soon as practicable), 'ladder' (urgency below
    distress: PAN-PAN at the first doubt, MAYDAY for fire, failure or damage), 'deviate' (an emergency deviation: tell ATC
    as soon as possible, then a report within 48 hours if ATC asks). Optional text overrides: f.tx (the transmitter-out
-   row's first line, 'nordo'), f.vfr ([heading, line 1, line 2], 'squawk'), f.rep ([heading, line], row 3 of 'deviate'). */
+   row's first line, 'nordo'), f.vfr ([heading, line 1, line 2], 'squawk'), f.rep ([heading, line], row 3 of 'deviate'), f.ask ('left' sets the 'Ask here' label left, clear of its leader line, 'ladder'). */
 FIG.ls_air = f => {
   f = f || {};
   const mode = f.mode || 'ask';
@@ -11592,7 +11625,8 @@ FIG.ls_air = f => {
     b += step(8, 'red', 'Distress', 'MAYDAY', ['Fire, mechanical failure,', 'structural damage']);
     b += step(94, 'amber', 'Urgency', 'PAN-PAN', ['Doubt about position, fuel,', 'weather or safety']);
     b += arrow(36, 168, 36, 30, 'muted', 2.2, 10);
-    b += T(26, 184, 'Ask', 'z14 w8 k-green') + T(26, 200, 'here', 'z14 w8 k-green');
+    const ax = f.ask === 'left' ? 6 : 26;
+    b += T(ax, 184, 'Ask', 'z14 w8 k-green') + T(ax, 200, 'here', 'z14 w8 k-green');
     b += L(46, 192, 66, 150, 's-green', 2);
     b += T(206, 196, 'Each said three times', 'am z14 k-muted');
     b += T(180, 228, 'Frequency in use, or 121.5 MHz', 'am z15 w8');
@@ -18038,6 +18072,47 @@ SKETCH.icfront = ui => rvSvg(176, 'A front in cross section. Warm air above free
   + rvT(160, 146, 'Ice pellets', { s: 12.5 })
   + rvT(160, 170, 'Ice pellets mean freezing rain above', { c: 'k-muted', s: 12.5, a: 'middle' }));
 }
+/* ---- content/school/_fig/sketch_icfront2.js ---- */
+{
+/* SKETCH.icfront2: the oral's figure ("Be ready to sketch") for lesson icing-frost-and-ice-protection: a front in cross
+   section, as AWH 20-5 puts it. Rain from the warm air above the frontal surface falls into the cold wedge below and
+   turns supercooled. Where the cold air is shallow it reaches the ground as freezing rain (a glaze on the ground). Where
+   the cold air is deep the drops freeze into ice pellets. Replaces icfront, which drew the pellets under the shallowest
+   cold air (review finding R3, 2026-12-30). */
+SKETCH.icfront2 = ui => {
+  const yl = x => 150 - (x - 10) * 0.4;
+  const rain = x => {
+    let s = '';
+    for (let y = 46; y < yl(x) - 6; y += 14) s += `<path class="k-none s-ink" stroke-width="1.8" stroke-linecap="round" d="M${x} ${y.toFixed(1)}l-2 8"/>`;
+    return s;
+  };
+  const cold = (x, end) => {
+    let s = '';
+    for (let y = yl(x) + 6; y < end; y += 14) s += `<path class="k-none s-acc" stroke-width="1.8" stroke-linecap="round" d="M${x} ${y.toFixed(1)}l-2 8"/>`;
+    return s;
+  };
+  const shallow = [96, 110, 124].map(x => rain(x) + cold(x, 141)).join('');
+  const deep = [196, 210, 224].map(x => rain(x) + cold(x, 106)
+    + `<circle class="k-card s-acc" cx="${x - 2}" cy="124" r="2.6" stroke-width="1.4"/>`
+    + `<circle class="k-card s-acc" cx="${x - 3}" cy="140" r="2.6" stroke-width="1.4"/>`).join('');
+  return rvSvg(216, 'A front in cross section. Warm air above freezing rides up over a wedge of cold air below freezing. Rain from the warm air falls into the cold air and becomes supercooled. Where the cold air is shallow, it reaches the ground as freezing rain. Where the cold air is deep, the drops freeze into ice pellets.',
+    '<path class="k-none s-ink" stroke-width="2" d="M10 150H310"/>'
+    + '<path class="k-none s-acc" stroke-width="3.4" stroke-linecap="round" d="M88 148.6H128"/>'
+    + '<path class="k-none s-ink" stroke-width="2.6" stroke-linecap="round" d="M10 150L310 30"/>'
+    + rvCloud(110, 30, .7) + rvCloud(210, 30, .7)
+    + shallow + deep
+    + rvT(10, 70, 'Warm air', { b: 1 })
+    + rvT(10, 86, 'above 0 °C', { b: 1 })
+    + rvT(160, 58, 'Rain', { a: 'middle' })
+    + rvT(312, 118, 'Cold air', { b: 1, a: 'end' })
+    + rvT(312, 134, 'below 0 °C', { b: 1, a: 'end' })
+    + rvT(110, 168, 'Freezing rain', { c: 'k-acc', b: 1, a: 'middle' })
+    + rvT(110, 184, 'shallow cold air', { c: 'k-muted', s: 12, a: 'middle' })
+    + rvT(212, 168, 'Ice pellets', { b: 1, a: 'middle' })
+    + rvT(212, 184, 'deep cold air', { c: 'k-muted', s: 12, a: 'middle' })
+    + rvT(160, 208, 'Ice pellets mean freezing rain above', { c: 'k-muted', s: 12.5, a: 'middle' }));
+};
+}
 /* ---- content/school/_fig/sketch_ieequip.js ---- */
 {
 /* SKETCH.ieequip: the oral's figure ("Be ready to sketch") for lesson required-and-inoperative-equipment: the
@@ -18838,6 +18913,24 @@ SKETCH.tsmicro = ui => rvSvg(176, 'A microburst on final from the side. A downdr
   + rvT(312, 134, 'Tailwind', { c: 'k-red', b: 1, a: 'end' })
   + rvT(16, 170, 'Path pushed below', { s: 12.5 })
   + rvT(312, 170, 'Short of the runway', { s: 12.5, a: 'end' }));
+}
+/* ---- content/school/_fig/sketch_tsmicro2.js ---- */
+{
+/* SKETCH.tsmicro2: the oral's figure ("Be ready to sketch") for lesson thunderstorms-microbursts-and-wind-shear, on the
+   real FAA figure. It replaces SKETCH.tsmicro (a drawn microburst on final) in the picture rework of 2026-12-30. The
+   Aviation Weather Handbook's Figure 22-13, "Landing in a Microburst" (library id awh-fig-22-13, 1600 x 986 px, the
+   picture the lesson's back card draws), cropped to [40, 35, 1515, 700] of the stored file's pixels (x, y, width,
+   height): the airplane on the glideslope, ballooning above it at point X in the headwind, sinking at point Y in the
+   downdraft and losing airspeed at point Z in the tailwind, short of the runway. The figure's own caption box below is
+   left out, since the oral card says it. One kind per file. */
+SKETCH.tsmicro2 = ui => {
+  const Z = [40, 35, 1515, 700], W = 320;
+  const H = Math.round(Z[3] * W / Z[2] * 10) / 10;
+  const body = `<svg x="0" y="0" width="${W}" height="${H}" viewBox="${Z.join(' ')}" preserveAspectRatio="none">`
+    + `<image href="${esc(FIG_BASE + 'sprites/chart-awh-fig-22-13.webp')}" x="0" y="0" width="1600" height="986" preserveAspectRatio="none"/></svg>`
+    + `<rect class="k-none s-line" x="0.5" y="0.5" width="${W - 1}" height="${H - 1}" stroke-width="1"/>`;
+  return rvSvg(H, 'The FAA figure of a landing in a microburst. At point X a headwind makes the airplane balloon above the glideslope. At point Y the downdraft makes it sink. At point Z a tailwind takes its airspeed, and it comes down short of the runway.', body);
+};
 }
 /* ---- content/school/_fig/sketch_txhot.js ---- */
 {
