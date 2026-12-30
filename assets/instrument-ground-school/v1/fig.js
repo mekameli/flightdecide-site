@@ -375,6 +375,84 @@ FIG.ca_missed = f => {
 };
 
 }
+/* ---- instrument/da_radio.js ---- */
+{
+/* FIG.da_radio: the radio quits in the clouds. Modes: 'ask' and 'solved' (on vectors to the VOR), 'fork' (in the clear or in the
+   clouds), 'route' (assigned, vectored, expected, filed), 'stray' (when you leave the plan). */
+FIG.da_radio = f => {
+  const mode = f.mode || (f.rows ? 'trap' : 'ask'); let b = '';
+  if (mode === 'trap') return trapCard(f.rows);
+  if (mode === 'ask' || mode === 'solved') {
+    const s = mode === 'solved';
+    b += R(6, 6, 348, 48, 'k-bluelo s-blue', 10, ' stroke-width="1.5"') + T(18, 26, '\u201cSkyhawk 45 Bravo, fly heading 060,', 'z14 w7') + T(18, 45, 'vectors to Cedar Flats VOR.\u201d', 'z14 w7') + T(18, 78, 'Then the radio goes dead', 'z14 w8 k-red');
+    b += cloudAt(322, 108, .8) + cloudAt(44, 114, .8) + L(92, 160, 186, 105.7, s ? 's-red' : 's-ink', 2.4, ' stroke-dasharray="7 5"') + head(196, 100, -30, s ? 'k-red' : 'k-ink', 11) + T(206, 100, s ? 'To where?' : '060\u00b0', 'z14 w8' + (s ? ' k-red' : ''));
+    b += (s ? arrow(94, 175.4, 280, 170.6, 'green', 3.4, 13) : '') + vorAt(300, 170) + T(300, 196, 'CFT VOR', 'am z14 w8 k-sblue') + sprite('c172s-top', 64, 176, 44, 60);
+    b += s ? verdict(212, 'Straight to the VOR', 'green', 'It\u2019s the place your clearance named') : T(180, 236, 'Where do you go now?', 'am z16 w8 k-amber');
+    return { vb: [360, s ? 274 : 248], body: b, alt: s ? 'You turn from heading 060 and go straight to the Cedar Flats VOR, because that is where the vectors were taking you. Heading 060 by itself leads nowhere.' : 'You are in the clouds on heading 060, on vectors to the Cedar Flats VOR, which is off to your right. The radio goes dead. Where do you go now?' };
+  }
+  if (mode === 'fork') {
+    b += R(6, 6, 170, 184, 'k-bluelo s-blue', 10, ' stroke-width="1.5"') + R(184, 6, 170, 184, 'k-card s-ink', 10, ' stroke-width="1.5"') + T(91, 28, 'In the clear', 'am z15 w8 k-blue') + T(269, 28, 'In the clouds', 'am z15 w8');
+    b += Ci(36, 56, 11, 'k-amber') + sprite('c172s-side', 88, 72, 56, 0) + P('M112 80 C132 88 138 102 138 120', 'k-none s-green', ' stroke-width="2.8" stroke-dasharray="6 5"') + head(138, 130, 90, 'k-green', 12) + L(16, 138, 166, 138, 's-ink', 2) + R(108, 135, 56, 6, 'k-ink', 1) + T(91, 160, 'Stay VFR, and', 'am z14 w8') + T(91, 178, 'land', 'am z14 w8');
+    b += cloudAt(228, 66, 1) + cloudAt(312, 62, 1) + cloudAt(268, 110, 1.3) + arrow(300, 84, 340, 84, 'green', 2.8, 12, '6 5') + sprite('c172s-side', 262, 84, 56, 0) + T(269, 160, 'Route, altitude,', 'am z14 w8') + T(269, 178, 'and time', 'am z14 w8');
+    return { vb: [360, 198], body: b, alt: 'Two cases side by side. In the clear, you stay VFR and land. In the clouds, you keep going, and you work out your route, your altitude and your time.' };
+  }
+  if (mode === 'route') {
+    const box = (i, c, h) => { const x = 6 + (i % 2) * 178, y = 6 + (i > 1 ? 106 : 0); return [x, y, R(x, y, 170, 98, 'k-card s-line', 10, ' stroke-width="1.4"') + Ci(x + 20, y + 20, 11, 'k-green') + T(x + 20, y + 25, c, 'am z14 w8 k-on') + T(x + 38, y + 25, h, 'z15 w8')]; };
+    let [x, y, c] = box(0, 'A', 'Assigned'); b += c + P(`M${x + 44} ${y + 78} L${x + 86} ${y + 52} L${x + 150} ${y + 66}`, 'k-none s-green', ' stroke-width="3"') + fixAt(x + 86, y + 52) + fixAt(x + 152, y + 67) + sprite('c172s-top', x + 32, y + 84, 24, 58);
+    [x, y, c] = box(1, 'V', 'Vectored'); b += c + L(x + 20, y + 48, x + 158, y + 48, 's-ink', 2.2) + T(x + 158, y + 40, 'V12', 'ae mono z14 w8') + arrow(x + 66, y + 74, x + 116, y + 51, 'green', 3, 11) + sprite('c172s-top', x + 50, y + 81, 24, 65);
+    [x, y, c] = box(2, 'E', 'Expected'); b += c + L(x + 38, y + 80, x + 70, y + 80, 's-ink', 2.4) + fixAt(x + 78, y + 80) + arrow(x + 90, y + 80, x + 156, y + 80, 'green', 3, 12, '6 5') + sprite('c172s-top', x + 24, y + 80, 24, 90) + T(x + 85, y + 52, '\u201cExpect V8\u201d', 'am z14 w7');
+    [x, y, c] = box(3, 'F', 'Filed'); b += c + R(x + 18, y + 40, 40, 50, 'k-bg s-ink', 3, ' stroke-width="1.6"') + [50, 59, 68, 77].map(q => L(x + 25, y + q, x + 51, y + q, 's-muted', 2)).join('') + arrow(x + 72, y + 74, x + 152, y + 74, 'green', 3, 12) + T(x + 112, y + 60, 'V20', 'am mono z14 w8');
+    return { vb: [360, 216], body: b, alt: 'Four small maps. A, assigned: the route in your last clearance. V, vectored: straight to the airway that ATC was taking you to. E, expected: the route ATC told you to expect. F, filed: the route in your flight plan.' };
+  }
+  if (mode === 'stray') {
+    b += [[36, 40], [98, 28], [270, 32], [330, 36], [40, 110]].map(([x, y]) => cloudAt(x, y, 1.1)).join('') + arrow(76, 74, 300, 74, 'muted', 2.4, 11, '7 5') + sprite('c172s-top', 52, 74, 38, 90) + rvApt(322, 74) + T(300, 100, 'Destination', 'am z14 w8');
+    b += P('M176 78 C196 92 198 112 192 132', 'k-none s-green', ' stroke-width="3.2"') + head(190, 142, 100, 'k-green', 13) + R(164, 148, 52, 6, 'k-ink', 1) + Ci(196, 34, 11, 'k-amber') + T(222, 146, 'You break out here,', 'z14 w8 k-green') + T(222, 163, 'so land here', 'z14 w8 k-green') + T(180, 192, 'Clear air beats a perfect plan', 'am z16 w8');
+    return { vb: [360, 204], body: b, alt: 'Your route runs through clouds to your destination. Halfway along it you break out into clear air, with an airport below. You leave the route, stay VFR and land there.' };
+  }
+  return null;
+};
+
+}
+/* ---- instrument/ea_craft.js ---- */
+{
+/* FIG.ea_craft: a departure clearance. Modes: 'ask' and 'solved' (what "as filed" covers), 'craft' (the five parts), 'before'
+   (the page you fill in before you call), 'read' (what to read back), 'filed' (what ATC says on its own). */
+FIG.ea_craft = f => {
+  const mode = f.mode || (f.rows ? 'trap' : 'ask'); let b = '';
+  if (mode === 'trap') return trapCard(f.rows);
+  const nd = (x, y, n, c) => Ci(x, y, 13, 'k-' + c) + T(x, y + 5, n, 'am z15 w8 k-on');
+  const say = (h, a, z) => R(6, 6, 348, h, 'k-bluelo s-blue', 10, ' stroke-width="1.5"') + T(18, 27, a, 'z14 w7') + (z ? T(18, 45, z, 'z14 w7') : '');
+  const tick = (x, y) => P(`M${x - 7} ${y} L${x - 2} ${y + 6} L${x + 8} ${y - 7}`, 'k-none s-green', ' stroke-width="3" stroke-linecap="round" stroke-linejoin="round"');
+  if (mode === 'ask' || mode === 'solved') {
+    const s = mode === 'solved';
+    b += say(52, '\u201cSkyhawk 45 Bravo, cleared to', 'Lakeside Airport as filed\u2026\u201d') + R(6, 70, 348, 108, 'k-card s-ink', 10, ' stroke-width="1.5"') + T(18, 90, 'Your flight plan', 'z14 w8 k-muted');
+    [['To', 'Lakeside'], ['Route', 'V12 HANEY V30'], ['Altitude', '7,000']].forEach(([h, t], i) => { const y = 114 + i * 25; b += T(18, y, h, 'z14 w7') + T(100, y, t, 'mono z15 w8' + (s && i === 2 ? ' k-amber' : '')) + (s ? i < 2 ? tick(326, y - 6) : T(342, y, 'Not yet', 'ae z14 w8 k-amber') : ''); });
+    b += s ? verdict(188, 'Your route, and that\u2019s all', 'green', 'Your altitude comes separately') : T(180, 204, 'What have you been cleared for?', 'am z16 w8 k-amber');
+    return { vb: [360, s ? 250 : 216], body: b, alt: s ? 'Your flight plan with two ticks. The destination and the route are approved. The altitude, 7,000 feet, isn\u2019t approved yet, because your altitude comes separately.' : 'ATC says you\u2019re cleared to Lakeside Airport as filed. Your flight plan shows Lakeside, the route Victor 12, HANEY, Victor 30, and 7,000 feet. What have you been cleared for?' };
+  }
+  if (mode === 'craft') {
+    b += [['C', 'Clearance limit', 'Lakeside'], ['R', 'Route', 'V12 HANEY V30'], ['A', 'Altitude', '3,000'], ['F', 'Frequency', '124.3'], ['T', 'Transponder', '4571']].map(([l, h, t], i) => { const y = 8 + i * 36; return R(6, y, 348, 30, 'k-card s-line', 8, ' stroke-width="1.3"') + nd(26, y + 15, l, 'green') + T(50, y + 20, h, 'z14 w8') + T(344, y + 20, t, 'ae mono z15 w8 k-green'); }).join('');
+    return { vb: [360, 190], body: b, alt: 'Five letters, with an example for each. C, the clearance limit: Lakeside. R, the route: Victor 12, HANEY, Victor 30. A, the altitude: 3,000 feet. F, the frequency: 124.3. T, the transponder code: 4571.' };
+  }
+  if (mode === 'before') {
+    b += R(6, 6, 348, 176, 'k-card s-ink', 10, ' stroke-width="1.6"') + T(52, 28, 'Before you call', 'z14 w8 k-muted') + T(200, 28, 'As they read it', 'z14 w8 k-amber') + L(187, 14, 187, 174, 's-line', 1.5);
+    [['C', 'Lakeside', ''], ['R', 'V12 HANEY V30', ''], ['A', '7,000', '3,000 EX 7,000'], ['F', '124.3', ''], ['T', '', '4571']].forEach(([l, a, z], i) => { const y = 54 + i * 28; b += T(28, y, l, 'am z16 w8 k-green') + (a ? T(52, y, a, 'mono z15 w7' + (z ? ' k-red' : ''), z ? ' text-decoration="line-through"' : '') : L(52, y + 1, 124, y + 1, 's-muted', 2, ' stroke-dasharray="5 4"')) + (z ? T(200, y, z, 'mono z15 w8 k-amber') : ''); });
+    return { vb: [360, 190], body: b, alt: 'A page with C, R, A, F and T down the side. Before the call, everything is filled in but the code. As ATC reads the clearance, 7,000 feet is crossed out and becomes 3,000, expect 7,000. The code 4571 goes in.' };
+  }
+  if (mode === 'read') {
+    const col = (x, h, c, xs) => R(x, 6, 170, 128, `k-card s-${c}`, 10, ' stroke-width="1.6"') + T(x + 85, 29, h, `am z15 w8 k-${c}`) + xs.map((t, i) => T(x + 85, 54 + i * 21, t, 'am z14 w7')).join('');
+    b += col(6, 'On the ground', 'green', ['All of it,', 'C to T', 'So they can catch', 'a wrong digit']) + col(184, 'In the air', 'blue', ['Altitudes', 'Headings', 'Runways', 'In the same order']) + R(6, 144, 348, 38, 'k-greenlo s-green', 10, ' stroke-width="1.6"') + T(180, 168, 'Your call sign, every time', 'am z16 w8 k-green');
+    return { vb: [360, 188], body: b, alt: 'What to read back. On the ground, read back the whole clearance. In the air, read back altitudes, headings and runways, in the same order. Give your call sign every time.' };
+  }
+  if (mode === 'filed') {
+    const col = (x, h, c, xs) => R(x, 44, 170, 116, `k-${c}lo s-${c}`, 10, ' stroke-width="1.6"') + T(x + 85, 67, h, `am z15 w8 k-${c}`) + xs.map((t, i) => T(x + 85, 91 + i * 20, t, 'am z14 w7')).join('');
+    b += T(180, 26, '\u201cCleared to Lakeside Airport as filed\u201d', 'am z15 w8') + col(6, 'Already in it', 'green', ['The route you filed', 'The STAR you filed']) + col(184, 'They say it', 'amber', ['The SID, by name', 'An altitude, or it\u2019s', 'on the SID chart', 'Any route change']);
+    return { vb: [360, 168], body: b, alt: 'What \u201ccleared as filed\u201d covers. The route and the arrival procedure you filed are already in it. ATC says the name of the SID, any change to your route, and an altitude, unless it\u2019s on the SID chart.' };
+  }
+  return null;
+};
+
+}
 /* ---- instrument/hc_hold.js ---- */
 {
 /* FIG.hc_hold: the hold and its clearance. Modes: 'ask' and 'solved' (hold northeast on the 045 radial, which side?),
@@ -447,6 +525,58 @@ play('pl_climb', {
 });
 
 }
+/* ---- instrument/pl_copy.js ---- */
+{
+/* FIG.pl_copy: listen to a clearance piece by piece, and see what goes on the page. The shorthand is the FAA's (IFH appendix A). */
+play('pl_copy', {
+  ask: 'Move through the clearance, and see what to write.', start: { n: 1 },
+  ctl: [{ k: 'n', label: 'ATC is reading', min: 1, max: 5, step: 1, text: v => ['The limit', 'The route', 'The altitude', 'The frequency', 'The code'][v - 1] }]
+}, v => {
+  const S = [['\u201cCleared to Lakeside Airport\u2026\u201d', 'C', 'LAKESIDE A'], ['\u201c\u2026as filed\u2026\u201d', 'R', 'CAF'], ['\u201c\u2026maintain 3,000, expect 7,000', 'A', 'M30 EX 70/10'], ['\u201c\u2026departure frequency 124.3\u2026\u201d', 'F', 'DPC 124.3'], ['\u201c\u2026squawk 4571.\u201d', 'T', 'SQ 4571']], i = v.n - 1, two = i === 2 ? '10 minutes after departure\u2026\u201d' : '';
+  let b = R(6, 6, 348, 52, 'k-bluelo s-blue', 10, ' stroke-width="1.5"') + T(180, two ? 27 : 38, S[i][0], 'am z15 w8') + (two ? T(180, 47, two, 'am z15 w8') : '');
+  b += R(66, 68, 228, 150, 'k-card s-ink', 8, ' stroke-width="1.6"') + S.map(([, l, w], k) => { const y = 92 + k * 28, on = k === i; return (on ? R(72, y - 19, 216, 27, 'k-greenlo s-green', 6, ' stroke-width="1.4"') : '') + T(90, y, l, 'am z16 w8 ' + (k <= i ? 'k-green' : 'k-muted')) + (k <= i ? T(116, y, w, 'mono z16 w8') : ''); }).join('');
+  const say = ['A is short for \u201cairport.\u201d If they name a VOR or a fix, that\u2019s where your clearance ends for now.', 'CAF is \u201ccleared as filed.\u201d If they change part of your route, write that part out.', 'M is \u201cmaintain\u201d and EX is \u201cexpect.\u201d Leave the zeros off: 30 is 3,000 feet.', 'DPC is \u201cdeparture control.\u201d Put this in your standby radio now.', 'SQ is \u201csquawk.\u201d Set the code now, while you\u2019re looking at it.'][i];
+  return { vb: [360, 226], body: b, on: 1, say, alt: `ATC reads part ${v.n} of a clearance, and you write ${S[i][2]} next to the letter ${S[i][1]}. ${say}` };
+});
+
+}
+/* ---- instrument/pl_high.js ---- */
+{
+/* FIG.pl_high: the highest of three altitudes on four legs. Assigned 5,000 feet, and "expect 7,000 at B" if ATC said so. One
+   thousand feet is 15.5 units, and each block is as high as the leg's minimum altitude. */
+play('pl_high', {
+  ask: 'The radio failed between A and B. Move along, and see which altitude wins.', start: { e: 'no', g: 1 },
+  ctl: [{ k: 'e', label: 'What ATC told you', wide: 1, opts: [['no', 'Nothing to expect'], ['yes', '\u201cExpect 7,000 at B\u201d']] }, { k: 'g', label: 'Your leg', min: 1, max: 4, step: 1, text: v => ['A to B', 'B to C', 'C to D', 'D to E'][v - 1] }]
+}, v => {
+  const X = [18, 100, 182, 264, 342], M = [4000, 4000, 9000, 3000], Y = h => 178 - h * .0155, i = v.g - 1, ex = v.e === 'yes', E = [0, 7000, 7000, 7000].map(q => ex ? q : 0), A = M.map((m, k) => Math.max(5000, m, E[k])), N = 'ABCDE';
+  let b = M.map((m, k) => R(X[k], Y(m), X[k + 1] - X[k], 178 - Y(m), k === i ? 'k-amberlo s-amber' : 'k-card s-line', 0, ` stroke-width="${k === i ? 2 : 1.2}"`) + T((X[k] + X[k + 1]) / 2, 170, thou(m), 'am mono z14 w8' + (k === i ? '' : ' k-muted'))).join('');
+  b += P(`M${X[0]} ${f1(Y(A[0]))} ` + A.map((a, k) => (k && A[k] !== A[k - 1] ? `L${X[k]} ${f1(Y(A[k - 1]))} L${X[k] + 14} ${f1(Y(a))} ` : '') + (k === 3 ? `L${X[4]} ${f1(Y(a))}` : '')).join(''), 'k-none s-green', ' stroke-width="3.4" stroke-linejoin="round"') + sprite('c172s-side', (X[i] + X[i + 1]) / 2 + 6, Y(A[i]) - 6, 46, 0);
+  b += X.map((x, k) => T(x, 196, N[k], 'am z15 w8')).join('');
+  const cards = [['Assigned', 5000], ['Minimum', M[i]], ['Expected', E[i]]]; cards.forEach(([t, h], k) => { const on = h === A[i], x = 6 + k * 118; b += R(x, 206, 112, 50, on ? 'k-greenlo s-green' : 'k-card s-line', 10, ` stroke-width="${on ? 2 : 1.3}"`) + T(x + 56, 227, h ? thou(h) : ex ? 'not yet' : 'none', 'am mono z16 w8' + (on ? ' k-green' : ' k-muted')) + T(x + 56, 246, t, 'am z14 w7'); });
+  const why = A[i] === M[i] ? 'the leg\u2019s minimum is the highest' : A[i] === E[i] ? 'ATC told you to expect it from B' : 'your assigned altitude is the highest';
+  return { vb: [360, 264], body: b, on: 1, say: i === 2 ? 'Climb to 9,000 feet at C, or before C if the chart shows an MCA there. The minimum wins here.' : `From ${N[i]} to ${N[i + 1]}, fly ${thou(A[i])} feet, because ${why}.`, alt: `A route from A to E seen from the side. The leg minimums are 4,000, 4,000, 9,000 and 3,000 feet, and you were assigned 5,000. From ${N[i]} to ${N[i + 1]} you fly ${thou(A[i])} feet.` };
+});
+
+}
+/* ---- instrument/pl_leave.js ---- */
+{
+/* FIG.pl_leave: when to leave the clearance limit and when to start the approach. You reach the limit at 1500 and your ETA is
+   1525. With an EFC time, it's 1510. */
+play('pl_leave', {
+  ask: 'Change your clearance limit, then add an EFC time.', start: { l: 'iaf', e: 'no' },
+  ctl: [{ k: 'l', label: 'Does an approach begin at your limit?', wide: 1, opts: [['iaf', 'Yes'], ['fix', 'No']] }, { k: 'e', label: 'Your EFC time', wide: 1, opts: [['no', 'None'], ['yes', '1510']] }]
+}, v => {
+  const same = v.l === 'iaf', efc = v.e === 'yes', leave = same ? '' : efc ? '1510' : '1500', start = same && efc ? '1510' : '1525', wait = same || !efc ? 212 : 100, two = !same && efc;
+  let b = T(180, 22, 'You get to your limit at 1500. Your ETA is 1525.', 'am z14 w7') + L(20, 92, 316, 92, 's-ink', 2.2, ' stroke-dasharray="7 5"') + R(312, 89, 38, 6, 'k-ink', 1);
+  const hold = x => pattern(racetrack(x, 92, 90, 'R', 30, 10), 'violet', { nofix: 1 }); b += hold(wait) + (two ? hold(212) : '') + fixAt(212, 92) + (same ? '' : fixAt(100, 92)) + sprite('c172s-top', same ? 118 : two ? 34 : 150, 92, 32, 90);
+  b += (same ? T(212, 60, 'Your limit, and where', 'am z14 w8') + T(212, 77, 'the approach begins', 'am z14 w8') : T(100, 77, 'Your limit', 'am z14 w8') + T(224, 60, 'Where the', 'am z14 w8') + T(224, 77, 'approach begins', 'am z14 w8')) + T(331, 114, 'Runway', 'am z14 w7 k-muted');
+  const card = (x, t, h, col) => R(x, 134, 170, 56, `k-${col}lo s-${col}`, 10, ' stroke-width="1.6"') + T(x + 85, 157, t, `am ${/^\d/.test(t) ? 'mono z18' : 'z15'} w8 k-${col}`) + T(x + 85, 179, h, 'am z14 w7');
+  b += card(6, same ? 'It\u2019s the same fix' : leave, same ? 'Wait there' : 'Leave your limit', same ? 'violet' : 'blue') + card(184, start, 'Start the approach', 'green');
+  const say = same ? (efc ? 'The approach begins at your limit, and you have an EFC time. Start as close to 1510 as you can.' : 'The approach begins at your limit, and you have no EFC time. Wait there and start as close to your ETA as you can.') : efc ? 'Leave your limit at 1510. Go to where the approach begins, and start at your ETA.' : 'No EFC time, so don\u2019t wait at your limit. Go to where the approach begins, and start at your ETA.';
+  return { vb: [360, 198], body: b, on: 1, say, alt: `You reach your clearance limit at 1500 and your ETA is 1525. ${say}` };
+});
+
+}
 /* ---- instrument/pl_line.js ---- */
 {
 /* FIG.pl_line: move the airplane up or down at a fix and change the lines beside the altitude on the chart. */
@@ -507,6 +637,26 @@ ROUTE.apprplate = (ms, ui) => apprRoute('An approach on the checkride. The exami
 SKETCH.apprvor = ui => rvSvg(160, 'The descent from the side, from the final approach fix to the missed approach point, with the distance and the time written between them.',
   rvGround(112) + R(246, 110, 44, 4, 'k-ink') + `<path class="k-none s-green" stroke-width="2.800" d="M12 34 H66 L176 86 H238"/>` + maltese(66, 34, 5) + L(66, 42, 66, 112, 's-line', 1.2, ' stroke-dasharray="4 4"') + L(246, 70, 246, 112, 's-line', 1.2, ' stroke-dasharray="4 4"') + rvT(66, 130, 'FAF', mid) + rvT(246, 130, 'MAP', mid) + rvT(150, 104, '5.1 NM, 3:24', { b: 1, a: 'middle', c: 'k-amber' }) + rvT(92, 34, 'Turn, time, twist, throttle, talk', { b: 1 }) + rvT(160, 154, 'Start the clock every time', mut));
 ROUTE.apprvor = (ms, ui) => apprRoute('An approach on the checkride. You fly at least two different nonprecision approaches, and one of them includes a course reversal.', [[110, 66]], ms, 'Nonprecision, two different ones');
+
+}
+/* ---- instrument/z_clrreview.js ---- */
+{
+/* Module 10's review figures: SKETCH (what to draw at the oral) and ROUTE (what the examiner watches). */
+const mid = { b: 1, a: 'middle' }, mut = { c: 'k-muted', s: 12.5, a: 'middle' }, bc = (c, a) => ({ b: 1, c: 'k-' + c, a });
+SKETCH.clrcraft = ui => rvSvg(176, 'A page with C, R, A, F and T down the side: limit, route, altitude, frequency and transponder.',
+  R(8, 6, 304, 164, 'k-card s-ink', 8, ' stroke-width="1.6"') + [['C', 'Limit', 'Your destination'], ['R', 'Route', '\u201cAs filed,\u201d or changes'], ['A', 'Altitude', 'First, and expect'], ['F', 'Frequency', 'Departure control'], ['T', 'Transponder', 'Four digits']].map(([l, h, t], i) => rvT(26, 33 + i * 31, l, { b: 1, a: 'middle', c: 'k-green', s: 17 }) + rvT(46, 32 + i * 31, h, { b: 1 }) + rvT(304, 32 + i * 31, t, { a: 'end', c: 'k-muted' })).join(''));
+ROUTE.clrcraft = (ms, ui) => rvSvg(152, 'A clearance on the checkride. The examiner watches you copy it on the ground, read it back, and copy a change in flight.',
+  rvGround(108) + sprite('c172s-side', 50, 96, 56, 0) + R(76, 26, 62, 46, 'k-card s-ink', 5, ' stroke-width="1.6"') + [38, 48, 58].map(y => L(86, y, 128, y, 's-green', 2.4)).join('') + `<path class="k-none s-green" stroke-width="2.8" d="M150 106 C186 100 196 52 232 46 H300"/>` + head(308, 46, 0, 'k-green', 11) + rvT(262, 30, 'A change', bc('amber', 'middle')) + rvMarks([[108, 92], [150, 40], [262, 60]], ms) + rvT(160, 140, 'Copy it, read it back, then fly it', mut));
+
+}
+/* ---- instrument/z_failreview.js ---- */
+{
+/* Module 16's review figures: SKETCH (what to draw at the oral) and ROUTE (what the examiner watches). */
+const mid = { b: 1, a: 'middle' }, mut = { c: 'k-muted', s: 12.5, a: 'middle' }, bc = (c, a) => ({ b: 1, c: 'k-' + c, a });
+SKETCH.faillost = ui => rvSvg(176, 'Three lines of notes. Route: assigned, vectored, expected, filed. Altitude: the highest of assigned, minimum and expected. Time: at an approach fix, the EFC time or the ETA, and at any other fix, leave at the EFC time.',
+  [['Route', 'Assigned, vectored,', 'expected, filed', 'green'], ['Altitude', 'Highest of assigned,', 'minimum, expected', 'amber'], ['Time', 'Approach fix: EFC or ETA', 'Other fix: leave at EFC', 'violet']].map(([h, a, z, c], i) => R(8, 8 + i * 54, 304, 46, `k-${c}lo s-${c}`, 8, ' stroke-width="1.6"') + rvT(20, 36 + i * 54, h, { b: 1, c: 'k-' + c, s: 15 }) + rvT(108, 28 + i * 54, a, { b: 1 }) + rvT(108, 45 + i * 54, z, { b: 1 })).join(''));
+ROUTE.faillost = (ms, ui) => rvSvg(162, 'A lost radio on the checkride. The examiner watches you decide whether to go on or land somewhere else, and when you start the approach.',
+  L(14, 60, 214, 60, 's-green', 2.8) + `<path class="k-none s-amber" stroke-width="2.4" stroke-dasharray="6 5" d="M84 60 C110 66 116 84 116 100"/>` + head(116, 110, 90, 'k-amber', 10) + R(92, 114, 48, 6, 'k-ink') + pattern(racetrack(214, 60, 90, 'R', 32, 11), 'violet', { nofix: 1 }) + fixAt(214, 60) + arrow(224, 62, 274, 78, 'green', 2.6, 10) + R(276, 78, 36, 6, 'k-ink') + sprite('c172s-top', 30, 60, 28, 90) + rvMarks([[84, 60], [196, 34]], ms) + rvT(152, 116, 'Clear here?', bc('amber')) + rvT(160, 150, 'Go on or land? Then: what time?', mut));
 
 }
 /* ---- instrument/z_holdreview.js ---- */

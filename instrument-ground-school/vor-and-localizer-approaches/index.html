@@ -707,7 +707,7 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
    "isPartOf": {
     "@id": "https://flightdecide.com/instrument-ground-school/#course",
     "@type": "Course",
-    "description": "Instrument rating ground school in short lessons on holding and instrument approaches. Four lessons are free on the web, each with FAA-style questions.",
+    "description": "Instrument rating ground school in short lessons on clearances, holding, approaches and lost radios. Six lessons are free on the web, each with FAA-style questions.",
     "inLanguage": "en-US",
     "name": "Instrument Ground School",
     "provider": {
@@ -1109,7 +1109,7 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
   /* ---------- figures ---------- */
   function figHTML(spec, cap, fl) {
     if (!spec || !F || !F.has(spec.kind)) return '';
-    if (F.FIG[spec.kind].ctl && MODE !== 'sheet') return playHTML(spec, fl);
+    if (F.FIG[spec.kind].ctl && MODE !== 'sheet') return playHTML(spec, fl, cap);
     let r;
     try { r = F.fig(spec, L, U); } catch (e) { later(e); return ''; }
     if (!r) return '';
@@ -1475,13 +1475,13 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
 
   /* a drawing the student can change: sliders, choices, or an airplane to drag. The drawing says what the change does. */
   const playV = k => S.play[k] || (S.play[k] = Object.assign({}, F.FIG[k].start));
-  function playHTML(spec, fl) {
+  function playHTML(spec, fl, cap) {
     const k = spec.kind, K = F.FIG[k];
     const ctl = (K.ctl || []).map((c, i) => c.opts
       ? `<div class="px-pick${c.wide ? ' w' : ''}" role="group" aria-label="${esc(c.label)}"><span aria-hidden="true">${esc(c.label)}</span><div>${c.opts.map(([v, t]) => `<button type="button" data-act="play" data-k="${esc(k)}" data-i="${i}" data-v="${esc(v)}">${esc(t)}</button>`).join('')}</div></div>`
       : `<label class="px-r"><span>${esc(c.label)}</span><b data-out="${i}"></b><input type="range" data-i="${i}" min="${c.min}" max="${c.max}" step="${c.step}"></label>`).join('');
     const vb = F.fig({ kind: k }, L, U).vb;
-    return `<figure class="fx px-try" data-kind="${esc(k)}" data-play="${esc(k)}"${fl ? ` data-fl="${fl}"` : ''}><p class="px-do"><b>Try it.</b> ${esc(K.ask)}</p><svg viewBox="0 0 ${vb[0]} ${f1(vb[1])}" role="${K.move ? 'group' : 'img'}"></svg><p class="px-say" aria-live="polite"></p>${ctl}</figure>`;
+    return `<figure class="fx px-try" data-kind="${esc(k)}" data-play="${esc(k)}"${fl ? ` data-fl="${fl}"` : ''}><p class="px-do"><b>Try it.</b> ${esc(K.ask)}</p><svg viewBox="0 0 ${vb[0]} ${f1(vb[1])}" role="${K.move ? 'group' : 'img'}"></svg><p class="px-say" aria-live="polite"></p>${ctl}${cap ? `<figcaption>${rich(cap)}</figcaption>` : ''}</figure>`;
   }
   function paintPlay() {
     $$('[data-play]', root).forEach(fig => {
@@ -1491,7 +1491,7 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
       if (say.textContent !== r.say) say.textContent = r.say;
       say.dataset.on = r.on || 0;
       F.FIG[k].ctl.forEach((c, i) => {
-        if (c.opts) { $$(`[data-act="play"][data-i="${i}"]`, fig).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === v[c.k]))); return; }
+        if (c.opts) { $$(`[data-act="play"][data-i="${i}"]`, fig).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === String(v[c.k])))); return; }
         const el = $(`input[data-i="${i}"]`, fig), t = c.text(v[c.k]); el.value = v[c.k]; el.setAttribute('aria-valuetext', t); $(`[data-out="${i}"]`, fig).textContent = t;
       });
     });
