@@ -28,48 +28,242 @@
   <meta name="twitter:image" content="https://flightdecide.com/assets/brand/og-image.png" />
   <link rel="stylesheet" href="/assets/pages.css" />
   <style>
-    /* Only what this page does differently; everything else comes from
-       /assets/pages.css. Modelled on the sponsor page (partners__index.html.j2). */
-    :root { --max-content: 860px; }
-    section { margin-bottom: 52px; }
-    h2 { color: var(--text); font-size: 24px; font-weight: 700; letter-spacing: -0.5px; margin-bottom: 16px; }
-    h3 { color: var(--text); font-size: 17px; font-weight: 700; margin-bottom: 6px; }
-    p { color: var(--text-muted); line-height: 1.75; margin-bottom: 16px; }
-    p:last-child { margin-bottom: 0; }
-    strong { color: var(--text); }
-    a { color: var(--link); text-decoration-color: var(--link-underline); text-decoration-thickness: 1px; text-decoration: underline; text-underline-offset: 3px; transition: color 0.15s ease, text-decoration-color 0.15s ease; }
-    a:hover { color: var(--link-hover); text-decoration-color: currentColor; }
-    code { background: rgba(255,255,255,0.06); border: 1px solid var(--border); border-radius: 6px; color: var(--text); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.92em; overflow-wrap: anywhere; padding: 1px 6px; }
-    .steps { counter-reset: step; display: flex; flex-direction: column; gap: 12px; list-style: none; margin: 0; padding: 0; }
-    .steps li { background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; color: var(--text-muted); counter-increment: step; line-height: 1.65; padding: 18px 22px 18px 64px; position: relative; }
-    .steps li::before { align-items: center; background: rgba(34,197,94,0.14); border-radius: 50%; color: var(--accent-green); content: counter(step); display: flex; font-weight: 800; height: 30px; justify-content: center; left: 20px; position: absolute; top: 18px; width: 30px; }
-    .steps li strong { display: block; margin-bottom: 2px; }
-    .facts { background: var(--border); border-radius: 14px; border: 1px solid var(--border); display: grid; gap: 2px; grid-template-columns: repeat(2, 1fr); overflow: hidden; }
-    .fact { background: var(--bg); padding: 20px 24px; }
-    .fact-label { color: var(--text-dim); font-size: 12px; font-weight: 700; letter-spacing: 1px; margin-bottom: 6px; text-transform: uppercase; }
-    .fact-value { color: var(--text-muted); font-size: 15px; line-height: 1.55; }
-    .fact-value .big { color: var(--text); display: block; font-size: 24px; font-weight: 800; letter-spacing: -0.5px; line-height: 1.25; margin-bottom: 4px; font-variant-numeric: tabular-nums; }
-    .note { font-size: 15px; margin-top: 14px; }
-    .list { color: var(--text-muted); display: flex; flex-direction: column; gap: 8px; line-height: 1.6; margin: 0 0 16px; padding-left: 20px; }
-    .card { background: var(--bg-card); border-radius: 14px; border: 1px solid var(--border); padding: 20px 22px; }
-    .card p { font-size: 16px; line-height: 1.65; }
+    /* Only this page's layout; the tokens, menu, footer, .page-label and .btn-primary come from /assets/pages.css.
+       Every rule names main.pp or a pp- class (and body's room for the phone bar), so nothing reaches the menu or footer.
+       Sizes keep to the site's scale (12, 13, 15, 17, 19, 22, 26, 30, 40 px), spacing to 4/8/12/16/24/32, breakpoints
+       to 400, 640 and 900 px (and 360 px for a phone zoomed past 200%). */
+    :root { --pp-raised: #1A2338; --pp-green-soft: rgba(34,197,94,0.14); --pp-blue-soft: rgba(110,168,250,0.14); }
+    .pp section { margin: 0 0 64px; scroll-margin-top: 76px; }
+    .pp h2 { color: var(--text); font-size: 30px; font-weight: 800; letter-spacing: -0.6px; line-height: 1.2; margin: 0 0 12px; text-wrap: balance; }
+    .pp h3 { color: var(--text); font-size: 17px; font-weight: 700; line-height: 1.35; margin: 0 0 4px; }
+    .pp p { color: var(--text-muted); line-height: 1.65; margin: 0 0 16px; }
+    .pp p:last-child { margin-bottom: 0; }
+    .pp strong { color: var(--text); }
+    .pp a { color: var(--link); text-decoration: underline; text-decoration-color: var(--link-underline); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+    .pp a:hover { color: var(--link-hover); text-decoration-color: currentColor; }
+    .pp a.btn-primary, .pp a.btn-primary:hover { color: #02200C; text-decoration: none; }
+    .pp code { background: rgba(255,255,255,0.06); border: 1px solid var(--border); border-radius: 8px; color: var(--text); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; overflow-wrap: anywhere; padding: 1px 6px; }
+    /* Section labels in the hero label's gradient (.page-label in pages.css). */
+    .pp .section-label { background: linear-gradient(135deg, var(--accent-green), var(--accent-blue)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; font-size: 12px; letter-spacing: 1.5px; margin-bottom: 8px; width: fit-content; }
+    .pp-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+    .pp .ic { width: 24px; height: 24px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+    /* The call to action: one button, the same everywhere (a mailto with its subject and a body to fill in). */
+    .pp a.pp-cta { min-height: 48px; padding: 12px 24px; font-size: 17px; justify-content: center; }
+    .pp a.pp-cta .ic { width: 20px; height: 20px; }
+
+    /* Hero: what this is, what's in it for you, what to do. */
+    .pp-hero { padding: 56px 24px 104px; text-align: center;
+      background: radial-gradient(ellipse 70% 90% at 50% 0%, rgba(34,197,94,0.13) 0%, transparent 62%), var(--bg); }
+    .pp-hero-inner { max-width: 900px; margin: 0 auto; }
+    .pp-hero h1 { color: var(--text); font-size: 40px; font-weight: 800; letter-spacing: -1.2px; line-height: 1.12; margin: 0 0 16px; text-wrap: balance; }
+    .pp-hero h1 em { color: var(--accent-green); font-style: normal; }
+    @media (min-width: 641px) { .pp-hero h1 .pp-line { display: block; } }
+    .pp-hero .pp-sub { color: var(--text-muted); font-size: 19px; line-height: 1.55; margin: 0 auto 24px; max-width: 34em; text-wrap: pretty; }
+    .pp-hero .pp-cta-note { font-size: 15px; margin: 12px auto 0; text-wrap: balance; }
+
+    /* The fact strip: the deal in three cards, over the hero's lower edge, as wide as the column under it. */
+    .pp-facts { display: grid; gap: 16px; grid-template-columns: repeat(3, minmax(0, 1fr)); list-style: none; margin: -72px auto 0; max-width: 960px; padding: 0 32px; position: relative; }
+    .pp-fact { background: var(--pp-raised); border: 1px solid var(--border-bright); border-radius: 16px; box-shadow: 0 16px 40px rgba(0,0,0,0.35); padding: 24px; }
+    .pp-fact-icon { align-items: center; background: var(--pp-green-soft); border-radius: 12px; color: var(--accent-green); display: flex; height: 44px; justify-content: center; margin-bottom: 16px; width: 44px; }
+    .pp-kicker { color: var(--text-dim); font-size: 12px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
+    .pp-fact-big { color: var(--text); display: block; font-size: 30px; font-variant-numeric: tabular-nums; font-weight: 800; letter-spacing: -0.6px; line-height: 1.2; margin: 4px 0; }
+    .pp .pp-fact-text { color: var(--text-muted); font-size: 15px; line-height: 1.5; margin: 0; text-wrap: pretty; }
+
+    .pp .page-wrap { max-width: 960px; padding: 64px 32px 96px; }
+
+    /* How it works: three numbered steps. */
+    .pp-steps { counter-reset: step; display: grid; gap: 16px; grid-template-columns: repeat(3, minmax(0, 1fr)); list-style: none; margin: 24px 0 0; padding: 0; }
+    .pp-step { background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; counter-increment: step; padding: 24px; }
+    .pp-step-top { align-items: center; display: flex; gap: 12px; margin-bottom: 16px; }
+    .pp-step-top::before { align-items: center; background: var(--accent-green); border-radius: 50%; color: #02200C; content: counter(step); display: flex; flex: none; font-size: 15px; font-weight: 800; height: 32px; justify-content: center; width: 32px; }
+    .pp-step-top .ic { color: var(--accent-green); }
+    .pp-step h3 { font-size: 19px; margin-bottom: 8px; }
+    .pp .pp-step p { font-size: 15px; line-height: 1.6; }
+
+    /* The call to action between sections. */
+    .pp-mid { align-items: center; background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; display: flex; flex-wrap: wrap; gap: 12px 24px; justify-content: space-between; margin: -32px 0 64px; padding: 16px 24px; }
+    .pp .pp-mid p { color: var(--text); font-size: 17px; font-weight: 600; margin: 0; }
+
+    /* Earnings example: a slider, two results, the fine print. */
+    .pp-calc { background: linear-gradient(135deg, rgba(34,197,94,0.10), rgba(59,130,246,0.08)); border: 1px solid rgba(34,197,94,0.28); border-radius: 16px; margin-top: 24px; padding: 24px; }
+    .pp-calc-head { align-items: baseline; display: flex; flex-wrap: wrap; gap: 4px 16px; justify-content: space-between; }
+    .pp-calc-head .pp-calc-label { color: var(--text); font-size: 17px; font-weight: 600; }
+    .pp-calc-n { color: var(--text); font-size: 30px; font-variant-numeric: tabular-nums; font-weight: 800; letter-spacing: -0.5px; white-space: nowrap; }
+    .pp-calc-n span { color: var(--text-muted); font-size: 15px; font-weight: 600; letter-spacing: 0; margin-left: 4px; }
+    .pp-range { margin: 8px 0 16px; }
+    .pp-range[hidden] { display: none; }
+    .pp-range input { -webkit-appearance: none; appearance: none; background: transparent; cursor: pointer; display: block; height: 44px; margin: 0; width: 100%; }
+    .pp-range input::-webkit-slider-runnable-track { background: linear-gradient(to right, var(--accent-green) var(--fill, 31%), rgba(255,255,255,0.16) var(--fill, 31%)); border-radius: 4px; height: 8px; }
+    .pp-range input::-moz-range-track { background: rgba(255,255,255,0.16); border-radius: 4px; height: 8px; }
+    .pp-range input::-moz-range-progress { background: var(--accent-green); border-radius: 4px; height: 8px; }
+    .pp-range input::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; background: #F0F0F5; border: 4px solid var(--accent-green); border-radius: 50%; box-shadow: 0 2px 8px rgba(0,0,0,0.4); height: 28px; margin-top: -10px; width: 28px; }
+    .pp-range input::-moz-range-thumb { background: #F0F0F5; border: 4px solid var(--accent-green); border-radius: 50%; box-sizing: border-box; height: 28px; width: 28px; }
+    .pp-range input:focus-visible { outline: 2px solid var(--accent-blue); outline-offset: 4px; border-radius: 8px; }
+    .pp-range-ends { color: var(--text-dim); display: flex; font-size: 13px; justify-content: space-between; }
+    .pp-results { display: grid; gap: 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 16px; }
+    .pp-result { background: rgba(15,23,42,0.72); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+    .pp-result .pp-kicker { color: var(--accent-green); font-size: 15px; letter-spacing: 0; text-transform: none; }
+    .pp-result-value { color: var(--text); display: block; font-size: 30px; font-variant-numeric: tabular-nums; font-weight: 800; letter-spacing: -0.6px; line-height: 1.2; margin: 4px 0; }
+    .pp .pp-result p { color: var(--text-muted); font-size: 13px; line-height: 1.5; }
+    .pp .pp-fine { color: var(--text-dim); font-size: 13px; line-height: 1.55; margin: 16px 0 0; max-width: 70ch; }
+
+    /* What the student gets: an honest preview card, beside the link. */
+    .pp-student { align-items: center; display: grid; gap: 32px; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); margin-top: 24px; }
+    .pp-offer { margin: 0; }
+    .pp-offer-card { background: var(--pp-raised); border: 1px solid var(--border-bright); border-radius: 16px; box-shadow: 0 16px 40px rgba(0,0,0,0.35), 0 0 40px rgba(34,197,94,0.10); padding: 24px; }
+    .pp-offer-top { align-items: center; display: flex; gap: 16px; margin-bottom: 16px; }
+    .pp-offer-icon { border-radius: 22.5%; box-shadow: 0 0 0 1px rgba(255,255,255,0.12); display: block; flex: none; height: 64px; width: 64px; }
+    .pp .pp-offer-name { color: var(--text); font-size: 19px; font-weight: 700; line-height: 1.3; margin: 0 0 4px; }
+    .pp-badge { background: var(--pp-green-soft); border-radius: 8px; color: var(--accent-green); display: inline-block; font-size: 13px; font-weight: 700; line-height: 1.4; padding: 4px 8px; }
+    .pp .pp-offer-price { color: var(--text-muted); font-size: 15px; line-height: 1.5; margin: 0 0 16px; }
+    .pp-offer-price strong { display: block; font-size: 30px; font-variant-numeric: tabular-nums; font-weight: 800; letter-spacing: -0.6px; line-height: 1.2; }
+    .pp .pp-offer-how { align-items: center; border-top: 1px solid var(--border); color: var(--text); display: flex; font-size: 15px; font-weight: 600; gap: 8px; margin: 0; padding-top: 16px; }
+    .pp-offer-how span { text-wrap: balance; }
+    .pp-offer-how .ic { color: var(--accent-green); width: 20px; height: 20px; }
+    .pp-offer figcaption, .pp-shots figcaption { color: var(--text-dim); font-size: 13px; margin-top: 12px; text-align: center; }
+    .pp .pp-link-label { color: var(--text); font-size: 15px; font-weight: 700; margin: 0 0 8px; }
     /* The student link as one block. It breaks after the ? and each & (the <wbr>s below), so on an iPhone the
        code= part, the one an instructor swaps, stays on one line. */
-    .card code.link { display: block; font-size: 13px; margin: 4px 0 10px; padding: 6px 10px; width: fit-content; max-width: 100%; }
-    .rules { display: flex; flex-direction: column; gap: 10px; list-style: none; padding: 0; margin: 0; }
-    .rules li { background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; color: var(--text-muted); font-size: 16px; line-height: 1.65; padding: 16px 22px; }
-    .rules li strong { display: block; margin-bottom: 2px; }
-    .faq { border-top: 1px solid var(--border); padding: 18px 0; }
-    .faq:last-child { border-bottom: 1px solid var(--border); }
-    .faq p { font-size: 16px; margin: 0; }
-    .cta-band a.btn-primary, .cta-band a.btn-primary:hover { color: #02200C; text-decoration: none; }
-    .cta-band .plain { color: var(--text-muted); font-size: 14px; margin: 12px auto 0; }
+    .pp code.link { display: block; font-size: 13px; margin: 0 0 16px; max-width: 100%; padding: 8px 12px; width: fit-content; }
+    .pp .pp-small { font-size: 15px; }
+
+    /* The dashboard: the app's real screens with sample data beside what it shows. */
+    .pp-dash { align-items: center; display: grid; gap: 32px; grid-template-columns: auto minmax(0, 1fr); margin-top: 24px; }
+    .pp-shots { margin: 0; }
+    .pp-shots-row { align-items: flex-start; display: flex; gap: 16px; }
+    .pp-shots img { border: 1px solid rgba(255,255,255,0.14); border-radius: 24px; box-shadow: 0 18px 44px rgba(0,0,0,0.45), 0 0 40px rgba(34,197,94,0.10); display: block; height: auto; width: 216px; }
+    .pp-shots img.pp-shot-2 { margin-top: 48px; }
+    .pp-checks { display: flex; flex-direction: column; gap: 12px; list-style: none; margin: 0; padding: 0; }
+    .pp-checks li { align-items: flex-start; color: var(--text); display: flex; font-size: 15px; gap: 12px; line-height: 1.5; }
+    .pp-checks .ic { color: var(--accent-green); height: 20px; margin-top: 1px; width: 20px; }
+    .pp-checks li.pp-never .ic { color: var(--link); }
+    .pp-info { border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 12px; list-style: none; margin: 24px 0 0; padding: 24px 0 0; }
+    .pp-info li { align-items: flex-start; color: var(--text-muted); display: flex; font-size: 15px; gap: 12px; line-height: 1.5; }
+    .pp-info-icon { align-items: center; background: var(--pp-blue-soft); border-radius: 8px; color: var(--link); display: flex; flex: none; height: 28px; justify-content: center; margin-top: -3px; width: 28px; }
+    .pp-info-icon .ic { width: 16px; height: 16px; }
+
+    /* The terms as fact cards: only what the strip and the steps don't already say. */
+    .pp-terms { display: grid; gap: 12px; grid-template-columns: repeat(3, minmax(0, 1fr)); list-style: none; margin: 24px 0 0; padding: 0; }
+    .pp-term { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 16px 20px; }
+    .pp-term .pp-kicker { align-items: center; display: flex; gap: 8px; }
+    .pp-term .pp-kicker .ic { color: var(--accent-green); height: 18px; width: 18px; }
+    .pp-term-big { color: var(--text); display: block; font-size: 22px; font-variant-numeric: tabular-nums; font-weight: 800; letter-spacing: -0.4px; line-height: 1.25; margin: 8px 0 4px; }
+    .pp .pp-term p { font-size: 15px; line-height: 1.5; }
+
+    /* The rules as an icon list. */
+    .pp-rules { display: grid; gap: 16px 32px; grid-template-columns: repeat(2, minmax(0, 1fr)); list-style: none; margin: 24px 0 0; padding: 0; }
+    .pp-rule { align-items: flex-start; display: flex; gap: 12px; }
+    .pp-rule-icon { align-items: center; background: rgba(234,179,8,0.12); border-radius: 50%; color: var(--accent-amber); display: flex; flex: none; height: 36px; justify-content: center; width: 36px; }
+    .pp-rule-icon .ic { width: 18px; height: 18px; }
+    .pp .pp-rule p { font-size: 15px; line-height: 1.6; }
+
+    /* FAQ: one accordion, one level, the first answer open. */
+    .pp-faq { border-top: 1px solid var(--border); margin-top: 16px; }
+    .pp-faq details { border-bottom: 1px solid var(--border); }
+    .pp-faq summary { align-items: center; color: var(--text); cursor: pointer; display: flex; font-size: 17px; font-weight: 700; gap: 16px; justify-content: space-between; line-height: 1.4; list-style: none; min-height: 48px; padding: 12px 0; }
+    .pp-faq summary::-webkit-details-marker { display: none; }
+    .pp-faq summary .ic { color: var(--text-muted); height: 20px; width: 20px; }
+    .pp-faq details[open] summary .ic { transform: rotate(180deg); }
+    .pp-faq summary:focus-visible { border-radius: 8px; outline: 2px solid var(--accent-blue); outline-offset: 2px; }
+    .pp .pp-faq details p { font-size: 15px; line-height: 1.65; max-width: 66ch; padding: 0 0 20px; }
+
+    /* The last call to action, and who answers. */
+    .pp .pp-final { background: linear-gradient(135deg, rgba(34,197,94,0.12), rgba(59,130,246,0.10)); border: 1px solid rgba(34,197,94,0.28); border-radius: 16px; margin: 0; padding: 40px 24px; text-align: center; }
+    .pp .pp-final h2 { margin-bottom: 8px; }
+    .pp .pp-final p { margin: 0 auto 24px; max-width: 34em; text-wrap: balance; }
+    .pp .pp-final .pp-plain { align-items: center; display: flex; flex-wrap: wrap; font-size: 15px; gap: 4px 12px; justify-content: center; margin: 16px auto 0; }
+    .pp-copy { background: transparent; border: 1px solid var(--border-bright); border-radius: 12px; color: var(--text); cursor: pointer; font-family: inherit; font-size: 15px; font-weight: 600; min-height: 44px; min-width: 76px; padding: 0 16px; }
+    .pp-copy.done { border-color: var(--accent-green); color: var(--accent-green); }
+    .pp-copy[hidden] { display: none; }
+
+    /* The slim bar on a phone: the same button once the hero's has scrolled away (the script below). Hidden until
+       then, without the script, beside another call to action, and on a screen too short for it. */
+    .pp-sticky { display: none; }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .pp-faq summary .ic { transition: transform 0.2s ease; }
+    }
+    @media (max-width: 900px) {
+      .pp-dash { grid-template-columns: minmax(0, 1fr); }
+      .pp-shots-row { justify-content: center; }
+      .pp-student { grid-template-columns: minmax(0, 1fr); }
+      .pp-offer { margin: 0 auto; max-width: 400px; width: 100%; }
+    }
     @media (max-width: 640px) {
-      .page-wrap { padding: 40px 20px 80px; }
-      .page-hero h1 { font-size: 30px; letter-spacing: -1px; }
-      .facts { grid-template-columns: 1fr; }
-      .steps li { padding: 16px 18px 16px 58px; }
-      .steps li::before { left: 16px; top: 16px; }
+      .pp section { margin-bottom: 40px; }
+      .pp h2 { font-size: 22px; letter-spacing: -0.4px; }
+      .pp-hero { padding: 40px 20px 8px; }
+      .pp-hero h1 { font-size: 30px; letter-spacing: -0.8px; margin-bottom: 12px; }
+      .pp-hero .pp-sub { font-size: 17px; margin-bottom: 20px; }
+      .pp a.pp-cta { width: 100%; }
+      .pp-facts { gap: 8px; grid-template-columns: minmax(0, 1fr); margin-top: 24px; padding: 0 20px; }
+      .pp-fact { align-items: center; box-shadow: none; display: grid; gap: 0 16px; grid-template-columns: auto minmax(0, 1fr); padding: 12px 16px; }
+      .pp-fact-icon { grid-row: span 3; margin: 0; }
+      .pp-fact-big { font-size: 22px; margin: 0; }
+      .pp .page-wrap { padding: 40px 20px 48px; }
+      .pp-steps { grid-template-columns: minmax(0, 1fr); gap: 8px; margin-top: 16px; }
+      .pp-step { display: grid; gap: 0 12px; grid-template-columns: auto minmax(0, 1fr); padding: 12px 16px; }
+      .pp-step-top { grid-row: span 2; margin: 0; align-self: start; }
+      .pp-step-top .ic { display: none; }
+      .pp-step h3 { font-size: 17px; margin-bottom: 2px; }
+      /* On a phone the slim bar repeats the call to action, so the band between sections goes. */
+      .pp-mid { display: none; }
+      .pp-calc { margin-top: 16px; padding: 16px; }
+      .pp-results { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+      .pp-result { align-items: baseline; display: grid; gap: 0 12px; grid-template-areas: "label value" "math math"; grid-template-columns: minmax(0, 1fr) auto; padding: 12px; }
+      .pp-result .pp-kicker { grid-area: label; }
+      .pp-result-value { font-size: 22px; grid-area: value; margin: 0; }
+      .pp .pp-result p { grid-area: math; }
+      .pp-student, .pp-dash { gap: 24px; margin-top: 16px; }
+      .pp-offer-card { padding: 20px; }
+      /* The screen down to its Get paid card only, so the section stays about one phone screen tall. */
+      .pp-shots img { aspect-ratio: 690 / 900; object-fit: cover; object-position: top; width: min(240px, 66vw); }
+      .pp-shots img.pp-shot-2 { display: none; }
+      .pp-terms { gap: 8px; grid-template-columns: minmax(0, 1fr); margin-top: 16px; }
+      .pp-term { padding: 12px 16px; }
+      .pp-term-big { font-size: 19px; margin: 2px 0 0; }
+      .pp-rules { gap: 12px; grid-template-columns: minmax(0, 1fr); margin-top: 16px; }
+      .pp .pp-final { padding: 32px 20px; }
+      /* The bar. Room for it at the end of the page only while it shows, so it never sits on the footer's last line. */
+      body:has(.pp-sticky.is-shown) { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
+      .pp-sticky { align-items: center; background: var(--bg); border-top: 1px solid rgba(34,197,94,0.45); bottom: 0; box-shadow: 0 -10px 30px rgba(0,0,0,0.35); display: flex; gap: 12px; justify-content: space-between; left: 0; padding: 12px max(16px, env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); position: fixed; right: 0; transform: translateY(110%); visibility: hidden; z-index: 9000; }
+      /* Its colour reaches below its edge, for Safari's bottom toolbar (the same fill as the lessons bar's). */
+      .pp-sticky::after { background: var(--bg); content: ""; height: 100vh; left: 0; position: absolute; right: 0; top: 100%; }
+      .pp-sticky.is-shown { transform: none; visibility: visible; }
+      .pp .pp-sticky p { color: var(--text-muted); font-size: 13px; line-height: 1.35; margin: 0; min-width: 0; }
+      .pp-sticky p strong { color: var(--text); display: block; font-size: 15px; }
+      .pp-sticky a.btn-primary, .pp-sticky a.btn-primary:hover { color: #02200C; flex: none; font-size: 15px; justify-content: center; min-height: 44px; padding: 10px 16px; text-decoration: none; }
+      .pp-sticky a.btn-primary .ic { height: 18px; width: 18px; }
+    }
+    @media (max-width: 640px) and (prefers-reduced-motion: no-preference) {
+      .pp-sticky { transition: transform 0.25s ease, visibility 0s linear 0.25s; }
+      .pp-sticky.is-shown { transition: transform 0.25s ease, visibility 0s; }
+    }
+    @media (max-width: 400px) {
+      .pp-result { grid-template-areas: "label" "value" "math"; grid-template-columns: minmax(0, 1fr); }
+      .pp .pp-sticky p { display: none; }
+      .pp-sticky a.btn-primary { flex: 1 1 auto; }
+    }
+    /* A phone zoomed past 200% (about 200 to 360 px): icons above the words, and long words may break. */
+    @media (max-width: 360px) {
+      .pp-fact { grid-template-columns: minmax(0, 1fr); }
+      .pp-fact-icon { grid-row: auto; margin-bottom: 8px; }
+      .pp-offer-top { align-items: flex-start; flex-direction: column; }
+      .pp-hero h1 { font-size: 26px; }
+      .pp-fact-big, .pp-result-value, .pp-offer-price strong { font-size: 19px; }
+      .pp a.pp-cta { padding: 12px 16px; }
+      .pp-fact-big, .pp .pp-offer-name, .pp-result-value, .pp-calc-n { overflow-wrap: anywhere; white-space: normal; }
+      .pp-rule, .pp-checks li, .pp-info li { flex-direction: column; gap: 4px; }
+    }
+    @media (max-height: 460px) {
+      .pp-sticky { display: none !important; }
+      body:has(.pp-sticky.is-shown) { padding-bottom: 0; }
+    }
+    @media print {
+      .pp-sticky { display: none !important; }
+      .pp h1, .pp h2, .pp h3, .pp-fact-big, .pp-term-big, .pp-result-value, .pp-calc-n, .pp-offer-price strong { color: #111 !important; -webkit-text-fill-color: #111; }
+      .pp .section-label { -webkit-text-fill-color: #444; color: #444; background: none; }
     }
   </style>
 <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "052aa7e70649434e9da87205a8d1898e"}'></script>
@@ -146,143 +340,277 @@
   </nav>
   <script defer src="/assets/site-nav.js"></script>
 
-  <div class="page-hero">
-    <span class="page-label">Instructor partners</span>
-    <h1>The FlightDecide instructor partner program</h1>
-    <p class="page-sub">You recommend FlightDecide to your students. When a student subscribes with your link, you earn 25% of every payment they make, for as long as they stay subscribed.</p>
-  </div>
+
+
+
+
+
+
+<main class="pp">
+  <svg class="pp-sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-badge" viewBox="0 0 24 24"><path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z"/><path d="m15 9-6 6"/><path d="M9 9h.01"/><path d="M15 15h.01"/></symbol>
+    <symbol id="i-coins" viewBox="0 0 24 24"><circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1 1 10.34 18"/><path d="M7 6h1v4"/><path d="m16.71 13.88.7.71-2.82 2.82"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="M14.54 21.69a.5.5 0 0 0 .94-.03l6.5-19a.5.5 0 0 0-.64-.63l-19 6.5a.5.5 0 0 0-.02.93l7.93 3.18a2 2 0 0 1 1.11 1.11z"/><path d="m21.85 2.15-10.94 10.94"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M10.73 5.08a10.74 10.74 0 0 1 11.2 6.57 1 1 0 0 1 0 .7 10.75 10.75 0 0 1-1.44 2.49"/><path d="M14.08 14.16a3 3 0 0 1-4.24-4.24"/><path d="M17.48 17.5a10.75 10.75 0 0 1-15.42-5.15 1 1 0 0 1 0-.7 10.75 10.75 0 0 1 4.45-5.14"/><path d="m2 2 20 20"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/></symbol>
+    <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+    <symbol id="i-repeat" viewBox="0 0 24 24"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></symbol>
+    <symbol id="i-user-x" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="m17 8 5 5"/><path d="m22 8-5 5"/></symbol>
+    <symbol id="i-megaphone" viewBox="0 0 24 24"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></symbol>
+    <symbol id="i-mail-x" viewBox="0 0 24 24"><path d="M22 13V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v12c0 1.1.9 2 2 2h9"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/><path d="m17 17 4 4"/><path d="m21 17-4 4"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+    <symbol id="i-power" viewBox="0 0 24 24"><path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.77.04"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  </svg>
+
+  <header class="pp-hero">
+    <div class="pp-hero-inner">
+      <span class="page-label">Instructor partners</span>
+      <h1><span class="pp-line">Your students get <em>15% off their first year</em>.</span> <span class="pp-line">You earn <em>25%</em>, for as long as they stay.</span></h1>
+      <p class="pp-sub">For flight instructors: share one link, and your students subscribe in the App Store with nothing to type.</p>
+      <a class="btn-primary pp-cta" id="hero-cta" href="mailto:mehdi@flightdecide.com?subject=My%20FlightDecide%20partner%20link&body=Name%3A%20%0D%0AYour%20name%20as%20you%20sign%20it%20(for%20example%20Jane%20Smith%2C%20CFI)%3A%20%0D%0ACode%20you'd%20like%20(optional)%3A%20"><svg class="ic" aria-hidden="true"><use href="#i-mail"/></svg>Get my partner link</a>
+      <p class="pp-cta-note">Joining is one email to Mehdi at <a href="mailto:mehdi@flightdecide.com?subject=My%20FlightDecide%20partner%20link&body=Name%3A%20%0D%0AYour%20name%20as%20you%20sign%20it%20(for%20example%20Jane%20Smith%2C%20CFI)%3A%20%0D%0ACode%20you'd%20like%20(optional)%3A%20">mehdi@flightdecide.com</a></p>
+    </div>
+  </header>
+
+  <ul class="pp-facts" id="deal">
+    <li class="pp-fact">
+      <span class="pp-fact-icon"><svg class="ic" aria-hidden="true"><use href="#i-badge"/></svg></span>
+      <span class="pp-kicker">Your students</span>
+      <span class="pp-fact-big">15% off</span>
+      <p class="pp-fact-text">their first year of FlightDecide Pro</p>
+    </li>
+    <li class="pp-fact">
+      <span class="pp-fact-icon"><svg class="ic" aria-hidden="true"><use href="#i-coins"/></svg></span>
+      <span class="pp-kicker">You</span>
+      <span class="pp-fact-big">25%</span>
+      <p class="pp-fact-text">of what the student pays: the App Store price, before Apple's cut</p>
+    </li>
+    <li class="pp-fact">
+      <span class="pp-fact-icon"><svg class="ic" aria-hidden="true"><use href="#i-calendar"/></svg></span>
+      <span class="pp-kicker">Payouts</span>
+      <span class="pp-fact-big">Monthly</span>
+      <p class="pp-fact-text">by the 15th, to your PayPal, in US dollars</p>
+    </li>
+  </ul>
 
   <div class="page-wrap">
 
     <section id="how">
       <span class="section-label">How it works</span>
-      <h2>Share your link, and earn on every payment</h2>
-      <ol class="steps">
-        <li><strong>Share your link.</strong>You get a student link of your own. It carries your code, like JANESMITH.</li>
-        <li><strong>Your student taps it.</strong>The App Store opens with your code filled in and shows their discount: 15% off their first year of FlightDecide Pro. There's nothing to type.</li>
-        <li><strong>You earn on every payment.</strong>Each time that student pays for FlightDecide, monthly or yearly, 25% of what they pay is yours, for as long as they stay subscribed.</li>
+      <h2>Share one link, earn on every payment</h2>
+      <ol class="pp-steps">
+        <li class="pp-step">
+          <div class="pp-step-top"><svg class="ic" aria-hidden="true"><use href="#i-link"/></svg></div>
+          <h3>Get your link</h3>
+          <p>Email Mehdi for your own student link and a private dashboard link.</p>
+        </li>
+        <li class="pp-step">
+          <div class="pp-step-top"><svg class="ic" aria-hidden="true"><use href="#i-send"/></svg></div>
+          <h3>Share it with students</h3>
+          <p>Send it to your students. It opens the App Store with their 15% off filled in.</p>
+        </li>
+        <li class="pp-step">
+          <div class="pp-step-top"><svg class="ic" aria-hidden="true"><use href="#i-chart"/></svg></div>
+          <h3>Track what you earn</h3>
+          <p>See your students, payments and payouts in your Partner Dashboard.</p>
+        </li>
       </ol>
+    </section>
+
+    <section id="earnings">
+      <span class="section-label">Earnings example</span>
+      <h2>Your share, by number of students</h2>
+      <div class="pp-calc" id="earn-calc" data-first-cents="950" data-renew-cents="1125">
+        <div class="pp-calc-head">
+          <label class="pp-calc-label" for="students-count">Students who subscribe with your link</label>
+          <span class="pp-calc-n"><output id="students-n" for="students-count">10</output><span id="students-word">students</span></span>
+        </div>
+        <div class="pp-range" id="students-range" hidden>
+          <input id="students-count" type="range" min="1" max="30" step="1" value="10" style="--fill: 31.03%" />
+          <div class="pp-range-ends" aria-hidden="true"><span>1</span><span>30</span></div>
+        </div>
+        <div class="pp-results">
+          <div class="pp-result">
+            <span class="pp-kicker">Their first year</span>
+            <span class="pp-result-value" id="earn-first">US$95.00</span>
+            <p>US$9.50 a student: 25% of US$38.00</p>
+          </div>
+          <div class="pp-result">
+            <span class="pp-kicker">Each year they renew</span>
+            <span class="pp-result-value" id="earn-renew">US$112.50</span>
+            <p>US$11.25 a student: 25% of US$44.99</p>
+          </div>
+        </div>
+        <p class="pp-fine">Example at US App Store prices for Pro yearly; not a promise. Your share is 25% of what each student actually pays. If a student later moves to a monthly plan or Tools &amp; Learn, you earn the same 25% of those payments.</p>
+      </div>
+    </section>
+
+    <div class="pp-mid">
+      <p>Want your own link? It's one email.</p>
+      <a class="btn-primary pp-cta" href="mailto:mehdi@flightdecide.com?subject=My%20FlightDecide%20partner%20link&body=Name%3A%20%0D%0AYour%20name%20as%20you%20sign%20it%20(for%20example%20Jane%20Smith%2C%20CFI)%3A%20%0D%0ACode%20you'd%20like%20(optional)%3A%20"><svg class="ic" aria-hidden="true"><use href="#i-mail"/></svg>Get my partner link</a>
+    </div>
+
+    <section id="students">
+      <span class="section-label">What your student gets</span>
+      <h2>Their discount, already filled in</h2>
+      <div class="pp-student">
+        <figure class="pp-offer">
+          <div class="pp-offer-card">
+            <div class="pp-offer-top">
+              <img class="pp-offer-icon" src="/assets/brand/apple-touch-icon.png" width="64" height="64" alt="" loading="lazy" decoding="async" />
+              <div>
+                <p class="pp-offer-name">FlightDecide Pro</p>
+                <span class="pp-badge">15% off your first year</span>
+              </div>
+            </div>
+            <p class="pp-offer-price"><strong>US$38.00</strong>for the first year, then US$44.99/year</p>
+            <p class="pp-offer-how"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span>Redeem in the App&nbsp;Store; nothing to type</span></p>
+          </div>
+          <figcaption>A preview of the offer, not Apple's screen. US prices.</figcaption>
+        </figure>
+        <div>
+          <p class="pp-link-label">Your student link</p>
+          <code class="link">https://apps.apple.com/redeem?<wbr>ctx=offercodes&<wbr>id=6761793626&<wbr>code=YOURCODE</code>
+          <p class="pp-small">Your student subscribes in the App Store. There's nothing to type in FlightDecide. The link is for students who aren't subscribed to FlightDecide right now, new or lapsed.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="dashboard">
+      <span class="section-label">Your Partner Dashboard</span>
+      <h2>Students, payments and payouts, in the app</h2>
+      <div class="pp-dash">
+        <figure class="pp-shots">
+          <div class="pp-shots-row">
+            <img src="/assets/partners/dashboard-top.webp" width="690" height="1400" alt="The Partner Dashboard in the FlightDecide app: owed, paid to date, this month, Get paid and students" loading="lazy" decoding="async" />
+            <img class="pp-shot-2" src="/assets/partners/dashboard-history.webp" width="690" height="1086" alt="The dashboard's monthly totals and recent payments" loading="lazy" decoding="async" />
+          </div>
+          <figcaption>Sample data</figcaption>
+        </figure>
+        <div>
+          <ul class="pp-checks">
+            <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span>What you're owed, your next payout, what you've been paid and this month's share</span></li>
+            <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span>Students who subscribed with your link, and how many still are</span></li>
+            <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span>Each payment: date, plan, price and your share, refunds marked</span></li>
+            <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span>Monthly totals, and every payout we've sent</span></li>
+            <li class="pp-never"><svg class="ic" aria-hidden="true"><use href="#i-eye-off"/></svg><span>Never your students' names or emails: it counts subscriptions, not people</span></li>
+          </ul>
+          <ul class="pp-info">
+            <li><span class="pp-info-icon"><svg class="ic" aria-hidden="true"><use href="#i-phone"/></svg></span><span><strong>Open it</strong> from the link in your welcome email, on your iPhone.</span></li>
+            <li><span class="pp-info-icon"><svg class="ic" aria-hidden="true"><use href="#i-wallet"/></svg></span><span><strong>Get paid:</strong> add your PayPal email there, in the app or a browser.</span></li>
+            <li><span class="pp-info-icon"><svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg></span><span><strong>Keep the link private.</strong> Anyone who has it can see your earnings and change where you're paid.</span></li>
+          </ul>
+        </div>
+      </div>
     </section>
 
     <section id="terms">
       <span class="section-label">The terms</span>
       <h2>What you earn, and when you're paid</h2>
-      <div class="facts">
-        <div class="fact">
-          <div class="fact-label">Your share</div>
-          <div class="fact-value"><span class="big">25%</span>of what the student pays: the App Store price, before Apple's cut</div>
-        </div>
-        <div class="fact">
-          <div class="fact-label">How long</div>
-          <div class="fact-value"><span class="big">Every payment</span>for as long as they stay subscribed. Plan changes and upgrades keep counting.</div>
-        </div>
-        <div class="fact">
-          <div class="fact-label">When you're paid</div>
-          <div class="fact-value"><span class="big">Monthly, by the 15th</span>for the payments made in the month before, with refunds deducted</div>
-        </div>
-        <div class="fact">
-          <div class="fact-label">Minimum payout</div>
-          <div class="fact-value"><span class="big">US$10</span>A smaller balance rolls over to the next month.</div>
-        </div>
-        <div class="fact">
-          <div class="fact-label">How you're paid</div>
-          <div class="fact-value"><span class="big">PayPal</span>in US dollars, to the PayPal email in your dashboard</div>
-        </div>
-        <div class="fact">
-          <div class="fact-label">Your student's price</div>
-          <div class="fact-value"><span class="big">Discounted</span>Your link gives them 15% off their first year of FlightDecide Pro.</div>
-        </div>
-      </div>
-      <p class="note">A free trial pays nothing, so it earns nothing; the first payment after it does. Payments in other currencies are converted to US dollars at that day's exchange rate.</p>
-    </section>
-
-    <section id="dashboard">
-      <span class="section-label">Your dashboard</span>
-      <h2>Your students, sales and payouts, in the app</h2>
-      <p>Your welcome email has your private dashboard link. Update FlightDecide first. Then open the link on the iPhone where FlightDecide is installed, and the app opens your dashboard. Or open it yourself: in the app, go to <strong>Settings ▸ Partner Dashboard</strong> and paste the link from that email. Don't have the app yet? <a href="https://apps.apple.com/app/flightdecide/id6761793626?ct=website-instructor-program">Get FlightDecide on the App Store</a>.</p>
-      <ul class="list">
-        <li>What you're owed, when your next payout is, what you've been paid and this month's share</li>
-        <li>How many students subscribed with your link, and how many still are</li>
-        <li>Each payment: the date, the plan, the price and your share, with refunds marked</li>
-        <li>Month by month totals, and every payout we've sent</li>
+      <ul class="pp-terms">
+        <li class="pp-term">
+          <span class="pp-kicker"><svg class="ic" aria-hidden="true"><use href="#i-repeat"/></svg>How long</span>
+          <span class="pp-term-big">Every payment</span>
+          <p>For as long as they stay subscribed. Plan changes and upgrades keep counting.</p>
+        </li>
+        <li class="pp-term">
+          <span class="pp-kicker"><svg class="ic" aria-hidden="true"><use href="#i-calendar"/></svg>When you're paid</span>
+          <span class="pp-term-big">Monthly, by the 15th</span>
+          <p>For the payments made in the month before, with refunds deducted. Other currencies are converted to US dollars at that day's rate.</p>
+        </li>
+        <li class="pp-term">
+          <span class="pp-kicker"><svg class="ic" aria-hidden="true"><use href="#i-coins"/></svg>Minimum payout</span>
+          <span class="pp-term-big">US$10</span>
+          <p>A smaller balance rolls over to the next month.</p>
+        </li>
       </ul>
-      <p>It never shows your students' names or emails: it counts subscriptions, not people.</p>
-      <p><strong>Add your PayPal email.</strong> Payouts go to the PayPal email in your dashboard. Add it under Get paid: in the app, open <strong>Settings ▸ Partner Dashboard</strong>, or open your dashboard link in a web browser. Change it there whenever you need to.</p>
-      <p><strong>Keep the link private.</strong> Anyone who has it can see your earnings and change where you're paid. If it gets out, email us and we'll send a new one; the old one stops working.</p>
-    </section>
-
-    <section id="share">
-      <span class="section-label">Sharing</span>
-      <h2>How to share your link</h2>
-      <div class="card">
-        <h3>Your student link</h3>
-        <code class="link">https://apps.apple.com/redeem?<wbr>ctx=offercodes&<wbr>id=6761793626&<wbr>code=YOURCODE</code>
-        <p>Your student taps it on their iPhone. The App Store opens with your code filled in and shows their discount, and they subscribe there. The link is for students who aren't subscribed to FlightDecide right now, new or lapsed.</p>
-      </div>
-      <p class="note">Your dashboard has a Share button that sends your link. Good moments: a student's first lessons, your flight school's group chat, the notes you send after a lesson. Say in your own words what you use FlightDecide for.</p>
-    </section>
-
-    <section id="students">
-      <span class="section-label">Your students</span>
-      <h2>What your students see</h2>
-      <p>Your link opens the App Store with your code filled in, and the App Store shows their discount: 15% off their first year of FlightDecide Pro. They subscribe there; there's nothing to type in FlightDecide. Once a subscription is credited to you, it stays credited to you.</p>
-      <p>Anyone can use the free parts of FlightDecide, with or without your link. You earn when a student pays for a plan.</p>
     </section>
 
     <section id="rules">
       <span class="section-label">The rules</span>
       <h2>Partner rules</h2>
-      <ul class="rules">
-        <li><strong>No self-referral.</strong>Your own subscription, or one you pay for, doesn't earn.</li>
-        <li><strong>No paid ads on the FlightDecide name.</strong>Don't bid on "FlightDecide" or spellings close to it in search or social ads, and don't run ads that look like ours.</li>
-        <li><strong>No spam.</strong>Share your link with people you teach or know. No bulk messages, and no posting it on coupon or promo code sites.</li>
-        <li><strong>Breaking a rule can end your partnership.</strong>Payments that came from breaking a rule aren't paid.</li>
-        <li><strong>An ended partnership stops earning that day.</strong>Your link no longer credits students, and payments made after that day earn nothing.</li>
-        <li><strong>The program can end.</strong>We may end it with 30 days' notice by email, and we pay everything you've earned up to the end.</li>
+      <ul class="pp-rules">
+        <li class="pp-rule"><span class="pp-rule-icon"><svg class="ic" aria-hidden="true"><use href="#i-user-x"/></svg></span><p><strong>No self-referral.</strong> Your own subscription, or one you pay for, doesn't earn.</p></li>
+        <li class="pp-rule"><span class="pp-rule-icon"><svg class="ic" aria-hidden="true"><use href="#i-megaphone"/></svg></span><p><strong>No paid ads on the FlightDecide name.</strong> Don't bid on "FlightDecide" or spellings close to it in search or social ads, and don't run ads that look like ours.</p></li>
+        <li class="pp-rule"><span class="pp-rule-icon"><svg class="ic" aria-hidden="true"><use href="#i-mail-x"/></svg></span><p><strong>No spam.</strong> Share your link with people you teach or know. No bulk messages, and no posting it on coupon or promo code sites.</p></li>
+        <li class="pp-rule"><span class="pp-rule-icon"><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg></span><p><strong>Breaking a rule can end your partnership.</strong> Payments that came from breaking a rule aren't paid.</p></li>
+        <li class="pp-rule"><span class="pp-rule-icon"><svg class="ic" aria-hidden="true"><use href="#i-power"/></svg></span><p><strong>An ended partnership stops earning that day.</strong> Your link no longer credits students, and payments made after that day earn nothing.</p></li>
+        <li class="pp-rule"><span class="pp-rule-icon"><svg class="ic" aria-hidden="true"><use href="#i-calendar"/></svg></span><p><strong>The program can end.</strong> We may end it with 30 days' notice by email, and we pay everything you've earned up to the end.</p></li>
       </ul>
     </section>
 
     <section id="faq">
       <span class="section-label">Questions</span>
       <h2>Frequently asked</h2>
-      <div class="faq">
-        <h3>Which plans count?</h3>
-        <p>Every FlightDecide subscription the student pays for: Tools &amp; Learn or Pro, monthly or yearly. If they change plans, the new plan keeps counting. When a student upgrades, Apple refunds the unused part of the old plan, and your share of that part comes off.</p>
-      </div>
-      <div class="faq">
-        <h3>What if a student used another instructor's link first?</h3>
-        <p>The first instructor credited with a subscription is the one that counts, and that doesn't change.</p>
-      </div>
-      <div class="faq">
-        <h3>Does Family Sharing count?</h3>
-        <p>Only the account that pays. Family members who share that subscription don't add payments.</p>
-      </div>
-      <div class="faq">
-        <h3>What happens when Apple refunds a payment?</h3>
-        <p>Its share comes off your balance. If we've already paid it to you, it's deducted from your next payout.</p>
-      </div>
-      <div class="faq">
-        <h3>When is my first payout?</h3>
-        <p>By the 15th of the month after your student's first payment, once your balance is US$10 or more. Until then it rolls over.</p>
-      </div>
-      <div class="faq">
-        <h3>Do I need a PayPal account?</h3>
-        <p>Yes, one that can receive US dollars. Add its email in your dashboard, under Get paid, in the app or in a web browser.</p>
-      </div>
-      <div class="faq">
-        <h3>I lost my dashboard link.</h3>
-        <p>Email us and we'll send a new one. The old link stops working.</p>
+      <div class="pp-faq">
+        <details open>
+          <summary>Which plans count?<svg class="ic" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
+          <p>Every FlightDecide subscription the student pays for. Your link starts them on Pro yearly, and later plan changes keep counting: Tools &amp; Learn or Pro, monthly or yearly. When a student upgrades, Apple refunds the unused part of the old plan, and your share of that part comes off.</p>
+        </details>
+        <details>
+          <summary>Does my student type a code?<svg class="ic" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
+          <p>No. Your link opens the App Store with your code filled in. A student who has your code can also use Redeem Offer Code in FlightDecide, and it's credited to you the same way.</p>
+        </details>
+        <details>
+          <summary>How do I open my dashboard?<svg class="ic" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
+          <p>Your welcome email has your private dashboard link. Update FlightDecide first, then tap the link on your iPhone. Or paste it in <strong>Settings ▸ Partner Dashboard</strong>. No app yet? <a href="https://apps.apple.com/app/flightdecide/id6761793626?ct=website-instructor-program">Get FlightDecide on the App Store</a>.</p>
+        </details>
+        <details>
+          <summary>Does a free trial count?<svg class="ic" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
+          <p>A free trial pays nothing, so it earns nothing. The first payment after it does.</p>
+        </details>
+        <details>
+          <summary>What if a student used another instructor's link first?<svg class="ic" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
+          <p>The first instructor credited with a subscription is the one that counts, and that doesn't change.</p>
+        </details>
+        <details>
+          <summary>Does Family Sharing count?<svg class="ic" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
+          <p>Only the account that pays. Family members who share that subscription don't add payments.</p>
+        </details>
+        <details>
+          <summary>What happens when Apple refunds a payment?<svg class="ic" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
+          <p>Its share comes off your balance. If we've already paid it to you, it's deducted from your next payout.</p>
+        </details>
+        <details>
+          <summary>When is my first payout?<svg class="ic" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
+          <p>By the 15th of the month after your student's first payment, once your balance is US$10 or more. Until then it rolls over.</p>
+        </details>
+        <details>
+          <summary>Do I need a PayPal account?<svg class="ic" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
+          <p>Yes, one that can receive US dollars. Add its email in your dashboard, under Get paid, in the app or in a web browser, and change it there any time.</p>
+        </details>
+        <details>
+          <summary>Where should I share my link?<svg class="ic" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
+          <p>Your dashboard has a Share button that sends it. Good moments: a student's first lessons, your flight school's group chat, the notes you send after a lesson. Say in your own words what you use FlightDecide for.</p>
+        </details>
+        <details>
+          <summary>I lost my dashboard link, or someone else has it.<svg class="ic" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
+          <p>Email us and we'll send a new one. The old link stops working.</p>
+        </details>
       </div>
     </section>
 
-    <div class="cta-band">
-      <h2>Questions about the program?</h2>
-      <p>Write to Mehdi, who runs FlightDecide.</p>
-      <a class="btn-primary" href="mailto:mehdi@flightdecide.com?subject=Instructor%20partner%20program">Email mehdi@flightdecide.com</a>
-      <p class="plain">Or copy the address: mehdi@flightdecide.com</p>
-    </div>
+    <section class="pp-final" id="join">
+      <h2>Join the partner program</h2>
+      <p>Questions go straight to Mehdi, who runs FlightDecide: joining, your link, a payout or anything on this page.</p>
+      <a class="btn-primary pp-cta" href="mailto:mehdi@flightdecide.com?subject=My%20FlightDecide%20partner%20link&body=Name%3A%20%0D%0AYour%20name%20as%20you%20sign%20it%20(for%20example%20Jane%20Smith%2C%20CFI)%3A%20%0D%0ACode%20you'd%20like%20(optional)%3A%20"><svg class="ic" aria-hidden="true"><use href="#i-mail"/></svg>Get my partner link</a>
+      <p class="pp-plain"><span>Or write to <a id="contact-address" href="mailto:mehdi@flightdecide.com?subject=My%20FlightDecide%20partner%20link&body=Name%3A%20%0D%0AYour%20name%20as%20you%20sign%20it%20(for%20example%20Jane%20Smith%2C%20CFI)%3A%20%0D%0ACode%20you'd%20like%20(optional)%3A%20">mehdi@flightdecide.com</a></span><button class="pp-copy" id="copy-address" type="button" hidden>Copy</button></p>
+    </section>
 
   </div>
+
+  <div class="pp-sticky" id="sticky-cta">
+    <p><strong>Students: 15% off</strong>You earn 25%</p>
+    <a class="btn-primary" href="mailto:mehdi@flightdecide.com?subject=My%20FlightDecide%20partner%20link&body=Name%3A%20%0D%0AYour%20name%20as%20you%20sign%20it%20(for%20example%20Jane%20Smith%2C%20CFI)%3A%20%0D%0ACode%20you'd%20like%20(optional)%3A%20"><svg class="ic" aria-hidden="true"><use href="#i-mail"/></svg>Get my partner link</a>
+  </div>
+</main>
 
   <footer class="site-footer">
     <ul class="footer-links">
@@ -333,5 +661,83 @@
     </ul>
     <!-- social-links:end -->
     <p class="footer-copy">2026 FlightDecide. All rights reserved.</p>
-  </footer></body>
+  </footer><script>
+  (function () {
+    // The earnings example (FD-1200 pages v2): the students slider, in whole cents. data-first-cents and
+    // data-renew-cents are one student's share, worked out at build time from partner_terms.json (share_pct of a
+    // price, rounded half up to the cent, as the backend ledger does); a total is that share times the students.
+    var calc = document.getElementById("earn-calc");
+    var input = document.getElementById("students-count");
+    if (calc && input) {
+      var first = +calc.getAttribute("data-first-cents"), renew = +calc.getAttribute("data-renew-cents");
+      var min = +input.min, max = +input.max;
+      var shown = document.getElementById("students-n"), word = document.getElementById("students-word");
+      var earnFirst = document.getElementById("earn-first"), earnRenew = document.getElementById("earn-renew");
+      var usd = function (c) {
+        return "US$" + String(Math.floor(c / 100)).replace(/\B(?=(\d{3})+(?!\d))/g, ",") + "." + ("0" + (c % 100)).slice(-2);
+      };
+      var update = function () {
+        var n = Math.round(+input.value);
+        if (!(n >= min)) { n = min; }   // also a value that isn't a number
+        if (n > max) { n = max; }
+        shown.textContent = String(n);
+        word.textContent = n === 1 ? "student" : "students";
+        earnFirst.textContent = usd(n * first);
+        earnRenew.textContent = usd(n * renew);
+        input.style.setProperty("--fill", ((n - min) * 100 / (max - min)) + "%");
+      };
+      document.getElementById("students-range").hidden = false;
+      input.addEventListener("input", update);
+      update();
+    }
+
+    // Copy, beside the address in the last section: there only with the script. It says Copied only when the copy
+    // happened; otherwise the address stays selected for a manual copy, and it says Selected.
+    var copy = document.getElementById("copy-address"), address = document.getElementById("contact-address");
+    if (copy && address) {
+      var said = function (copied) {
+        copy.textContent = copied ? "Copied" : "Selected";
+        if (copied) { copy.classList.add("done"); }
+        setTimeout(function () { copy.textContent = "Copy"; copy.classList.remove("done"); }, 1600);
+      };
+      var copied = function () { said(true); };
+      var select = function () {   // no clipboard API, or it refused: select the address and try the old command
+        var range = document.createRange();
+        range.selectNodeContents(address);
+        var sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(range);
+        var ok = false;
+        try { ok = document.execCommand("copy"); } catch (e) { /* the selection stays for a manual copy */ }
+        said(ok === true);
+      };
+      copy.hidden = false;
+      copy.addEventListener("click", function () {
+        var text = address.textContent;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(copied, select);
+        } else { select(); }
+      });
+    }
+
+    // The slim bar on a phone (its CSS shows it only under 641 px): there once the hero's button has scrolled away,
+    // and away again while any other call to action is on screen, so two of the same button never show at once.
+    var bar = document.getElementById("sticky-cta");
+    var hero = document.getElementById("hero-cta");
+    if (!bar || !hero || typeof IntersectionObserver !== "function") { return; }
+    var others = [].slice.call(document.querySelectorAll(".pp .pp-cta:not(#hero-cta)"));
+    var heroGone = false, onScreen = [];
+    var refresh = function () { bar.classList.toggle("is-shown", heroGone && onScreen.indexOf(true) < 0); };
+    new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { heroGone = !e.isIntersecting && e.boundingClientRect.top < 0; });
+      refresh();
+    }).observe(hero);
+    var watch = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { onScreen[others.indexOf(e.target)] = e.isIntersecting; });
+      refresh();
+    });
+    others.forEach(function (el) { watch.observe(el); });
+  })();
+</script>
+</body>
 </html>
