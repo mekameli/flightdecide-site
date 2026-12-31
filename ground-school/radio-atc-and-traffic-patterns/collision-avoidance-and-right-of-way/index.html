@@ -1558,7 +1558,19 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
       e.preventDefault(); e.stopPropagation();
     }
     function open(fig, from) {
-      const src = fig && fig.querySelector('.chartbox svg.chartsvg');
+      // FD-1269 hotfix 12-30: a figure can hold several pictures (FIG.images); open the one tapped, and lend its own Enlarge
+      // button, not the figure's first (the site's WebKit check: aria-expanded stayed false on the 2nd and 3rd pictures)
+      // (each picture is a .chartbox followed by its .chartfoot with the Enlarge button, side by side in the figure)
+      let box = null, foot = null;
+      if (from && from.classList) {
+        if (from.classList.contains('chartbox')) { box = from; foot = from.nextElementSibling; }
+        else { foot = from.closest('.chartfoot'); box = foot && foot.previousElementSibling; }
+      }
+      if (!(box && box.classList && box.classList.contains('chartbox'))) { box = null; foot = null; }
+      if (foot && !(foot.classList && foot.classList.contains('chartfoot'))) foot = null;
+      if (!fig) fig = box && box.closest('figure');
+      if (!fig) return;
+      const src = box ? box.querySelector('svg.chartsvg') : (fig && fig.querySelector('.chartbox svg.chartsvg'));
       if (!src || isOpen()) return;
       const pw = src.getBoundingClientRect().width;   // the width the page draws it at, read before the page is covered
       build();
@@ -1569,7 +1581,7 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
       ar = vb[2] > 0 && vb[3] > 0 ? vb[2] / vb[3] : 1;
       const cap = fig.querySelector('figcaption'), cs = fig.querySelector('.chartsrc');
       el.querySelector('.zv-t').textContent = ((cap && cap.textContent) || (cs && cs.textContent) || 'Chart').trim();
-      back = fig.querySelector('.chartzoom') || from || null;
+      back = (foot && foot.querySelector && foot.querySelector('.chartzoom')) || fig.querySelector('.chartzoom') || from || null;
       if (back && back.classList.contains('chartzoom')) lend(back);
       el.hidden = false;
       document.documentElement.classList.add('zv-open');
