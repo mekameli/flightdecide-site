@@ -559,11 +559,504 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
 .gs-web .gs-meta{color:var(--muted);font-size:calc(15px*var(--rs));margin:0 0 20px}
 .gs-web .gs-noscript{border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px 16px;color:var(--muted)}
 .gs-cta{margin:40px 0 0}
+
+/* Vendored for the ground school's E6-B dock (src/school/vendor/VENDOR.md): the website's
+   website/assets/classic-e6b.css, upstream sha256 a53b9d4044014e223d8d810a32562abf7a496877a47e3235491244206bb79b6e,
+   last changed upstream in cefe3614e6d74dc8f1b75b1de37a358c7f5179b0 (2026-12-04, FD-1094). No local change:
+   page/calc.css sizes the face inside the dock. Inlined only in pages that carry the dock. */
+/* FlightDecide Classic E6-B face (assets/classic-e6b.js). Everything is scoped under .fdc, the container
+   FDClassic.mount() renders into. Colours are the app's ClassicPalette (three LCD themes) and its dark keypad. */
+
+.fdc {
+  --fdc-lcd-bg: #0A0F14;
+  --fdc-text: #F2F5FA;
+  --fdc-dim: #9EABBF;
+  --fdc-hi: #14803D;
+  --fdc-hi-text: #FFFFFF;
+  --fdc-status-bg: #212B3D;
+  --fdc-status-text: #F2F5FA;
+  --fdc-good: #21C45E;
+  --fdc-missing: #F59E0A;
+  --fdc-global: #61A6FA;
+  --fdc-alert: #F77070;
+  --fdc-ink: var(--fdc-lcd-bg);
+  --fdc-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  --fdc-keyfont: ui-rounded, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --fdc-key-h: 48px;
+  --fdc-row-h: 44px;
+  /* Everything on screen but the LCD's lines: the nav (60), the status bar and
+     hint (76), the bezel (12), the keypad (7 keys and 6 gaps, 10 above), margins. */
+  --fdc-chrome: calc(60px + 76px + 12px + 10px + 7 * var(--fdc-key-h) + 36px + 24px);
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  max-width: 440px;
+  margin: 0 auto;
+  color: var(--fdc-text);
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: manipulation;
+  outline: none;
+}
+.fdc *, .fdc *::before, .fdc *::after { box-sizing: border-box; }
+@media (pointer: fine) { .fdc:focus-visible { outline: 2px solid #6EA8FA; outline-offset: 4px; border-radius: 18px; } }
+
+.fdc[data-theme="night"] {
+  --fdc-lcd-bg: #030805;
+  --fdc-text: #4ADE80;
+  --fdc-dim: #29944F;
+  --fdc-hi: #14542E;
+  --fdc-hi-text: #BAF7D1;
+  --fdc-status-bg: #0A1F12;
+  --fdc-status-text: #4ADE80;
+  --fdc-good: #4ADE80;
+  --fdc-missing: #EBB333;
+  --fdc-global: #73B3F2;
+  --fdc-alert: #F77070;
+}
+.fdc[data-theme="daylight"] {
+  --fdc-lcd-bg: #F5F7F0;
+  --fdc-text: #0F1729;
+  --fdc-dim: #475469;
+  --fdc-hi: #14803D;
+  --fdc-hi-text: #FFFFFF;
+  --fdc-status-bg: #0F1729;
+  --fdc-status-text: #FFFFFF;
+  --fdc-good: #14803D;
+  --fdc-missing: #B5540A;
+  --fdc-global: #1C4FD9;
+  --fdc-alert: #DB2626;
+}
+
+/* ---- LCD */
+.fdc .fdc-bezel {
+  background: #050505;
+  border-radius: 16px;
+  padding: 6px;
+}
+.fdc .fdc-lcd {
+  display: flex;
+  flex-direction: column;
+  background: var(--fdc-lcd-bg);
+  border-radius: 12px;
+  overflow: hidden;
+  font-family: var(--fdc-mono);
+}
+.fdc .fdc-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 30px;
+  padding: 6px 10px;
+  background: var(--fdc-status-bg);
+  color: var(--fdc-status-text);
+  border-bottom: 1px solid rgba(158, 171, 191, 0.35);
+  font: 700 11px/1.2 var(--fdc-mono);
+  letter-spacing: 0.02em;
+}
+.fdc .fdc-menu { flex: none; }
+.fdc .fdc-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.fdc .fdc-mflag {
+  flex: none;
+  padding: 0 4px;
+  border: 1px solid currentColor;
+  border-radius: 3px;
+}
+.fdc .fdc-mflag[hidden] { display: none; }
+.fdc .fdc-clock { flex: none; font-variant-numeric: tabular-nums; }
+
+/* The LCD's lines take the height the keypad leaves under the site's nav, so the
+   whole computer fits one screen (UX review r1 F1): at least 3 lines, at most 7. */
+.fdc .fdc-rows {
+  height: clamp(132px, calc(100vh - var(--fdc-chrome)), 312px);
+  height: clamp(132px, calc(100svh - var(--fdc-chrome)), 312px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 3px 0;
+  scrollbar-width: none;
+}
+.fdc .fdc-rows::-webkit-scrollbar { display: none; }
+
+.fdc .fdc-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: var(--fdc-row-h);
+  margin: 0 4px;
+  padding: 0 8px;
+  border-radius: 6px;
+  color: var(--fdc-text);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.fdc .fdc-row.is-sel { background: var(--fdc-hi); color: var(--fdc-hi-text); --fdc-ink: var(--fdc-hi); }
+.fdc .fdc-row.is-header { min-height: 28px; cursor: default; }
+.fdc .fdc-row.is-calc { cursor: default; min-height: 34px; }
+.fdc .fdc-row.is-calc .fdc-label { font-size: 15px; color: var(--fdc-text); }
+.fdc .fdc-row.is-entry { min-height: 48px; }
+.fdc .fdc-row.is-entry .fdc-val { font-size: 22px; }
+
+.fdc .fdc-ico {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  font: 800 10px/1 var(--fdc-mono);
+  color: var(--fdc-lcd-bg);
+}
+.fdc .fdc-ico svg { display: block; }
+.fdc .fdc-ico-q { background: var(--fdc-missing); }
+.fdc .fdc-ico-eq { background: var(--fdc-good); }
+.fdc .fdc-ico-ok { color: var(--fdc-good); }
+.fdc .is-sel .fdc-ico-ok { color: var(--fdc-hi-text); }
+.fdc .fdc-ico-dot::before {
+  content: "";
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--fdc-global);
+}
+.fdc .fdc-ico-act { color: var(--fdc-dim); border-radius: 0; font-size: 10px; }
+.fdc .is-sel .fdc-ico-act { color: var(--fdc-hi-text); }
+.fdc .fdc-ico-none { width: 2px; }
+
+.fdc .fdc-lab {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.fdc .fdc-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: pre;
+  font: 500 15px/1.25 var(--fdc-mono);
+}
+.fdc .is-header .fdc-label { font-size: 12px; font-weight: 700; color: var(--fdc-dim); letter-spacing: 0.03em; }
+.fdc .is-sel.is-header .fdc-label { color: var(--fdc-hi-text); }
+.fdc .fdc-detail {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 400 11px/1.2 var(--fdc-mono);
+  color: var(--fdc-dim);
+}
+.fdc .is-sel .fdc-detail { color: var(--fdc-hi-text); }
+.fdc .fdc-val {
+  flex: none;
+  max-width: 58%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: clip;
+  font: 600 17px/1.2 var(--fdc-mono);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.fdc .fdc-val.is-editing { box-shadow: inset 0 -2px 0 currentColor; }
+.fdc .fdc-val.is-remembered { color: var(--fdc-dim); }
+.fdc .is-sel .fdc-val.is-remembered { color: var(--fdc-hi-text); opacity: 0.85; }
+.fdc .fdc-val.is-alert { color: var(--fdc-alert); }
+.fdc .fdc-unit {
+  flex: none;
+  width: 50px;
+  overflow: hidden;
+  white-space: nowrap;
+  font: 500 10.5px/1 var(--fdc-mono);
+  color: var(--fdc-dim);
+}
+.fdc .is-sel .fdc-unit { color: var(--fdc-hi-text); }
+.fdc .fdc-chev { flex: none; width: 12px; font: 700 16px/1 var(--fdc-mono); color: var(--fdc-dim); text-align: right; }
+.fdc .is-sel .fdc-chev { color: var(--fdc-hi-text); }
+
+.fdc .fdc-hint {
+  height: 44px;
+  padding: 5px 10px 0;
+  border-top: 1px solid rgba(158, 171, 191, 0.35);
+  color: var(--fdc-dim);
+}
+.fdc .fdc-hint.is-msg { color: var(--fdc-text); }
+.fdc .fdc-hint-text {
+  font: 500 12px/1.35 var(--fdc-mono);
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+/* ---- keypad */
+.fdc .fdc-keys {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 10px;
+}
+.fdc .fdc-key {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  height: var(--fdc-key-h);
+  min-height: 44px;
+  margin: 0;
+  padding: 0 2px;
+  border: 1px solid rgba(0, 0, 0, 0.25);
+  border-radius: 12px;
+  background: #334160;
+  color: #FFFFFF;
+  font-family: var(--fdc-keyfont);
+  font-weight: 700;
+  text-align: center;
+  line-height: 1.05;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: manipulation;
+  transition: transform 0.06s ease-out, filter 0.06s ease-out;
+}
+.fdc .fdc-key:focus { outline: none; }
+.fdc .fdc-key:focus-visible { outline: 2px solid #6EA8FA; outline-offset: 2px; }
+.fdc .fdc-key.is-pressed,
+.fdc .fdc-key:active { transform: scale(0.95); filter: brightness(1.25); }
+.fdc .fdc-k-menu { background: #465880; }
+.fdc .fdc-k-fn { background: #334160; }
+.fdc .fdc-k-digit { background: #1C2540; }
+.fdc .fdc-k-op {
+  background: linear-gradient(rgba(30, 195, 94, 0.16), rgba(30, 195, 94, 0.16)), #0F172A;
+  color: #1EC35E;
+}
+.fdc .fdc-k-enter { background: #15803D; }
+.fdc .fdc-s-big { font-size: 22px; font-weight: 600; }
+.fdc .fdc-s-mid { font-size: 19px; }
+.fdc .fdc-s-small { font-size: 13px; letter-spacing: 0.02em; }
+.fdc .fdc-s-tiny { font-size: 10px; letter-spacing: 0.03em; }
+
+@media (pointer: fine) {
+  .fdc { --fdc-row-h: 40px; --fdc-key-h: 46px; }
+  .fdc .fdc-key:hover { filter: brightness(1.12); }
+}
+@media (max-width: 359px) {
+  .fdc .fdc-keys { gap: 5px; }
+  .fdc .fdc-s-small { font-size: 12px; letter-spacing: 0; }
+  .fdc .fdc-s-tiny { font-size: 9px; letter-spacing: 0; }
+  .fdc .fdc-label { font-size: 14px; }
+  .fdc .fdc-val { font-size: 16px; }
+  .fdc .fdc-unit { width: 44px; }
+}
+/* A short screen (a phone with the browser's bars showing): 44 px keys, a
+   tighter status bar, hint and bezel, and shorter LCD lines, so 4 or 5 lines
+   show above the keypad (UX review r2 R2-2). */
+@media (max-height: 760px) {
+  .fdc {
+    --fdc-key-h: 44px;
+    --fdc-row-h: 36px;
+    --fdc-chrome: calc(60px + 26px + 34px + 8px + 8px + 7 * 44px + 30px + 14px);
+  }
+  .fdc .fdc-bezel { padding: 4px; }
+  .fdc .fdc-status { min-height: 26px; padding: 4px 10px; }
+  .fdc .fdc-hint { height: 34px; padding-top: 3px; }
+  .fdc .fdc-hint-text { font-size: 10.5px; line-height: 1.3; }
+  .fdc .fdc-keys { gap: 5px; margin-top: 8px; }
+}
+/* The smallest phones (320 x 568): two and a half LCD lines, so the whole
+   keypad, its bottom row too, stays on screen (UX review r2 R2-1). */
+@media (max-height: 600px) {
+  .fdc .fdc-keys { gap: 4px; margin-top: 6px; }
+  .fdc .fdc-rows { height: clamp(88px, calc(100vh - var(--fdc-chrome)), 312px); height: clamp(88px, calc(100svh - var(--fdc-chrome)), 312px); }
+}
+/* The face takes focus for the keyboard; show where it is. */
+.fdc:focus { outline: none; }
+@media (pointer: fine) { .fdc:focus-visible { outline: 2px solid #6EA8FA; outline-offset: 4px; border-radius: 18px; } }
+@media (prefers-reduced-motion: reduce) {
+  .fdc .fdc-key { transition: none; }
+  .fdc .fdc-key.is-pressed,
+  .fdc .fdc-key:active { transform: none; }
+}
+/* The ground school's calculation parts (src/school/page/calc.css): Practice, the app boxes, the E6-B dock and its
+   button, and the real charts (FIG.chart) with their full-screen viewer. build.py inlines it, after lesson.css and the
+   vendored Classic face (src/school/vendor/classic-e6b.css), only in a lesson with lesson.practice, lesson.app,
+   lesson.e6b or a chart figure (calc.needs_calc). Practice, the app boxes, the button and the charts sit inside .gs
+   and use its tokens; the dock sits on body, so it carries its own colours: the Classic's face is dark in every theme,
+   and its panel matches it. */
+
+/* ---------- Practice ---------- */
+.gs .practice{margin-top:8px}
+.gs .pq .pact{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+/* a phone: the three buttons (Use the E6-B, Show the steps, New numbers) in one row, a little smaller; on a phone too
+   narrow for that, a label takes two lines in its button rather than a button going to a row of its own */
+@media (max-width:420px){.gs .pq .pact{flex-wrap:nowrap;gap:6px}.gs .pq .pact .btn.small{flex:0 1 auto;min-width:0;padding-left:8px;padding-right:8px;font-size:calc(13px*var(--rs))}.gs .pq .pact .btn.ghost{padding-left:4px;padding-right:4px}}
+.gs .psteps{list-style:none;margin:14px 0 0;padding:0;counter-reset:ps}
+.gs .pstep{position:relative;margin:0 0 10px;padding:12px 14px 10px 46px;border:1px solid var(--border);border-radius:12px;background:var(--bg-card);counter-increment:ps}
+.gs .pstep::before{content:counter(ps);position:absolute;left:12px;top:12px;width:24px;height:24px;border-radius:50%;background:var(--green-tint);color:var(--green-ink);font-weight:800;font-size:13px;line-height:24px;text-align:center}
+.gs .pstep.new{border-color:var(--green-line)}
+.gs .psh{margin:0 0 4px;font-weight:700;font-size:calc(15px*var(--rs));line-height:calc(1.4*var(--ls))}
+.gs .pstep p{margin:0 0 6px;font-size:calc(15px*var(--rs));line-height:calc(1.55*var(--ls));overflow-wrap:anywhere}
+.gs .e6keys{margin:8px 0 4px;padding:10px 12px;border-radius:10px;background:var(--code-bg)}
+.gs .klist{margin:6px 0;padding-left:22px}
+.gs .klist li{margin:0 0 4px;font-size:calc(14px*var(--rs));line-height:calc(1.6*var(--ls))}
+.gs .klist .kl{display:inline-block;min-width:4.5em;font-family:var(--mono);font-size:.9em;color:var(--muted)}
+.gs kbd{display:inline-block;font-family:var(--mono);font-size:.86em;line-height:1.5;padding:0 6px;border-radius:6px;border:1px solid var(--border-bright);background:var(--bg-card);color:var(--text);white-space:nowrap}
+.gs .ksub{margin:4px 0;font-size:calc(14px*var(--rs));line-height:calc(1.5*var(--ls))}
+.gs .e6keys .btn{margin-top:8px}
+.gs .ppager{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0 0}
+.gs .ppager .pn{color:var(--muted);font-size:calc(14px*var(--rs));white-space:nowrap}
+.gs .pq .fx .cmk{transition:opacity .25s}
+.gs .pq .fx .cmk-off{opacity:0}
+.gs .pq .fx .cmk-on .cmk-ring{stroke-width:4}
+.gs .nb{white-space:nowrap}
+
+/* ---------- the app boxes ---------- */
+.gs .appbox{display:flex;gap:14px;align-items:flex-start;margin:18px 0;padding:14px;border-radius:var(--radius);border:1px solid var(--green-line);background:var(--green-tint)}
+.gs .appbox .ab-shot{flex:none;width:96px;height:auto;border-radius:12px;border:1px solid var(--border)}
+.gs .appbox .ab-text{min-width:0;flex:1 1 auto}
+.gs .appbox .ab-eb{margin:0 0 2px;font-size:calc(12px*var(--rs));font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--green-ink)}
+.gs .appbox .ab-t{margin:0 0 6px;font-size:calc(17px*var(--rs));line-height:calc(1.35*var(--ls))}
+.gs .appbox .ab-p{margin:0 0 6px;font-size:calc(15px*var(--rs));line-height:calc(1.5*var(--ls))}
+.gs .appbox .ab-where{margin:8px 0 0;font-size:calc(14px*var(--rs));font-weight:600;color:var(--muted)}
+.gs .appbox .ab-link{display:inline-flex;align-items:center;min-height:40px;margin-top:8px;padding:8px 14px;border-radius:10px;background:var(--green);color:var(--btn-ink);font-weight:700;font-size:calc(14px*var(--rs));text-decoration:none}
+.gs .appbox .ab-link:hover{filter:brightness(1.08)}
+@media (max-width:420px){.gs .appbox{gap:12px;padding:12px}.gs .appbox .ab-shot{width:72px}}
+
+/* ---------- the real charts (FIG.chart) ----------
+   The picture, with its credit and Enlarge line and its caption's first line, is never taller than the screen between
+   the page's bars: its width is capped from its ratio (--ar, width over height, set by FIG.chart), so a tall test
+   figure shows whole, centred, and a chart centred on the screen keeps its Enlarge button on it. --chart-room is what
+   the bars and the figure's own frame take: on the website the 60 px menu bar, the Practice strip and the App Store bar,
+   in the app only the frame. --chart-below is what the figure puts under the picture: the credit and Enlarge line (8 px
+   and the 44 px button), a sectional's "Not for navigation" and the caption's first line, at the reader's text size. */
+.gs{--chart-room:56px}
+.gs-web{--chart-room:210px}
+.gs figure.fx{--chart-nav:0px;--chart-cap:0px;--chart-below:calc(52px + var(--chart-nav) + var(--chart-cap))}
+.gs figure.fx:has(.chartnav){--chart-nav:calc(2px + 21px * var(--rs) * var(--ls))}
+.gs figure.fx:has(> figcaption){--chart-cap:calc(10px + 22px * var(--rs) * var(--ls))}
+.gs .chartbox{max-width:520px;margin:0 auto;cursor:zoom-in}
+.gs .chartbox .chartsvg{display:block;width:100%;height:auto;max-width:calc((100vh - var(--chart-room) - var(--chart-below, 52px)) * var(--ar, 1));margin:0 auto}
+@supports (height:100svh){.gs .chartbox .chartsvg{max-width:calc((100svh - var(--chart-room) - var(--chart-below, 52px)) * var(--ar, 1))}}
+/* under the picture: the credit and the edition (page text at the caption's size, never scaled with the picture), and
+   the Enlarge button beside it, so nothing sits over the chart's own print */
+.gs figure.fx .chartfoot{display:flex;align-items:center;justify-content:space-between;gap:10px;max-width:520px;margin:8px auto 0;padding:0 2px}
+.gs figure.fx .chartsrc,.gs figure.fx .chartnav{font-size:calc(14px*var(--rs));line-height:calc(1.5*var(--ls));color:var(--muted);margin:0;overflow-wrap:anywhere}
+.gs figure.fx .chartfoot .chartsrc{flex:1 1 auto;min-width:0}
+.gs figure.fx .chartnav{max-width:520px;margin:2px auto 0;padding:0 2px;font-weight:700;color:var(--amber-ink)}
+.gs .a-stage figure.fx .chartsrc,.gs .a-stage figure.fx .chartnav{font-size:calc(13px*var(--rs))}
+.gs .a-stage figure.fx .chartsrc{color:var(--app-muted)}
+.gs .chartzoom{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;margin:0;padding:0 14px;border:1px solid var(--border-bright);border-radius:999px;background:var(--bg-card);color:var(--text);font-family:inherit;font-size:calc(14px*var(--rs));font-weight:700;line-height:1;white-space:nowrap;cursor:pointer}
+.gs .chartzoom svg{width:16px;height:16px;flex:none}
+.gs .chartzoom:hover{filter:brightness(1.08)}
+.gs .chartzoom:focus-visible{outline:3px solid #FBBF24;outline-offset:2px}
+.gs .a-stage .chartzoom{border-color:var(--app-line);background:var(--app-card-2);color:var(--app-fg)}
+.gs .sheet .chartzoom{display:none}
+
+/* ---------- the chart viewer (lesson.js): a chart full screen, pinch-zoom and drag ---------- */
+.gs .zv{position:fixed;inset:0;z-index:9700;display:flex;flex-direction:column;background:#05080F;color:#F2F5FA;font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;touch-action:none;overscroll-behavior:contain;padding:env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px)}
+.gs .zv[hidden]{display:none !important}
+.gs .zv-bar{flex:none;display:flex;align-items:center;gap:8px;min-height:56px;padding:6px 10px 6px 16px;border-bottom:1px solid rgba(255,255,255,.12)}
+.gs .zv-t{flex:1 1 auto;min-width:0;margin:0;font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gs .zv-b{flex:none;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.10);color:#F2F5FA;font:700 24px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;cursor:pointer}
+.gs .zv-b svg{width:20px;height:20px}
+.gs .zv-x{background:rgba(255,255,255,.18)}
+.gs .zv-b:focus-visible{outline:3px solid #FBBF24;outline-offset:2px}
+.gs .zv-stage{position:relative;flex:1 1 auto;min-height:0;overflow:hidden;touch-action:none;cursor:grab}
+.gs .zv-stage:active{cursor:grabbing}
+.gs .zv-pic{position:absolute;inset:0}
+.gs .zv-svg{position:absolute;left:0;top:0;display:block;max-width:none}
+.gs .zv .cmk-off{opacity:0}
+.gs .zv .cmk-on .cmk-ring{stroke-width:4}
+.gs .zv-hint{flex:none;margin:0;padding:8px 16px;font-size:13px;line-height:1.4;color:#9EABBF;text-align:center}
+html.zv-open,html.zv-open body{overflow:hidden}
+
+/* ---------- the E6-B button: in the page, never floating over it ----------
+   On the phone page it is the middle of the pager row at the foot of every step (Back, E6-B, Next); on the web page it
+   sits in the Practice strip, which stays under the site's menu bar while the problems are on screen (dock.seat in
+   fig/_calc.js). While the dock is open the button that opened it (this one, or a problem's) is the dock's close
+   control, the x in its bar (.e6b-x below), and an empty box its size (.e6b-ph, sized inline by fig/_calc.js) keeps
+   its place, so nothing moves; while a problem's opener is the x, this button keeps its place, unseen. */
+.gs .e6b-fab{display:inline-flex;align-items:center;justify-content:center;flex:none;box-sizing:border-box;margin:0;border:0;cursor:pointer;white-space:nowrap;font-family:inherit;font-weight:800;letter-spacing:.02em;line-height:1}
+.gs .e6b-fab:hover{filter:brightness(1.08)}
+.gs .e6b-fab:focus-visible{outline:3px solid #FBBF24;outline-offset:3px}
+.gs .a-nav.has-e6b{grid-template-columns:minmax(0,1fr) auto minmax(0,1.6fr)}
+.gs .a-nav.has-e6b .a-big{padding:0 10px}
+.gs .a-nav .e6b-fab{height:54px;min-width:64px;padding:0 14px;border-radius:27px;background:var(--app-card-2);color:var(--app-fg);box-shadow:inset 0 0 0 2px var(--app-green);font-size:calc(16px*var(--rs))}
+.gs .e6b-strip{position:sticky;top:60px;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;margin:0 0 14px;padding:6px 0;box-sizing:border-box;background:var(--bg);border-bottom:1px solid var(--border);box-shadow:-20px 0 0 var(--bg), 20px 0 0 var(--bg)}
+.gs .e6b-strip .e6b-sl{margin:0;min-width:0;font-size:calc(15px*var(--rs));line-height:calc(1.3*var(--ls));color:var(--muted)}
+.gs .e6b-strip .e6b-sl b{color:var(--text)}
+.gs .e6b-slot{flex:none;display:flex}
+.gs .e6b-slot .e6b-fab{height:44px;min-width:76px;padding:0 18px;border-radius:999px;background:#15803D;color:#FFFFFF;font-size:15px}
+.gs .a-nav .e6b-fab[hidden],.gs .e6b-slot .e6b-fab[hidden]{display:inline-flex !important;visibility:hidden}
+.gs .a-nav .e6b-ph{height:54px;min-width:64px}
+.gs .e6b-slot .e6b-ph{height:44px;min-width:76px}
+html.e6b-sheet .gs .e6b-strip,html.e6b-side .gs .e6b-strip{visibility:hidden}
+
+/* ---------- the E6-B dock (on body) ---------- */
+.e6b-dock{position:fixed;z-index:61;left:0;right:0;bottom:0;height:min(72vh, 600px);display:flex;flex-direction:column;box-sizing:border-box;padding:0 10px calc(8px + env(safe-area-inset-bottom, 0px));background:#0B1220;color:#F2F5FA;border-top:1px solid rgba(255,255,255,.14);border-radius:18px 18px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.45);font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif}
+.e6b-dock[hidden]{display:none}
+.e6b-dock *,.e6b-dock *::before,.e6b-dock *::after{box-sizing:border-box}
+.e6b-bar{flex:none;display:flex;align-items:center;gap:10px;min-height:44px;padding:2px 2px 2px 6px}
+.e6b-t{margin:0;font-weight:800;font-size:15px;letter-spacing:.02em;white-space:nowrap}
+.e6b-for{flex:1 1 auto;min-width:0;margin:0;color:#9EABBF;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.e6b-x{flex:none;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.08);color:#F2F5FA;cursor:pointer}
+.e6b-x svg{display:block;width:18px;height:18px}
+.e6b-x:focus-visible{outline:3px solid #FBBF24;outline-offset:2px}
+.e6b-face{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.e6b-dock .fdc{--fdc-key-h:44px;--fdc-row-h:36px;max-width:420px}
+/* a phone's sheet, compact: 44 px keys (a finger's size), a slim status line and hint, and the LCD's lines in the
+   height left over (fit() in fig/_calc.js sets it to the room under the problem's answer choices) */
+.e6b-dock .fdc .fdc-key{min-height:44px}
+.e6b-dock .fdc .fdc-keys{gap:4px;margin-top:6px}
+.e6b-dock .fdc .fdc-bezel{padding:4px}
+.e6b-dock .fdc .fdc-status{min-height:24px;padding:3px 10px}
+.e6b-dock .fdc .fdc-rows{height:clamp(44px, calc(72vh - 450px), 186px)}
+.e6b-dock .fdc .fdc-row.is-entry{min-height:38px}
+.e6b-dock .fdc .fdc-hint{height:30px;padding-top:3px}
+.e6b-dock .fdc .fdc-hint-text{font-size:10.5px;line-height:1.3}
+@media (max-height:700px){html:not(.e6b-side) .e6b-bar{min-height:40px;padding:0 2px 0 6px}html:not(.e6b-side) .e6b-dock .fdc .fdc-hint{height:26px;padding-top:2px}html:not(.e6b-side) .e6b-dock .fdc .fdc-keys{gap:3px;margin-top:2px}}
+html.e6b-sheet body{padding-bottom:min(72vh, 600px) !important}   /* over the site's App Store bar's inline padding (learn-app-bar.js), only while the sheet is open */
+/* while the sheet is open the answer choices sit a little closer, so they and the question fit above it */
+html.e6b-sheet .gs .pq .opts{gap:6px}
+html.e6b-sheet .gs .pq .opt{min-height:44px;padding:8px 12px}
+/* wide screens: a panel on the right, the lesson beside it */
+html.e6b-side .e6b-dock{left:auto;top:0;width:392px;height:auto;padding:0 14px 14px;border-top:0;border-left:1px solid rgba(255,255,255,.14);border-radius:0;box-shadow:-10px 0 30px rgba(0,0,0,.35)}
+html.e6b-side .e6b-dock .fdc{--fdc-key-h:44px;--fdc-row-h:40px}
+html.e6b-side .e6b-dock .fdc .fdc-row.is-entry{min-height:48px}
+html.e6b-side .e6b-dock .fdc .fdc-hint{height:38px}
+html.e6b-side .e6b-dock .fdc .fdc-rows{height:clamp(132px, calc(100vh - 520px), 312px)}
+html.e6b-side body{padding-right:392px}
+@media (prefers-reduced-motion:no-preference){.e6b-dock{animation:e6b-in .18s ease-out}html.e6b-side .e6b-dock{animation:none}}
+@keyframes e6b-in{from{transform:translateY(24px);opacity:.6}to{transform:none;opacity:1}}
+/* the web page: the dock above the site's bars (the sticky menu bar is z 100, the App Store bar at the bottom z 9000,
+   an open site menu z 9500); a problem scrolled to clear the 60 px menu bar and the 56 px Practice strip under it */
+html.e6b-web .e6b-dock{z-index:9200}
+.pq .stem{scroll-margin-top:12px}
+html.e6b-web .pq .stem{scroll-margin-top:128px}
+/* the web page at phone width: while the sheet is open the site's sticky menu bar is moved up out of the way (and the
+   Practice strip with it), so the problem and its choices get the room above the sheet, and both are back the moment
+   the sheet closes. Only a transform and visibility, no transition (a frame that is not painting never runs one): the
+   nav stays first in <body>, where the site's iOS top-bar fill needs it. */
+html.e6b-web.e6b-sheet nav.site-nav{transform:translateY(calc(-100% - 2px));visibility:hidden}
+html.e6b-web.e6b-sheet .pq .stem{scroll-margin-top:8px}
+@media print{.e6b-fab,.e6b-dock,.e6b-strip,.chartzoom,.zv{display:none}}
 </style>
 </head>
 <body class="gs gs-phone">
 <main id="gs" data-mode="phone"></main>
-<script type="application/json" id="fd-lesson">{"acs":{"PA.I.H.K1d":"Spatial disorientation","PA.I.H.K1k":"Optical illusions"},"free":false,"id":"spatial-disorientation-and-visual-illusions","lesson":{"back":{"cap":"You are likely in a steady turn your inner ear no longer feels, which is a graveyard spiral.","fig":{"kind":"sd_air","mode":"solved"},"nos":["Pulling back in a turn tightens the spiral and increases the loss of altitude.","","Your senses will not sort this out alone, because a steady turn feels like no turn at all."],"p":"In a long, steady turn the inner ear stops sensing the turn. The altitude loss then feels like a level descent. \u003cb>Pulling back only tightens the spiral and loses more altitude, so trust your flight instruments.\u003c/b>"},"check":{"h":"Six questions, FAA style","p":"Tap an answer, then lock it in as Sure or Guess. Wrong answers you were sure of come back first."},"cites":[{"cite":"AIM 8-1-5","link":"https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap8_section_1.html#8-1-5"},{"cite":"PHAK chapter 17","link":"https://www.faa.gov/sites/faa.gov/files/19_phak_ch17.pdf#page=6"},{"cite":"IFH chapter 3","link":"https://www.faa.gov/sites/faa.gov/files/regulations_policies/handbooks_manuals/aviation/FAA-H-8083-15B.pdf#page=71"}],"deeper":[{"hint":"Opens at paragraph 8-1-5","label":"AIM 8-1-5 · Illusions in Flight","url":"https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap8_section_1.html#8-1-5","what":"Every illusion in flight, from the leans to the landing illusions."},{"hint":"Opens at the cited lines in 8-1-5","label":"AIM 8-1-5 · Illusions in Flight","url":"https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap8_section_1.html#8-1-5:~:text=Spatial%20disorientation%20from%20these,or%20to%20flight%20instruments","what":"The one way to prevent disorientation from these illusions."},{"hint":"Opens at the cited lines in 8-1-5","label":"AIM 8-1-5 · Illusions in Flight","url":"https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap8_section_1.html#8-1-5:~:text=atmospheric%20haze%20the%20illusion,fly%20a%20lower%20approach","what":"How rain and haze lead you into a lower approach."},{"hint":"Opens at p. 17-6, through p. 17-12","label":"PHAK ch. 17 · Spatial Disorientation and Illusions","url":"https://www.faa.gov/sites/faa.gov/files/19_phak_ch17.pdf#page=6","what":"The three senses of orientation, the inner ear and its illusions."},{"hint":"Opens at p. 17-8","label":"PHAK ch. 17 · Visual Illusions","url":"https://www.faa.gov/sites/faa.gov/files/19_phak_ch17.pdf#page=8","what":"False horizon and autokinesis, the two illusions of the eyes alone."},{"hint":"Opens at p. 17-9","label":"PHAK ch. 17 · Demonstration of Spatial Disorientation","url":"https://www.faa.gov/sites/faa.gov/files/19_phak_ch17.pdf#page=9","what":"Maneuvers an instructor can fly to show you these illusions safely."},{"hint":"Opens at p. 17-10","label":"PHAK ch. 17 · Coping with Spatial Disorientation","url":"https://www.faa.gov/sites/faa.gov/files/19_phak_ch17.pdf#page=10","what":"The habits that prevent disorientation, and the landing illusions."},{"hint":"Opens at p. 3-4, through p. 3-8","label":"IFH ch. 3 · Ears","url":"https://www.faa.gov/sites/faa.gov/files/regulations_policies/handbooks_manuals/aviation/FAA-H-8083-15B.pdf#page=71","what":"How the canals and otolith organs work, with the fluid in a turn."}],"guess":{"ask":"The altimeter keeps slowly unwinding, yet you still feel level. What should you do?","cap":"You are flying at night over dark country with no horizon, and you feel the wings are level.","fig":{"kind":"sd_air","mode":"ask"},"ok":1,"opts":["Pull back on the yoke to stop the descent","Trust the flight instruments, not your feeling of level flight","Wait until your senses agree before you change anything"]},"key":"spatial-disorientation-and-visual-illusions","keys":["Without outside references, your inner ear can make a steady turn feel like straight and level flight.","The leans, the Coriolis illusion, the graveyard spiral and the somatogravic illusion can each lead you into a dangerous attitude.","A narrow or upsloping runway and featureless terrain, as in a black hole approach, make you fly too low.","A wide or downsloping runway makes you feel low, so you tend to fly a high approach.","Counter landing illusions with frequent altimeter checks and a VASI, PAPI or glideslope when one is available.","To prevent spatial disorientation, trust your flight instruments, avoid sudden head movements and fly rested and healthy."],"mins":8,"objs":[["Explain","how your inner ear senses motion, and why it misleads you without outside references.",["PA.I.H.K1d"]],["Recognize","the leans, the Coriolis illusion, the graveyard spiral and the somatogravic illusion.",["PA.I.H.K1d"]],["Identify","the runway width, runway slope, featureless terrain and black hole illusions, and how to counter them.",["PA.I.H.K1k"]],["Use","your flight instruments and simple habits to prevent spatial disorientation.",["PA.I.H.K1d","PA.I.H.K1k"]]],"oral":{"ask":"You are in cloud and have just rolled out of a long, gentle turn. Now you feel banked the other way. What is happening, and what do you do?","el":["PA.I.H.K1d"],"find":{"el":["PA.I.H.K1d","PA.I.H.K1k"],"nos":["","AIM 8-1-5 explains the illusions in flight, but it does not list what the examiner tests.","PHAK chapter 17 teaches the illusions, but the ACS sets what the checkride covers."],"ok":0,"opts":["The Private Pilot ACS","AIM 8-1-5","PHAK chapter 17"],"stem":"Which document lists spatial disorientation and optical illusions as elements the examiner may test?","yes":"The Private Pilot ACS lists spatial disorientation and optical illusions under the Human Factors task."},"follow":["At night you approach a runway over water, with no lights around it. Which way will the illusion push you?","It pushes me low. With no ground features I feel higher than I am, so I tend to fly a lower approach. I check the altimeter often and use a VASI or PAPI if the runway has one."],"strong":"That is the leans. The turn started too slowly for my inner ear to sense it. Rolling out now feels like a bank the other way. I hold the wings level by the flight instruments and keep my head still until the feeling fades.","where":"AIM 8-1-5, and PHAK chapter 17."},"qs":[{"at":"s0","el":["PA.I.H.K1d"],"id":"q-dc5f836e9f","no":["","That feeling comes when you roll out of the turn, as the fluid swings the other way.","A steady turn gives no sensation of a change in bank once the fluid has caught up."],"ok":0,"opts":["That you are flying straight and level","That you are turning in the opposite direction","That the bank is slowly getting steeper"],"quick":true,"stem":"You hold a steady, coordinated turn in cloud for a full minute. What does your inner ear most likely tell you?","why":"After about 15 to 20 seconds the fluid in the canals catches up. A steady turn then feels like no turn."},{"at":"s1","el":["PA.I.H.K1d"],"id":"q-ab62f57b69","no":["","A false feeling of climbing comes from acceleration or an updraft, not from leveling the wings.","Leveling quickly moves the fluid in the canals, so you do feel a false bank."],"ok":0,"opts":["A bank in the opposite direction","A steep climb straight ahead","Nothing, since the wings are now level"],"quick":true,"stem":"In cloud, you level the wings quickly after a long, gentle bank you never noticed. What will you most likely feel?","why":"That is the leans, where an abrupt roll out after a slow bank feels like a bank the other way."},{"at":"s2","el":["PA.I.H.K1d"],"id":"q-933f88a0bc","no":["","A false bank comes from the canals in a turn, not from accelerating in a straight line.","Pulling up toward a stall is the risk after a quick power reduction, the opposite case."],"ok":0,"opts":["Pushing the nose down into a dive attitude","Rolling into a steep bank to the left","Pulling the nose up into a stall"],"quick":true,"stem":"On a dark night takeoff with no visible horizon, you accelerate quickly and feel the nose pitching up steeply. What is the risk?","why":"Rapid acceleration can feel like the nose pitching up. You may then push the nose down into a dive."},{"at":"s3","el":["PA.I.H.K1k"],"id":"q-183c7b269a","no":["","That is the effect of a runway wider than usual.","Runway width does change the picture, and a narrow one makes you feel high."],"ok":0,"opts":["Lower than normal, because you feel too high","Higher than normal, because you feel too low","Normal, since runway width does not change your view"],"quick":true,"stem":"You are landing on a runway much narrower than the one you trained on. What approach are you likely to fly?","why":"A narrow runway makes you feel higher than you are, so you tend to fly a lower approach."},{"at":"s4","el":["PA.I.H.K1d"],"id":"q-66c061759c","no":["","Bodily sensations are often false without visual references, so they cannot overrule the instruments.","Holding still leaves the airplane in the bank, and the turn can grow into a spiral."],"ok":0,"opts":["Trust the flight instruments and fly by them","Trust your body, since an instrument may be wrong","Hold the controls still until the feeling fades"],"stem":"Without outside references, you feel level while your flight instruments show a bank. What should you do?","why":"Without outside references your senses can be false, so you rely on the flight instruments."},{"at":"s1","el":["PA.I.H.K1d"],"id":"q-d96c407828","no":["","A long, steady turn is exactly where the Coriolis illusion starts.","In instrument conditions there is no horizon to see, and turning your head can start the illusion."],"ok":0,"opts":["Avoiding sudden, large head movements","Holding the turn until the feeling of turning stops","Looking outside for the horizon every few seconds"],"stem":"What best prevents the Coriolis illusion during a long, steady turn in instrument conditions?","why":"A quick head movement in a steady turn sets the fluid moving, so keep head movements small."},{"at":"s3","el":["PA.I.H.K1k"],"id":"q-d6de6ca2db","no":["","Bright lights with dark terrain around them can draw a high approach, but missing ground features draw a low one.","This illusion is about your height, not your airspeed."],"ok":0,"opts":["Lower than intended, since you feel higher than you are","Higher than intended, since you feel lower than you are","Faster than intended, since you feel slower"],"stem":"At night you approach a runway over water, with no lights around it. Which approach are you likely to fly?","why":"Featureless terrain, such as water at night, makes you feel high, so you tend to fly a low approach."},{"at":"s3","el":["PA.I.H.K1k"],"id":"q-9cedf1ea22","no":["","Feeling too low and leveling off high comes from a wide or downsloping runway.","A false feeling of turning comes from the inner ear, not from fog."],"ok":0,"opts":["A feeling of pitching up, so you steepen the approach","A feeling of being too low, so you level off high","A feeling of turning, so you bank the other way"],"stem":"You fly into fog on short final. What illusion can this create, and what might you do?","why":"Flying into fog can feel like pitching up, and pilots may steepen the approach abruptly."},{"at":"s4","el":["PA.I.H.K1d"],"id":"q-9f9291d859","no":["","Neither of these appears on the FAA list of factors for disorientation.","These are not on the FAA list of factors either."],"ok":0,"opts":["Sleep loss and medication","Flying a new airplane type and a crosswind","A full fuel load and a passenger aboard"],"stem":"Which two conditions does the FAA name as raising your chance of spatial disorientation?","why":"Illness, medication, alcohol, fatigue, sleep loss and mild hypoxia all make disorientation more likely."},{"at":"s2","el":["PA.I.H.K1d"],"id":"q-ba2dcd7d81","no":["","A false horizon comes from sloping clouds or patterns of lights, not one light that moves.","The elevator illusion is a false feeling of climbing or descending from an updraft or downdraft."],"ok":0,"opts":["Autokinesis","False horizon","The elevator illusion"],"stem":"Which illusion makes a single still light in the dark seem to move when you stare at it?","why":"Autokinesis is a still light that seems to move after you stare at it in the dark."}],"segs":[{"cap":"The fluid lags as a turn starts, catches up in a steady turn, then swings back when the turn stops.","fig":{"kind":"sd_air","mode":"canal"},"h":"Your inner ear senses motion, and it misleads you without outside references","p":["Spatial disorientation means you have lost track of your airplane's position, attitude or movement in space.","Your body senses orientation with three systems that work together. Your inner ear and your eyes are two of them. Nerves in your skin, muscles and joints add the third.","In clear weather your eyes usually win, but in cloud or darkness the other senses can quickly fool you.","Each inner ear has three fluid filled canals at right angles to each other, which sense roll, pitch and yaw.","The otolith organs sense straight line acceleration and gravity, so a change of speed can feel like a tilt.","When a turn starts, the fluid lags behind the canal walls and bends fine hairs, and you feel the turn.","After about 15 to 20 seconds the fluid catches up. A steady turn then starts to feel like no turn at all.","When you roll out, the fluid briefly moves the other way. You then feel a turn in the opposite direction."],"quick":"q-dc5f836e9f","table":{"head":["The airplane","The fluid in the canal","What you feel"],"note":"This is why a long, steady turn in cloud can feel exactly like straight and level flight.","rows":[["Straight and level","Still, hairs upright","No turn"],["Turn starts","Lags behind the walls","The turn"],["Steady turn goes on","Catches up","No turn"],["Turn stops","Swings the other way","A turn the other way"]]}},{"cap":"In a long turn you may feel level and gently descending, so pulling back only tightens the spiral.","fig":{"kind":"sd_air","mode":"spiral"},"h":"The leans, the Coriolis illusion and the graveyard spiral fool the canals","p":["The leans is the most common illusion in flight, and it starts with a slow bank you never noticed.","A rotational acceleration of 2 degrees per second or less is too slow for the canals to detect.","When you then level the wings quickly, you feel a bank in the opposite direction.","You may roll back into the original bank, or sit leaning over until the feeling fades.","The Coriolis illusion comes from a quick head movement in a long, steady turn. Looking elsewhere in the cockpit can set it off.","It can make you feel rotation on a completely different axis, and it is the most overwhelming illusion of all.","The graveyard spiral starts in a long, coordinated turn that your inner ear no longer feels.","You see the altitude dropping but feel level. Pulling back then tightens the spiral and loses even more altitude."],"quick":"q-ab62f57b69","table":{"head":["Illusion","What starts it","What you may do"],"note":"Keep head movements small in a turn, and pick up anything you drop slowly and carefully.","rows":[["The leans","Leveling the wings after a slow, unnoticed bank","Roll back into the bank, or lean"],["Coriolis","A quick head movement in a long, steady turn","Maneuver into a dangerous attitude"],["Graveyard spiral","Losing altitude in a long, steady turn","Pull back and tighten the spiral"],["Graveyard spin","Stopping a spin you no longer feel, which feels like spinning the other way","Enter the same spin again"]]}},{"cap":"A rapid acceleration can feel like the nose pitching up, so you may push into a dive.","fig":{"kind":"sd_air","mode":"otolith"},"h":"The somatogravic illusion, and other false feelings from speed changes and your eyes","p":["A rapid acceleration on takeoff moves the otolith organs the same way as tilting your head back.","That is the somatogravic illusion, a false feeling of nose up that is worst with poor visual references.","You may then push the nose down into a dive attitude.","A quick reduction of power does the opposite, and you may pull the nose up toward a stall.","An abrupt change from a climb to level flight can feel like tumbling backward, the inversion illusion.","A sudden updraft can feel like a climb, so you may push the nose down. That is the elevator illusion.","Your eyes can mislead you too. Sloping clouds, or a dark scene of ground lights and stars, can create a false horizon.","Stare at one still light in the dark for many seconds, and it seems to move. That is autokinesis."],"quick":"q-933f88a0bc","table":{"head":["Illusion","What starts it","What you may do"],"note":"False horizon and autokinesis fool only your eyes. The other three come from the inner ear.","rows":[["Somatogravic","A rapid acceleration, as on takeoff","Push into a dive attitude"],["Inversion","An abrupt level off from a climb","Push abruptly nose low"],["Elevator","A sudden updraft","Push the nose low"],["False horizon","Sloping clouds or patterns of ground lights","Fly a dangerous attitude"],["Autokinesis","Staring at one light in the dark","Lose control chasing the light"]]}},{"cap":"A narrow or upsloping runway makes you feel high and fly low. A wide or downsloping one does the reverse.","fig":{"clear":true,"kind":"sd_air","mode":"runway"},"h":"Runway width, runway slope, featureless terrain and black hole illusions","p":["Some illusions trick you about your height above the runway and your distance from it, mostly when landing.","A narrower than usual runway makes you feel higher than you are, so you fly a lower approach.","That low approach risks striking objects along the approach path or landing short.","A wider than usual runway does the opposite, so you may level out high and land hard.","An upsloping runway or upsloping terrain also makes you feel high, and a downsloping one makes you feel low.","Missing ground features, as over water, dark land or snow, make you feel high. This black hole approach pulls you low.","Rain on the windscreen and haze both make you feel higher or farther away, so you tend to fly low.","Flying into fog can feel like pitching up. Bright runway lights in dark country can lead you to fly high."],"quick":"q-183c7b269a","table":{"head":["What you see","What you feel","The approach you fly"],"note":"Bright approach lights with few other lights around them can make the runway seem closer than it is.","rows":[["Narrow runway","Too high","Too low"],["Wide runway","Too low","Too high"],["Upsloping runway or terrain","Too high","Too low"],["Downsloping runway or terrain","Too low","Too high"],["Water, dark land or snow","Too high","Too low"],["Rain or haze","Too high or too far","Too low"],["Very clear air","Too close","Too high"],["Fog","Pitching up","Steepened abruptly"]]}},{"cap":"Without outside references your senses can lie, so the flight instruments come first.","fig":{"kind":"sd_air","mode":"cope"},"h":"Preventing spatial disorientation with your flight instruments and a few good habits","p":["Only reliable, fixed points on the ground or your flight instruments can prevent these disorientation illusions.","Become proficient with your flight instruments, then trust them and ignore what your body tells you.","Avoid sudden head movements, most of all during takeoffs, turns and approaches to landing.","Before flying in visibility under 3 miles, or with no visible horizon, get training in flying by instruments.","Illness, medication, alcohol, fatigue, sleep loss and mild hypoxia all make you more likely to become disoriented.","Before an unfamiliar airport, check its runway slope, terrain and lighting in the Chart Supplement.","Look at the altimeter often on every approach, and use a VASI, PAPI or glideslope when one is available.","If you can, fly over an unfamiliar airport to inspect it before you land, and keep your landings sharp."]}],"task":["PA.I.H","Human Factors"],"title":"Spatial disorientation and visual illusions","trap":{"h":"Leveling the wings by feel","kind":"sd_air","p":"In cloud, you roll out of a long, gentle turn and feel a bank the other way. Lean into that feeling and you roll right back into the turn. Level the wings by your flight instruments, and wait for the feeling to fade.","rows":[["Flying by feel","The leans can roll you right back into the bank you just left"],["Flying by the instruments","They show the wings level, so you hold them there until the feeling fades"]],"src":"Source: AIM 8-1-5 and PHAK chapter 17."},"why":[["On the checkride","The examiner can ask you to explain an illusion, what it makes you feel and how to stop it."],["On every flight","Illusions are among the most common factors in fatal accidents, and they can feel very convincing."]]},"lesson_count":5,"lesson_num":2,"mins":8,"mod_title":"Human factors and decisions","module":{"id":"m12-human-factors-and-adm","num":13,"slug":"human-factors-and-adm","title":"Human factors and decisions"},"num":"13.2","r1":null,"rules":{"flight":{"r":[["Private Pilot ACS · Appendix 1: Practical Test Roles, Responsibilities, and Outcomes","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=75","Opens at p. 67","Private Pilot ACS p. 67"]],"s":"The examiner tests each skill element by watching you perform it."},"oral":{"r":[["Private Pilot ACS · Use of the ACS During a Practical Test","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=74","Opens at p. 66","Private Pilot ACS p. 66"]],"s":"The examiner tests every code you missed, plus at least one knowledge and one risk element per Task."},"test":{"r":[["Private Pilot ACS · Appendix 1: Practical Test Roles, Responsibilities, and Outcomes","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=75","Opens at p. 67","Private Pilot ACS p. 67"],["Private Pilot ACS · Use of the ACS During a Practical Test","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=74","Opens at p. 66","Private Pilot ACS p. 66"]],"s":"The knowledge test covers the knowledge (K) and risk (R) elements, and its report lists any codes you miss."}},"rv":{"c":["PA.I.H.K1d","PA.I.H.K1k"],"f":{"g":"sdground","h":null,"w":[],"x":{"r":[["Private Pilot ACS · Task H. Human Factors","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=16","Opens at p. 8","Private Pilot ACS p. 8"]],"s":"On the ground you link the symptoms and effects of at least three conditions to their causes and corrective actions."}},"k":"spatial-disorientation-and-visual-illusions","o":{"a":false,"g":"sdcanal","k":{"r":[["IFH ch. 3 · Ears","https://www.faa.gov/sites/faa.gov/files/regulations_policies/handbooks_manuals/aviation/FAA-H-8083-15B.pdf#page=71","Opens at p. 3-4","IFH p. 3-4"],["IFH ch. 3 · Nerves","https://www.faa.gov/sites/faa.gov/files/regulations_policies/handbooks_manuals/aviation/FAA-H-8083-15B.pdf#page=72","Opens at p. 3-5","IFH p. 3-5"]],"s":"Sketch one canal as a turn starts, goes on and stops. Beside each stage, mark what you would feel in the seat."},"m":false,"q":[{"a":"What is spatial disorientation, and why is it so dangerous without outside visual references?","c":["PA.I.H.K1d"],"r":[["PHAK ch. 17 · Spatial Disorientation and Illusions","https://www.faa.gov/sites/faa.gov/files/19_phak_ch17.pdf#page=6","Opens at p. 17-6","PHAK p. 17-6"]],"s":"It means losing track of the airplane's position, attitude or movement in space. Without outside references, false feelings from the inner ear can quickly disorient a pilot."},{"a":"What is the graveyard spiral, and how do you keep from flying into one?","c":["PA.I.H.K1d"],"r":[["PHAK ch. 17 · Vestibular Illusions","https://www.faa.gov/sites/faa.gov/files/19_phak_ch17.pdf#page=7","Opens at p. 17-7","PHAK p. 17-7"],["PHAK ch. 17 · Coping with Spatial Disorientation","https://www.faa.gov/sites/faa.gov/files/19_phak_ch17.pdf#page=10","Opens at p. 17-10","PHAK p. 17-10"]],"s":"In a long, steady turn the inner ear stops sensing the turn. The pilot sees the altitude drop and pulls back, which tightens the spiral. I avoid it by trusting the flight instruments over what my body tells me."},{"a":"Name two illusions that lead you into a low approach, and say how you guard against them.","c":["PA.I.H.K1k"],"r":[["PHAK ch. 17 · Runway Width Illusion","https://www.faa.gov/sites/faa.gov/files/19_phak_ch17.pdf#page=10","Opens at p. 17-10","PHAK p. 17-10"],["PHAK ch. 17 · How To Prevent Landing Errors Due to Optical Illusions","https://www.faa.gov/sites/faa.gov/files/19_phak_ch17.pdf#page=11","Opens at p. 17-11","PHAK p. 17-11"]],"s":"A narrower than usual runway and featureless terrain, such as water at night, both make me feel high. I guard against them with frequent altimeter checks and a VASI or PAPI."},{"a":"On a dark night takeoff you suddenly feel the nose pitch up steeply. What could cause that feeling, and how should you respond to it?","c":["PA.I.H.K1d"],"r":[["PHAK ch. 17 · Vestibular Illusions","https://www.faa.gov/sites/faa.gov/files/19_phak_ch17.pdf#page=7","Opens at p. 17-7","PHAK p. 17-7"],["AIM 8-1-5 · Illusions in Flight","https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap8_section_1.html#8-1-5:~:text=attitude.-,The%20disoriented%20pilot%20will,low%2C%20or%20dive%20attitude","Opens at the cited lines in 8-1-5","AIM 8-1-5"],["PHAK ch. 17 · Coping with Spatial Disorientation","https://www.faa.gov/sites/faa.gov/files/19_phak_ch17.pdf#page=10","Opens at p. 17-10","PHAK p. 17-10"]],"s":"It is probably the somatogravic illusion, a false nose up feeling from rapid acceleration. Pushing forward on that feeling could put me in a dive, so I hold the attitude my flight instruments show."}]},"p":[{"f":[],"n":"Inner ear in turns","o":["PA.I.H.K1d"],"r":[["IFH ch. 3 · Ears","https://www.faa.gov/sites/faa.gov/files/regulations_policies/handbooks_manuals/aviation/FAA-H-8083-15B.pdf#page=71","Opens at p. 3-4","IFH p. 3-4"]],"s":"In a steady turn the fluid in your inner ear catches up, so the turn feels like none.","t":["PA.I.H.K1d"]},{"f":[],"n":"Illusions from the canals","o":["PA.I.H.K1d"],"r":[["PHAK ch. 17 · Vestibular Illusions","https://www.faa.gov/sites/faa.gov/files/19_phak_ch17.pdf#page=7","Opens at p. 17-7","PHAK p. 17-7"],["AIM 8-1-5 · Illusions in Flight","https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap8_section_1.html#8-1-5:~:text=axis.-,The%20disoriented%20pilot%20will,attempt%20to%20stop%20rotation","Opens at the cited lines in 8-1-5","AIM 8-1-5"]],"s":"The leans, the Coriolis illusion and the graveyard spiral can each lead you into a dangerous attitude.","t":["PA.I.H.K1d"]},{"f":[],"n":"Illusions from acceleration","o":["PA.I.H.K1d"],"r":[["PHAK ch. 17 · Vestibular Illusions","https://www.faa.gov/sites/faa.gov/files/19_phak_ch17.pdf#page=7","Opens at p. 17-7","PHAK p. 17-7"],["AIM 8-1-5 · Illusions in Flight","https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap8_section_1.html#8-1-5:~:text=attitude.-,The%20disoriented%20pilot%20will,low%2C%20or%20dive%20attitude","Opens at the cited lines in 8-1-5","AIM 8-1-5"]],"s":"A rapid takeoff acceleration can feel like nose up, so you may push into a dive.","t":["PA.I.H.K1d"]},{"f":[],"n":"Landing illusions","o":["PA.I.H.K1k"],"r":[["PHAK ch. 17 · Runway Width Illusion","https://www.faa.gov/sites/faa.gov/files/19_phak_ch17.pdf#page=10","Opens at p. 17-10","PHAK p. 17-10"]],"s":"A narrow or upsloping runway and featureless terrain make you feel high, so you fly a low approach.","t":["PA.I.H.K1k"]},{"f":[],"n":"Preventing disorientation","o":["PA.I.H.K1d","PA.I.H.K1k"],"r":[["PHAK ch. 17 · Coping with Spatial Disorientation","https://www.faa.gov/sites/faa.gov/files/19_phak_ch17.pdf#page=10","Opens at p. 17-10","PHAK p. 17-10"],["PHAK ch. 17 · How To Prevent Landing Errors Due to Optical Illusions","https://www.faa.gov/sites/faa.gov/files/19_phak_ch17.pdf#page=11","Opens at p. 17-11","PHAK p. 17-11"]],"s":"Trust your flight instruments, avoid sudden head movements and check the altimeter often on every approach.","t":["PA.I.H.K1d","PA.I.H.K1k"]}],"t":{"a":{"r":[["Private Pilot ACS · Task H. Human Factors","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=16","Opens at p. 8","Private Pilot ACS p. 8"]],"s":"Expect knowledge questions on the inner ear, the illusions it causes and the illusions behind landing errors."},"c":["PA.I.H.K1d","PA.I.H.K1k"],"q":{"k":0,"o":["Lower than normal","Higher than normal","Steeper than normal, after an abrupt pitch up"],"r":[["PHAK ch. 17 · Runway and Terrain Slopes Illusion","https://www.faa.gov/sites/faa.gov/files/19_phak_ch17.pdf#page=10","Opens at p. 17-10","PHAK p. 17-10"]],"s":"A pilot lands for the first time on a runway that slopes upward. Without recognizing the illusion, which approach will the pilot likely fly?","w":"An upsloping runway makes the airplane seem higher than it is, so you would fly a lower approach."}}},"schema":1,"title":"Spatial disorientation and visual illusions","ui":{"card_eb":"Try one, test style","card_tag":"Not scored","flight_fig_cap":"The one skill item, S1, is asked on the ground, with nothing flown on the checkride.","flight_fig_eb":"What the examiner watches","flight_fig_route":"Your route","flight_stand":"Your instructor signs off the flying.","mx_cols":["Point","Test","Oral","Flight"],"mx_legend":["Tested there","Flight: only if your route meets it","Not tested there"],"mx_vals":{"always":"Every flight","no":"No","route":"If your route meets it","yes":"Yes"},"oral_asks":"The examiner asks:","oral_fig_eb":"Be ready to sketch","oral_fig_note":"Draw it the way you would for the examiner","oral_hide":"Hide the strong answer","oral_main_eb":"The examiner's question","oral_more_eb":"More oral questions","oral_rate":["Nailed it","Partly","Missed it"],"oral_rate_eb":"How did you do?","oral_say_first":"Say your answer out loud first. Then compare.","oral_show":"Show a strong answer","rv_each_h":"Each place on its own","rv_eyebrow":"Test, oral and checkride","rv_h":"Where this is tested","rv_intro":"Points asked in more than one place come first, then each place on its own.","rv_mx_h":"Asked in more than one place","rv_tabs":["Knowledge test","Oral","Checkride flight"],"stand_eb":"Where you stand","stand_oral":"Add the codes from your test report on the Readiness tab. Any from this lesson show here.","stand_test_note":"From your answers in this lesson and in Practice.","test_asks_eb":"What the test asks","test_fig_cap":"A code you miss on the test comes back on the oral.","test_fig_eb":"From the test to the oral","test_more":"The questions in Check yourself are test style too, and they count in your readiness.","test_more_btn":"Go to Check yourself"},"where":"members"}</script>
+<script type="application/json" id="fd-lesson">{"acs":{"PA.I.H.K1d":"Spatial disorientation","PA.I.H.K1k":"Optical illusions"},"free":false,"id":"spatial-disorientation-and-visual-illusions","lesson":{"back":{"cap":"You are likely in a steady turn your inner ear no longer feels, which is a graveyard spiral.","fig":{"id":"t8080-fig7","kind":"image","marks":[{"label":"Banked right","r":60,"x":1130,"y":585}],"zoom":[250,150,1380,1250]},"nos":["Pulling back in a turn tightens the spiral and increases the loss of altitude.","","Your senses will not sort this out alone, because a steady turn feels like no turn at all."],"p":"In a long, steady turn the inner ear stops sensing the turn. The altitude loss then feels like a level descent. \u003cb>Pulling back only tightens the spiral and loses more altitude, so trust your flight instruments.\u003c/b>"},"chart_meta":{"ifh-fig-3-6":{"credit":"Instrument Flying Handbook (FAA-H-8083-15B), Figure 3-6","edition":"","h":1591,"nav":false,"title":"Linear acceleration","w":1470},"phak-fig-17-4":{"credit":"Pilot's Handbook of Aeronautical Knowledge (FAA-H-8083-25C), Figure 17-4","edition":"","h":489,"nav":false,"title":"Human sensation of angular acceleration","w":1600},"phak-fig-17-5":{"credit":"Pilot's Handbook of Aeronautical Knowledge (FAA-H-8083-25C), Figure 17-5","edition":"","h":1142,"nav":false,"title":"Graveyard spiral","w":1458},"phak-fig-17-7":{"credit":"Pilot's Handbook of Aeronautical Knowledge (FAA-H-8083-25C), Figure 17-7","edition":"","h":1600,"nav":false,"title":"Runway illusions","w":1457},"t8080-fig7":{"credit":"FAA-CT-8080-2H, Figure 7","edition":"FAA-CT-8080-2H (2018)","h":1471,"nav":false,"title":"Attitude Indicator","w":1600}},"check":{"h":"Six questions, FAA style","p":"Tap an answer, then lock it in as Sure or Guess. Wrong answers you were sure of come back first."},"cites":[{"cite":"AIM 8-1-5","link":"https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap8_section_1.html#8-1-5"},{"cite":"PHAK chapter 17","link":"https://www.faa.gov/sites/faa.gov/files/19_phak_ch17.pdf#page=6"},{"cite":"IFH chapter 3","link":"https://www.faa.gov/sites/faa.gov/files/regulations_policies/handbooks_manuals/aviation/FAA-H-8083-15B.pdf#page=71"}],"deeper":[{"hint":"Opens at paragraph 8-1-5","label":"AIM 8-1-5 · Illusions in Flight","url":"https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap8_section_1.html#8-1-5","what":"Every illusion in flight, from the leans to the landing illusions."},{"hint":"Opens at the cited lines in 8-1-5","label":"AIM 8-1-5 · Illusions in Flight","url":"https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap8_section_1.html#8-1-5:~:text=Spatial%20disorientation%20from%20these,or%20to%20flight%20instruments","what":"The one way to prevent disorientation from these illusions."},{"hint":"Opens at the cited lines in 8-1-5","label":"AIM 8-1-5 · Illusions in Flight","url":"https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap8_section_1.html#8-1-5:~:text=atmospheric%20haze%20the%20illusion,fly%20a%20lower%20approach","what":"How rain and haze lead you into a lower approach."},{"hint":"Opens at p. 17-6, through p. 17-12","label":"PHAK ch. 17 · Spatial Disorientation and Illusions","url":"https://www.faa.gov/sites/faa.gov/files/19_phak_ch17.pdf#page=6","what":"The three senses of orientation, the inner ear and its illusions."},{"hint":"Opens at p. 17-8","label":"PHAK ch. 17 · Visual Illusions","url":"https://www.faa.gov/sites/faa.gov/files/19_phak_ch17.pdf#page=8","what":"False horizon and autokinesis, the two illusions of the eyes alone."},{"hint":"Opens at p. 17-9","label":"PHAK ch. 17 · Demonstration of Spatial Disorientation","url":"https://www.faa.gov/sites/faa.gov/files/19_phak_ch17.pdf#page=9","what":"Maneuvers an instructor can fly to show you these illusions safely."},{"hint":"Opens at p. 17-10","label":"PHAK ch. 17 · Coping with Spatial Disorientation","url":"https://www.faa.gov/sites/faa.gov/files/19_phak_ch17.pdf#page=10","what":"The habits that prevent disorientation, and the landing illusions."},{"hint":"Opens at p. 3-4, through p. 3-8","label":"IFH ch. 3 · Ears","url":"https://www.faa.gov/sites/faa.gov/files/regulations_policies/handbooks_manuals/aviation/FAA-H-8083-15B.pdf#page=71","what":"How the canals and otolith organs work, with the fluid in a turn."}],"guess":{"ask":"The altimeter keeps slowly unwinding, yet you still feel level. What should you do?","cap":"You are flying at night over dark country with no horizon, and you feel the wings are level.","fig":{"id":"t8080-fig7","kind":"image","zoom":[250,150,1380,1250]},"ok":1,"opts":["Pull back on the yoke to stop the descent","Trust the flight instruments, not your feeling of level flight","Wait until your senses agree before you change anything"]},"key":"spatial-disorientation-and-visual-illusions","keys":["Without outside references, your inner ear can make a steady turn feel like straight and level flight.","The leans, the Coriolis illusion, the graveyard spiral and the somatogravic illusion can each lead you into a dangerous attitude.","A narrow or upsloping runway and featureless terrain, as in a black hole approach, make you fly too low.","A wide or downsloping runway makes you feel low, so you tend to fly a high approach.","Counter landing illusions with frequent altimeter checks and a VASI, PAPI or glideslope when one is available.","To prevent spatial disorientation, trust your flight instruments, avoid sudden head movements and fly rested and healthy."],"mins":8,"objs":[["Explain","how your inner ear senses motion, and why it misleads you without outside references.",["PA.I.H.K1d"]],["Recognize","the leans, the Coriolis illusion, the graveyard spiral and the somatogravic illusion.",["PA.I.H.K1d"]],["Identify","the runway width, runway slope, featureless terrain and black hole illusions, and how to counter them.",["PA.I.H.K1k"]],["Use","your flight instruments and simple habits to prevent spatial disorientation.",["PA.I.H.K1d","PA.I.H.K1k"]]],"oral":{"ask":"You are in cloud and have just rolled out of a long, gentle turn. Now you feel banked the other way. What is happening, and what do you do?","el":["PA.I.H.K1d"],"find":{"el":["PA.I.H.K1d","PA.I.H.K1k"],"nos":["","AIM 8-1-5 explains the illusions in flight, but it does not list what the examiner tests.","PHAK chapter 17 teaches the illusions, but the ACS sets what the checkride covers."],"ok":0,"opts":["The Private Pilot ACS","AIM 8-1-5","PHAK chapter 17"],"stem":"Which document lists spatial disorientation and optical illusions as elements the examiner may test?","yes":"The Private Pilot ACS lists spatial disorientation and optical illusions under the Human Factors task."},"follow":["At night you approach a runway over water, with no lights around it. Which way will the illusion push you?","It pushes me low. With no ground features I feel higher than I am, so I tend to fly a lower approach. I check the altimeter often and use a VASI or PAPI if the runway has one."],"strong":"That is the leans. The turn started too slowly for my inner ear to sense it. Rolling out now feels like a bank the other way. I hold the wings level by the flight instruments and keep my head still until the feeling fades.","where":"AIM 8-1-5, and PHAK chapter 17."},"qs":[{"at":"s0","el":["PA.I.H.K1d"],"id":"q-dc5f836e9f","no":["","That feeling comes when you roll out of the turn, as the fluid swings the other way.","A steady turn gives no sensation of a change in bank once the fluid has caught up."],"ok":0,"opts":["That you are flying straight and level","That you are turning in the opposite direction","That the bank is slowly getting steeper"],"quick":true,"stem":"You hold a steady, coordinated turn in cloud for a full minute. What does your inner ear most likely tell you?","why":"After about 15 to 20 seconds the fluid in the canals catches up. A steady turn then feels like no turn."},{"at":"s1","el":["PA.I.H.K1d"],"id":"q-ab62f57b69","no":["","A false feeling of climbing comes from acceleration or an updraft, not from leveling the wings.","Leveling quickly moves the fluid in the canals, so you do feel a false bank."],"ok":0,"opts":["A bank in the opposite direction","A steep climb straight ahead","Nothing, since the wings are now level"],"quick":true,"stem":"In cloud, you level the wings quickly after a long, gentle bank you never noticed. What will you most likely feel?","why":"That is the leans, where an abrupt roll out after a slow bank feels like a bank the other way."},{"at":"s2","el":["PA.I.H.K1d"],"id":"q-933f88a0bc","no":["","A false bank comes from the canals in a turn, not from accelerating in a straight line.","Pulling up toward a stall is the risk after a quick power reduction, the opposite case."],"ok":0,"opts":["Pushing the nose down into a dive attitude","Rolling into a steep bank to the left","Pulling the nose up into a stall"],"quick":true,"stem":"On a dark night takeoff with no visible horizon, you accelerate quickly and feel the nose pitching up steeply. What is the risk?","why":"Rapid acceleration can feel like the nose pitching up. You may then push the nose down into a dive."},{"at":"s3","el":["PA.I.H.K1k"],"id":"q-183c7b269a","no":["","That is the effect of a runway wider than usual.","Runway width does change the picture, and a narrow one makes you feel high."],"ok":0,"opts":["Lower than normal, because you feel too high","Higher than normal, because you feel too low","Normal, since runway width does not change your view"],"quick":true,"stem":"You are landing on a runway much narrower than the one you trained on. What approach are you likely to fly?","why":"A narrow runway makes you feel higher than you are, so you tend to fly a lower approach."},{"at":"s4","el":["PA.I.H.K1d"],"id":"q-66c061759c","no":["","Bodily sensations are often false without visual references, so they cannot overrule the instruments.","Holding still leaves the airplane in the bank, and the turn can grow into a spiral."],"ok":0,"opts":["Trust the flight instruments and fly by them","Trust your body, since an instrument may be wrong","Hold the controls still until the feeling fades"],"stem":"Without outside references, you feel level while your flight instruments show a bank. What should you do?","why":"Without outside references your senses can be false, so you rely on the flight instruments."},{"at":"s1","el":["PA.I.H.K1d"],"id":"q-d96c407828","no":["","A long, steady turn is exactly where the Coriolis illusion starts.","In instrument conditions there is no horizon to see, and turning your head can start the illusion."],"ok":0,"opts":["Avoiding sudden, large head movements","Holding the turn until the feeling of turning stops","Looking outside for the horizon every few seconds"],"stem":"What best prevents the Coriolis illusion during a long, steady turn in instrument conditions?","why":"A quick head movement in a steady turn sets the fluid moving, so keep head movements small."},{"at":"s3","el":["PA.I.H.K1k"],"id":"q-d6de6ca2db","no":["","Bright lights with dark terrain around them can draw a high approach, but missing ground features draw a low one.","This illusion is about your height, not your airspeed."],"ok":0,"opts":["Lower than intended, since you feel higher than you are","Higher than intended, since you feel lower than you are","Faster than intended, since you feel slower"],"stem":"At night you approach a runway over water, with no lights around it. Which approach are you likely to fly?","why":"Featureless terrain, such as water at night, makes you feel high, so you tend to fly a low approach."},{"at":"s3","el":["PA.I.H.K1k"],"id":"q-9cedf1ea22","no":["","Feeling too low and leveling off high comes from a wide or downsloping runway.","A false feeling of turning comes from the inner ear, not from fog."],"ok":0,"opts":["A feeling of pitching up, so you steepen the approach","A feeling of being too low, so you level off high","A feeling of turning, so you bank the other way"],"stem":"You fly into fog on short final. What illusion can this create, and what might you do?","why":"Flying into fog can feel like pitching up, and pilots may steepen the approach abruptly."},{"at":"s4","el":["PA.I.H.K1d"],"id":"q-9f9291d859","no":["","Neither of these appears on the FAA list of factors for disorientation.","These are not on the FAA list of factors either."],"ok":0,"opts":["Sleep loss and medication","Flying a new airplane type and a crosswind","A full fuel load and a passenger aboard"],"stem":"Which two conditions does the FAA name as raising your chance of spatial disorientation?","why":"Illness, medication, alcohol, fatigue, sleep loss and mild hypoxia all make disorientation more likely."},{"at":"s2","el":["PA.I.H.K1d"],"id":"q-ba2dcd7d81","no":["","A false horizon comes from sloping clouds or patterns of lights, not one light that moves.","The elevator illusion is a false feeling of climbing or descending from an updraft or downdraft."],"ok":0,"opts":["Autokinesis","False horizon","The elevator illusion"],"stem":"Which illusion makes a single still light in the dark seem to move when you stare at it?","why":"Autokinesis is a still light that seems to move after you stare at it in the dark."}],"segs":[{"cap":"The fluid lags as a turn starts, catches up in a steady turn, then swings back when the turn stops.","fig":{"id":"phak-fig-17-4","kind":"image"},"h":"Your inner ear senses motion, and it misleads you without outside references","p":["Spatial disorientation means you have lost track of your airplane's position, attitude or movement in space.","Your body senses orientation with three systems that work together. Your inner ear and your eyes are two of them. Nerves in your skin, muscles and joints add the third.","In clear weather your eyes usually win, but in cloud or darkness the other senses can quickly fool you.","Each inner ear has three fluid filled canals at right angles to each other, which sense roll, pitch and yaw.","The otolith organs sense straight line acceleration and gravity, so a change of speed can feel like a tilt.","When a turn starts, the fluid lags behind the canal walls and bends fine hairs, and you feel the turn.","After about 15 to 20 seconds the fluid catches up. A steady turn then starts to feel like no turn at all.","When you roll out, the fluid briefly moves the other way. You then feel a turn in the opposite direction."],"quick":"q-dc5f836e9f","table":{"head":["The airplane","The fluid in the canal","What you feel"],"note":"This is why a long, steady turn in cloud can feel exactly like straight and level flight.","rows":[["Straight and level","Still, hairs upright","No turn"],["Turn starts","Lags behind the walls","The turn"],["Steady turn goes on","Catches up","No turn"],["Turn stops","Swings the other way","A turn the other way"]]}},{"cap":"In a long turn you may feel level and gently descending, so pulling back only tightens the spiral.","fig":{"id":"phak-fig-17-5","kind":"image"},"h":"The leans, the Coriolis illusion and the graveyard spiral fool the canals","p":["The leans is the most common illusion in flight, and it starts with a slow bank you never noticed.","A rotational acceleration of 2 degrees per second or less is too slow for the canals to detect.","When you then level the wings quickly, you feel a bank in the opposite direction.","You may roll back into the original bank, or sit leaning over until the feeling fades.","The Coriolis illusion comes from a quick head movement in a long, steady turn. Looking elsewhere in the cockpit can set it off.","It can make you feel rotation on a completely different axis, and it is the most overwhelming illusion of all.","The graveyard spiral starts in a long, coordinated turn that your inner ear no longer feels.","You see the altitude dropping but feel level. Pulling back then tightens the spiral and loses even more altitude."],"quick":"q-ab62f57b69","table":{"head":["Illusion","What starts it","What you may do"],"note":"Keep head movements small in a turn, and pick up anything you drop slowly and carefully.","rows":[["The leans","Leveling the wings after a slow, unnoticed bank","Roll back into the bank, or lean"],["Coriolis","A quick head movement in a long, steady turn","Maneuver into a dangerous attitude"],["Graveyard spiral","Losing altitude in a long, steady turn","Pull back and tighten the spiral"],["Graveyard spin","Stopping a spin you no longer feel, which feels like spinning the other way","Enter the same spin again"]]}},{"cap":"A rapid acceleration can feel like the nose pitching up, so you may push into a dive.","fig":{"id":"ifh-fig-3-6","kind":"image"},"h":"The somatogravic illusion, and other false feelings from speed changes and your eyes","p":["A rapid acceleration on takeoff moves the otolith organs the same way as tilting your head back.","That is the somatogravic illusion, a false feeling of nose up that is worst with poor visual references.","You may then push the nose down into a dive attitude.","A quick reduction of power does the opposite, and you may pull the nose up toward a stall.","An abrupt change from a climb to level flight can feel like tumbling backward, the inversion illusion.","A sudden updraft can feel like a climb, so you may push the nose down. That is the elevator illusion.","Your eyes can mislead you too. Sloping clouds, or a dark scene of ground lights and stars, can create a false horizon.","Stare at one still light in the dark for many seconds, and it seems to move. That is autokinesis."],"quick":"q-933f88a0bc","table":{"head":["Illusion","What starts it","What you may do"],"note":"False horizon and autokinesis fool only your eyes. The other three come from the inner ear.","rows":[["Somatogravic","A rapid acceleration, as on takeoff","Push into a dive attitude"],["Inversion","An abrupt level off from a climb","Push abruptly nose low"],["Elevator","A sudden updraft","Push the nose low"],["False horizon","Sloping clouds or patterns of ground lights","Fly a dangerous attitude"],["Autokinesis","Staring at one light in the dark","Lose control chasing the light"]]}},{"cap":"A narrow or upsloping runway makes you feel high and fly low. A wide or downsloping one does the reverse.","fig":{"id":"phak-fig-17-7","kind":"image"},"h":"Runway width, runway slope, featureless terrain and black hole illusions","p":["Some illusions trick you about your height above the runway and your distance from it, mostly when landing.","A narrower than usual runway makes you feel higher than you are, so you fly a lower approach.","That low approach risks striking objects along the approach path or landing short.","A wider than usual runway does the opposite, so you may level out high and land hard.","An upsloping runway or upsloping terrain also makes you feel high, and a downsloping one makes you feel low.","Missing ground features, as over water, dark land or snow, make you feel high. This black hole approach pulls you low.","Rain on the windscreen and haze both make you feel higher or farther away, so you tend to fly low.","Flying into fog can feel like pitching up. Bright runway lights in dark country can lead you to fly high."],"quick":"q-183c7b269a","table":{"head":["What you see","What you feel","The approach you fly"],"note":"Bright approach lights with few other lights around them can make the runway seem closer than it is.","rows":[["Narrow runway","Too high","Too low"],["Wide runway","Too low","Too high"],["Upsloping runway or terrain","Too high","Too low"],["Downsloping runway or terrain","Too low","Too high"],["Water, dark land or snow","Too high","Too low"],["Rain or haze","Too high or too far","Too low"],["Very clear air","Too close","Too high"],["Fog","Pitching up","Steepened abruptly"]]}},{"cap":"Without outside references your senses can lie, so the flight instruments come first.","fig":{"kind":"sd_air","mode":"cope"},"h":"Preventing spatial disorientation with your flight instruments and a few good habits","p":["Only reliable, fixed points on the ground or your flight instruments can prevent these disorientation illusions.","Become proficient with your flight instruments, then trust them and ignore what your body tells you.","Avoid sudden head movements, most of all during takeoffs, turns and approaches to landing.","Before flying in visibility under 3 miles, or with no visible horizon, get training in flying by instruments.","Illness, medication, alcohol, fatigue, sleep loss and mild hypoxia all make you more likely to become disoriented.","Before an unfamiliar airport, check its runway slope, terrain and lighting in the Chart Supplement.","Look at the altimeter often on every approach, and use a VASI, PAPI or glideslope when one is available.","If you can, fly over an unfamiliar airport to inspect it before you land, and keep your landings sharp."]}],"task":["PA.I.H","Human Factors"],"title":"Spatial disorientation and visual illusions","trap":{"h":"Leveling the wings by feel","kind":"sd_air","p":"In cloud, you roll out of a long, gentle turn and feel a bank the other way. Follow that feeling and you roll right back into the turn. Level the wings by your flight instruments, and wait for the feeling to fade.","rows":[["Flying by feel","The leans can roll you right back into the bank you just left"],["Flying by the instruments","They show the wings level, so you hold them there until the feeling fades"]],"src":"Source: AIM 8-1-5 and PHAK chapter 17."},"why":[["On the checkride","The examiner can ask you to explain an illusion, what it makes you feel and how to stop it."],["On every flight","Illusions are among the most common factors in fatal accidents, and they can feel very convincing."]]},"lesson_count":5,"lesson_num":2,"mins":8,"mod_title":"Human factors and decisions","module":{"id":"m12-human-factors-and-adm","num":13,"slug":"human-factors-and-adm","title":"Human factors and decisions"},"num":"13.2","r1":null,"rules":{"flight":{"r":[["Private Pilot ACS · Appendix 1: Practical Test Roles, Responsibilities, and Outcomes","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=75","Opens at p. 67","Private Pilot ACS p. 67"]],"s":"The examiner tests each skill element by watching you perform it."},"oral":{"r":[["Private Pilot ACS · Use of the ACS During a Practical Test","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=74","Opens at p. 66","Private Pilot ACS p. 66"]],"s":"The examiner tests every code you missed, plus at least one knowledge and one risk element per Task."},"test":{"r":[["Private Pilot ACS · Appendix 1: Practical Test Roles, Responsibilities, and Outcomes","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=75","Opens at p. 67","Private Pilot ACS p. 67"],["Private Pilot ACS · Use of the ACS During a Practical Test","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=74","Opens at p. 66","Private Pilot ACS p. 66"]],"s":"The knowledge test covers the knowledge (K) and risk (R) elements, and its report lists any codes you miss."}},"rv":{"c":["PA.I.H.K1d","PA.I.H.K1k"],"f":{"g":"sdground","h":null,"w":[],"x":{"r":[["Private Pilot ACS · Task H. Human Factors","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=16","Opens at p. 8","Private Pilot ACS p. 8"]],"s":"On the ground you link the symptoms and effects of at least three conditions to their causes and corrective actions."}},"k":"spatial-disorientation-and-visual-illusions","o":{"a":false,"g":"sdcanal","k":{"r":[["IFH ch. 3 · Ears","https://www.faa.gov/sites/faa.gov/files/regulations_policies/handbooks_manuals/aviation/FAA-H-8083-15B.pdf#page=71","Opens at p. 3-4","IFH p. 3-4"],["IFH ch. 3 · Nerves","https://www.faa.gov/sites/faa.gov/files/regulations_policies/handbooks_manuals/aviation/FAA-H-8083-15B.pdf#page=72","Opens at p. 3-5","IFH p. 3-5"]],"s":"Sketch one canal as a turn starts, goes on and stops. Beside each stage, mark what you would feel in the seat."},"m":false,"q":[{"a":"What is spatial disorientation, and why is it so dangerous without outside visual references?","c":["PA.I.H.K1d"],"r":[["PHAK ch. 17 · Spatial Disorientation and Illusions","https://www.faa.gov/sites/faa.gov/files/19_phak_ch17.pdf#page=6","Opens at p. 17-6","PHAK p. 17-6"]],"s":"It means losing track of the airplane's position, attitude or movement in space. Without outside references, false feelings from the inner ear can quickly disorient a pilot."},{"a":"What is the graveyard spiral, and how do you keep from flying into one?","c":["PA.I.H.K1d"],"r":[["PHAK ch. 17 · Vestibular Illusions","https://www.faa.gov/sites/faa.gov/files/19_phak_ch17.pdf#page=7","Opens at p. 17-7","PHAK p. 17-7"],["PHAK ch. 17 · Coping with Spatial Disorientation","https://www.faa.gov/sites/faa.gov/files/19_phak_ch17.pdf#page=10","Opens at p. 17-10","PHAK p. 17-10"]],"s":"In a long, steady turn the inner ear stops sensing the turn. The pilot sees the altitude drop and pulls back, which tightens the spiral. I avoid it by trusting the flight instruments over what my body tells me."},{"a":"Name two illusions that lead you into a low approach, and say how you guard against them.","c":["PA.I.H.K1k"],"r":[["PHAK ch. 17 · Runway Width Illusion","https://www.faa.gov/sites/faa.gov/files/19_phak_ch17.pdf#page=10","Opens at p. 17-10","PHAK p. 17-10"],["PHAK ch. 17 · How To Prevent Landing Errors Due to Optical Illusions","https://www.faa.gov/sites/faa.gov/files/19_phak_ch17.pdf#page=11","Opens at p. 17-11","PHAK p. 17-11"]],"s":"A narrower than usual runway and featureless terrain, such as water at night, both make me feel high. I guard against them with frequent altimeter checks and a VASI or PAPI."},{"a":"On a dark night takeoff you suddenly feel the nose pitch up steeply. What could cause that feeling, and how should you respond to it?","c":["PA.I.H.K1d"],"r":[["PHAK ch. 17 · Vestibular Illusions","https://www.faa.gov/sites/faa.gov/files/19_phak_ch17.pdf#page=7","Opens at p. 17-7","PHAK p. 17-7"],["AIM 8-1-5 · Illusions in Flight","https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap8_section_1.html#8-1-5:~:text=attitude.-,The%20disoriented%20pilot%20will,low%2C%20or%20dive%20attitude","Opens at the cited lines in 8-1-5","AIM 8-1-5"],["PHAK ch. 17 · Coping with Spatial Disorientation","https://www.faa.gov/sites/faa.gov/files/19_phak_ch17.pdf#page=10","Opens at p. 17-10","PHAK p. 17-10"]],"s":"It is probably the somatogravic illusion, a false nose up feeling from rapid acceleration. Pushing forward on that feeling could put me in a dive, so I hold the attitude my flight instruments show."}]},"p":[{"f":[],"n":"Inner ear in turns","o":["PA.I.H.K1d"],"r":[["IFH ch. 3 · Ears","https://www.faa.gov/sites/faa.gov/files/regulations_policies/handbooks_manuals/aviation/FAA-H-8083-15B.pdf#page=71","Opens at p. 3-4","IFH p. 3-4"]],"s":"In a steady turn the fluid in your inner ear catches up, so the turn feels like none.","t":["PA.I.H.K1d"]},{"f":[],"n":"Illusions from the canals","o":["PA.I.H.K1d"],"r":[["PHAK ch. 17 · Vestibular Illusions","https://www.faa.gov/sites/faa.gov/files/19_phak_ch17.pdf#page=7","Opens at p. 17-7","PHAK p. 17-7"],["AIM 8-1-5 · Illusions in Flight","https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap8_section_1.html#8-1-5:~:text=axis.-,The%20disoriented%20pilot%20will,attempt%20to%20stop%20rotation","Opens at the cited lines in 8-1-5","AIM 8-1-5"]],"s":"The leans, the Coriolis illusion and the graveyard spiral can each lead you into a dangerous attitude.","t":["PA.I.H.K1d"]},{"f":[],"n":"Illusions from acceleration","o":["PA.I.H.K1d"],"r":[["PHAK ch. 17 · Vestibular Illusions","https://www.faa.gov/sites/faa.gov/files/19_phak_ch17.pdf#page=7","Opens at p. 17-7","PHAK p. 17-7"],["AIM 8-1-5 · Illusions in Flight","https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap8_section_1.html#8-1-5:~:text=attitude.-,The%20disoriented%20pilot%20will,low%2C%20or%20dive%20attitude","Opens at the cited lines in 8-1-5","AIM 8-1-5"]],"s":"A rapid takeoff acceleration can feel like nose up, so you may push into a dive.","t":["PA.I.H.K1d"]},{"f":[],"n":"Landing illusions","o":["PA.I.H.K1k"],"r":[["PHAK ch. 17 · Runway Width Illusion","https://www.faa.gov/sites/faa.gov/files/19_phak_ch17.pdf#page=10","Opens at p. 17-10","PHAK p. 17-10"]],"s":"A narrow or upsloping runway and featureless terrain make you feel high, so you fly a low approach.","t":["PA.I.H.K1k"]},{"f":[],"n":"Preventing disorientation","o":["PA.I.H.K1d","PA.I.H.K1k"],"r":[["PHAK ch. 17 · Coping with Spatial Disorientation","https://www.faa.gov/sites/faa.gov/files/19_phak_ch17.pdf#page=10","Opens at p. 17-10","PHAK p. 17-10"],["PHAK ch. 17 · How To Prevent Landing Errors Due to Optical Illusions","https://www.faa.gov/sites/faa.gov/files/19_phak_ch17.pdf#page=11","Opens at p. 17-11","PHAK p. 17-11"]],"s":"Trust your flight instruments, avoid sudden head movements and check the altimeter often on every approach.","t":["PA.I.H.K1d","PA.I.H.K1k"]}],"t":{"a":{"r":[["Private Pilot ACS · Task H. Human Factors","https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf#page=16","Opens at p. 8","Private Pilot ACS p. 8"]],"s":"Expect knowledge questions on the inner ear, the illusions it causes and the illusions behind landing errors."},"c":["PA.I.H.K1d","PA.I.H.K1k"],"q":{"k":0,"o":["Lower than normal","Higher than normal","Steeper than normal, after an abrupt pitch up"],"r":[["PHAK ch. 17 · Runway and Terrain Slopes Illusion","https://www.faa.gov/sites/faa.gov/files/19_phak_ch17.pdf#page=10","Opens at p. 17-10","PHAK p. 17-10"]],"s":"A pilot lands for the first time on a runway that slopes upward. Without recognizing the illusion, which approach will the pilot likely fly?","w":"An upsloping runway makes the airplane seem higher than it is, so you would fly a lower approach."}}},"schema":1,"title":"Spatial disorientation and visual illusions","ui":{"card_eb":"Try one, test style","card_tag":"Not scored","flight_fig_cap":"The one skill item, S1, is asked on the ground, with nothing flown on the checkride.","flight_fig_eb":"What the examiner watches","flight_fig_route":"Your route","flight_stand":"Your instructor signs off the flying.","mx_cols":["Point","Test","Oral","Flight"],"mx_legend":["Tested there","Flight: only if your route meets it","Not tested there"],"mx_vals":{"always":"Every flight","no":"No","route":"If your route meets it","yes":"Yes"},"oral_asks":"The examiner asks:","oral_fig_eb":"Be ready to sketch","oral_fig_note":"Draw it the way you would for the examiner","oral_hide":"Hide the strong answer","oral_main_eb":"The examiner's question","oral_more_eb":"More oral questions","oral_rate":["Nailed it","Partly","Missed it"],"oral_rate_eb":"How did you do?","oral_say_first":"Say your answer out loud first. Then compare.","oral_show":"Show a strong answer","rv_each_h":"Each place on its own","rv_eyebrow":"Test, oral and checkride","rv_h":"Where this is tested","rv_intro":"Points asked in more than one place come first, then each place on its own.","rv_mx_h":"Asked in more than one place","rv_tabs":["Knowledge test","Oral","Checkride flight"],"stand_eb":"Where you stand","stand_oral":"Add the codes from your test report on the Readiness tab. Any from this lesson show here.","stand_test_note":"From your answers in this lesson and in Practice.","test_asks_eb":"What the test asks","test_fig_cap":"A code you miss on the test comes back on the oral.","test_fig_eb":"From the test to the oral","test_more":"The questions in Check yourself are test style too, and they count in your readiness.","test_more_btn":"Go to Check yourself"},"where":"members"}</script>
 <script src="../fig.js"></script>
 <script>
 /* The ground school's lesson page (src/school/page/lesson.js), inlined into every lesson page by src/school/build.py.
@@ -584,7 +1077,9 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
        "paper" | "dark" | "night", spacing: 1..3}) restyles the page (defaults 4, system, auto, 1);
      - "#step=N" (and size=, font=, theme=, spacing=) in the address opens the page there;
      - with the bridge it keeps no state of its own; without it, the step is kept in localStorage, inside try/catch.
-   Figures come from fig.js (window.FDFig), loaded beside the page by relative path. */
+   Figures come from fig.js (window.FDFig), loaded beside the page by relative path. So do Practice (lesson.practice,
+   a step after "Back to your guess"), the app boxes (lesson.app) and the E6-B dock: window.FDCalc, src/school/fig/_calc.js.
+   A chart figure (FIG.chart) opens full screen on a tap, in the chart viewer below; "E6-B" never breaks at its hyphen. */
 (function () {
   'use strict';
   const root = document.getElementById('gs');
@@ -593,6 +1088,9 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
   const D = JSON.parse(dataEl.textContent);
   const L = D.lesson, U = D.ui || {}, RV = D.rv || null, KEY = D.id;
   const F = window.FDFig || null;
+  const C = window.FDCalc && window.FDCalc.ready ? window.FDCalc : null;   // Practice, the app boxes, the E6-B dock (fig.js)
+  const PR = !!(C && L.practice && (L.practice.items || []).length);
+  const appBox = at => C ? C.appHTML(at) : '';
   const HP = {};
   String(location.hash || '').replace(/^#/, '').split('&').forEach(kv => {
     if (!kv) return;
@@ -671,7 +1169,9 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
   const STEPS = (() => {
     const s = [['why', 'Why it matters'], ['objs', 'By the end you can'], ['guess', 'Guess first']];
     (L.segs || []).forEach((g, i) => s.push(['s' + i, g.h]));
-    s.push(['back', 'Back to your guess'], ['trap', 'The trap']);
+    s.push(['back', 'Back to your guess']);
+    if (PR) s.push(['practice', L.practice.h]);
+    s.push(['trap', 'The trap']);
     s.push(RV ? ['rv', 'Where this is tested'] : ['oral', 'The examiner’s question']);
     s.push(['keys', 'Key points']);
     return s;
@@ -682,10 +1182,13 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
   };
 
   /* ---------- figures ---------- */
+  // what this page can do with a figure: it has the chart viewer (ZV below), so a chart comes with its Enlarge button
+  // and opens on a tap (a page built before the viewer passes nothing, and the shared fig.js leaves both out there)
+  const FOPT = Object.freeze({ zoom: true });
   function figHTML(spec, cap, fl) {
     if (!spec || !F || !F.has(spec.kind)) return '';
     let r;
-    try { r = F.fig(spec, L, U); } catch (e) { later(e); return ''; }
+    try { r = F.fig(spec, L, U, FOPT); } catch (e) { later(e); return ''; }
     if (!r) return '';
     const capH = cap ? `<figcaption>${rich(cap)}</figcaption>` : '', lab = fl ? ` data-fl="${fl}"` : '';
     if (r.html) return `<figure class="fx" data-kind="${esc(spec.kind)}"${lab}>${r.html}${capH}</figure>`;
@@ -914,8 +1417,9 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
     if (m) {
       const i = +m[1], s = L.segs[i];
       return `<h2 class="a-h2">${esc(s.h)}</h2>${figHTML(s.fig, s.cap, figNum(i))}${s.p.map(t => `<p class="a-p">${rich(t)}</p>`).join('')}${s.table ? tableHTML(s.table) : ''}`
-        + calloutHTML(s) + (s.quick && QBY[s.quick] ? `<div style="margin-top:16px">${qHTML(QBY[s.quick], 'Quick check')}</div>` : '');
+        + calloutHTML(s) + (s.quick && QBY[s.quick] ? `<div style="margin-top:16px">${qHTML(QBY[s.quick], 'Quick check')}</div>` : '') + appBox(id);
     }
+    if (id === 'practice' && PR) return C.practiceHTML('phone') + appBox('practice');
     if (id === 'back') return `<h2 class="a-h2">Back to your guess</h2>${figHTML(L.back.fig, L.back.cap, 'F' + (nSegs() + 2))}<p class="a-p"><b>${esc(L.guess.ask)}</b></p><div data-backbox></div><p class="a-p" style="margin-top:12px">${rich(L.back.p)}</p>`;
     if (id === 'trap') return `<p class="a-eyebrow">The trap</p><h2 class="a-h2">${esc(L.trap.h)}</h2><p class="a-p">${rich(L.trap.p)}</p>${figHTML(L.trap, '', 'F' + (nSegs() + 3))}${trapExtra()}`;
     if (id === 'rv') return `<p class="a-eyebrow">${esc(U.rv_eyebrow)}</p><h2 class="a-h2">${esc(U.rv_h)}</h2>${rvBlock('phone')}`;
@@ -975,6 +1479,7 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
     (L.segs || []).forEach((s, i) => add(figNum(i), s.h, figHTML(s.fig, s.cap, figNum(i)), 'a-body'));
     add('F' + (n + 2), 'Back to your guess', figHTML(L.back.fig, L.back.cap, 'F' + (n + 2)), 'a-body');
     add('F' + (n + 3), 'The trap', figHTML(L.trap, '', 'F' + (n + 3)), 'a-body');
+    if (PR) L.practice.items.forEach((it, i) => { if (it.fig) add('P' + (i + 1), 'Practice ' + (i + 1), figHTML(it.fig, it.cap || '', 'P' + (i + 1)), 'a-body'); });
     if (RV) {
       add('R1', U.rv_mx_h, `<div class="rv">${rvMx()}</div>`, 'a-body');
       add('R2', U.test_fig_eb, `<div class="rv">${rvFig(testFig(), U.test_fig_cap, '', 'rv_test', 'R2')}</div>`, 'a-body');
@@ -992,7 +1497,9 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
   function webHTML() {
     const parts = [['why', 'Why it matters'], ['objs', 'By the end you can'], ['guess', 'Guess first']];
     (L.segs || []).forEach((s, i) => parts.push(['s' + i, s.h]));
-    parts.push(['back', 'Back to your guess'], ['trap', 'The trap'], ['check', 'Check yourself'], RV ? ['rv', 'Where this is tested'] : ['oral', 'The examiner’s question'], ['deeper', 'Go deeper']);
+    parts.push(['back', 'Back to your guess']);
+    if (PR) parts.push(['practice', L.practice.h]);
+    parts.push(['trap', 'The trap'], ['check', 'Check yourself'], RV ? ['rv', 'Where this is tested'] : ['oral', 'The examiner’s question'], ['deeper', 'Go deeper']);
     if (CARDS.length) parts.push(['cards', 'Flashcards']);
     parts.push(['keys', 'Key points']);
     if ((L.cites || []).length) parts.push(['sources', 'Sources']);
@@ -1000,9 +1507,10 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
     h += whySec() + objsSec();
     h += sec('guess', `<h2 class="eyebrow" id="h-guess">Guess first</h2>${figHTML(L.guess.fig, L.guess.cap, 'F1')}<div style="height:14px"></div>${guessHTML()}`);
     (L.segs || []).forEach((s, i) => {
-      h += sec('s' + i, `<div class="seghead"><span class="n" aria-hidden="true">${i + 1}</span><h2 id="h-s${i}">${esc(s.h)}</h2></div>${figHTML(s.fig, s.cap, figNum(i))}${s.p.map(t => `<p>${rich(t)}</p>`).join('')}${s.table ? tableHTML(s.table) : ''}${calloutHTML(s)}${s.quick && QBY[s.quick] ? qHTML(QBY[s.quick], 'Quick check') : ''}`);
+      h += sec('s' + i, `<div class="seghead"><span class="n" aria-hidden="true">${i + 1}</span><h2 id="h-s${i}">${esc(s.h)}</h2></div>${figHTML(s.fig, s.cap, figNum(i))}${s.p.map(t => `<p>${rich(t)}</p>`).join('')}${s.table ? tableHTML(s.table) : ''}${calloutHTML(s)}${s.quick && QBY[s.quick] ? qHTML(QBY[s.quick], 'Quick check') : ''}${appBox('s' + i)}`);
     });
     h += sec('back', `<h2 class="eyebrow" id="h-back">Back to your guess</h2>${figHTML(L.back.fig, L.back.cap, 'F' + (nSegs() + 2))}<p class="stem" style="margin-top:16px">${esc(L.guess.ask)}</p><div data-backbox></div><p style="margin-top:14px">${rich(L.back.p)}</p>`);
+    if (PR) h += sec('practice', C.practiceHTML('web') + appBox('practice'));
     h += sec('trap', `<p class="eyebrow">The trap</p><h2 id="h-trap">${esc(L.trap.h)}</h2><p>${rich(L.trap.p)}</p>${figHTML(L.trap, '', 'F' + (nSegs() + 3))}${trapExtra()}`);
     const cq = checkOf(), ch = L.check || {};
     h += sec('check', `<p class="eyebrow">Check yourself</p><h2 id="h-check">${esc(ch.h || `${NUMW[cq.length] || cq.length} questions, FAA style`)}</h2>${ch.p ? `<p class="small">${esc(ch.p)}</p>` : ''}${cq.map((q, i) => qHTML(q, `Question ${i + 1} of ${cq.length}`)).join('')}<p class="score" data-score aria-live="polite"></p>`);
@@ -1023,6 +1531,236 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
   }
   const previewHTML = () => whySec() + objsSec() + rvSec('preview');
 
+  /* ---------- "E6-B" never breaks at its hyphen ----------
+     (12-21, lesson 73 at 390 px: "then on the E6-" with "B." on the next line.) Every "E6-B" the page draws is
+     put in a <span class="nb"> that does not wrap, by a MutationObserver on the root, so it holds for every way a part
+     is drawn (render, a repainted question, Practice's steps). The words stay the lesson's own: textContent is
+     unchanged, and G1, search and the review read the same "E6-B". */
+  const NB = 'E6-B';
+  function nbText(t) {
+    const p = t.parentNode;
+    if (!p || p.nodeType !== 1 || t.nodeValue.indexOf(NB) < 0 || p.closest('svg, script, style, textarea, .nb')) return;
+    // one wrapper for the whole run of text: in a flex or grid parent (a button) the run stays one item, its spaces kept
+    const w = p.classList.contains('nbw') ? document.createDocumentFragment() : document.createElement('span');
+    if (w.nodeType === 1) w.className = 'nbw';
+    t.nodeValue.split(NB).forEach((s, i) => {
+      if (i) { const sp = document.createElement('span'); sp.className = 'nb'; sp.style.whiteSpace = 'nowrap'; sp.textContent = NB; w.appendChild(sp); }
+      if (s) w.appendChild(document.createTextNode(s));
+    });
+    p.replaceChild(w, t);
+  }
+  function nobr(n) {
+    if (!n) return;
+    if (n.nodeType === 3) { nbText(n); return; }
+    if (n.nodeType !== 1 || (n.textContent || '').indexOf(NB) < 0) return;
+    const w = document.createTreeWalker(n, NodeFilter.SHOW_TEXT), list = [];
+    for (let x = w.nextNode(); x; x = w.nextNode()) if (x.nodeValue.indexOf(NB) >= 0) list.push(x);
+    list.forEach(nbText);
+  }
+  if (window.MutationObserver) {
+    new MutationObserver(ms => ms.forEach(m => { if (m.type === 'characterData') nobr(m.target); else m.addedNodes.forEach(n => { nobr(n); armZoom(n); }); }))
+      .observe(root, { childList: true, subtree: true, characterData: true });
+  }
+
+  /* ---------- the chart viewer ----------
+     A chart (FIG.chart's .chartbox: tap it, or the Enlarge button under it) opens full screen, so a student can read a
+     chart's small print as on paper: a copy of the picture with its marks as they stand, on a dark layer above everything; on a
+     phone pinch to zoom and drag to move, on a computer the wheel, + and - (the buttons or the keys) and the arrow keys;
+     a double tap zooms in, and back out. It opens at least 1.25 times the area the page draws the chart at (open() below).
+     The close button and Escape close it. The Enlarge button is one toggle, as a disclosure is (aria-expanded,
+     aria-controls zv): while the viewer is open it is the viewer's close button, the x in its bar ("Close the chart"),
+     an empty box its size keeping its place under the chart, and a second tap on it closes the viewer and puts it back
+     (12-22: left open by a tap, the viewer stayed over the page, the site's WebKit check found). The picture is resized, not scaled, so
+     it is drawn sharp at every zoom (the crop's own pixels at about 4x on a phone). It sends no bridge event, keeps
+     nothing, and adds no history entry; while it is open the page's own navigation (FDSchool.go and tab(), the step and
+     tab buttons, which it covers) does nothing. It is built on the first tap, inside the page's .gs (its tokens and the
+     figures' styles: calc.css). */
+  const ZV = (() => {
+    let el = null, stage = null, pic = null, svg = null, back = null, ar = 1, vw = 0, vh = 0, fw = 0, fh = 0, s = 1, x = 0, y = 0;
+    let g = null, tap = null;
+    const MAX = 8, pts = new Map();
+    const isOpen = () => !!el && !el.hidden;
+    const IX = '<svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M5 5l10 10M15 5 5 15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
+    function build() {
+      if (el) return;
+      el = document.createElement('div');
+      el.className = 'zv'; el.id = 'zv'; el.hidden = true;
+      el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'zv-t');
+      el.innerHTML = '<div class="zv-bar"><p class="zv-t" id="zv-t"></p>'
+        + '<button type="button" class="zv-b" data-zv="out" aria-label="Zoom out">\u2212</button>'
+        + '<button type="button" class="zv-b" data-zv="in" aria-label="Zoom in">+</button>'
+        + `<button type="button" class="zv-b zv-x" data-zv="close" aria-label="Close the chart">${IX}</button></div>`
+        + '<div class="zv-stage"><div class="zv-pic fx"></div></div>'
+        + '<p class="zv-hint">Pinch or use + and \u2212 to zoom. Drag to move. Double-tap to zoom in or out.</p>';
+      stage = el.querySelector('.zv-stage'); pic = el.querySelector('.zv-pic');
+      (root.parentElement || document.body).appendChild(el);
+      el.addEventListener('click', e => {
+        const b = e.target.closest ? e.target.closest('[data-zv]') : null;
+        if (!b) return;
+        const a = b.getAttribute('data-zv');
+        if (a === 'close') { e.stopPropagation(); close(); }   // the Enlarge button, home again, is not tapped by it
+        else zoomAt(a === 'in' ? 1.6 : 1 / 1.6, vw / 2, vh / 2);
+      });
+      stage.addEventListener('pointerdown', down);
+      stage.addEventListener('pointermove', move);
+      stage.addEventListener('pointerup', up);
+      stage.addEventListener('pointercancel', up);
+      stage.addEventListener('wheel', e => { e.preventDefault(); const p = at(e); zoomAt(Math.exp(-e.deltaY * 0.0015), p.x, p.y); }, { passive: false });
+      el.addEventListener('touchmove', e => { e.preventDefault(); }, { passive: false });   // no page scroll or swipe under it
+      window.addEventListener('resize', () => { if (isOpen()) { fit(); clamp(); draw(); } });
+    }
+    const at = e => { const r = stage.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+    function fit() {
+      vw = stage.clientWidth; vh = stage.clientHeight;
+      fw = Math.max(1, Math.min(vw, vh * ar)); fh = fw / ar;
+    }
+    function clamp() {
+      const cw = fw * s, ch = fh * s;
+      x = cw <= vw ? (vw - cw) / 2 : Math.min(0, Math.max(vw - cw, x));
+      y = ch <= vh ? (vh - ch) / 2 : Math.min(0, Math.max(vh - ch, y));
+    }
+    function draw() {
+      if (!svg) return;
+      svg.style.width = (fw * s) + 'px'; svg.style.height = (fh * s) + 'px';
+      svg.style.left = x + 'px'; svg.style.top = y + 'px';
+      el.setAttribute('data-zoom', String(Math.round(s * 100) / 100));
+    }
+    function zoomAt(f, cx, cy) {
+      const ns = Math.max(1, Math.min(MAX, s * f)), k = ns / s;
+      x = cx - (cx - x) * k; y = cy - (cy - y) * k; s = ns;
+      clamp(); draw();
+    }
+    function two() { const v = Array.from(pts.values()); return { d: Math.hypot(v[0].x - v[1].x, v[0].y - v[1].y) || 1, m: { x: (v[0].x + v[1].x) / 2, y: (v[0].y + v[1].y) / 2 } }; }
+    function start() {
+      if (pts.size >= 2) { const t2 = two(); g = { k: 'pinch', d0: t2.d, m0: t2.m, s0: s, x0: x, y0: y }; }
+      else if (pts.size === 1) { const p = pts.values().next().value; g = { k: 'pan', p0: p, x0: x, y0: y, moved: false, t0: Date.now() }; }
+      else g = null;
+    }
+    function down(e) {
+      try { stage.setPointerCapture(e.pointerId); } catch (err) { /* capture is a nicety */ }
+      pts.set(e.pointerId, at(e));
+      if (pts.size > 1) tap = null;
+      start();
+      e.preventDefault();
+    }
+    function move(e) {
+      if (!pts.has(e.pointerId) || !g) return;
+      pts.set(e.pointerId, at(e));
+      if (g.k === 'pinch' && pts.size >= 2) {
+        const t2 = two(), ns = Math.max(1, Math.min(MAX, g.s0 * t2.d / g.d0)), k = ns / g.s0;
+        s = ns; x = t2.m.x - (g.m0.x - g.x0) * k; y = t2.m.y - (g.m0.y - g.y0) * k;
+      } else if (g.k === 'pan') {
+        const p = pts.get(e.pointerId), dx = p.x - g.p0.x, dy = p.y - g.p0.y;
+        if (Math.abs(dx) + Math.abs(dy) > 6) g.moved = true;
+        x = g.x0 + dx; y = g.y0 + dy;
+      }
+      clamp(); draw();
+    }
+    function up(e) {
+      if (!pts.has(e.pointerId)) return;
+      const p = pts.get(e.pointerId), was = g;
+      pts.delete(e.pointerId);
+      if (was && was.k === 'pan' && !was.moved && pts.size === 0 && Date.now() - was.t0 < 400) {
+        const now = Date.now();
+        if (tap && now - tap.t < 350 && Math.abs(p.x - tap.x) + Math.abs(p.y - tap.y) < 30) {   // a double tap
+          tap = null;
+          if (s > 1.01) { s = 1; clamp(); draw(); } else zoomAt(2.5, p.x, p.y);
+        } else tap = { t: now, x: p.x, y: p.y };
+      }
+      start();
+    }
+    function keys(e) {
+      if (!isOpen()) return;
+      const k = e.key;
+      if (k === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); return; }
+      if (k === 'Tab') {                                 // the focus stays in the viewer
+        const bs = Array.from(el.querySelectorAll('button')), i = bs.indexOf(document.activeElement);
+        e.preventDefault(); e.stopPropagation();
+        bs[(i + (e.shiftKey ? bs.length - 1 : 1) + bs.length) % bs.length].focus();
+        return;
+      }
+      const pan = { ArrowLeft: [60, 0], ArrowRight: [-60, 0], ArrowUp: [0, 60], ArrowDown: [0, -60] }[k];
+      if (k === '+' || k === '=') zoomAt(1.6, vw / 2, vh / 2);
+      else if (k === '-' || k === '_') zoomAt(1 / 1.6, vw / 2, vh / 2);
+      else if (k === '0') { s = 1; clamp(); draw(); }
+      else if (pan) { x += pan[0]; y += pan[1]; clamp(); draw(); }
+      else return;                                       // any other key (Enter on a button) as usual
+      e.preventDefault(); e.stopPropagation();
+    }
+    function open(fig, from) {
+      const src = fig && fig.querySelector('.chartbox svg.chartsvg');
+      if (!src || isOpen()) return;
+      const pw = src.getBoundingClientRect().width;   // the width the page draws it at, read before the page is covered
+      build();
+      svg = src.cloneNode(true);
+      svg.setAttribute('class', 'zv-svg');
+      pic.innerHTML = ''; pic.appendChild(svg);
+      const vb = String(src.getAttribute('viewBox') || '0 0 1 1').split(/[\s,]+/).map(Number);
+      ar = vb[2] > 0 && vb[3] > 0 ? vb[2] / vb[3] : 1;
+      const cap = fig.querySelector('figcaption'), cs = fig.querySelector('.chartsrc');
+      el.querySelector('.zv-t').textContent = ((cap && cap.textContent) || (cs && cs.textContent) || 'Chart').trim();
+      back = fig.querySelector('.chartzoom') || from || null;
+      if (back && back.classList.contains('chartzoom')) lend(back);
+      el.hidden = false;
+      document.documentElement.classList.add('zv-open');
+      document.addEventListener('keydown', keys, true);
+      // it opens larger than the page draws it, never about the same size: fitted to the screen (1x, the whole chart)
+      // when that is at least 1.25 times the page's picture by area, as on a phone; otherwise, where the page already
+      // draws a tall chart nearly the screen's height (the app on a computer or a tablet), zoomed in to 1.25 times the
+      // page's width and height, centred, ready to drag. 0, a pinch out or a double tap show it whole, as before.
+      s = 1; fit();
+      const k = pw > 0 ? fw / pw : 2;
+      if (k * k < 1.25) s = Math.min(MAX, 1.25 / k);
+      x = (vw - fw * s) / 2; y = (vh - fh * s) / 2;
+      clamp(); draw();
+      try { el.querySelector('.zv-x').focus({ preventScroll: true }); } catch (err) { /* focus is a nicety */ }
+    }
+    /* the Enlarge button as the viewer's x: its words and class lent, the bar's own x out meanwhile, a place-holder of
+       its size under the chart (sized inline); home again on close, as it was (if its chart was drawn again meanwhile,
+       the new chart has its own) */
+    let lent = null;
+    function lend(b) {
+      const r = b.getBoundingClientRect(), ph = document.createElement('span'), x0 = el.querySelector('.zv-bar > .zv-x');
+      ph.className = 'zv-ph'; ph.setAttribute('aria-hidden', 'true');
+      ph.style.display = 'inline-block'; ph.style.flex = 'none'; ph.style.visibility = 'hidden'; ph.style.pointerEvents = 'none';
+      if (r.width > 0) { ph.style.width = r.width + 'px'; ph.style.height = r.height + 'px'; }
+      lent = { b: b, ph: ph, x0: x0, cls: b.className, html: b.innerHTML, label: b.getAttribute('aria-label') };
+      if (b.parentNode) b.parentNode.replaceChild(ph, b);
+      b.className = 'zv-b zv-x'; b.innerHTML = IX; b.removeAttribute('data-act'); b.setAttribute('data-zv', 'close');
+      b.setAttribute('aria-label', 'Close the chart'); b.setAttribute('aria-expanded', 'true');
+      x0.parentNode.replaceChild(b, x0);
+    }
+    function giveBack() {
+      const t = lent;
+      if (!t) return;
+      lent = null;
+      const b = t.b;
+      b.className = t.cls; b.innerHTML = t.html; b.removeAttribute('data-zv'); b.setAttribute('data-act', 'zoom');
+      if (t.label == null) b.removeAttribute('aria-label'); else b.setAttribute('aria-label', t.label);
+      b.setAttribute('aria-expanded', 'false');
+      if (b.parentNode) b.parentNode.replaceChild(t.x0, b);
+      if (t.ph.parentNode && document.contains(t.ph)) t.ph.parentNode.replaceChild(b, t.ph);
+      else if (t.ph.parentNode) t.ph.parentNode.removeChild(t.ph);
+    }
+    function close() {
+      if (!isOpen()) return;
+      el.hidden = true; pic.innerHTML = ''; svg = null; pts.clear(); g = null; tap = null;
+      giveBack();
+      document.documentElement.classList.remove('zv-open');
+      document.removeEventListener('keydown', keys, true);
+      if (back && document.contains(back)) { try { back.focus({ preventScroll: true }); } catch (err) { /* nicety */ } }
+      back = null;
+    }
+    return { open: open, close: close, isOpen: isOpen, zoom: f => zoomAt(f, vw / 2, vh / 2), scale: () => s };
+  })();
+  /* every Enlarge button is that toggle from the start, the viewer shut: armZoom on each one the page draws */
+  function armZoom(n) {
+    if (!n || n.nodeType !== 1) return;
+    (n.matches('.chartzoom') ? [n] : Array.from(n.querySelectorAll('.chartzoom'))).forEach(b => {
+      if (!b.hasAttribute('aria-expanded')) { b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-controls', 'zv'); }
+    });
+  }
+
   /* ---------- painting ---------- */
   function paintBlocks(r) {
     $$('.q[data-q]', r).forEach(paintHost);
@@ -1036,6 +1774,7 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
   function render() {
     root.innerHTML = MODE === 'phone' ? phoneHTML() : MODE === 'web' ? webHTML() : MODE === 'preview' ? previewHTML() : sheetHTML();
     refresh();
+    if (C) C.paint(root);
   }
   function repaintDeck() {
     if (MODE === 'web') { const d = $('[data-deck]', root); if (d) d.innerHTML = deckWeb(); } else render();
@@ -1043,6 +1782,7 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
   const focusEl = el => { if (!el) return; if (!el.matches('button, a, [tabindex]')) el.setAttribute('tabindex', '-1'); try { el.focus({ preventScroll: true }); } catch (e) { /* focus is a nicety */ } };
   const topOf = el => el.getBoundingClientRect().top + window.scrollY;
   function goStep(n) {
+    if (ZV.isOpen()) return;                           // the chart viewer is open: the page stays where it is
     if (!Number.isInteger(n) || n < 0 || n >= STEPS.length || n === S.step) return;   // FDSchool.go("x") is NaN: ignored
     S.step = n; S.tab = 'lesson'; keepStep(); render();
     const st = $('#a-steps', root);
@@ -1051,6 +1791,7 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
     post('step');
   }
   function goTab(v) {
+    if (ZV.isOpen()) return;
     if (MODE !== 'phone') { const el = document.getElementById('p-' + v); if (el) el.scrollIntoView(); return; }
     if (!['lesson', 'check', 'cards'].includes(v)) return;
     S.tab = v; if (v === 'check') S.aq = null; render();
@@ -1090,7 +1831,8 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
     dreset: () => { S.known = {}; S.deck = CARDS.map(c => c.id); S.flip = false; repaintDeck(); focusEl($('[data-act="dflip"]', root)); },
     rvtab: t => { S.rv.tab = t.dataset.v; repaintRv(); focusEl($(`#rv-tab-${t.dataset.v}`, root)); },
     rvcard: t => { if (S.rv.card != null) return; S.rv.card = +t.dataset.j; rvPaint(); focusEl($('#rv-card .fb', root)); },
-    rvshow: t => { const i = t.dataset.i; S.rv.open[i] = !S.rv.open[i]; repaintRv(); focusEl($(`[data-act="rvshow"][data-i="${i}"]`, root)); }
+    rvshow: t => { const i = t.dataset.i; S.rv.open[i] = !S.rv.open[i]; repaintRv(); focusEl($(`[data-act="rvshow"][data-i="${i}"]`, root)); },
+    zoom: t => ZV.open(t.closest('figure'), t)
   };
   root.addEventListener('click', e => {
     const t = e.target.closest('[data-act]');
@@ -1107,7 +1849,9 @@ body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app
     const want = HP.step != null ? parseInt(HP.step, 10) : keptStep();
     if (want != null && want >= 0 && want < STEPS.length) S.step = want;
   }
+  if (C) C.init({ root: root, D: D, L: L, esc: esc, rich: rich, figHTML: figHTML, mode: MODE, bridge: bridge });
   render();
+  armZoom(root);
   window.FDSchool = Object.freeze({
     version: 1, lesson: KEY, mode: MODE,
     setReader: setReader,

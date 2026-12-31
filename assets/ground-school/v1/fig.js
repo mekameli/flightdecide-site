@@ -15180,6 +15180,36 @@ ROUTE.gnflight = (ms, ui) => rvSvg(164, 'Chart-style map of a cross-country leg 
     + sprite('c172s-top', 112, 93, 22, 78)
     + rvT(14, 156, ui.flight_fig_route, { s: 12.5 }));
 }
+/* ---- content/school/_fig/route_gnseattle.js ---- */
+{
+/* ROUTE.gnseattle: the checkride flight's figure ("What the examiner watches") for lesson gps-efbs-and-databases, on
+   the real chart (Mehdi, 12-25: "Why do we still have vectorized images where we need a real chart and a map"). It
+   replaces ROUTE.gnflight, the drawn map. It is the lesson's own sectional, sec-seattle-modec-veil from the image
+   library (the lesson's back figure draws it, so the page carries sprites/chart-sec-seattle-modec-veil.webp), shown
+   west of Seattle: Bremerton National and the Class B's western outer line. The route leaves Bremerton National and
+   runs north, just west of that line, about 23.5 chart pixels a NM. The marks follow rv.json's watch items in order:
+   mark 1 is the ramp, where you use the EFB if you fly with one (I.D.S5); mark 2 is the climb-out, where you navigate
+   with the airborne system (VI.B.S1); mark 3 is a checkpoint, where you find your position with it (VI.B.S2); mark 4
+   is further on, where the signal is lost and you recognize it and act (VI.B.S5). */
+ROUTE.gnseattle = (ms, ui) => {
+    // the part of the stored chart in view (its own pixels), drawn 320 wide
+    const X0 = 230, Y0 = 380, W0 = 360, H0 = 337.5, k = 320 / W0;
+    const at = (x, y) => [Math.round((x - X0) * k * 10) / 10, Math.round((y - Y0) * k * 10) / 10];
+    const a = at(366, 672), b = at(380, 400);
+    const line = `M${a[0]} ${a[1]}L${b[0]} ${b[1]}`;
+    const href = FIG_BASE + 'sprites/chart-sec-seattle-modec-veil.webp';
+    const p = at(373, 575);
+    return rvSvg(300, 'The Seattle sectional west of Seattle, with Bremerton National and the western edge of the Seattle Class B. Your route leaves Bremerton National and runs north, just west of the Class B. Mark 1 is the ramp, where you use your EFB if you fly with one. Mark 2 is the climb-out, where you navigate with the airborne system. Mark 3 is a checkpoint, where you find your position with it. Mark 4 is further on, where the signal is lost, and you recognize it and act.',
+        `<svg x="0" y="0" width="320" height="300" viewBox="${X0} ${Y0} ${W0} ${H0}" preserveAspectRatio="none">`
+        + `<image href="${esc(href)}" x="0" y="0" width="1600" height="1506" preserveAspectRatio="none"/></svg>`
+        + '<rect class="k-none s-line" x="0.5" y="0.5" width="319" height="299" stroke-width="1"/>'
+        + `<path class="k-none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" opacity=".85" d="${line}"/>`
+        + `<path class="k-none s-ink" stroke-width="2.2" stroke-dasharray="6 4" d="${line}"/>`
+        + rvMarks([at(334, 706), at(394, 628), at(396, 512), at(400, 432)], ms)
+        + sprite('c172s-top', p[0], p[1], 28, 3)
+        + rvT(14, 24, ui.flight_fig_route, { c: 'k-ink halo', s: 12.5, b: 1 }));
+};
+}
 /* ---- content/school/_fig/route_grflight.js ---- */
 {
 /* ROUTE.grflight: the checkride flight's figure ("What the examiner watches") for lesson
@@ -15601,6 +15631,28 @@ ROUTE.pkflight = (ms, ui) => rvSvg(164, 'Chart-style map of a cross-country leg 
     + rvMarks([[86, 74], [160, 56], [236, 18], [300, 28]], ms)
     + sprite('c172s-top', 120, 88, 22, 78)
     + rvT(14, 156, ui.flight_fig_route, { s: 12.5 }));
+}
+/* ---- content/school/_fig/route_pkflight2.js ---- */
+{
+/* ROUTE.pkflight2: the checkride flight's figure ("What the examiner watches") for lesson pilotage-and-dead-reckoning,
+   on the real chart. It replaces ROUTE.pkflight (a drawn chart-style map) in the picture rework of 2026-12-31: PHAK
+   Figure 16-25 (library id phak-fig-16-25, the picture the lesson's guess and back cards draw, 1188 x 1600 px stored),
+   the FAA's sectional excerpt with its course line from Chickasha (A) to Guthrie (F) and its four numbered checkpoints.
+   Cropped to [170, 150, 740, 1080] (x, y, width, height). The FAA's own course line is the route, so none is drawn.
+   The marks follow rv.json's watch items in order: mark 1 sits by checkpoint 1, found on the ground by pilotage
+   (PA.VI.A.S2); mark 2 by checkpoint 2, reached on the planned heading and time (PA.VI.A.S3); mark 3 by checkpoint 3,
+   where you verify your position within 3 NM of the course (PA.VI.A.S5); mark 4 by Guthrie, the destination, each
+   checkpoint on the way within 5 minutes of the estimate (PA.VI.A.S6). One kind per file. */
+ROUTE.pkflight2 = (ms, ui) => {
+  const Z = [170, 150, 740, 1080], W = 320, k = W / Z[2], H = Math.round(Z[3] * k * 10) / 10;
+  const at = (x, y) => [Math.round((x - Z[0]) * k * 10) / 10, Math.round((y - Z[1]) * k * 10) / 10];
+  const pic = `<svg x="0" y="0" width="${W}" height="${H}" viewBox="${Z.join(' ')}" preserveAspectRatio="none">`
+    + `<image href="${esc(FIG_BASE + 'sprites/chart-phak-fig-16-25.webp')}" x="0" y="0" width="1188" height="1600" preserveAspectRatio="none"/></svg>`;
+  return rvSvg(H, 'FAA sectional excerpt with the course line from Chickasha to Guthrie and its four numbered checkpoints. Mark 1 is checkpoint 1, found on the ground by pilotage. Mark 2 is checkpoint 2, reached on the planned heading and time. Mark 3 is checkpoint 3, where you verify your position within 3 nautical miles of the course. Mark 4 is Guthrie, the destination, with each checkpoint on the way reached within 5 minutes of your estimate.',
+    pic + `<rect class="k-none s-line" x="0.5" y="0.5" width="${W - 1}" height="${H - 1}" stroke-width="1"/>`
+    + rvMarks([at(350, 1165), at(458, 985), at(612, 712), at(815, 195)], ms)
+    + rvT(W - 10, H - 12, ui.flight_fig_route, { c: 'k-ink halo', s: 12.5, b: 1, a: 'end' }));
+};
 }
 /* ---- content/school/_fig/route_ppground.js ---- */
 {
@@ -16287,6 +16339,29 @@ ROUTE.xcflight = (ms, ui) => rvSvg(164, 'Chart-style map of the leg you planned.
     + rvMarks([[20, 96], [110, 72], [178, 56], [250, 18]], ms)
     + sprite('c172s-top', 120, 96, 22, 75)
     + rvT(14, 156, ui.flight_fig_route, { s: 12.5 }));
+}
+/* ---- content/school/_fig/route_xcflight2.js ---- */
+{
+/* ROUTE.xcflight2: the checkride flight's figure ("What the examiner watches") for lesson planning-the-cross-country,
+   on the real chart. It replaces ROUTE.xcflight (a drawn chart-style map) in the picture rework of 2026-12-31: PHAK
+   Figure 16-25 (library id phak-fig-16-25, the picture the lesson's guess, route step and back cards draw, 1188 x 1600
+   px stored), the FAA's sectional excerpt with its course line from Chickasha (A) to Guthrie (F). Cropped to
+   [120, 140, 1000, 1300] (x, y, width, height), so both airports show. The FAA's own course line is the route, so none
+   is drawn. The marks follow rv.json's watch items in order: mark 1 by Chickasha, the departure, where the flight log
+   goes into use (PA.VI.A.S1); mark 2 on the course line, cruise at the altitude you chose, held within 200 feet and the
+   heading within 15 degrees (PA.VI.A.S7); mark 3 at Wiley Post, checkpoint 3, where you verify your position within
+   3 NM of the planned route (PA.VI.A.S5); mark 4 by the highest terrain ahead in the northeast, where you keep
+   assessing the weather and terrain (PA.II.A.S4). One kind per file. */
+ROUTE.xcflight2 = (ms, ui) => {
+  const Z = [120, 140, 1000, 1300], W = 320, k = W / Z[2], H = Math.round(Z[3] * k * 10) / 10;
+  const at = (x, y) => [Math.round((x - Z[0]) * k * 10) / 10, Math.round((y - Z[1]) * k * 10) / 10];
+  const pic = `<svg x="0" y="0" width="${W}" height="${H}" viewBox="${Z.join(' ')}" preserveAspectRatio="none">`
+    + `<image href="${esc(FIG_BASE + 'sprites/chart-phak-fig-16-25.webp')}" x="0" y="0" width="1188" height="1600" preserveAspectRatio="none"/></svg>`;
+  return rvSvg(H, 'FAA sectional excerpt with the course line from Chickasha to Guthrie. Mark 1 is Chickasha, the departure, where you start using your flight log. Mark 2 is on the course in cruise, holding your altitude within 200 feet and your heading within 15 degrees. Mark 3 is Wiley Post, a checkpoint where you verify your position within 3 nautical miles of the route. Mark 4 is the highest terrain ahead, where you keep assessing the weather and terrain.',
+    pic + `<rect class="k-none s-line" x="0.5" y="0.5" width="${W - 1}" height="${H - 1}" stroke-width="1"/>`
+    + rvMarks([at(270, 1385), at(360, 1110), at(586, 705), at(965, 345)], ms)
+    + rvT(W - 10, H - 12, ui.flight_fig_route, { c: 'k-ink halo', s: 12.5, b: 1, a: 'end' }));
+};
 }
 /* ---- content/school/_fig/route_xpflight.js ---- */
 {
@@ -19266,6 +19341,24 @@ SKETCH.xcplan = ui => rvSvg(156, 'The leg in profile. The ground rises to 2,900 
     + rvT(16, 34, 'Cruise 5,500 ft', { c: 'k-green', b: 1, s: 12 })
     + rvT(145, 80, 'Class C', { b: 1, s: 12, a: 'middle' }) + rvT(145, 98, '2,500 to 5,300', { s: 11.5, a: 'middle' })
     + rvT(46, 96, '2,749', { s: 11.5, a: 'middle' }) + rvT(256, 90, '2,900', { b: 1, s: 11.5, a: 'middle' }));
+}
+/* ---- content/school/_fig/sketch_xcplan2.js ---- */
+{
+/* SKETCH.xcplan2: the oral's figure ("Be ready to sketch") for lesson planning-the-cross-country, in the order the
+   FAA's Chickasha to Guthrie leg meets each thing (PHAK 16-19 and 16-20, points B to E of Figure 16-25): the Class C
+   shelf from 2,500 to 5,300 feet, the Class D up to 3,800 feet, the antennas at 2,749 feet, then the high ground at
+   2,900 feet, with the cruising altitude, 5,500 feet, drawn above them all. Schematic, not to scale. It replaces
+   SKETCH.xcplan, which drew the antennas before the Class C and left out the Class D (the lesson's one review). */
+SKETCH.xcplan2 = ui => rvSvg(156, 'The leg in profile, in the order you meet each thing. First a Class C shelf from 2,500 to 5,300 feet, then a Class D up to 3,800 feet, then an antenna reaching 2,749 feet, then the high ground at 2,900 feet. The cruising altitude, 5,500 feet, is drawn above all of them.',
+    '<rect class="k-none s-sblue" x="128" y="84" width="64" height="56" stroke-width="1.8" stroke-dasharray="5 4"/>'
+    + '<path class="k-ground s-ink" stroke-width="1.4" d="M0 140L60 139L120 138L180 137L232 136L252 122L278 98L298 114L320 128V156H0Z"/>'
+    + '<path class="k-none s-ink" stroke-width="1.6" d="M212 137L218 104L224 137M215 124H221"/>'
+    + '<rect class="k-none s-smag" x="14" y="56" width="104" height="58" stroke-width="1.8"/>'
+    + '<path class="k-none s-green" stroke-width="2.6" d="M14 42H306"/>'
+    + rvT(16, 34, 'Cruise 5,500 ft', { c: 'k-green', b: 1, s: 12 })
+    + rvT(66, 80, 'Class C', { b: 1, s: 12, a: 'middle' }) + rvT(66, 98, '2,500 to 5,300', { s: 11.5, a: 'middle' })
+    + rvT(160, 104, 'Class D', { b: 1, s: 12, a: 'middle' }) + rvT(160, 122, 'to 3,800', { s: 11.5, a: 'middle' })
+    + rvT(218, 96, '2,749', { s: 11.5, a: 'middle' }) + rvT(278, 90, '2,900', { b: 1, s: 11.5, a: 'middle' }));
 }
 /* ---- content/school/_fig/sketch_xpveil.js ---- */
 {
@@ -22366,8 +22459,16 @@ FIG.xc_plan = f => {
       const x = 8 + (i % 2) * 176, y = 8 + Math.floor(i / 2) * 104;
       b += card(x, y, 168, 96);
       b += Ci(x + 22, y + 24, 13, 'k-amber') + T(x + 22, y + 30, k, 'am z15 w8 k-bg');
-      b += T(x + 42, y + 30, h, 'z14 w8');
-      b += T(x + 84, y + 60, l1, 'am z14') + T(x + 84, y + 80, l2, 'am z14');
+      /* `fit: true` wraps a heading too wide for its card ("External pressures") onto two lines, and drops the
+         card's two lines under it, so no heading runs past its card's border */
+      const hl = f.fit ? wrapT(h, 168 - 42 - 10, 14, true) : [h];
+      if (hl.length > 1) {
+        hl.slice(0, 2).forEach((ln, j) => { b += T(x + 42, y + 24 + j * 17, ln, 'z14 w8'); });
+        b += T(x + 84, y + 66, l1, 'am z14') + T(x + 84, y + 84, l2, 'am z14');
+      } else {
+        b += T(x + 42, y + 30, h, 'z14 w8');
+        b += T(x + 84, y + 60, l1, 'am z14') + T(x + 84, y + 80, l2, 'am z14');
+      }
     });
     b += T(180, 230, 'Then go, change the plan, or cancel', 'am z14 w8 k-green');
     return { vb: [360, 240], body: b, alt: 'Four cards for PAVE, asked about this trip. Pilot: am I ready for this trip, with the IMSAFE checklist. Aircraft: the runways, the load, the altitude and the fuel. Environment: weather, terrain, airspace and obstacles. External pressures: someone waiting, or a passenger. Then go, change the plan, or cancel.' };
