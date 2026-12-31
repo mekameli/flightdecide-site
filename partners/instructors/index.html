@@ -61,6 +61,7 @@
     @media (min-width: 641px) { .pp-hero h1 .pp-line { display: block; } }
     .pp-hero .pp-sub { color: var(--text-muted); font-size: 19px; line-height: 1.55; margin: 0 auto 24px; max-width: 34em; text-wrap: pretty; }
     .pp-hero .pp-cta-note { font-size: 15px; margin: 12px auto 0; text-wrap: balance; }
+    .pp-hero .pp-cta-note + .pp-cta-note { margin-top: 4px; }
 
     /* The fact strip: the deal in three cards, over the hero's lower edge, as wide as the column under it. */
     .pp-facts { display: grid; gap: 16px; grid-template-columns: repeat(3, minmax(0, 1fr)); list-style: none; margin: -72px auto 0; max-width: 960px; padding: 0 32px; position: relative; }
@@ -143,6 +144,21 @@
     .pp-info-icon { align-items: center; background: var(--pp-blue-soft); border-radius: 8px; color: var(--link); display: flex; flex: none; height: 28px; justify-content: center; margin-top: -3px; width: 28px; }
     .pp-info-icon .ic { width: 16px; height: 16px; }
 
+    /* Flight schools: one card with the school's side of the deal and its own button (outlined, an email with its own
+       subject), so the green button stays the instructor's. */
+    .pp .pp-school { align-items: center; background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; display: grid; gap: 16px 32px; grid-template-columns: minmax(0, 1fr) auto; padding: 24px; }
+    .pp-school-head { align-items: center; display: flex; gap: 16px; grid-column: 1 / -1; }
+    .pp-school-head .pp-fact-icon { grid-row: auto; margin: 0; }
+    .pp-school-head h2 { margin: 0; }
+    .pp .pp-school-head p { font-size: 17px; line-height: 1.4; margin: 0; }
+    .pp-school .pp-checks { gap: 8px; }
+    .pp a.pp-cta-alt, .pp a.pp-cta-alt:hover { align-items: center; border: 1px solid var(--accent-green); border-radius: 12px; color: var(--text); display: inline-flex; font-weight: 700; gap: 8px; line-height: 1.25; text-decoration: none; }
+    .pp a.pp-cta-alt:hover { background: var(--pp-green-soft); }
+    .pp a.pp-cta-alt .ic { color: var(--accent-green); }
+    /* Courses, under the terms: one line with its icon. */
+    .pp .pp-note { align-items: flex-start; color: var(--text-muted); display: flex; font-size: 15px; gap: 12px; line-height: 1.5; margin: 16px 0 0; }
+    .pp-note .ic { color: var(--accent-green); height: 20px; margin-top: 1px; width: 20px; }
+
     /* The terms as fact cards: only what the strip and the steps don't already say. */
     .pp-terms { display: grid; gap: 12px; grid-template-columns: repeat(3, minmax(0, 1fr)); list-style: none; margin: 24px 0 0; padding: 0; }
     .pp-term { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 16px 20px; }
@@ -185,13 +201,15 @@
       .pp-faq summary .ic { transition: transform 0.2s ease; }
     }
     @media (max-width: 900px) {
+      .pp .pp-school { grid-template-columns: minmax(0, 1fr); }
+      .pp-school .pp-cta-alt { justify-self: start; }
       .pp-dash { grid-template-columns: minmax(0, 1fr); }
       .pp-shots-row { justify-content: center; }
       .pp-student { grid-template-columns: minmax(0, 1fr); }
       .pp-offer { margin: 0 auto; max-width: 400px; width: 100%; }
     }
     @media (max-width: 640px) {
-      .pp section { margin-bottom: 40px; }
+      .pp section { margin-bottom: 32px; }
       .pp h2 { font-size: 22px; letter-spacing: -0.4px; }
       .pp-hero { padding: 40px 20px 8px; }
       .pp-hero h1 { font-size: 30px; letter-spacing: -0.8px; margin-bottom: 12px; }
@@ -220,6 +238,8 @@
       /* The screen down to its Get paid card only, so the section stays about one phone screen tall. */
       .pp-shots img { aspect-ratio: 690 / 900; object-fit: cover; object-position: top; width: min(240px, 66vw); }
       .pp-shots img.pp-shot-2 { display: none; }
+      .pp .pp-school { gap: 12px; padding: 16px; }
+      .pp-school-head { gap: 12px; }
       .pp-terms { gap: 8px; grid-template-columns: minmax(0, 1fr); margin-top: 16px; }
       .pp-term { padding: 12px 16px; }
       .pp-term-big { font-size: 19px; margin: 2px 0 0; }
@@ -255,6 +275,8 @@
       .pp a.pp-cta { padding: 12px 16px; }
       .pp-fact-big, .pp .pp-offer-name, .pp-result-value, .pp-calc-n { overflow-wrap: anywhere; white-space: normal; }
       .pp-rule, .pp-checks li, .pp-info li { flex-direction: column; gap: 4px; }
+      .pp-school-head { align-items: flex-start; flex-direction: column; }
+      .pp a.pp-cta-alt { gap: 6px; padding: 12px; }
     }
     @media (max-height: 460px) {
       .pp-sticky { display: none !important; }
@@ -367,15 +389,18 @@
     <symbol id="i-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
     <symbol id="i-power" viewBox="0 0 24 24"><path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.77.04"/></symbol>
     <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-school" viewBox="0 0 24 24"><path d="M14 21v-3a2 2 0 0 0-4 0v3"/><path d="M18 5v16"/><path d="m4 6 7.106-3.79a2 2 0 0 1 1.788 0L20 6"/><path d="m6 11-3.52 2.147a1 1 0 0 0-.48.854V19a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-5a1 1 0 0 0-.48-.853L18 11"/><path d="M6 5v16"/><circle cx="12" cy="9" r="2"/></symbol>
+    <symbol id="i-cap" viewBox="0 0 24 24"><path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/></symbol>
   </svg>
 
   <header class="pp-hero">
     <div class="pp-hero-inner">
       <span class="page-label">Instructor partners</span>
       <h1><span class="pp-line">Your students get <em>15% off their first year</em>.</span> <span class="pp-line">You earn <em>25%</em>, for as long as they stay.</span></h1>
-      <p class="pp-sub">For flight instructors: share one link, and your students subscribe in the App Store with nothing to type.</p>
+      <p class="pp-sub">For flight instructors and flight schools: share one link, and your students subscribe in the App Store with nothing to type.</p>
       <a class="btn-primary pp-cta" id="hero-cta" href="mailto:mehdi@flightdecide.com?subject=My%20FlightDecide%20partner%20link&body=Name%3A%20%0D%0AYour%20name%20as%20you%20sign%20it%20(for%20example%20Jane%20Smith%2C%20CFI)%3A%20%0D%0ACode%20you'd%20like%20(optional)%3A%20"><svg class="ic" aria-hidden="true"><use href="#i-mail"/></svg>Get my partner link</a>
       <p class="pp-cta-note">Joining is one email to Mehdi at <a href="mailto:mehdi@flightdecide.com?subject=My%20FlightDecide%20partner%20link&body=Name%3A%20%0D%0AYour%20name%20as%20you%20sign%20it%20(for%20example%20Jane%20Smith%2C%20CFI)%3A%20%0D%0ACode%20you'd%20like%20(optional)%3A%20">mehdi@flightdecide.com</a></p>
+      <p class="pp-cta-note">Running a flight school? <a href="#schools">Get a school link</a>.</p>
     </div>
   </header>
 
@@ -409,7 +434,7 @@
         <li class="pp-step">
           <div class="pp-step-top"><svg class="ic" aria-hidden="true"><use href="#i-link"/></svg></div>
           <h3>Get your link</h3>
-          <p>Email Mehdi for your own student link and a private dashboard link.</p>
+          <p>Email Mehdi for your own student link and a private dashboard link. If you teach, you get 6 months of Pro free, too.</p>
         </li>
         <li class="pp-step">
           <div class="pp-step-top"><svg class="ic" aria-hidden="true"><use href="#i-send"/></svg></div>
@@ -511,6 +536,23 @@
       </div>
     </section>
 
+    <section class="pp-school" id="schools">
+      <div class="pp-school-head">
+        <span class="pp-fact-icon"><svg class="ic" aria-hidden="true"><use href="#i-school"/></svg></span>
+        <div>
+          <h2>Flight schools</h2>
+          <p>One link for your whole school.</p>
+        </div>
+      </div>
+      <ul class="pp-checks">
+        <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span>Your students get 15% off their first year</span></li>
+        <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span>Your school earns 25% of every payment from students who subscribe with its link, paid monthly by PayPal</span></li>
+        <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span>You decide how to share it with your instructors</span></li>
+        <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span>6 months of Pro free for your instructors</span></li>
+      </ul>
+      <a class="pp-cta pp-cta-alt" id="school-cta" href="mailto:mehdi@flightdecide.com?subject=Flight%20school%20partner%20link&body=School%20name%3A%20%0D%0AContact%20name%3A%20%0D%0ACity%3A%20%0D%0ANumber%20of%20instructors%3A%20"><svg class="ic" aria-hidden="true"><use href="#i-mail"/></svg>Get a school link</a>
+    </section>
+
     <section id="terms">
       <span class="section-label">The terms</span>
       <h2>What you earn, and when you're paid</h2>
@@ -531,6 +573,7 @@
           <p>A smaller balance rolls over to the next month.</p>
         </li>
       </ul>
+      <p class="pp-note" id="courses"><svg class="ic" aria-hidden="true"><use href="#i-cap"/></svg><span>Courses are coming: instrument, multi-engine, commercial and ATP, bought once and kept. When they launch, you also earn 25% of every course your students buy.</span></p>
     </section>
 
     <section id="rules">
@@ -553,6 +596,14 @@
         <details open>
           <summary>Which plans count?<svg class="ic" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
           <p>Every FlightDecide subscription the student pays for. Your link starts them on Pro yearly or Pro monthly (your welcome email says which), and later plan changes keep counting: Tools &amp; Learn or Pro, monthly or yearly. When a student upgrades, Apple refunds the unused part of the old plan, and your share of that part comes off.</p>
+        </details>
+        <details>
+          <summary>Can a flight school join?<svg class="ic" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
+          <p>Yes, see <a href="#schools">Flight schools</a> above: your school earns 25% of every payment from students who subscribe with its link. An instructor at a partner school can still have a link of their own.</p>
+        </details>
+        <details>
+          <summary>Not a CFI yet?<svg class="ic" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
+          <p>You can join now. Share your link with classmates and other student pilots, and you earn the same 25% when they subscribe with it. When you start teaching, the same link works for your students.</p>
         </details>
         <details>
           <summary>Does my student type a code?<svg class="ic" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
