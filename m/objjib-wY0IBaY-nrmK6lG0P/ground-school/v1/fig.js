@@ -10042,7 +10042,8 @@ FIG.ga_air = f => {
     b += L(10, 116, 190, 166, 's-line', 1.6, ' stroke-dasharray="6 5"');
     b += P('M190 166 Q260 172 344 118', 'k-none s-green', ' stroke-width="2.4"') + head(344, 118, -33, 'k-green', 10);
     b += sprite('c172s-side', 110, 140, 56, 15);
-    b += T(344, 142, 'Go around', 'ae z14 w8 k-green');
+    // f.go 'above': the label sits above and left of the climb, clear of the arrow (the verify of 2027-01-01)
+    b += f.go === 'above' ? T(300, 112, 'Go around', 'ae z14 w8 k-green') : T(344, 142, 'Go around', 'ae z14 w8 k-green');
     b += T(180, 206, 'Any approach may end in a go-around', 'am z14 w8');
     return { vb: [360, 214], body: b, alt: 'Reasons to discontinue a landing approach: an ATC request, a hazard on the runway, overtaking another airplane, wind shear, wake turbulence, a mechanical failure, or an unstable approach. The airplane on final leaves the approach path and climbs away. Any approach may end in a go-around.' };
   }
@@ -12976,13 +12977,17 @@ FIG.ng_air = f => {
   }
 
   if (mode === 'nights') {
-    const rows = [['Sunset', 'Position lights on', '91.209', 'amber'], ['End of civil twilight', 'Night time you can log', '1.1', 'acc'],
+    /* v 2 (the 2027-01-01 review's F3): "evening" civil twilight, night as 1.1 defines it (the step never teaches
+       logging), and each right-hand label on the rule's line, clear of the longer left-hand words */
+    const v2 = f.v === 2;
+    const rows = [['Sunset', 'Position lights on', '91.209', 'amber'],
+      v2 ? ['End of evening civil twilight', 'Night, as the rules define it', '1.1', 'acc'] : ['End of civil twilight', 'Night time you can log', '1.1', 'acc'],
       ['1 hour after sunset', 'Passenger currency counts', '61.57', 'green']];
     rows.forEach(([when, what, rule, col], i) => {
       const y = 8 + i * 62;
       b += R(6, y, 348, 54, `k-none s-${col}`, 10, ' stroke-width="1.6"');
       b += T(18, y + 23, when, `z14 w8 k-${col}`) + T(18, y + 43, rule, 'z14 mono k-muted');
-      b += T(344, y + 33, what, 'ae z14 w7');
+      b += T(344, v2 ? y + 43 : y + 33, what, 'ae z14 w7');
     });
     b += T(180, 214, 'Three different starts, three different rules', 'am z14 k-muted');
     return { vb: [360, 226], body: b, alt: 'Three times the rules call night. From sunset, position lights must be on, under 91.209. From the end of evening civil twilight, it is night under 1.1. From 1 hour after sunset, the night landings for passenger currency count, under 61.57.' };
