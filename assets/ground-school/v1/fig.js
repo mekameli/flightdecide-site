@@ -18108,6 +18108,23 @@ SKETCH.grwind = ui => {
     + rvT(190, 166, 'Shallowest bank', { s: 12 }));
 };
 }
+/* ---- content/school/_fig/sketch_grwind2.js ---- */
+{
+/* SKETCH.grwind2: the oral's figure ("Be ready to sketch") for lesson steep-turns-and-ground-reference-maneuvers, on a
+   picture. It replaces SKETCH.grwind (a drawn top view of a turn around a point) in the picture rework of 2026-12-31.
+   The library's afh-fig-7-5 (AFH Figure 7-5, Turns around a point, 1600 x 845 px stored, the picture the lesson's
+   guess and answer cards draw), inside its frame: [10, 10, 1580, 825] (x, y, width, height). The wind blows from the
+   top; the bank is steepest headed downwind (right) and shallowest headed upwind (left), with the upwind and downwind
+   halves of the circle labelled. One line under it names what the sketch shows. One kind per file. */
+SKETCH.grwind2 = ui => {
+  const Z = [10, 10, 1580, 825], W = 320, H = Math.round(Z[3] * W / Z[2] * 10) / 10;
+  const body = `<svg x="0" y="0" width="${W}" height="${H}" viewBox="${Z.join(' ')}" preserveAspectRatio="none">`
+    + `<image href="${esc(FIG_BASE + 'sprites/chart-afh-fig-7-5.webp')}" x="0" y="0" width="1600" height="845" preserveAspectRatio="none"/></svg>`
+    + `<rect class="k-none s-line" x="0.5" y="0.5" width="${W - 1}" height="${H - 1}" stroke-width="1"/>`
+    + rvT(W / 2, H + 18, 'Steepest bank downwind, shallowest upwind.', { c: 'k-ink', s: 12, b: 1, a: 'middle' });
+  return rvSvg(Math.round((H + 26) * 10) / 10, 'An FAA picture of a turn around a point seen from above, with the wind blowing from the top. Headed downwind, where groundspeed is highest, the bank is steepest. Headed upwind, where groundspeed is lowest, the bank is shallowest.', body);
+};
+}
 /* ---- content/school/_fig/sketch_gyvac.js ---- */
 {
 /* SKETCH.gyvac: the oral's figure ("Be ready to sketch") for lesson gyroscopic-instruments-and-vacuum: the vacuum
