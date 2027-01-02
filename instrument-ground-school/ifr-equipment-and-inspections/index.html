@@ -1,0 +1,1629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Required inspections and IFR equipment | Instrument Ground School | FlightDecide</title>
+  <meta name="description" content="What IFR adds to the equipment list, and the inspections and 24-month tests to check. A free 11-minute instrument ground school lesson." />
+  <meta name="robots" content="max-image-preview:large" />
+  <link rel="canonical" href="https://flightdecide.com/instrument-ground-school/ifr-equipment-and-inspections/" />
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="48x48" href="/assets/brand/favicon-48.png" />
+  <link rel="icon" type="image/png" sizes="96x96" href="/assets/brand/favicon-96.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/assets/brand/favicon-192.png" />
+  <link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="FlightDecide" />
+  <meta property="og:title" content="Required inspections and IFR equipment | Instrument Ground School" />
+  <meta property="og:description" content="What IFR adds to the equipment list, and the inspections and 24-month tests to check. A free 11-minute instrument ground school lesson." />
+  <meta property="og:url" content="https://flightdecide.com/instrument-ground-school/ifr-equipment-and-inspections/" />
+  <meta property="og:image" content="https://flightdecide.com/assets/instrument-ground-school/og/ifr-equipment-and-inspections.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Instrument Ground School, Module 5: Required inspections and IFR equipment" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Required inspections and IFR equipment | Instrument Ground School" />
+  <meta name="twitter:description" content="What IFR adds to the equipment list, and the inspections and 24-month tests to check. A free 11-minute instrument ground school lesson." />
+  <meta name="twitter:image" content="https://flightdecide.com/assets/instrument-ground-school/og/ifr-equipment-and-inspections.png" />
+  <meta name="twitter:image:alt" content="Instrument Ground School, Module 5: Required inspections and IFR equipment" />
+  <link rel="stylesheet" href="/assets/pages.css" />
+<style>
+/* The ground school's lesson page styles (src/school/page/lesson.css), inlined into every lesson page by
+   src/school/build.py. Every rule is scoped under .gs, so the site's styles and these never meet.
+   The colours are tokens on .gs. Dark is the default (the site is dark). The phone page switches them with
+   html[data-theme]: auto follows the system's light or dark; light, paper, dark and night are the reader's
+   themes. html[data-size], html[data-font] and html[data-spacing] carry the reader's other settings
+   (window.FDSchool.setReader in lesson.js). Figures keep their own font and pixel sizes at every reader size.
+   The rules after the tokens are the approved page's (docs/ground-school/exp/experience_template.html and
+   lesson-review/app/review.css), scoped as they were; the product's additions come last. */
+
+/* ---------- tokens: dark ---------- */
+.gs{
+  --dbh:52px;--agl:0px;--agr:0px;--rs:1;--ls:1;
+  --font:-apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono:ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+  --fig-font:-apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --bg:#0F172A;--bg-card:rgba(255,255,255,.04);--bg-card-hover:rgba(255,255,255,.07);
+  --border:rgba(255,255,255,.08);--border-bright:rgba(255,255,255,.15);
+  --green:#22C55E;--green-deep:#16A34A;--blue:#3B82F6;--amber:#EAB308;--red:#EF4444;
+  --link:#6EA8FA;--link-hover:#9BC1FF;--link-underline:rgba(110,168,250,.4);
+  --text:#F0F0F5;--muted:#94A3B8;--dim:#8494AB;--on-strong:#F0F0F5;
+  --radius:16px;--radius-sm:10px;--btn-ink:#02200C;
+  --green-ink:#4ADE80;--green-tint:rgba(34,197,94,.12);--green-line:rgba(34,197,94,.5);
+  --red-ink:#FCA5A5;--red-tint:rgba(239,68,68,.12);--red-line:rgba(239,68,68,.5);
+  --amber-ink:#FDE047;--amber-tint:rgba(234,179,8,.12);--amber-line:rgba(234,179,8,.5);
+  --blue-ink:#93C5FD;--blue-tint:rgba(59,130,246,.12);--blue-line:rgba(59,130,246,.5);
+  --focus:#FBBF24;--code-bg:rgba(255,255,255,.07);
+  --st0:#3A4A68;--st1:#60A5FA;--st2:#EAB308;--st3:#22C55E;
+  --fig-bg:#111B30;--fig-ink:#E5EBF3;--fig-muted:#9AA9BF;--fig-line:#3A4A66;--fig-card:#1A2742;--fig-ground:#26364F;
+  --sect-blue:#7DB3FF;--sect-blue-lo:rgba(125,179,255,.16);--sect-mag:#E26BB5;--sect-mag-lo:rgba(226,107,181,.10);--sect-mag-md:rgba(226,107,181,.2);
+  --chart-land:#17253B;--chart-water:#173556;--cloud:#D9E1EC;--cloud-ink:#334155;
+  --class-a:rgba(148,163,184,.16);--class-g:rgba(255,255,255,.045);
+  --f-green:#4ADE80;--f-blue:#60A5FA;--f-amber:#FACC15;--f-cyan:#22D3EE;--f-red:#F87171;--f-violet:#C4B5FD;--f-pink:#F9A8D4;--f-slate:#CBD5E1;
+  --f-green-lo:rgba(74,222,128,.16);--f-blue-lo:rgba(96,165,250,.18);--f-amber-lo:rgba(250,204,21,.18);--f-cyan-lo:rgba(34,211,238,.16);
+  --f-red-lo:rgba(248,113,113,.16);--f-violet-lo:rgba(196,181,253,.16);--f-pink-lo:rgba(249,168,212,.16);--f-slate-lo:rgba(203,213,225,.14);--f-muted-lo:rgba(154,169,191,.2);
+  --plane-shadow:rgba(0,0,0,.45);
+  --app-bg:#0E1628;--app-card:#18223A;--app-card-2:#222C44;--app-line:rgba(255,255,255,.09);--app-fg:#F2F5FA;--app-muted:#8C99B0;
+  --app-field:#232D42;--app-seg:#252D40;--app-seg-on:#4B5368;--app-green:#22C55E;--app-green-ink:#062A14;--app-pill:#1C4433;--app-pill-ink:#3DDC84;
+  --app-ans-bg:#10282A;--app-ans-line:#1E6A47;--app-bar-off:#364057;--app-stage:#070C17;--app-stage-glow:rgba(34,197,94,.10);
+  --app-red-ink:#FCA5A5;--app-red-tint:rgba(239,68,68,.14);
+  color-scheme:dark;
+}
+/* ---------- tokens: light (the system's light mode, or the reader's light and paper) ---------- */
+@media (prefers-color-scheme: light){html[data-theme="auto"] .gs{
+  --bg:#F3F6FA;--bg-card:#FFFFFF;--bg-card-hover:#EEF2F7;--border:#D3DCE8;--border-bright:#B8C4D6;
+  --green:#15803D;--green-deep:#166534;--blue:#2563EB;--amber:#CA8A04;--red:#DC2626;
+  --link:#1D4ED8;--link-hover:#1E40AF;--link-underline:rgba(29,78,216,.35);
+  --text:#0F172A;--muted:#55627A;--dim:#5B6B84;--on-strong:#FFFFFF;--btn-ink:#FFFFFF;
+  --green-ink:#15803D;--green-tint:rgba(22,163,74,.10);--green-line:rgba(22,163,74,.45);
+  --red-ink:#B91C1C;--red-tint:rgba(220,38,38,.08);--red-line:rgba(220,38,38,.45);
+  --amber-ink:#92400E;--amber-tint:rgba(202,138,4,.12);--amber-line:rgba(202,138,4,.5);
+  --blue-ink:#1D4ED8;--blue-tint:rgba(37,99,235,.10);--blue-line:rgba(37,99,235,.45);
+  --focus:#B45309;--code-bg:rgba(15,23,42,.06);
+  --st0:#CBD5E1;--st1:#3B82F6;--st2:#EAB308;--st3:#16A34A;
+  --fig-bg:#F8FAFC;--fig-ink:#0F172A;--fig-muted:#4B5A72;--fig-line:#CAD4E2;--fig-card:#FFFFFF;--fig-ground:#E2E8F0;
+  --sect-blue:#1E5FC6;--sect-blue-lo:rgba(30,95,198,.12);--sect-mag:#AE2F7E;--sect-mag-lo:rgba(174,47,126,.08);--sect-mag-md:rgba(174,47,126,.16);
+  --chart-land:#EDF0DD;--chart-water:#CBE0F2;--cloud:#E6EBF2;--cloud-ink:#334155;
+  --class-a:rgba(100,116,139,.16);--class-g:rgba(15,23,42,.04);
+  --f-green:#15803D;--f-blue:#1D4ED8;--f-amber:#A16207;--f-cyan:#0E7490;--f-red:#B91C1C;--f-violet:#6D28D9;--f-pink:#BE185D;--f-slate:#475569;
+  --f-green-lo:rgba(22,163,74,.12);--f-blue-lo:rgba(37,99,235,.12);--f-amber-lo:rgba(202,138,4,.14);--f-cyan-lo:rgba(14,116,144,.12);
+  --f-red-lo:rgba(220,38,38,.10);--f-violet-lo:rgba(109,40,217,.10);--f-pink-lo:rgba(190,24,93,.10);--f-slate-lo:rgba(71,85,105,.10);--f-muted-lo:rgba(75,90,114,.14);
+  --plane-shadow:rgba(15,23,42,.35);
+  --app-bg:#F2F2F7;--app-card:#FFFFFF;--app-card-2:#E9EDF3;--app-line:rgba(15,23,42,.10);--app-fg:#0F172A;--app-muted:#5B6578;
+  --app-field:#E9EDF3;--app-seg:#E3E6EC;--app-seg-on:#FFFFFF;--app-green:#15803D;--app-green-ink:#FFFFFF;--app-pill:#DCF3E4;--app-pill-ink:#15803D;
+  --app-ans-bg:#E8F6EE;--app-ans-line:#86C9A0;--app-bar-off:#D5DAE3;--app-stage:#FFFFFF;--app-stage-glow:rgba(22,163,74,.08);
+  --app-red-ink:#B91C1C;--app-red-tint:rgba(220,38,38,.08);
+  color-scheme:light;
+}}
+html[data-theme="light"] .gs,html[data-theme="paper"] .gs{
+  --bg:#F3F6FA;--bg-card:#FFFFFF;--bg-card-hover:#EEF2F7;--border:#D3DCE8;--border-bright:#B8C4D6;
+  --green:#15803D;--green-deep:#166534;--blue:#2563EB;--amber:#CA8A04;--red:#DC2626;
+  --link:#1D4ED8;--link-hover:#1E40AF;--link-underline:rgba(29,78,216,.35);
+  --text:#0F172A;--muted:#55627A;--dim:#5B6B84;--on-strong:#FFFFFF;--btn-ink:#FFFFFF;
+  --green-ink:#15803D;--green-tint:rgba(22,163,74,.10);--green-line:rgba(22,163,74,.45);
+  --red-ink:#B91C1C;--red-tint:rgba(220,38,38,.08);--red-line:rgba(220,38,38,.45);
+  --amber-ink:#92400E;--amber-tint:rgba(202,138,4,.12);--amber-line:rgba(202,138,4,.5);
+  --blue-ink:#1D4ED8;--blue-tint:rgba(37,99,235,.10);--blue-line:rgba(37,99,235,.45);
+  --focus:#B45309;--code-bg:rgba(15,23,42,.06);
+  --st0:#CBD5E1;--st1:#3B82F6;--st2:#EAB308;--st3:#16A34A;
+  --fig-bg:#F8FAFC;--fig-ink:#0F172A;--fig-muted:#4B5A72;--fig-line:#CAD4E2;--fig-card:#FFFFFF;--fig-ground:#E2E8F0;
+  --sect-blue:#1E5FC6;--sect-blue-lo:rgba(30,95,198,.12);--sect-mag:#AE2F7E;--sect-mag-lo:rgba(174,47,126,.08);--sect-mag-md:rgba(174,47,126,.16);
+  --chart-land:#EDF0DD;--chart-water:#CBE0F2;--cloud:#E6EBF2;--cloud-ink:#334155;
+  --class-a:rgba(100,116,139,.16);--class-g:rgba(15,23,42,.04);
+  --f-green:#15803D;--f-blue:#1D4ED8;--f-amber:#A16207;--f-cyan:#0E7490;--f-red:#B91C1C;--f-violet:#6D28D9;--f-pink:#BE185D;--f-slate:#475569;
+  --f-green-lo:rgba(22,163,74,.12);--f-blue-lo:rgba(37,99,235,.12);--f-amber-lo:rgba(202,138,4,.14);--f-cyan-lo:rgba(14,116,144,.12);
+  --f-red-lo:rgba(220,38,38,.10);--f-violet-lo:rgba(109,40,217,.10);--f-pink-lo:rgba(190,24,93,.10);--f-slate-lo:rgba(71,85,105,.10);--f-muted-lo:rgba(75,90,114,.14);
+  --plane-shadow:rgba(15,23,42,.35);
+  --app-bg:#F2F2F7;--app-card:#FFFFFF;--app-card-2:#E9EDF3;--app-line:rgba(15,23,42,.10);--app-fg:#0F172A;--app-muted:#5B6578;
+  --app-field:#E9EDF3;--app-seg:#E3E6EC;--app-seg-on:#FFFFFF;--app-green:#15803D;--app-green-ink:#FFFFFF;--app-pill:#DCF3E4;--app-pill-ink:#15803D;
+  --app-ans-bg:#E8F6EE;--app-ans-line:#86C9A0;--app-bar-off:#D5DAE3;--app-stage:#FFFFFF;--app-stage-glow:rgba(22,163,74,.08);
+  --app-red-ink:#B91C1C;--app-red-tint:rgba(220,38,38,.08);
+  color-scheme:light;
+}
+/* ---------- paper: warm and low glare ---------- */
+html[data-theme="paper"] .gs{
+  --bg:#F6F0E4;--bg-card:#FBF7EE;--bg-card-hover:#F1E9D8;--border:#E0D5C0;--border-bright:#CDBFA3;
+  --text:#2B2118;--muted:#6B5D4B;--dim:#76664F;--link:#1F4F99;--link-hover:#173D78;
+  --green:#4D7C0F;--green-deep:#3F6212;--green-ink:#3F6212;
+  --fig-bg:#FBF7EE;--fig-ink:#2B2118;--fig-muted:#6B5D4B;--fig-line:#D9CCB2;--fig-card:#FFFDF7;--fig-ground:#EADFC9;
+  --chart-land:#EFEBD3;--chart-water:#D3E1EA;--cloud:#EFE9DD;--cloud-ink:#3D3427;
+  --app-bg:#F6F0E4;--app-card:#FBF7EE;--app-card-2:#EFE6D3;--app-line:rgba(43,33,24,.12);--app-fg:#2B2118;--app-muted:#6B5D4B;
+  --app-field:#EFE6D3;--app-seg:#EAE0CC;--app-seg-on:#FFFDF7;--app-green:#4D7C0F;--app-green-ink:#FFFFFF;--app-pill:#E3EDD5;--app-pill-ink:#3F6212;
+  --app-ans-bg:#EAF0DC;--app-ans-line:#A3B884;--app-bar-off:#DDD1BA;--app-stage:#FFFDF7;--app-stage-glow:rgba(77,124,15,.08);
+}
+/* ---------- night: dark and dim, for the cockpit at night ---------- */
+html[data-theme="night"] .gs{
+  --bg:#000000;--text:#C9CDD4;--muted:#8B93A1;--dim:#7D8594;--link:#7FA6D9;--on-strong:#E6E8EC;
+  --fig-bg:#07090D;--fig-ink:#C9CDD4;--fig-muted:#8B93A1;--fig-line:#2A3242;--fig-card:#10141C;--fig-ground:#1A202B;--cloud:#AEB6C2;
+  --app-bg:#000000;--app-card:#0E1116;--app-card-2:#181C24;--app-line:rgba(255,255,255,.08);--app-fg:#C9CDD4;--app-muted:#8B93A1;
+  --app-field:#181C24;--app-seg:#181C24;--app-seg-on:#2E3340;--app-bar-off:#262B36;--app-stage:#000000;--app-stage-glow:rgba(34,197,94,.06);
+}
+/* ---------- the reader's size, spacing and font ---------- */
+html[data-size="1"] .gs{--rs:.82}
+html[data-size="2"] .gs{--rs:.88}
+html[data-size="3"] .gs{--rs:.94}
+html[data-size="4"] .gs{--rs:1}
+html[data-size="5"] .gs{--rs:1.12}
+html[data-size="6"] .gs{--rs:1.25}
+html[data-size="7"] .gs{--rs:1.4}
+html[data-spacing="1"] .gs{--ls:1}
+html[data-spacing="2"] .gs{--ls:1.12}
+html[data-spacing="3"] .gs{--ls:1.25}
+html[data-font="serif"] .gs{--font:ui-serif, "New York", "Iowan Old Style", Georgia, "Times New Roman", serif}
+html[data-font="hyperlegible"] .gs{--font:"FD Hyperlegible", "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif}
+/* the page behind the body, per theme */
+html[data-theme]{background:#0E1628}
+html[data-theme="light"]{background:#F2F2F7}
+html[data-theme="paper"]{background:#F6F0E4}
+html[data-theme="night"]{background:#000000}
+@media (prefers-color-scheme: light){html[data-theme="auto"]{background:#F2F2F7}}
+
+/* ---------- the approved page's rules ---------- */
+/* ---------- base ---------- */
+.gs *,.gs *::before,.gs *::after{box-sizing:border-box}
+.gs{-webkit-text-size-adjust:100%;text-size-adjust:100%;background:var(--bg)}
+.gs{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);font-size:calc(17px*var(--rs));line-height:calc(1.7*var(--ls));-webkit-font-smoothing:antialiased}
+.gs button{font:inherit;color:inherit}
+.gs img,.gs svg{max-width:100%}
+.gs a{color:var(--link)}
+.gs [hidden]{display:none !important}
+.gs .sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.gs :focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.gs code{font-family:var(--mono);font-size:.88em;background:var(--code-bg);padding:1px 5px;border-radius:5px}
+/* ---------- shared controls ---------- */
+.gs .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 18px;border-radius:12px;border:1px solid var(--border-bright);background:var(--bg-card);color:var(--text);font-weight:700;font-size:calc(15px*var(--rs));cursor:pointer;text-decoration:none;line-height:calc(1.2*var(--ls));text-align:center}
+.gs .btn:hover:not(:disabled){background:var(--bg-card-hover)}
+.gs .btn:disabled{opacity:.45;cursor:default}
+.gs .btn.primary{background:linear-gradient(135deg, var(--green), var(--green-deep));color:var(--btn-ink);border-color:transparent}
+.gs .btn.ghost{background:transparent}
+.gs .btn.small{min-height:36px;padding:6px 12px;font-size:calc(14px*var(--rs));border-radius:10px}
+.gs .btn svg{width:18px;height:18px;flex:none}
+.gs .chip{display:inline-flex;align-items:center;gap:4px;font-size:calc(12px*var(--rs));font-weight:700;line-height:calc(1*var(--ls));padding:5px 8px;border-radius:999px;background:var(--code-bg);color:var(--muted);white-space:nowrap;vertical-align:middle}
+.gs .chip.free{background:var(--green-tint);color:var(--green-ink)}
+.gs .chip.sample{background:var(--blue-tint);color:var(--blue-ink)}
+.gs .chip.warn,.gs .chip.member{background:var(--amber-tint);color:var(--amber-ink)}
+.gs .chip.bad{background:var(--red-tint);color:var(--red-ink)}
+.gs .chip svg{width:12px;height:12px}
+.gs .codes{display:inline-flex;flex-wrap:wrap;gap:4px;vertical-align:middle}
+.gs .codes code{font-size:calc(11px*var(--rs));color:var(--dim)}
+.gs .ico{width:18px;height:18px;flex:none}
+/* ---------- questions ---------- */
+.gs .q{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:20px;margin:0 0 16px}
+.gs .qlab{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:calc(12px*var(--rs));font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--dim);margin:0 0 8px;line-height:calc(1.4*var(--ls))}
+.gs .stem{font-weight:600;font-size:calc(17px*var(--rs));line-height:calc(1.5*var(--ls));margin:0 0 14px}
+.gs .opts{display:grid;gap:8px}
+.gs .opt{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;background:var(--bg-card);border:1px solid var(--border-bright);border-radius:12px;padding:11px 14px;font-size:calc(16px*var(--rs));line-height:calc(1.45*var(--ls));cursor:pointer;min-height:48px}
+.gs .opt .k{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:calc(13px*var(--rs));font-weight:700;background:var(--code-bg);color:var(--muted)}
+.gs .opt:hover:not(:disabled){background:var(--bg-card-hover)}
+.gs .opt.sel{border-color:var(--blue);background:var(--blue-tint)}
+.gs .opt.sel .k{background:var(--blue);color:var(--on-strong)}
+.gs .opt.right{border-color:var(--green-line);background:var(--green-tint)}
+.gs .opt.right .k{background:var(--green);color:var(--btn-ink)}
+.gs .opt.wrong{border-color:var(--red-line);background:var(--red-tint)}
+.gs .opt.wrong .k{background:var(--red);color:var(--on-strong)}
+.gs .opt.dim{opacity:.55}
+.gs .opt:disabled{cursor:default}
+.gs .lockrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin-top:12px}
+.gs .lockrow .lab{font-size:calc(14px*var(--rs));color:var(--muted);margin-right:4px}
+.gs .fb{margin-top:12px;padding:12px 14px;border-radius:12px;font-size:calc(15px*var(--rs));line-height:calc(1.55*var(--ls));background:var(--bg-card);border:1px solid var(--border)}
+.gs .fb .h{display:block;margin-bottom:4px}
+.gs .fb.ok{border-color:var(--green-line);background:var(--green-tint)}
+.gs .fb.no{border-color:var(--red-line);background:var(--red-tint)}
+.gs .fb .conf,.gs .fb .when{display:block;margin-top:6px;color:var(--muted)}
+.gs .fb .trap{display:block;margin-top:8px}
+.gs .fb .trap b{margin-right:6px}
+.gs .fb .srcs{display:block;margin-top:8px;font-size:calc(13px*var(--rs));color:var(--dim)}
+.gs .score{font-weight:600;margin:4px 0 0;font-size:calc(16px*var(--rs));line-height:calc(1.55*var(--ls))}
+/* ---------- the lesson (web) ---------- */
+.gs .olist{list-style:none;margin:0;padding:0;font-size:calc(14px*var(--rs));line-height:calc(1.4*var(--ls))}
+.gs .olist a{display:flex;gap:10px;align-items:flex-start;padding:6px 8px;border-radius:8px;color:var(--muted);text-decoration:none}
+.gs .olist a:hover{background:var(--bg-card);color:var(--text)}
+.gs .olist .tk{flex:none;width:16px;height:16px;margin-top:1px;border-radius:50%;border:1.5px solid var(--border-bright);display:grid;place-items:center;color:var(--btn-ink)}
+.gs .olist .tk svg{width:10px;height:10px;display:none}
+.gs .olist a[data-done="1"] .tk{background:var(--green);border-color:var(--green)}
+.gs .olist a[data-done="1"] .tk svg{display:block}
+.gs details.contents{border:1px solid var(--border);border-radius:12px;background:var(--bg-card);margin:0 0 28px}
+.gs details.contents summary{cursor:pointer;padding:10px 16px;font-weight:700;font-size:calc(15px*var(--rs));min-height:44px;display:flex;align-items:center}
+.gs details.contents .olist{padding:0 8px 10px}
+.gs .ls{scroll-margin-top:calc(var(--dbh) + 76px);margin:0 0 52px}
+.gs .eyebrow{font-size:calc(12px*var(--rs));font-weight:700;letter-spacing:1.6px;text-transform:uppercase;color:var(--green-ink);margin:0 0 12px;line-height:calc(1.4*var(--ls))}
+.gs .ls h2{font-size:calc(26px*var(--rs));font-weight:750;letter-spacing:-.4px;line-height:calc(1.25*var(--ls));margin:0 0 14px}
+.gs .ls h2.eyebrow{font-size:calc(12px*var(--rs));font-weight:700;letter-spacing:1.6px;line-height:calc(1.4*var(--ls));margin:0 0 12px}
+.gs .ls h3{font-size:calc(19px*var(--rs));margin:0 0 8px;line-height:calc(1.35*var(--ls))}
+.gs .ls p{margin:0 0 14px}
+.gs .small{font-size:calc(15px*var(--rs));color:var(--muted);line-height:calc(1.6*var(--ls))}
+.gs .why2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:640px){.gs .why2{grid-template-columns:1fr}}
+.gs .card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:20px}
+.gs .card h3{font-size:calc(17px*var(--rs));margin:0 0 6px}
+.gs .card p:last-child{margin-bottom:0}
+.gs .objs{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.gs .objs li{display:grid;grid-template-columns:28px 1fr;gap:12px;align-items:start;padding:12px 16px;background:var(--bg-card);border:1px solid var(--border);border-radius:12px;line-height:calc(1.5*var(--ls))}
+.gs .objs .on{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--green-tint);color:var(--green-ink);font-weight:800;font-size:calc(14px*var(--rs))}
+.gs .objs .codes{display:flex;margin-top:4px}
+.gs .seghead{display:flex;align-items:flex-start;gap:12px;margin:0 0 14px}
+.gs .seghead .n{flex:none;width:32px;height:32px;margin-top:1px;border-radius:50%;display:grid;place-items:center;background:var(--green-tint);color:var(--green-ink);font-weight:800;font-size:calc(15px*var(--rs))}
+.gs .seghead h2{margin:0}
+.gs .ls figure.fx{margin:0 0 18px}
+.gs .gs-co{border-left:3px solid var(--green);background:var(--bg-card);border-radius:0 12px 12px 0;padding:14px 16px;margin:0 0 16px}
+.gs .gs-co h3{font-size:calc(16px*var(--rs));margin:0 0 4px}
+.gs .gs-co p{margin:0;font-size:calc(15px*var(--rs));color:var(--muted);line-height:calc(1.6*var(--ls))}
+.gs .tw{overflow-x:auto;margin:0 0 12px;border:1px solid var(--border);border-radius:12px}
+.gs .tw table{border-collapse:collapse;width:100%;font-size:calc(15px*var(--rs));line-height:calc(1.45*var(--ls))}
+.gs .tw.minw table{min-width:540px}
+.gs .tw th,.gs .tw td{padding:10px 12px;text-align:left;vertical-align:top;border-bottom:1px solid var(--border)}
+.gs .tw th{font-size:calc(13px*var(--rs));color:var(--muted);font-weight:700;background:var(--bg-card)}
+.gs .tw tr:last-child td{border-bottom:0}
+.gs .tw tr.hl td{background:var(--green-tint)}
+.gs .tw td.n{white-space:nowrap}
+.gs .tnote{font-size:calc(14px*var(--rs));color:var(--muted);line-height:calc(1.55*var(--ls));margin:0 0 16px}
+.gs .guessbox .note,.gs .note{font-size:calc(14px*var(--rs));color:var(--muted);margin:10px 0 0;line-height:calc(1.55*var(--ls))}
+.gs .oral{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:20px}
+.gs .oral .say{font-size:calc(12px*var(--rs));font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--dim);margin:0 0 6px}
+.gs .oral .ask{font-size:calc(19px*var(--rs));font-weight:700;line-height:calc(1.45*var(--ls));margin:0 0 10px}
+.gs .oral .hint{font-size:calc(15px*var(--rs));color:var(--muted);margin:0 0 14px}
+.gs .oral .strong{border-left:3px solid var(--green);padding:4px 0 4px 14px;margin:14px 0}
+.gs .oral .strong p{margin:0 0 8px}
+.gs .oral .where{font-size:calc(14px*var(--rs));color:var(--muted)}
+.gs .oral .foll{margin-top:18px;padding-top:16px;border-top:1px solid var(--border)}
+.gs .oral .grade{margin-top:18px}
+.gs .oral .grade p{font-weight:700;font-size:calc(15px*var(--rs));margin:0 0 8px}
+.gs .seg3{display:flex;flex-wrap:wrap;gap:8px}
+.gs .seg3 .btn[aria-pressed="true"]{background:var(--green-tint);border-color:var(--green-line);color:var(--green-ink)}
+.gs .findq{margin-top:20px;padding-top:18px;border-top:1px solid var(--border)}
+.gs .links{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.gs .links li{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:14px 16px;line-height:calc(1.45*var(--ls))}
+.gs .links a{font-weight:700;color:var(--link);text-decoration:underline;text-decoration-color:var(--link-underline);text-underline-offset:3px}
+.gs .links a:hover{color:var(--link-hover)}
+.gs .links .what{display:block;font-size:calc(15px*var(--rs));color:var(--muted);margin-top:4px;line-height:calc(1.55*var(--ls))}
+.gs .links .what a{font-weight:600}
+.gs .keys{list-style:none;margin:0;padding:2px 0 2px 16px;display:grid;gap:8px;border-left:3px solid var(--green)}
+.gs .keys li{line-height:calc(1.55*var(--ls))}
+.gs .srclist{margin:0;padding-left:20px;font-size:calc(15px*var(--rs));color:var(--muted);line-height:calc(1.6*var(--ls))}
+.gs .srclist li{margin:0 0 4px}
+.gs .srclist a{color:var(--link);text-decoration-color:var(--link-underline);text-underline-offset:3px}
+.gs .lockcard{border:1px solid var(--amber-line);background:var(--amber-tint);border-radius:var(--radius);padding:22px;margin:0 0 40px}
+.gs .lockcard h2{font-size:calc(22px*var(--rs));margin:0 0 8px;line-height:calc(1.3*var(--ls))}
+.gs .lockcard p{margin:0;color:var(--text)}
+.gs .lockcard .row,.gs .actrow{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.gs .lupd{margin-top:16px}
+.gs .lupd h3{font-size:calc(16px*var(--rs));margin:0 0 6px}
+.gs .lupd p{font-size:calc(15px*var(--rs));color:var(--muted);margin:0 0 12px;line-height:calc(1.6*var(--ls))}
+.gs .nextbar{border-top:1px solid var(--border);padding-top:24px;display:grid;gap:10px}
+.gs .nextrow{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--bg-card);border:1px solid var(--border);border-radius:14px;padding:14px 16px;cursor:pointer;color:var(--text);text-decoration:none;font-size:calc(16px*var(--rs));line-height:calc(1.35*var(--ls))}
+.gs .nextrow:hover{background:var(--bg-card-hover)}
+.gs .nextrow .nl{font-size:calc(12px*var(--rs));font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--dim);display:block;margin-bottom:2px}
+.gs .nextrow .nt{font-weight:700;display:block}
+.gs .nextrow .chev{margin-left:auto;color:var(--muted);flex:none;width:18px;height:18px}
+.gs .morep{margin-top:14px;font-size:calc(15px*var(--rs));color:var(--muted)}
+/* ---------- figures ---------- */
+.gs figure.fx{margin:0;background:var(--fig-bg);border:1px solid var(--border);border-radius:14px;padding:12px}
+.gs figure.fx > svg{display:block;width:100%;height:auto;max-width:520px;margin:0 auto}
+.gs figure.fx figcaption{font-size:calc(14px*var(--rs));line-height:calc(1.55*var(--ls));color:var(--muted);margin:10px 2px 0}
+@media (max-width:480px){.gs figure.fx{padding:8px 6px}}
+.gs .fx text{fill:var(--fig-ink);font-family:var(--fig-font);font-size:15px}
+.gs .fx .z14{font-size:14px}
+.gs .fx .z15{font-size:15px}
+.gs .fx .z16{font-size:16px}
+.gs .fx .z18{font-size:18px}
+.gs .fx .z22{font-size:22px}
+.gs .fx .z30{font-size:30px}
+.gs .fx .z40{font-size:40px}
+.gs .fx .w6{font-weight:600}
+.gs .fx .w7{font-weight:700}
+.gs .fx .w8{font-weight:800}
+.gs .fx .am{text-anchor:middle}
+.gs .fx .ae{text-anchor:end}
+.gs .fx .mono{font-family:var(--mono)}
+.gs .fx .halo{paint-order:stroke;stroke:var(--fig-bg);stroke-width:4px;stroke-linejoin:round}
+.gs .fx .halo.hl{stroke:var(--chart-land)}
+.gs .fx image.plane{filter:drop-shadow(0 1px 1.4px var(--plane-shadow))}
+.gs .fx .s-line{stroke:var(--fig-line);fill:none}
+.gs .fx .s-ink{stroke:var(--fig-ink);fill:none}
+.gs .fx .s-muted{stroke:var(--fig-muted);fill:none}
+.gs .fx .s-sblue{stroke:var(--sect-blue);fill:none}
+.gs .fx .s-smag{stroke:var(--sect-mag);fill:none}
+.gs .fx .s-green{stroke:var(--f-green);fill:none}
+.gs .fx .s-blue{stroke:var(--f-blue);fill:none}
+.gs .fx .s-amber{stroke:var(--f-amber);fill:none}
+.gs .fx .s-cyan{stroke:var(--f-cyan);fill:none}
+.gs .fx .s-red{stroke:var(--f-red);fill:none}
+.gs .fx .s-violet{stroke:var(--f-violet);fill:none}
+.gs .fx .s-pink{stroke:var(--f-pink);fill:none}
+.gs .fx .s-slate{stroke:var(--f-slate);fill:none}
+.gs .fx .s-cloud{stroke:var(--cloud);fill:none}
+.gs .fx .k-none{fill:none}
+.gs .fx .k-land{fill:var(--chart-land)}
+.gs .fx .k-water{fill:var(--chart-water)}
+.gs .fx .k-card{fill:var(--fig-card)}
+.gs .fx .k-ground{fill:var(--fig-ground)}
+.gs .fx .k-cloud{fill:var(--cloud)}
+.gs .fx .k-bg{fill:var(--fig-bg)}
+.gs .fx .k-classa{fill:var(--class-a)}
+.gs .fx .k-classg{fill:var(--class-g)}
+.gs .fx .k-sblo{fill:var(--sect-blue-lo)}
+.gs .fx .k-smlo{fill:var(--sect-mag-lo)}
+.gs .fx .k-smmd{fill:var(--sect-mag-md)}
+.gs .fx .k-ink{fill:var(--fig-ink)}
+.gs .fx .k-muted{fill:var(--fig-muted)}
+.gs .fx .k-sblue{fill:var(--sect-blue)}
+.gs .fx .k-smag{fill:var(--sect-mag)}
+.gs .fx .k-green{fill:var(--f-green)}
+.gs .fx .k-blue{fill:var(--f-blue)}
+.gs .fx .k-amber{fill:var(--f-amber)}
+.gs .fx .k-cyan{fill:var(--f-cyan)}
+.gs .fx .k-red{fill:var(--f-red)}
+.gs .fx .k-violet{fill:var(--f-violet)}
+.gs .fx .k-pink{fill:var(--f-pink)}
+.gs .fx .k-slate{fill:var(--f-slate)}
+.gs .fx .k-greenlo{fill:var(--f-green-lo)}
+.gs .fx .k-bluelo{fill:var(--f-blue-lo)}
+.gs .fx .k-amberlo{fill:var(--f-amber-lo)}
+.gs .fx .k-cyanlo{fill:var(--f-cyan-lo)}
+.gs .fx .k-redlo{fill:var(--f-red-lo)}
+.gs .fx .k-violetlo{fill:var(--f-violet-lo)}
+.gs .fx .k-pinklo{fill:var(--f-pink-lo)}
+.gs .fx .k-slatelo{fill:var(--f-slate-lo)}
+.gs .fx .k-mutedlo{fill:var(--f-muted-lo)}
+.gs .entry{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:520px){.gs .entry{grid-template-columns:1fr}}
+.gs .ecard{background:var(--fig-card);border:1px solid var(--fig-line);border-radius:12px;padding:12px 14px;color:var(--fig-ink)}
+.gs .ecard .sw{width:72px;height:16px;display:block;margin:0 0 6px}
+.gs .ecard .cls{font-weight:800;font-size:calc(16px*var(--rs));line-height:calc(1.3*var(--ls))}
+.gs .ecard .rule{display:inline-block;margin:6px 0;font-size:calc(13px*var(--rs));font-weight:700;color:var(--green-ink);background:var(--green-tint);border-radius:999px;padding:3px 10px;line-height:calc(1.4*var(--ls))}
+.gs .ecard p{font-size:calc(14px*var(--rs));line-height:calc(1.5*var(--ls));margin:0 0 8px;color:var(--fig-ink)}
+.gs .ecard ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.gs .ecard li{font-size:calc(12px*var(--rs));font-weight:600;color:var(--fig-muted);background:var(--code-bg);border-radius:999px;padding:3px 9px;line-height:calc(1.4*var(--ls))}
+.gs .radio{display:grid;gap:10px;padding:2px 0}
+.gs .bub{max-width:86%;padding:10px 14px;border-radius:16px;font-size:calc(15px*var(--rs));line-height:calc(1.5*var(--ls));background:var(--fig-card);color:var(--fig-ink)}
+.gs .bub .who{display:block;font-size:calc(11px*var(--rs));font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--fig-muted);margin-bottom:2px}
+.gs .bub.you{justify-self:end;background:var(--blue-tint);border:1px solid var(--blue-line);border-bottom-right-radius:4px}
+.gs .bub.atc{justify-self:start;border:1px solid var(--fig-line);border-bottom-left-radius:4px}
+.gs .verdict{display:flex;gap:8px;align-items:flex-start;font-size:calc(14px*var(--rs));font-weight:600;line-height:calc(1.45*var(--ls));padding:2px 4px}
+.gs .verdict svg{flex:none;width:20px;height:20px}
+.gs .verdict.ok{color:var(--green-ink)}
+.gs .verdict.no{color:var(--red-ink)}
+.gs .rsrc{font-size:calc(13px*var(--rs));color:var(--fig-muted);margin:6px 0 0}
+.gs .rows2{margin-top:12px}
+/* ---------- legend and dots ---------- */
+.gs .legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:calc(13px*var(--rs));color:var(--muted);margin:20px 0 14px}
+.gs .legend span{display:inline-flex;align-items:center;gap:6px}
+.gs .dot{display:inline-block;width:10px;height:10px;border-radius:50%;flex:none}
+.gs .d0{background:var(--st0)}
+.gs .d1{background:var(--st1)}
+.gs .d2{background:var(--st2)}
+.gs .d3{background:var(--st3)}
+.gs .dolist{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+/* ---------- flashcards (web) ---------- */
+.gs .fcard{background:var(--bg-card);border:1px solid var(--border-bright);border-radius:var(--radius);padding:22px;display:flex;flex-direction:column;gap:12px}
+.gs .fcard .flab{font-size:calc(12px*var(--rs));font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--dim);margin:0;line-height:calc(1.4*var(--ls))}
+.gs .fcard .ff{font-size:calc(20px*var(--rs));font-weight:700;line-height:calc(1.4*var(--ls));margin:0}
+.gs .fcard .fbk{font-size:calc(17px*var(--rs));line-height:calc(1.55*var(--ls));border-top:1px solid var(--border);padding-top:12px;margin:0}
+.gs .prow{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.gs .pbar{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;font-size:calc(14px*var(--rs));color:var(--muted);margin:0 0 12px}
+.gs .fcard .ffrom{font-size:calc(13px*var(--rs));color:var(--dim);margin:0;line-height:calc(1.45*var(--ls))}
+/* ---------- the app's screens ---------- */
+.gs .a-card{background:var(--app-card);border:1px solid var(--app-line);border-radius:22px;padding:16px;margin:0 var(--agr) 14px var(--agl)}
+.gs .a-in{margin:0 var(--agr) 0 var(--agl)}
+.gs .a-eyebrow{font-size:calc(13px*var(--rs));font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--app-green);margin:0 0 6px;line-height:calc(1.3*var(--ls));display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.gs .a-eyebrow.grey{color:var(--app-muted)}
+.gs .a-eyebrow svg{width:16px;height:16px;flex:none}
+.gs .a-eyebrow .r{margin-left:auto;color:var(--app-muted);text-transform:none;letter-spacing:0;font-weight:600}
+.gs .a-title{font-size:calc(26px*var(--rs));font-weight:800;letter-spacing:-.4px;line-height:calc(1.2*var(--ls));margin:0 0 6px}
+.gs .a-h2{font-size:calc(21px*var(--rs));font-weight:800;line-height:calc(1.25*var(--ls));margin:0 0 10px;letter-spacing:-.2px}
+.gs .a-h3{font-size:calc(17px*var(--rs));font-weight:700;line-height:calc(1.3*var(--ls));margin:0 0 6px}
+.gs .a-meta{font-size:calc(15px*var(--rs));color:var(--app-muted);margin:0 0 14px}
+.gs .a-p{font-size:calc(16px*var(--rs));line-height:calc(1.5*var(--ls));margin:0 0 12px}
+.gs .a-p:last-child{margin-bottom:0}
+.gs .a-small{font-size:calc(14px*var(--rs));color:var(--app-muted);line-height:calc(1.45*var(--ls));margin:0}
+.gs .a-chip{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:7px;background:var(--app-green);color:var(--app-green-ink);font-size:calc(12px*var(--rs));font-weight:800;letter-spacing:.4px;line-height:calc(1*var(--ls))}
+.gs .a-chip.dark{background:var(--app-card-2);color:var(--app-muted)}
+.gs .a-chip.free{background:var(--app-pill);color:var(--app-pill-ink)}
+.gs .a-pill{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:46px;padding:0 20px;border-radius:23px;background:var(--app-pill);color:var(--app-pill-ink);border:0;font-size:calc(16px*var(--rs));font-weight:700;cursor:pointer}
+.gs .a-pill svg{width:18px;height:18px}
+.gs .a-text-btn{background:none;border:0;color:var(--app-muted);font-size:calc(16px*var(--rs));font-weight:600;padding:0 12px;height:46px;cursor:pointer}
+.gs .a-acts{display:flex;align-items:center;gap:4px;margin-top:12px;flex-wrap:wrap}
+.gs .a-link{background:none;border:0;padding:0;color:var(--app-green);font-weight:700;font-size:calc(15px*var(--rs));cursor:pointer;display:inline-flex;align-items:center;gap:2px;text-decoration:none;min-height:36px;white-space:nowrap}
+.gs .a-link svg{width:14px;height:14px}
+.gs .a-seg{display:grid;grid-auto-columns:minmax(0,1fr);grid-auto-flow:column;background:var(--app-seg);border-radius:10px;padding:2px;margin:0 var(--agr) 16px var(--agl)}
+.gs .a-seg button,.gs .a-seg a{display:flex;align-items:center;justify-content:center;height:34px;border-radius:8px;border:0;background:none;color:var(--app-fg);font-size:calc(14px*var(--rs));font-weight:600;text-decoration:none;cursor:pointer;white-space:nowrap;padding:0 4px;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.gs .a-seg [aria-selected="true"]{background:var(--app-seg-on)}
+.gs .a-bars{display:flex;gap:6px;margin:0 0 10px}
+.gs .a-bars i{flex:1;height:4px;border-radius:2px;background:var(--app-bar-off)}
+.gs .a-bars i.on{background:var(--app-green)}
+.gs .a-bars.go{gap:0;margin:-14px -3px -18px;position:relative;z-index:1}
+.gs .a-bars.go button{flex:1 1 0;min-width:0;height:44px;margin:0;padding:14px 3px 0;border:0;background:none;cursor:pointer;display:flex;align-items:flex-start;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.gs .a-bars.go i{height:6px;border-radius:3px}
+.gs .a-bars.go [aria-current] i{height:12px;margin-top:-3px;border-radius:4px;box-shadow:0 0 0 2px var(--app-pill-ink)}
+.gs .a-bars.go button:hover i{box-shadow:0 0 0 2px var(--app-bar-off)}
+.gs .a-bars.go button:focus-visible{outline-offset:-4px;border-radius:8px}
+.gs .px-on{padding-bottom:104px}.gs .px-on .lockrow{display:none}.gs .px-on [tabindex="-1"]:focus{outline:none}
+.gs .px-top{position:sticky;top:0;z-index:6;background:var(--app-bg);margin:-12px calc(-1*var(--agr)) 6px calc(-1*var(--agl));padding:16px var(--agr) 0 var(--agl)}
+.gs .px-lab{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;padding:0;border:0;background:none;color:var(--app-muted);font-size:calc(15px*var(--rs));text-align:left;cursor:pointer;position:relative;z-index:0;margin-top:0}
+.gs .px-lab b{color:var(--app-fg);flex:none}.gs .px-lab span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gs .px-lab svg{width:16px;height:16px;flex:none;transform:rotate(90deg);transition:transform .15s}.gs .px-lab[aria-expanded=true] svg{transform:rotate(-90deg)}
+.gs .px-list{position:absolute;left:var(--agl);right:var(--agr);top:100%;margin:0;padding:6px;list-style:none;background:var(--app-card);border:1px solid var(--app-line);border-radius:18px;box-shadow:0 18px 50px rgba(0,0,0,.45);max-height:calc(100vh - 165px);overflow:auto}
+.gs .px-list button{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;padding:4px 10px;border:0;border-radius:12px;background:none;color:var(--app-fg);font-size:calc(16px*var(--rs));text-align:left;cursor:pointer}.gs .px-list button[aria-current]{background:var(--app-pill);font-weight:700}.gs .px-list small{margin-left:auto;color:var(--app-muted);font-size:calc(14px*var(--rs));white-space:nowrap}
+.gs .px-tick{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;flex:none;background:var(--app-card-2);color:var(--app-muted);font-size:calc(14px*var(--rs));font-weight:700}.gs .px-tick svg{width:18px;height:18px;color:var(--app-green)}
+.gs .px-bar{position:fixed;left:0;right:0;bottom:0;z-index:7;display:grid;grid-template-columns:54px minmax(0,1fr);gap:10px;padding:10px var(--agr) max(14px,env(safe-area-inset-bottom)) var(--agl);background:var(--app-bg);border-top:1px solid var(--app-line)}
+.gs .px-bar.two{grid-template-columns:1fr 1fr}.gs .px-ask{grid-column:1/-1;margin:0;text-align:center;font-size:calc(15px*var(--rs));color:var(--app-muted)}
+.gs .px-back{height:54px;border:0;border-radius:27px;background:var(--app-card-2);color:var(--app-fg);display:grid;place-items:center;cursor:pointer}.gs .px-back svg{width:22px;height:22px;transform:rotate(180deg)}.gs .px-back:disabled{opacity:.4;cursor:default}
+.gs .px-bar .a-big{text-decoration:none}.gs .px-bar [data-next]{height:auto;min-height:54px;padding-block:9px}.gs .px-bar .a-big:disabled{background:var(--app-card-2);color:var(--app-muted);opacity:1}.gs .px-two{display:grid;line-height:1.2;min-width:0}.gs .px-two small{font-size:calc(13px*var(--rs));font-weight:600;overflow-wrap:anywhere}
+.gs .px-hero{margin:0 0 16px}.gs .px-hero figure.fx{margin:0}.gs .px-w{margin-top:18px}
+.gs .px-lead{font-size:calc(18px*var(--rs));line-height:calc(1.4*var(--ls));font-weight:600;margin:0 0 12px}
+.gs .px-rows{margin:0 0 14px}.gs .px-rows div{display:grid;grid-template-columns:108px minmax(0,1fr);gap:12px;padding:10px 0;border-top:1px solid var(--app-line)}.gs .px-rows div:first-child{border-top:0;padding-top:2px}.gs .px-rows dt{font-weight:700;color:var(--app-pill-ink);overflow-wrap:anywhere}.gs .px-rows dd{margin:0}.gs .px-rows dt,.gs .px-rows dd{font-size:calc(16px*var(--rs));line-height:calc(1.4*var(--ls))}
+:is([data-size="5"],[data-size="6"],[data-size="7"]) .gs .px-rows div{grid-template-columns:minmax(0,1fr);gap:2px}
+.gs .px-num{margin:0 0 14px;padding:0;list-style:none;counter-reset:n}.gs .px-num li{counter-increment:n;display:grid;grid-template-columns:calc(28px*var(--rs)) minmax(0,1fr);gap:10px;margin:0 0 10px;font-size:calc(16px*var(--rs));line-height:calc(1.45*var(--ls))}.gs .px-num li::before{content:counter(n);width:calc(28px*var(--rs));height:calc(28px*var(--rs));border-radius:50%;display:grid;place-items:center;background:var(--app-pill);color:var(--app-pill-ink);font-weight:800;font-size:calc(14px*var(--rs))}
+.gs .px-note{margin:0 0 16px;padding:12px 14px;border-radius:14px;background:var(--app-card-2);font-size:calc(15px*var(--rs));line-height:calc(1.45*var(--ls))}.gs .px-note b{display:block}
+.gs .px-on .q figure.fx{margin:0 0 12px;border:0;padding:0;background:none}.gs .px-asked{color:var(--app-muted);margin:0 0 10px}
+.gs .px-link{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0;border:0;background:none;color:var(--app-pill-ink);font-weight:700;font-size:calc(15px*var(--rs));cursor:pointer}.gs .px-link svg{width:14px;height:14px}.gs .fb .px-link{display:flex;margin:2px 0 -8px}
+.gs .px-try{padding-bottom:6px}.gs .px-do{margin:4px 6px 8px;text-align:center;font-size:calc(15px*var(--rs));line-height:1.4;color:var(--app-muted)}.gs .px-do b{color:var(--app-pill-ink)}
+.gs .px-say{margin:8px 6px 6px;text-align:center;font-weight:700;font-size:calc(15px*var(--rs));min-height:4.35em;line-height:1.45;display:grid;align-content:center}.gs .px-say[data-on="1"]{color:var(--app-pill-ink)}
+.gs .px-try [data-plane]{cursor:grab;touch-action:none}.gs .px-try [data-plane]:focus{outline:none}.gs .px-try [data-plane]:focus-visible circle{stroke-width:3}
+.gs .px-r{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;align-items:baseline;margin:8px 8px 0;font-size:calc(15px*var(--rs))}.gs .px-r b{font-variant-numeric:tabular-nums}
+.gs .px-r input{grid-column:1/-1;-webkit-appearance:none;appearance:none;width:100%;height:44px;margin:0;background:none;cursor:pointer;touch-action:pan-y}
+.gs .px-r input::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:var(--app-bar-off)}.gs .px-r input::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-12px;border-radius:50%;border:3px solid var(--app-card);background:var(--app-green);box-shadow:0 1px 5px rgba(0,0,0,.4)}
+.gs .px-r input::-moz-range-track{height:6px;border-radius:3px;background:var(--app-bar-off)}.gs .px-r input::-moz-range-thumb{width:24px;height:24px;border-radius:50%;border:3px solid var(--app-card);background:var(--app-green)}
+.gs .px-r input:focus-visible{outline:3px solid var(--app-pill-ink);outline-offset:-4px;border-radius:12px}
+.gs .px-pick{margin:10px 8px 6px;font-size:calc(15px*var(--rs))}.gs .px-pick>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(calc(76px*var(--rs)),1fr));gap:8px;margin-top:6px}.gs .px-pick.w>div{grid-template-columns:repeat(auto-fit,minmax(calc(132px*var(--rs)),1fr))}
+.gs .px-pick button{min-height:44px;padding:6px 8px;border:1.5px solid var(--app-line);border-radius:14px;background:none;color:var(--app-fg);font-size:calc(15px*var(--rs));font-weight:600;line-height:1.25;cursor:pointer}.gs .px-pick button[aria-pressed=true]{background:var(--app-pill);border-color:var(--app-green);color:var(--app-pill-ink)}
+.gs .px-on .a-steps[data-step=back] .fb{margin:0 0 14px}
+.gs .px-more{margin:16px 0 0;border:1px solid var(--app-line);border-radius:18px;background:var(--app-card);padding:0 16px}.gs .px-more[open]{padding-bottom:16px}.gs .px-more summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:64px;cursor:pointer;list-style:none}.gs .px-more summary::-webkit-details-marker{display:none}.gs .px-more small{display:block;color:var(--app-muted);font-size:calc(14px*var(--rs))}.gs .px-more summary svg{width:18px;height:18px;transform:rotate(90deg);flex:none}.gs .px-more[open]>summary svg{transform:rotate(-90deg)}
+.gs .px-big{font-size:calc(56px*var(--rs));font-weight:800;line-height:1.1;margin:6px 0 4px;letter-spacing:-.02em}.gs .px-big small{font-size:calc(24px*var(--rs));font-weight:700;color:var(--app-muted);letter-spacing:0}
+.gs .px-res p{text-wrap:balance}.gs .px-res+.a-h3{margin-top:24px}.gs .px-miss{list-style:none;margin:0;padding:0;display:grid;gap:8px}.gs .px-miss button{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;text-align:left;padding:14px;border-radius:16px;border:1px solid var(--app-line);background:var(--app-card);color:var(--app-fg);font-size:calc(16px*var(--rs));line-height:calc(1.4*var(--ls));cursor:pointer}.gs .px-miss small{display:block;margin-top:4px;color:var(--app-pill-ink);font-weight:700;font-size:calc(14px*var(--rs))}.gs .px-miss svg{width:16px;height:16px;flex:none}.gs .px-over{text-align:center;margin:12px 0 0}
+@media (prefers-reduced-motion:reduce){.gs .px-lab svg{transition:none}}
+.gs .a-stepl{font-size:calc(13px*var(--rs));font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--app-muted);margin:0 0 10px;line-height:calc(1.35*var(--ls))}
+.gs .a-big{display:flex;align-items:center;justify-content:center;gap:8px;height:54px;border-radius:27px;border:0;font-size:calc(17px*var(--rs));font-weight:700;cursor:pointer;width:100%;padding:0 14px;line-height:calc(1.15*var(--ls))}
+.gs .a-big.green{background:var(--app-green);color:var(--app-green-ink)}
+.gs .a-big.dark{background:var(--app-card-2);color:var(--app-fg)}
+.gs .a-big:disabled{opacity:.45;cursor:default}
+.gs .a-big svg{width:20px;height:20px;flex:none}
+.gs .a-btn-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 10px}
+.gs .a-note{font-size:calc(13px*var(--rs));color:var(--app-muted);line-height:calc(1.45*var(--ls));margin:0 0 4px}
+.gs .a-ans{background:var(--app-ans-bg);border:1px solid var(--app-ans-line);border-radius:16px;padding:14px;margin:12px 0 0}
+.gs .a-ans .al{font-size:calc(12px*var(--rs));font-weight:800;letter-spacing:.8px;text-transform:uppercase;color:var(--app-pill-ink);margin:0 0 4px}
+.gs .a-ans p{margin:0;font-size:calc(16px*var(--rs));line-height:calc(1.5*var(--ls))}
+.gs .a-from{font-size:calc(13px*var(--rs));color:var(--app-muted);margin:12px 0 0}
+.gs .a-stage{--fig-bg:var(--app-stage);margin:0 var(--agr) 16px var(--agl);border-radius:22px;background:radial-gradient(ellipse at 50% 30%, var(--app-stage-glow), transparent 70%), var(--app-stage);padding:12px 10px;border:1px solid var(--app-line)}
+.gs .a-stage figure.fx{background:transparent;border:0;padding:0}
+.gs .a-stage figure.fx figcaption{color:var(--app-muted);font-size:calc(13px*var(--rs));margin-top:8px}
+.gs .a-lhead{margin:0 var(--agr) 0 var(--agl)}
+.gs .a-body{margin:0 var(--agr) 0 var(--agl)}
+.gs .a-body figure.fx{margin:0 0 14px;border-color:var(--app-line);border-radius:18px}
+.gs .a-kp{list-style:none;margin:0;border-left:3px solid var(--app-green);padding:0 0 0 14px}
+.gs .a-kp li{margin:0 0 10px;line-height:calc(1.5*var(--ls))}
+.gs .a-kp li:last-child{margin-bottom:0}
+.gs .a-obj{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;margin:0 0 12px;font-size:calc(16px*var(--rs));line-height:calc(1.45*var(--ls))}
+.gs .a-obj .on{width:28px;height:28px;border-radius:50%;background:var(--app-pill);color:var(--app-pill-ink);display:grid;place-items:center;font-weight:800;font-size:calc(14px*var(--rs))}
+.gs .a-nav{display:grid;grid-template-columns:1fr 1.6fr;gap:10px;margin:16px 0 0}
+.gs .a-qc .stem{font-size:calc(18px*var(--rs));font-weight:700;margin:4px 0 0}
+.gs .a-done{text-align:center;padding:10px 0 4px}
+.gs .a-done svg{width:44px;height:44px;color:var(--app-green);margin:0 auto 8px;display:block}
+/* ---------- the app's shared blocks ---------- */
+.gs-phone .q{background:var(--app-card);border:1px solid var(--app-line);border-radius:22px;padding:16px;margin:0 0 14px}
+.gs-phone .qlab,.gs-phone .lockrow .lab,.gs-phone .fb .conf,.gs-phone .fb .when,.gs-phone .small,.gs-phone .note{color:var(--app-muted)}
+.gs-phone .stem{font-size:calc(17px*var(--rs))}
+.gs-phone .opt{background:var(--app-card-2);border:1px solid var(--app-line);border-radius:16px;min-height:52px;padding:13px 14px}
+.gs-phone .opt .k{background:var(--app-bg);color:var(--app-muted)}
+.gs-phone .opt.sel{border-color:var(--app-green);background:var(--app-pill)}
+.gs-phone .opt.sel .k{background:var(--app-green);color:var(--app-green-ink)}
+.gs-phone .opt.right{border-color:var(--app-ans-line);background:var(--app-ans-bg)}
+.gs-phone .opt.right .k{background:var(--app-green);color:var(--app-green-ink)}
+.gs-phone .opt.wrong{border-color:var(--red-line);background:var(--app-red-tint)}
+.gs-phone .opt.wrong .k{background:var(--red);color:var(--on-strong)}
+.gs-phone .btn{border-radius:23px;min-height:46px;background:var(--app-card-2);border:0;color:var(--app-fg)}
+.gs-phone .btn.primary{background:var(--app-green);color:var(--app-green-ink)}
+.gs-phone .seg3 .btn[aria-pressed="true"]{background:var(--app-pill);color:var(--app-pill-ink)}
+.gs-phone .fb{background:var(--app-card-2);border-color:var(--app-line);border-radius:16px}
+.gs-phone .fb.ok{background:var(--app-ans-bg);border-color:var(--app-ans-line)}
+.gs-phone .fb.no{background:var(--app-red-tint);border-color:var(--red-line)}
+.gs-phone .oral{background:var(--app-card);border-color:var(--app-line);border-radius:22px;padding:16px}
+.gs-phone .oral .ask{font-size:calc(18px*var(--rs))}
+.gs-phone .oral .strong{border-left-color:var(--app-green)}
+.gs-phone .oral .foll,.gs-phone .findq{border-top-color:var(--app-line)}
+.gs-phone .tw{border-color:var(--app-line);border-radius:16px}
+.gs-phone .tw th{background:var(--app-card-2);color:var(--app-muted)}
+.gs-phone .tw th,.gs-phone .tw td{border-bottom-color:var(--app-line);font-size:calc(14px*var(--rs));padding:9px 10px}
+.gs-phone .tw tr.hl td{background:var(--app-ans-bg)}
+.gs-phone .gs-co{background:var(--app-card);border-left-color:var(--app-green);border-radius:0 16px 16px 0}
+.gs-phone .gs-co p,.gs-phone .tnote{color:var(--app-muted)}
+.gs-phone .card{background:var(--app-card);border-color:var(--app-line);border-radius:22px;padding:16px}
+.gs-phone .links li{background:var(--app-card);border-color:var(--app-line);border-radius:16px}
+.gs-phone .links a{color:var(--app-pill-ink);text-decoration-color:var(--app-ans-line)}
+.gs-phone .links .what{color:var(--app-muted)}
+.gs-phone code{background:var(--app-card-2)}
+.gs-phone :focus-visible{outline-color:var(--focus)}
+/* ---------- "Where this is tested" (the approved app's review.css) ---------- */
+.gs .rv{display:flex;flex-direction:column;gap:14px}
+.gs .rv .rvh{margin:6px 0 0}
+.gs .rv .legend{margin:0;gap:6px 14px}
+.gs .rv .a-seg{margin:0}
+.gs .rvtw{margin:0}
+.gs-phone .rvmx th,.gs-phone .rvmx td{vertical-align:middle;font-size:calc(14px*var(--rs))}
+.gs .rvmx .m{width:52px;padding-inline:4px;text-align:center}
+.gs-phone .rvmx thead th.m{text-align:center}
+.gs-phone .rvmx th[scope="row"]{background:none;color:var(--app-fg);font-weight:700;line-height:calc(1.3*var(--ls));font-size:calc(14px*var(--rs))}
+.gs .rvmx tbody tr:last-child th,.gs .rvmx tbody tr:last-child td{border-bottom:0}
+.gs .rvm{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:middle;flex:none}
+.gs .rvm.y{background:var(--app-green)}
+.gs .rvm.r{border:2.5px solid var(--app-green)}
+.gs .rvm.n{width:6px;height:6px;background:var(--app-muted);opacity:.6}
+.gs .rvpts{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.gs .rvpts li{display:flex;flex-direction:column;gap:6px;padding:12px 0;border-top:1px solid var(--app-line)}
+.gs .rvpts li:first-child{border-top:0;padding-top:2px}
+.gs .rvn{font-weight:800;margin:0}
+.gs .rvs{font-size:calc(16px*var(--rs));line-height:calc(1.45*var(--ls));margin:0}
+.gs .rvbads{display:flex;flex-wrap:wrap;gap:6px;margin:0}
+.gs .rvbad{display:inline-block;max-width:100%;font-size:calc(13px*var(--rs));line-height:calc(1.5*var(--ls));padding:2px 9px;border-radius:10px;border:1px solid var(--app-line);background:var(--app-card-2);color:var(--app-muted)}
+.gs .rvbad b{color:var(--app-fg);font-weight:800;margin-right:2px}
+.gs-phone .rvbad code{font-size:calc(11.5px*var(--rs));background:var(--app-bg)}
+.gs .rvsrc{font-size:calc(13.5px*var(--rs));color:var(--app-muted);margin:0}
+.gs .dsrc{display:block;line-height:calc(1.75*var(--ls))}
+.gs .dsrc .dl{font-size:calc(12px*var(--rs));font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--app-muted);margin-right:6px}
+.gs-phone a.deep{color:var(--app-pill-ink);text-decoration:underline;text-decoration-color:var(--app-ans-line);text-underline-offset:3px;white-space:nowrap}
+.gs .rvp{display:flex;flex-direction:column;gap:14px}
+.gs .rvp > .a-p{margin:0}
+.gs .rvblk{display:flex;flex-direction:column;gap:8px}
+.gs .rvblk > .a-p{margin:0}
+.gs .rvst{display:flex;flex-direction:column;gap:8px;border:1px solid var(--app-line);border-radius:16px;padding:12px 14px;background:var(--app-card)}
+.gs .rvst .a-eyebrow{margin:0}
+.gs .rvst .dolist{gap:4px}
+.gs-phone .rvcard{margin:0}
+.gs .rvcard .qlab{justify-content:space-between}
+.gs .qtag{font-size:calc(11px*var(--rs));letter-spacing:.6px;color:var(--app-muted);background:var(--app-card-2);border-radius:999px;padding:2px 8px}
+.gs-phone .rvq{display:flex;flex-direction:column;gap:10px}
+.gs-phone .rvq .say,.gs-phone .rvq .ask{margin:0}
+.gs .rvq .say{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.gs .rvq .tags{display:inline-flex;gap:4px;flex-wrap:wrap}
+.gs .rvq .tags code{font-size:calc(11px*var(--rs));text-transform:none;letter-spacing:0}
+.gs-phone .rvq .ask{font-size:calc(16.5px*var(--rs))}
+.gs-phone .rvq .strong{margin:0}
+.gs-phone .rvq .btn{align-self:flex-start}
+.gs .rvwatch{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:14px}
+.gs .rvwatch li{display:grid;grid-template-columns:26px minmax(0,1fr);gap:10px;align-items:start}
+.gs .rvnum{width:24px;height:24px;border-radius:50%;border:2px solid var(--app-green);color:var(--app-green);display:grid;place-items:center;font:800 12.5px/1 var(--font)}
+.gs .rvnum.a{background:var(--app-green);color:var(--app-green-ink)}
+.gs .rvfig figure.fx,.gs .rv figure.fx{margin:0}
+.gs .rv figure.fx .a-eyebrow{padding:2px 4px 6px;margin:0}
+.gs .rv [tabindex="-1"]:focus{outline:none}
+.gs .fx .k-acc{fill:var(--app-green)}
+.gs .fx .k-on{fill:var(--app-green-ink)}
+.gs .fx .k-amb{fill:var(--amber-ink)}
+.gs .fx .s-acc{stroke:var(--app-green)}
+.gs .fx .s-amb{stroke:var(--amber)}
+
+/* ---------- the product's additions ---------- */
+/* figure classes the library uses beyond the approved page's */
+.gs .fx .k-cloudink{fill:var(--cloud-ink)}
+.gs .fx .s-cloudink{stroke:var(--cloud-ink)}
+/* the white airplane sprite gets a dark edge on the light themes' pale figures */
+html[data-theme="light"] .gs .fx image.plane,html[data-theme="paper"] .gs .fx image.plane{filter:drop-shadow(0 0 .7px rgba(15,23,42,.9)) drop-shadow(0 1px 1.4px rgba(0,0,0,.45))}
+@media (prefers-color-scheme: light){html[data-theme="auto"] .gs .fx image.plane{filter:drop-shadow(0 0 .7px rgba(15,23,42,.9)) drop-shadow(0 1px 1.4px rgba(0,0,0,.45))}}
+/* the phone page: the app's Learn tab shows it edge to edge */
+body.gs-phone{margin:0;min-height:100vh;background:var(--app-bg);color:var(--app-fg);font-size:calc(16px*var(--rs));line-height:calc(1.45*var(--ls));
+  --agl:max(16px, env(safe-area-inset-left));--agr:max(16px, env(safe-area-inset-right));
+  padding:max(12px, env(safe-area-inset-top)) 0 max(28px, env(safe-area-inset-bottom))}
+.gs-phone .a-wrap{max-width:720px;margin:0 auto}
+.gs .rv .a-seg button{min-width:0}
+.gs .acsl{list-style:none;padding:0;margin:12px 0 0}
+.gs .acsl li{margin:0 0 10px;line-height:calc(1.5*var(--ls))}
+.gs .acsl code{margin-right:6px}
+/* the review sheet (#sheet): every figure in one column, labelled as the review numbers them */
+.gs .sheet{padding:4px 0 12px}
+.gs .sh-it{margin:0 var(--agr) 16px var(--agl);padding:8px 0 0}
+.gs .sh-l{font-family:var(--fig-font);font-size:13px;line-height:1.3;color:var(--app-muted);margin:0 0 6px}
+.gs .sh-l b{color:var(--app-fg);font-size:15px;margin-right:6px}
+.gs .sh-it .a-stage,.gs .sh-it .a-body{margin:0}
+.gs .sh-it .rv{margin:0}
+/* the website: the lesson inside the site's page */
+.gs.gs-web{background:transparent;color:var(--text)}
+.gs.gs-web .ls:last-child{margin-bottom:0}
+.gs-web .gs-meta{color:var(--muted);font-size:calc(15px*var(--rs));margin:0 0 20px}
+.gs-web .gs-noscript{border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px 16px;color:var(--muted)}
+.gs-cta{margin:40px 0 0}
+.gs-next{margin-top:32px;line-height:1.7}.gs-next a{color:var(--link)}
+</style>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@id": "https://flightdecide.com/instrument-ground-school/ifr-equipment-and-inspections/#lesson",
+   "@type": "LearningResource",
+   "citation": [
+    {
+     "@type": "CreativeWork",
+     "name": "14 CFR 91.7",
+     "url": "https://www.ecfr.gov/current/title-14/section-91.7"
+    },
+    {
+     "@type": "CreativeWork",
+     "name": "14 CFR 91.205",
+     "url": "https://www.ecfr.gov/current/title-14/section-91.205"
+    },
+    {
+     "@type": "CreativeWork",
+     "name": "14 CFR 91.409",
+     "url": "https://www.ecfr.gov/current/title-14/section-91.409"
+    },
+    {
+     "@type": "CreativeWork",
+     "name": "14 CFR 91.411",
+     "url": "https://www.ecfr.gov/current/title-14/section-91.411"
+    },
+    {
+     "@type": "CreativeWork",
+     "name": "14 CFR 91.413",
+     "url": "https://www.ecfr.gov/current/title-14/section-91.413"
+    },
+    {
+     "@type": "CreativeWork",
+     "name": "IFH chapter 5",
+     "url": "https://www.faa.gov/sites/faa.gov/files/regulations_policies/handbooks_manuals/aviation/FAA-H-8083-15B.pdf#page=96"
+    },
+    {
+     "@type": "CreativeWork",
+     "name": "IFH chapter 10",
+     "url": "https://www.faa.gov/sites/faa.gov/files/regulations_policies/handbooks_manuals/aviation/FAA-H-8083-15B.pdf#page=292"
+    },
+    {
+     "@type": "CreativeWork",
+     "name": "Instrument Rating ACS, FAA-S-ACS-8C",
+     "url": "https://www.faa.gov/training_testing/testing/acs/instrument_rating_airplane_acs_8.pdf"
+    }
+   ],
+   "description": "What IFR adds to the equipment list, and the inspections and 24-month tests to check. A free 11-minute instrument ground school lesson.",
+   "educationalAlignment": [
+    {
+     "@type": "AlignmentObject",
+     "alignmentType": "teaches",
+     "educationalFramework": "FAA Instrument Rating Airplane ACS (FAA-S-ACS-8C)",
+     "targetDescription": "IFR airworthiness, including aircraft inspection requirements and required equipment for IFR flight.",
+     "targetName": "IR.II.C.K2"
+    },
+    {
+     "@type": "AlignmentObject",
+     "alignmentType": "teaches",
+     "educationalFramework": "FAA Instrument Rating Airplane ACS (FAA-S-ACS-8C)",
+     "targetDescription": "Perform preflight inspection by following the checklist appropriate to the aircraft and determine if the aircraft is in a condition for safe instrument flight.",
+     "targetName": "IR.II.C.S1"
+    }
+   ],
+   "educationalLevel": "Intermediate",
+   "image": {
+    "@type": "ImageObject",
+    "height": 630,
+    "url": "https://flightdecide.com/assets/instrument-ground-school/og/ifr-equipment-and-inspections.png",
+    "width": 1200
+   },
+   "inLanguage": "en-US",
+   "isAccessibleForFree": true,
+   "isPartOf": {
+    "@id": "https://flightdecide.com/instrument-ground-school/#course",
+    "@type": "Course",
+    "description": "Instrument rating ground school in short lessons: instruments, weather, navigation, clearances, holding and approaches. The first lesson of each module is free.",
+    "inLanguage": "en-US",
+    "name": "Instrument Ground School",
+    "provider": {
+     "@type": "Organization",
+     "logo": {
+      "@type": "ImageObject",
+      "height": 512,
+      "url": "https://flightdecide.com/assets/brand/icon-512.png",
+      "width": 512
+     },
+     "name": "FlightDecide",
+     "url": "https://flightdecide.com"
+    },
+    "url": "https://flightdecide.com/instrument-ground-school/"
+   },
+   "learningResourceType": "Lesson",
+   "name": "Required inspections and IFR equipment",
+   "provider": {
+    "@type": "Organization",
+    "logo": {
+     "@type": "ImageObject",
+     "height": 512,
+     "url": "https://flightdecide.com/assets/brand/icon-512.png",
+     "width": 512
+    },
+    "name": "FlightDecide",
+    "url": "https://flightdecide.com"
+   },
+   "publisher": {
+    "@type": "Organization",
+    "logo": {
+     "@type": "ImageObject",
+     "height": 512,
+     "url": "https://flightdecide.com/assets/brand/icon-512.png",
+     "width": 512
+    },
+    "name": "FlightDecide",
+    "url": "https://flightdecide.com"
+   },
+   "teaches": [
+    "Name what IFR adds to the day VFR equipment list.",
+    "Read the records for the annual, the 100-hour and the 24-month tests.",
+    "Decide on the walk-around if the airplane is fit for IFR."
+   ],
+   "timeRequired": "PT11M",
+   "url": "https://flightdecide.com/instrument-ground-school/ifr-equipment-and-inspections/"
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "item": "https://flightdecide.com/",
+     "name": "Home",
+     "position": 1
+    },
+    {
+     "@type": "ListItem",
+     "item": "https://flightdecide.com/instrument-ground-school/",
+     "name": "Instrument Ground School",
+     "position": 2
+    },
+    {
+     "@type": "ListItem",
+     "item": "https://flightdecide.com/instrument-ground-school/ifr-equipment-and-inspections/",
+     "name": "Required inspections and IFR equipment",
+     "position": 3
+    }
+   ]
+  }
+ ]
+}
+</script>
+<script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "052aa7e70649434e9da87205a8d1898e"}'></script>
+<script defer src="/assets/meta-pixel.js"></script>
+</head>
+<body>
+
+  <nav class="site-nav" aria-label="Main">
+    <div class="sn-bar">
+      <a href="/" class="sn-logo">
+        <img class="sn-logo-icon" src="/assets/brand/logo-mark.svg" width="28" height="28" alt="" />
+        FlightDecide
+      </a>
+      <ul class="sn-links" role="list">
+        <li><a class="sn-link" href="/ground-school/" aria-current="true">Ground School</a></li>
+        <li><a class="sn-link" href="/learn/">Lessons</a></li>
+        <li><a class="sn-link" href="/tools/">Tools</a></li>
+        <li><a class="sn-link" href="/news/">News</a></li>
+        <li><a class="sn-link" href="/magazine/">Magazine</a></li>
+        <li><a class="sn-link" href="/aircraft/">Aircraft</a></li>
+        <li>
+          <details class="sn-drop">
+            <summary class="sn-link">App<svg class="sn-caret" width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 9L12 15L18 9" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
+            <div class="sn-panel">
+              <ul class="sn-panel-links" role="list">
+                <li><a href="/"><span class="sn-name">What the app does</span><span class="sn-blurb">Lessons, tools, weather and a go/no-go briefing</span></a></li>
+                <li><a href="/guide.html"><span class="sn-name">App guide</span><span class="sn-blurb">How to use every tab, step by step</span></a></li>
+                <li><a href="/demo.html"><span class="sn-name">Try the demo</span><span class="sn-blurb">Walk through a briefing in your browser</span></a></li>
+                <li><a href="/#pricing"><span class="sn-name">Pricing</span><span class="sn-blurb">What's free and what the plans add</span></a></li>
+                <li><a href="/compare/"><span class="sn-name">Compare apps</span><span class="sn-blurb">How FlightDecide compares with other apps</span></a></li>
+                <li><a href="/support.html"><span class="sn-name">Support</span><span class="sn-blurb">Help with the app, and how to reach us</span></a></li>
+              </ul>
+              <a class="sn-store" href="https://apps.apple.com/app/flightdecide/id6761793626?ct=website-nav"><img src="/assets/brand/app-store-badge.svg" alt="Download on the App Store" width="120" height="40" loading="lazy" decoding="async" /></a>
+            </div>
+          </details>
+        </li>
+      </ul>
+      <a class="sn-cta" href="https://apps.apple.com/app/flightdecide/id6761793626?ct=website-nav">Get the app</a>
+      <details class="sn-menu">
+        <summary class="sn-menu-btn"><svg class="sn-menu-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path class="sn-menu-bars" d="M4 7H20M4 12H20M4 17H20" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="sn-menu-x" d="M6 6L18 18M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="sn-menu-word">Menu</span><span class="sn-menu-word sn-menu-close">Close</span></summary>
+        <div class="sn-sheet">
+          <ul class="sn-sheet-main" role="list">
+            <li><a href="/ground-school/" aria-current="true"><span class="sn-name">Ground School</span><span class="sn-blurb">The private pilot course, module by module</span></a></li>
+            <li><a href="/learn/"><span class="sn-name">Lessons</span><span class="sn-blurb">Illustrated lessons, with new ones every week</span></a></li>
+            <li><a href="/tools/"><span class="sn-name">Tools</span><span class="sn-blurb">Free flight computer tools in your browser</span></a></li>
+            <li><a href="/news/"><span class="sn-name">News</span><span class="sn-blurb">Aviation news for pilots</span></a></li>
+            <li><a href="/magazine/"><span class="sn-name">Magazine</span><span class="sn-blurb">The FlightDecide flight training magazine</span></a></li>
+            <li><a href="/aircraft/"><span class="sn-name">Aircraft</span><span class="sn-blurb">Performance numbers by aircraft type</span></a></li>
+          </ul>
+          <p class="sn-sheet-head">The app</p>
+          <ul class="sn-sheet-app" role="list">
+            <li><a href="/">What the app does</a></li>
+            <li><a href="/guide.html">App guide</a></li>
+            <li><a href="/demo.html">Try the demo</a></li>
+            <li><a href="/#pricing">Pricing</a></li>
+            <li><a href="/compare/">Compare apps</a></li>
+            <li><a href="/support.html">Support</a></li>
+          </ul>
+          <a class="sn-store" href="https://apps.apple.com/app/flightdecide/id6761793626?ct=website-nav"><img src="/assets/brand/app-store-badge.svg" alt="Download on the App Store" width="120" height="40" loading="lazy" decoding="async" /></a>
+        </div>
+      </details>
+    </div>
+  </nav>
+  <nav class="sn-quick" aria-label="Sections">
+    <ul role="list">
+      <li><a href="/ground-school/" aria-current="true">Ground School</a></li>
+      <li><a href="/learn/">Lessons</a></li>
+      <li><a href="/tools/">Tools</a></li>
+      <li><a href="/news/">News</a></li>
+      <li><a href="/magazine/">Magazine</a></li>
+      <li><a href="/aircraft/">Aircraft</a></li>
+      <li><a href="/guide.html">App guide</a></li>
+    </ul>
+  </nav>
+  <script defer src="/assets/site-nav.js"></script>
+
+  <div class="page-hero tool-hero">
+    <span class="page-label">Instrument Ground School · Module 5</span>
+    <h1>Required inspections and IFR equipment</h1>
+    <p class="page-sub">11-minute lesson · 11 questions</p>
+  </div>
+
+  <div class="page-wrap">
+
+    <p class="crumbs"><a href="/">Home</a> › <a href="/instrument-ground-school/">Instrument Ground School</a> › Required inspections and IFR equipment</p>
+
+    <div class="gs gs-web">
+      <div id="gs" data-mode="web">
+<div class="gs-ssr">
+<details class="contents"><summary>In this lesson</summary><ol class="olist"><li><a href="#p-why">Why it matters</a></li><li><a href="#p-objs">By the end you can</a></li><li><a href="#p-guess">Guess first</a></li><li><a href="#p-s0">Who says it’s ready</a></li><li><a href="#p-s1">What IFR adds</a></li><li><a href="#p-s2">The inspection clocks</a></li><li><a href="#p-s3">The 24-month tests</a></li><li><a href="#p-s4">On the day</a></li><li><a href="#p-back">Back to your guess</a></li><li><a href="#p-trap">The trap</a></li><li><a href="#p-check">Check yourself</a></li><li><a href="#p-rv">Where this is tested</a></li><li><a href="#p-deeper">Go deeper</a></li><li><a href="#p-keys">Key points</a></li><li><a href="#p-sources">Sources</a></li></ol></details>
+<section class="ls" id="p-why" aria-labelledby="h-why">
+<h2 class="eyebrow" id="h-why">Why it matters</h2>
+<div class="why2"><div class="card"><h3>On the checkride</h3><p class="small">The examiner opens the airplane’s records with you and asks if it’s legal for IFR today.</p></div><div class="card"><h3>In the airplane</h3><p class="small">An IFR flight leans on a few instruments and radios. You check them before the clouds do.</p></div></div>
+</section>
+<section class="ls" id="p-objs" aria-labelledby="h-objs">
+<h2 class="eyebrow" id="h-objs">By the end you can</h2>
+<ul class="objs"><li><span class="on" aria-hidden="true">1</span><span><b>Name</b> what IFR adds to the day VFR equipment list.</span></li><li><span class="on" aria-hidden="true">2</span><span><b>Read</b> the records for the annual, the 100-hour and the 24-month tests.</span></li><li><span class="on" aria-hidden="true">3</span><span><b>Decide</b> on the walk-around if the airplane is fit for IFR.</span></li></ul>
+</section>
+<section class="ls" id="p-guess" aria-labelledby="h-guess">
+<h2 class="eyebrow" id="h-guess">Guess first</h2>
+<p class="figcap">The annual was 5 months ago. The altimeter, static and transponder tests were 26 months ago.</p><div class="q guessbox"><p class="stem">Can you file IFR in this airplane today?</p><ol class="ssr-opts" type="A"><li>Yes, the annual is current</li><li>No, not IFR in controlled airspace</li><li>Yes, if the altimeter reads right on the ramp</li></ol></div>
+</section>
+<section class="ls" id="p-s0" aria-labelledby="h-s0">
+<div class="seghead"><span class="n" aria-hidden="true">1</span><h2 id="h-s0">Who says it’s ready</h2></div>
+<p>The airplane can be airworthy on paper and still not fit for your flight. That last call is yours.</p><ul><li><b>The owner:</b> Or operator: for a rental, usually the school or club. They have it inspected, and defects repaired between inspections.</li><li><b>You:</b> Decide if it’s in condition for safe flight. You’re the pilot in command.</li><li><b>This flight:</b> Check that the airplane and its radios are good enough for this route.</li><li><b>Working:</b> Each required item must work. Being installed isn’t enough.</li></ul><div class="q"><p class="qlab">Quick check</p><p class="stem">The owner says the airplane is ready for IFR. Who decides if it’s fit for your flight?</p><ol class="ssr-opts" type="A"><li>You, as pilot in command</li><li>The owner, who keeps it airworthy</li><li>The mechanic who signed the annual</li></ol><details class="ssr-ans"><summary>Show the answer</summary><p><b>The answer is A: You, as pilot in command</b></p><p>The pilot in command decides if the airplane is in condition for safe flight.</p></details></div>
+</section>
+<section class="ls" id="p-s1" aria-labelledby="h-s1">
+<div class="seghead"><span class="n" aria-hidden="true">2</span><h2 id="h-s1">What IFR adds</h2></div>
+<p>IFR starts from the day VFR list. At night, add the night VFR items too.</p><ul><li><b>Three gyros:</b> Attitude, heading, and rate of turn. Know what powers each one.</li><li><b>The ball:</b> A slip-skid indicator.</li><li><b>Altimeter:</b> A sensitive one that you can set to the local pressure.</li><li><b>Clock:</b> Hours, minutes, and seconds, with a sweep hand or digits.</li><li><b>Power:</b> An alternator or generator big enough for the load.</li><li><b>Radios:</b> Radios and navigation that suit the route you’ll fly.</li></ul><div class="q"><p class="qlab">Quick check</p><p class="stem">Which instrument is required for IFR but not for day VFR?</p><ol class="ssr-opts" type="A"><li>The magnetic compass</li><li>The airspeed indicator</li><li>The attitude indicator</li></ol><details class="ssr-ans"><summary>Show the answer</summary><p><b>The answer is C: The attitude indicator</b></p><p>IFR adds three gyros: attitude, heading, and rate of turn.</p></details></div>
+</section>
+<section class="ls" id="p-s2" aria-labelledby="h-s2">
+<div class="seghead"><span class="n" aria-hidden="true">3</span><h2 id="h-s2">The inspection clocks</h2></div>
+<p>Every airplane needs an annual inspection. An airplane used for hire also needs one every 100 hours.</p><ul><li><b>Annual:</b> Within the last 12 calendar months.</li><li><b>For hire:</b> It carries people for hire, or someone gives paid lessons in an airplane they provide, like a flight school’s trainer.</li><li><b>Swapping:</b> An annual counts as a 100-hour. A 100-hour counts as an annual only when someone allowed to do annuals does it and logs it as one.</li><li><b>10 hours over:</b> Allowed only to reach a place that can do it. Those hours count toward the next 100.</li></ul><div class="q"><p class="qlab">Quick check</p><p class="stem">You own your airplane and fly it only for yourself. Which inspection does it need?</p><ol class="ssr-opts" type="A"><li>An annual within the last 12 calendar months</li><li>A 100-hour, plus the annual</li><li>An annual, or a 100-hour if that comes first</li></ol><details class="ssr-ans"><summary>Show the answer</summary><p><b>The answer is A: An annual within the last 12 calendar months</b></p><p>Every airplane needs the annual. Yours isn’t used for hire, so that’s all.</p></details></div>
+</section>
+<section class="ls" id="p-s3" aria-labelledby="h-s3">
+<div class="seghead"><span class="n" aria-hidden="true">4</span><h2 id="h-s3">The 24-month tests</h2></div>
+<p>For IFR in controlled airspace, the altimeter, static system and altitude reporting need a test within the last 24 calendar months.</p><ul><li><b>Transponder:</b> It has its own 24-month test. You can’t use it at all without one.</li><li><b>Opened up:</b> Opening the static system means a new test. The drain and the alternate static source don’t count.</li><li><b>How high:</b> Stay at or below the highest altitude the altimeters were tested to.</li><li><b>Who tests:</b> A rated repair station, or sometimes the maker. A mechanic with an airframe rating may do only the static test.</li><li><b>Proof:</b> Find each test in the records.</li></ul><div class="q"><p class="qlab">Quick check</p><p class="stem">A shop replaced a cracked static line last week. The 24-month test was done a year ago. Can you fly IFR?</p><ol class="ssr-opts" type="A"><li>Yes, the test is still current</li><li>Not until the static system is tested again</li><li>Yes, if you use the alternate static source</li></ol><details class="ssr-ans"><summary>Show the answer</summary><p><b>The answer is B: Not until the static system is tested again</b></p><p>Any opening and closing of the static system needs a new test. Only the drain and the alternate static source are exempt.</p></details></div>
+</section>
+<section class="ls" id="p-s4" aria-labelledby="h-s4">
+<div class="seghead"><span class="n" aria-hidden="true">5</span><h2 id="h-s4">On the day</h2></div>
+<p>Follow the checklist, with special care for the parts an IFR flight needs.</p><ul><li><b>Belt, antennas:</b> Look hard at them. The belt drives the alternator, and the antennas serve your radios.</li><li><b>Static wicks:</b> Replace a broken or missing one before IFR. Without them, static can spoil your radios in rain or snow.</li><li><b>Gyro power:</b> After start, check the suction gauge, or the electrical power for electric gyros.</li><li><b>Navaids:</b> Read the notices (NOTAMs) for each navaid you plan to use.</li><li><b>VOR check:</b> To use a VOR for IFR, it needs a check within 30 days. Lesson 3.5 shows how.</li></ul><div class="q"><p class="qlab">Quick check</p><p class="stem">On the walk-around, a static wick is missing from the aileron. What do you do?</p><ol class="ssr-opts" type="A"><li>Have it replaced before the IFR flight</li><li>Go, since it only matters in a thunderstorm</li><li>Go, and stay out of rain and snow</li></ol><details class="ssr-ans"><summary>Show the answer</summary><p><b>The answer is A: Have it replaced before the IFR flight</b></p><p>Missing wicks let static build up and spoil your radios. Replace them before an instrument flight.</p></details></div>
+</section>
+<section class="ls" id="p-back" aria-labelledby="h-back">
+<h2 class="eyebrow" id="h-back">Back to your guess</h2>
+<p class="stem">Can you file IFR in this airplane today?</p><p>The answer is “No, not IFR in controlled airspace”.</p><p>The altimeter, static system and altitude reporting need a test <b>within the last 24 calendar months</b> for IFR in controlled airspace. The transponder needs one before you use it at all.</p>
+</section>
+<section class="ls" id="p-trap" aria-labelledby="h-trap">
+<h2 class="eyebrow" id="h-trap">The trap</h2>
+<h3>A fresh annual covers everything</h3><p>The annual was done last month, so you file IFR. But the altimeter and static test is 25 months old. The annual date tells you nothing about it.</p><ul><li><b>Check each clock:</b> The annual, the 24-month tests, and the VOR check</li><li><b>The mistake:</b> Reading one date and trusting the rest</li></ul>
+</section>
+<section class="ls" id="p-check" aria-labelledby="h-check">
+<h2 class="eyebrow" id="h-check">Check yourself</h2>
+<div class="q"><p class="qlab">Question 1 of 6</p><p class="stem">The attitude indicator is installed, but it drifts badly on the taxi. The rest of the panel works. Can you go IFR?</p><ol class="ssr-opts" type="A"><li>Yes, it’s installed as required</li><li>Yes, if you cross-check the turn coordinator</li><li>No, a required instrument must work</li></ol><details class="ssr-ans"><summary>Show the answer</summary><p><b>The answer is C: No, a required instrument must work</b></p><p>Every required instrument must be in operable condition.</p></details></div><div class="q"><p class="qlab">Question 2 of 6</p><p class="stem">Your panel clock shows hours and minutes, but no seconds. Is it legal for IFR?</p><ol class="ssr-opts" type="A"><li>Yes, minutes are enough for IFR</li><li>No, it has to show seconds too</li><li>Yes, if it’s the original clock</li></ol><details class="ssr-ans"><summary>Show the answer</summary><p><b>The answer is B: No, it has to show seconds too</b></p><p>The IFR clock shows hours, minutes and seconds, with a sweep hand or digits.</p></details></div><div class="q"><p class="qlab">Question 3 of 6</p><p class="stem">You own an airplane and hire an instructor for IFR training in it. Does it need a 100-hour inspection?</p><ol class="ssr-opts" type="A"><li>No, the instructor isn’t providing it</li><li>Yes, any paid instruction needs one</li><li>Yes, once it flies 100 hours in a year</li></ol><details class="ssr-ans"><summary>Show the answer</summary><p><b>The answer is A: No, the instructor isn’t providing it</b></p><p>The rule covers paid lessons in an airplane the instructor provides. You provide this one.</p></details></div><div class="q"><p class="qlab">Question 4 of 6</p><p class="stem">An airplane that carries passengers for hire is at 98 hours since its 100-hour. The shop is 3 hours away. Can it fly there?</p><ol class="ssr-opts" type="A"><li>No, not past 100 hours</li><li>Yes, and the next 100 starts at the shop</li><li>Yes, and the hour over counts in the next 100</li></ol><details class="ssr-ans"><summary>Show the answer</summary><p><b>The answer is C: Yes, and the hour over counts in the next 100</b></p><p>You may go up to 10 hours over to reach a shop. Those hours come off the next 100.</p></details></div><div class="q"><p class="qlab">Question 5 of 6</p><p class="stem">The altimeters were tested to 12,000 feet. ATC offers you 14,000. What do you say?</p><ol class="ssr-opts" type="A"><li>“Unable,” since the test stops at 12,000</li><li>Accept, since the test is current</li><li>Accept, if the altimeter agrees with ATC</li></ol><details class="ssr-ans"><summary>Show the answer</summary><p><b>The answer is A: “Unable,” since the test stops at 12,000</b></p><p>You can’t fly above the highest altitude the altimeters and altitude reporting were tested to.</p></details></div><div class="q"><p class="qlab">Question 6 of 6</p><p class="stem">After start, the suction gauge reads zero. Your attitude and heading indicators run on suction. What now?</p><ol class="ssr-opts" type="A"><li>Go, and watch those two gyros closely</li><li>No IFR until it’s fixed</li><li>Go, since the turn coordinator is electric</li></ol><details class="ssr-ans"><summary>Show the answer</summary><p><b>The answer is B: No IFR until it’s fixed</b></p><p>Two required gyros have lost their power. The airplane isn’t ready for IFR.</p></details></div>
+</section>
+<section class="ls" id="p-rv" aria-labelledby="h-rv">
+<h2 class="eyebrow" id="h-rv">Where this is tested</h2>
+<p>On the knowledge test, the oral or the flight:</p><ul><li><b>The records:</b> You find the annual and the 24-month test dates, and say what they allow.</li><li><b>The preflight:</b> You follow the checklist and find anything that would stop an IFR flight.</li></ul>
+</section>
+<section class="ls" id="p-deeper" aria-labelledby="h-deeper">
+<h2 class="eyebrow" id="h-deeper">Go deeper</h2>
+<ul><li><a href="https://www.ecfr.gov/current/title-14/section-91.7#p-91.7(b):~:text=The%20pilot%20in%20command,condition%20for%20safe%20flight" target="_blank" rel="noopener">14 CFR 91.7(b) · Civil aircraft airworthiness</a>: Who decides if the airplane is fit to fly.</li><li><a href="https://www.ecfr.gov/current/title-14/section-91.205#p-91.205(d):~:text=For%20IFR%20flight%2C%20the,and%20equipment%20are%20required" target="_blank" rel="noopener">14 CFR 91.205(d) · IFR instruments and equipment</a>: The IFR equipment list.</li><li><a href="https://www.ecfr.gov/current/title-14/section-91.409#p-91.409(a):~:text=no%20person%20may%20operate,months%2C%20it%20has%20had" target="_blank" rel="noopener">14 CFR 91.409(a) · Inspections</a>: The annual and the 100-hour.</li><li><a href="https://www.ecfr.gov/current/title-14/section-91.411#p-91.411(a)(1):~:text=Within%20the%20preceding%2024,been%20tested%20and%20inspected" target="_blank" rel="noopener">14 CFR 91.411(a)(1) · Altimeter system and altitude reporting equipment tests and inspections</a>: The 24-month altimeter and static test.</li><li><a href="https://www.ecfr.gov/current/title-14/section-91.413#p-91.413(a):~:text=within%20the%20preceding%2024,been%20tested%20and%20inspected" target="_blank" rel="noopener">14 CFR 91.413(a) · ATC transponder tests and inspections</a>: The transponder test.</li><li><a href="https://www.faa.gov/sites/faa.gov/files/regulations_policies/handbooks_manuals/aviation/FAA-H-8083-15B.pdf#page=131" target="_blank" rel="noopener">IFH ch. 5 · Systems preflight</a>: The preflight check of the instruments.</li><li><a href="https://www.faa.gov/sites/faa.gov/files/regulations_policies/handbooks_manuals/aviation/FAA-H-8083-15B.pdf#page=322" target="_blank" rel="noopener">IFH ch. 10 · IFR preflight</a>: What to look at hardest on the walk-around.</li><li><a href="https://www.faa.gov/training_testing/testing/acs/instrument_rating_airplane_acs_8.pdf#page=13" target="_blank" rel="noopener">Instrument ACS · Task C. Instrument Flight Deck Check</a>: What the examiner grades.</li></ul>
+</section>
+<section class="ls" id="p-keys" aria-labelledby="h-keys">
+<h2 class="eyebrow" id="h-keys">Key points</h2>
+<ul><li>The owner keeps it airworthy. You decide if it’s fit for this flight.</li><li>IFR adds three gyros, the ball, a sensitive altimeter, a clock with seconds, enough electrical power, and radios for the route.</li><li>Annual every 12 calendar months. Used for hire: every 100 hours too.</li><li>Altimeter, static and altitude reporting: tested within 24 calendar months for IFR in controlled airspace.</li><li>Static system opened? It needs a new test.</li><li>On the walk-around: antennas, alternator belt, static wicks, and gyro power.</li></ul>
+</section>
+<section class="ls" id="p-sources" aria-labelledby="h-sources">
+<h2 class="eyebrow" id="h-sources">Sources</h2>
+<ol class="srclist"><li><a href="https://www.ecfr.gov/current/title-14/section-91.7" target="_blank" rel="noopener">14 CFR 91.7</a></li><li><a href="https://www.ecfr.gov/current/title-14/section-91.205" target="_blank" rel="noopener">14 CFR 91.205</a></li><li><a href="https://www.ecfr.gov/current/title-14/section-91.409" target="_blank" rel="noopener">14 CFR 91.409</a></li><li><a href="https://www.ecfr.gov/current/title-14/section-91.411" target="_blank" rel="noopener">14 CFR 91.411</a></li><li><a href="https://www.ecfr.gov/current/title-14/section-91.413" target="_blank" rel="noopener">14 CFR 91.413</a></li><li><a href="https://www.faa.gov/sites/faa.gov/files/regulations_policies/handbooks_manuals/aviation/FAA-H-8083-15B.pdf#page=96" target="_blank" rel="noopener">IFH chapter 5</a></li><li><a href="https://www.faa.gov/sites/faa.gov/files/regulations_policies/handbooks_manuals/aviation/FAA-H-8083-15B.pdf#page=292" target="_blank" rel="noopener">IFH chapter 10</a></li><li><a href="https://www.faa.gov/training_testing/testing/acs/instrument_rating_airplane_acs_8.pdf" target="_blank" rel="noopener">Instrument Rating ACS, FAA-S-ACS-8C</a></li></ol>
+</section>
+</div>
+      </div>
+      <noscript><p class="gs-noscript">The drawings and the questions you answer need JavaScript. Turn it on to see them here.</p></noscript>
+    </div>
+
+    <p class="gs-next">Another free lesson: <a href="/instrument-ground-school/stability-temperature-and-moisture/">Stability, temperature and moisture</a> · <a href="/instrument-ground-school/">The whole course</a></p>
+
+  </div>
+
+  <footer class="site-footer">
+    <ul class="footer-links">
+      <li><a href="/">Home</a></li>
+      <li><a href="/ground-school/">Ground School</a></li>
+      <li><a href="/learn/">Lessons</a></li>
+      <li><a href="/explainers/">Explainers</a></li>
+      <li><a href="/news/">News</a></li>
+      <li><a href="/tools/">Free Web Tools</a></li>
+      <li><a href="/magazine/">Magazine</a></li>
+      <li><a href="/aircraft/">Aircraft</a></li>
+      <li><a href="/guide.html">App guide</a></li>
+      <li><a href="/support.html">Support</a></li>
+      <li><a href="/press.html">Press</a></li>
+      <li><a href="/privacy.html">Privacy</a></li>
+      <li><a href="/terms.html">Terms</a></li>
+      <li><a href="/disclaimer.html">Disclaimer</a></li>
+    </ul>
+    <!-- social-links:start -->
+    <ul class="social-links" role="list">
+      <li>
+        <a class="social-link social-instagram" href="https://www.instagram.com/flightdecide/"
+           target="_blank" rel="me noopener"
+           aria-label="FlightDecide on Instagram (opens in a new tab)">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
+            <path d="M12 0C8.74 0 8.333.015 7.053.072 5.775.132 4.905.333 4.14.63c-.789.306-1.459.717-2.126 1.384S.935 3.35.63 4.14C.333 4.905.131 5.775.072 7.053.012 8.333 0 8.74 0 12s.015 3.667.072 4.947c.06 1.277.261 2.148.558 2.913.306.788.717 1.459 1.384 2.126.667.666 1.336 1.079 2.126 1.384.766.296 1.636.499 2.913.558C8.333 23.988 8.74 24 12 24s3.667-.015 4.947-.072c1.277-.06 2.148-.262 2.913-.558.788-.306 1.459-.718 2.126-1.384.666-.667 1.079-1.335 1.384-2.126.296-.765.499-1.636.558-2.913.06-1.28.072-1.687.072-4.947s-.015-3.667-.072-4.947c-.06-1.277-.262-2.149-.558-2.913-.306-.789-.718-1.459-1.384-2.126C21.319 1.347 20.651.935 19.86.63c-.765-.297-1.636-.499-2.913-.558C15.667.012 15.26 0 12 0zm0 2.16c3.203 0 3.585.016 4.85.071 1.17.055 1.805.249 2.227.415.562.217.96.477 1.382.896.419.42.679.819.896 1.381.164.422.36 1.057.413 2.227.057 1.266.07 1.646.07 4.85s-.015 3.585-.074 4.85c-.061 1.17-.256 1.805-.421 2.227-.224.562-.479.96-.899 1.382-.419.419-.824.679-1.38.896-.42.164-1.065.36-2.235.413-1.274.057-1.649.07-4.859.07-3.211 0-3.586-.015-4.859-.074-1.171-.061-1.816-.256-2.236-.421-.569-.224-.96-.479-1.379-.899-.421-.419-.69-.824-.9-1.38-.165-.42-.359-1.065-.42-2.235-.045-1.26-.061-1.649-.061-4.844 0-3.196.016-3.586.061-4.861.061-1.17.255-1.814.42-2.234.21-.57.479-.96.9-1.381.419-.419.81-.689 1.379-.898.42-.166 1.051-.361 2.221-.421 1.275-.045 1.65-.06 4.859-.06l.045.03zm0 3.678a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16c-2.21 0-4-1.79-4-4s1.79-4 4-4 4 1.79 4 4-1.79 4-4 4zm7.846-10.405a1.441 1.441 0 01-2.88 0 1.44 1.44 0 012.88 0z" fill="currentColor"/>
+          </svg>
+        </a>
+      </li>
+      <li>
+        <a class="social-link social-facebook" href="https://www.facebook.com/flightdecide"
+           target="_blank" rel="me noopener"
+           aria-label="FlightDecide on Facebook (opens in a new tab)">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
+            <path d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 011.141.195v3.325a8.623 8.623 0 00-.653-.036 26.805 26.805 0 00-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 00-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647z" fill="currentColor"/>
+          </svg>
+        </a>
+      </li>
+      <li>
+        <a class="social-link social-youtube" href="https://www.youtube.com/@FlightDecide"
+           target="_blank" rel="me noopener"
+           aria-label="FlightDecide on YouTube (opens in a new tab)">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
+            <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" fill="currentColor"/>
+          </svg>
+        </a>
+      </li>
+    </ul>
+    <!-- social-links:end -->
+    <p class="footer-copy">2026 FlightDecide. All rights reserved.</p>
+  </footer>
+<script type="application/json" id="fd-lesson">{"acs":{"IR.II.C.K2":"IFR airworthiness, including aircraft inspection requirements and required equipment for IFR flight.","IR.II.C.S1":"Perform preflight inspection by following the checklist appropriate to the aircraft and determine if the aircraft is in a condition for safe instrument flight."},"free":true,"id":"ir-ifr-equipment","lesson":{"back":{"cap":"The annual is fine. The other clock ran out.","fig":{"kind":"la_equip","mode":"solved"},"nos":["The tests have their own 24-month clock.","","That check doesn’t replace the 24-month test."],"p":"The altimeter, static system and altitude reporting need a test \u003cb>within the last 24 calendar months\u003c/b> for IFR in controlled airspace. The transponder needs one before you use it at all."},"check":{"h":"Six questions, FAA style","p":"Tap an answer, then lock it in as Sure or Guess."},"cites":[{"cite":"14 CFR 91.7","link":"https://www.ecfr.gov/current/title-14/section-91.7"},{"cite":"14 CFR 91.205","link":"https://www.ecfr.gov/current/title-14/section-91.205"},{"cite":"14 CFR 91.409","link":"https://www.ecfr.gov/current/title-14/section-91.409"},{"cite":"14 CFR 91.411","link":"https://www.ecfr.gov/current/title-14/section-91.411"},{"cite":"14 CFR 91.413","link":"https://www.ecfr.gov/current/title-14/section-91.413"},{"cite":"IFH chapter 5","link":"https://www.faa.gov/sites/faa.gov/files/regulations_policies/handbooks_manuals/aviation/FAA-H-8083-15B.pdf#page=96"},{"cite":"IFH chapter 10","link":"https://www.faa.gov/sites/faa.gov/files/regulations_policies/handbooks_manuals/aviation/FAA-H-8083-15B.pdf#page=292"},{"cite":"Instrument Rating ACS, FAA-S-ACS-8C","link":"https://www.faa.gov/training_testing/testing/acs/instrument_rating_airplane_acs_8.pdf"}],"deeper":[{"hint":"Opens at the cited lines in (b)","label":"14 CFR 91.7(b) · Civil aircraft airworthiness","url":"https://www.ecfr.gov/current/title-14/section-91.7#p-91.7(b):~:text=The%20pilot%20in%20command,condition%20for%20safe%20flight","what":"Who decides if the airplane is fit to fly."},{"hint":"Opens at the cited lines in (d)","label":"14 CFR 91.205(d) · IFR instruments and equipment","url":"https://www.ecfr.gov/current/title-14/section-91.205#p-91.205(d):~:text=For%20IFR%20flight%2C%20the,and%20equipment%20are%20required","what":"The IFR equipment list."},{"hint":"Opens at the cited lines in (a)","label":"14 CFR 91.409(a) · Inspections","url":"https://www.ecfr.gov/current/title-14/section-91.409#p-91.409(a):~:text=no%20person%20may%20operate,months%2C%20it%20has%20had","what":"The annual and the 100-hour."},{"hint":"Opens at the cited lines in (a)(1)","label":"14 CFR 91.411(a)(1) · Altimeter system and altitude reporting equipment tests and inspections","url":"https://www.ecfr.gov/current/title-14/section-91.411#p-91.411(a)(1):~:text=Within%20the%20preceding%2024,been%20tested%20and%20inspected","what":"The 24-month altimeter and static test."},{"hint":"Opens at the cited lines in (a)","label":"14 CFR 91.413(a) · ATC transponder tests and inspections","url":"https://www.ecfr.gov/current/title-14/section-91.413#p-91.413(a):~:text=within%20the%20preceding%2024,been%20tested%20and%20inspected","what":"The transponder test."},{"hint":"Opens at p. 5-36","label":"IFH ch. 5 · Systems preflight","url":"https://www.faa.gov/sites/faa.gov/files/regulations_policies/handbooks_manuals/aviation/FAA-H-8083-15B.pdf#page=131","what":"The preflight check of the instruments."},{"hint":"Opens at p. 10-31","label":"IFH ch. 10 · IFR preflight","url":"https://www.faa.gov/sites/faa.gov/files/regulations_policies/handbooks_manuals/aviation/FAA-H-8083-15B.pdf#page=322","what":"What to look at hardest on the walk-around."},{"hint":"Opens at p. 7","label":"Instrument ACS · Task C. Instrument Flight Deck Check","url":"https://www.faa.gov/training_testing/testing/acs/instrument_rating_airplane_acs_8.pdf#page=13","what":"What the examiner grades."}],"guess":{"ask":"Can you file IFR in this airplane today?","cap":"The annual was 5 months ago. The altimeter, static and transponder tests were 26 months ago.","fig":{"kind":"la_equip","mode":"ask"},"ok":1,"opts":["Yes, the annual is current","No, not IFR in controlled airspace","Yes, if the altimeter reads right on the ramp"]},"key":"ir-ifr-equipment","keys":["The owner keeps it airworthy. You decide if it’s fit for this flight.","IFR adds three gyros, the ball, a sensitive altimeter, a clock with seconds, enough electrical power, and radios for the route.","Annual every 12 calendar months. Used for hire: every 100 hours too.","Altimeter, static and altitude reporting: tested within 24 calendar months for IFR in controlled airspace.","Static system opened? It needs a new test.","On the walk-around: antennas, alternator belt, static wicks, and gyro power."],"mins":11,"objs":[["Name","what IFR adds to the day VFR equipment list.",["IR.II.C.K2"]],["Read","the records for the annual, the 100-hour and the 24-month tests.",["IR.II.C.K2"]],["Decide","on the walk-around if the airplane is fit for IFR.",["IR.II.C.S1"]]],"oral":{"ask":"What inspections does your airplane need before an IFR flight in controlled airspace?","el":["IR.II.C.K2"],"find":{"el":["IR.II.C.K2"],"nos":["","91.413 is the transponder test.","91.409 is the annual and the 100-hour."],"ok":0,"opts":["14 CFR 91.411","14 CFR 91.413","14 CFR 91.409"],"stem":"Which rule sets the 24-month altimeter and static test?","yes":"91.411 covers the altimeter, the static system and the altitude reporting."},"follow":["The static system was opened for a repair last month. Does that change anything?","Yes. It needs a new test before IFR. Only the drain and the alternate static source are exempt."],"strong":"An annual within 12 calendar months, and a 100-hour too if it’s used for hire. The altimeter, static system and altitude reporting tested within 24 calendar months, and the transponder too. A VOR check within 30 days if I’ll use VORs. The ELT inspected within 12 calendar months. The records also show the status of each airworthiness directive.","where":"14 CFR 91.409, 91.411, 91.413, 91.171, 91.207 and 91.417."},"qs":[{"at":"s0","el":["IR.II.C.K2"],"id":"q-27c6cbd5c6","no":["","The owner keeps it airworthy. The call for this flight is yours.","They signed for the inspection, not for today."],"ok":0,"opts":["You, as pilot in command","The owner, who keeps it airworthy","The mechanic who signed the annual"],"quick":true,"stem":"The owner says the airplane is ready for IFR. Who decides if it’s fit for your flight?","why":"The pilot in command decides if the airplane is in condition for safe flight."},{"at":"s1","el":["IR.II.C.K2"],"id":"q-b803da1ca5","no":["Day VFR needs it already.","Day VFR needs it already.",""],"ok":2,"opts":["The magnetic compass","The airspeed indicator","The attitude indicator"],"quick":true,"stem":"Which instrument is required for IFR but not for day VFR?","why":"IFR adds three gyros: attitude, heading, and rate of turn."},{"at":"s2","el":["IR.II.C.K2"],"id":"q-7baaf4eaf3","no":["","The 100-hour is for hire, or for paid lessons in the instructor’s airplane.","A 100-hour counts as an annual only when it’s logged as one."],"ok":0,"opts":["An annual within the last 12 calendar months","A 100-hour, plus the annual","An annual, or a 100-hour if that comes first"],"quick":true,"stem":"You own your airplane and fly it only for yourself. Which inspection does it need?","why":"Every airplane needs the annual. Yours isn’t used for hire, so that’s all."},{"at":"s3","el":["IR.II.C.K2"],"id":"q-b7c50617df","no":["Opening the system means a new test.","","That doesn’t make the repaired system legal."],"ok":1,"opts":["Yes, the test is still current","Not until the static system is tested again","Yes, if you use the alternate static source"],"quick":true,"stem":"A shop replaced a cracked static line last week. The 24-month test was done a year ago. Can you fly IFR?","why":"Any opening and closing of the static system needs a new test. Only the drain and the alternate static source are exempt."},{"at":"s4","el":["IR.II.C.S1"],"id":"q-a0ed798e96","no":["","Static builds up in rain and snow too.","You can’t promise that in the clouds."],"ok":0,"opts":["Have it replaced before the IFR flight","Go, since it only matters in a thunderstorm","Go, and stay out of rain and snow"],"quick":true,"stem":"On the walk-around, a static wick is missing from the aileron. What do you do?","why":"Missing wicks let static build up and spoil your radios. Replace them before an instrument flight."},{"at":"s0","el":["IR.II.C.K2"],"id":"q-848678f083","no":["Installed isn’t enough. It has to work.","The rule asks for all three gyros, working.",""],"ok":2,"opts":["Yes, it’s installed as required","Yes, if you cross-check the turn coordinator","No, a required instrument must work"],"stem":"The attitude indicator is installed, but it drifts badly on the taxi. The rest of the panel works. Can you go IFR?","why":"Every required instrument must be in operable condition."},{"at":"s1","el":["IR.II.C.K2"],"id":"q-08e368b334","no":["The rule asks for hours, minutes and seconds.","","The rule is about what it shows, not its age."],"ok":1,"opts":["Yes, minutes are enough for IFR","No, it has to show seconds too","Yes, if it’s the original clock"],"stem":"Your panel clock shows hours and minutes, but no seconds. Is it legal for IFR?","why":"The IFR clock shows hours, minutes and seconds, with a sweep hand or digits."},{"at":"s2","el":["IR.II.C.K2"],"id":"q-3f47c71c51","no":["","Only when the instructor provides the airplane.","There’s no yearly count for this."],"ok":0,"opts":["No, the instructor isn’t providing it","Yes, any paid instruction needs one","Yes, once it flies 100 hours in a year"],"stem":"You own an airplane and hire an instructor for IFR training in it. Does it need a 100-hour inspection?","why":"The rule covers paid lessons in an airplane the instructor provides. You provide this one."},{"at":"s2","el":["IR.II.C.K2"],"id":"q-0b24e63a24","no":["It may go up to 10 hours over to reach the shop.","The next 100 counts from hour 100.",""],"ok":2,"opts":["No, not past 100 hours","Yes, and the next 100 starts at the shop","Yes, and the hour over counts in the next 100"],"stem":"An airplane that carries passengers for hire is at 98 hours since its 100-hour. The shop is 3 hours away. Can it fly there?","why":"You may go up to 10 hours over to reach a shop. Those hours come off the next 100."},{"at":"s3","el":["IR.II.C.K2"],"id":"q-3a8d601d03","no":["","The test also sets a top altitude.","That doesn’t raise the tested altitude."],"ok":0,"opts":["“Unable,” since the test stops at 12,000","Accept, since the test is current","Accept, if the altimeter agrees with ATC"],"stem":"The altimeters were tested to 12,000 feet. ATC offers you 14,000. What do you say?","why":"You can’t fly above the highest altitude the altimeters and altitude reporting were tested to."},{"at":"s4","el":["IR.II.C.S1","IR.II.C.K2"],"id":"q-92f3d4cb44","no":["They won’t work without suction.","","IFR needs all three gyros working."],"ok":1,"opts":["Go, and watch those two gyros closely","No IFR until it’s fixed","Go, since the turn coordinator is electric"],"stem":"After start, the suction gauge reads zero. Your attitude and heading indicators run on suction. What now?","why":"Two required gyros have lost their power. The airplane isn’t ready for IFR."}],"segs":[{"cap":"The owner keeps it airworthy. You decide about today.","fig":{"kind":"la_equip","mode":"who"},"h":"Who says it’s ready","lead":"The airplane can be airworthy on paper and still not fit for your flight. That last call is yours.","quick":"q-27c6cbd5c6","rows":[["The owner","Or operator: for a rental, usually the school or club. They have it inspected, and defects repaired between inspections."],["You","Decide if it’s in condition for safe flight. You’re the pilot in command."],["This flight","Check that the airplane and its radios are good enough for this route."],["Working","Each required item must work. Being installed isn’t enough."]]},{"cap":"Green frames: what IFR adds to day VFR. The climb-rate dial isn’t required.","fig":{"kind":"la_equip","mode":"list"},"h":"What IFR adds","lead":"IFR starts from the day VFR list. At night, add the night VFR items too.","quick":"q-b803da1ca5","rows":[["Three gyros","Attitude, heading, and rate of turn. Know what powers each one."],["The ball","A slip-skid indicator."],["Altimeter","A sensitive one that you can set to the local pressure."],["Clock","Hours, minutes, and seconds, with a sweep hand or digits."],["Power","An alternator or generator big enough for the load."],["Radios","Radios and navigation that suit the route you’ll fly."]]},{"cap":"Every airplane has the first clock. Some have both.","fig":{"kind":"la_equip","mode":"annual"},"h":"The inspection clocks","lead":"Every airplane needs an annual inspection. An airplane used for hire also needs one every 100 hours.","quick":"q-7baaf4eaf3","rows":[["Annual","Within the last 12 calendar months."],["For hire","It carries people for hire, or someone gives paid lessons in an airplane they provide, like a flight school’s trainer."],["Swapping","An annual counts as a 100-hour. A 100-hour counts as an annual only when someone allowed to do annuals does it and logs it as one."],["10 hours over","Allowed only to reach a place that can do it. Those hours count toward the next 100."]]},{"cap":"Move each date. Watch what each one stops.","fig":{"kind":"pl_qdue"},"h":"The 24-month tests","lead":"For IFR in controlled airspace, the altimeter, static system and altitude reporting need a test within the last 24 calendar months.","quick":"q-b7c50617df","rows":[["Transponder","It has its own 24-month test. You can’t use it at all without one."],["Opened up","Opening the static system means a new test. The drain and the alternate static source don’t count."],["How high","Stay at or below the highest altitude the altimeters were tested to."],["Who tests","A rated repair station, or sometimes the maker. A mechanic with an airframe rating may do only the static test."],["Proof","Find each test in the records."]]},{"cap":"Look hardest at what IFR depends on.","fig":{"kind":"la_equip","mode":"walk"},"h":"On the day","lead":"Follow the checklist, with special care for the parts an IFR flight needs.","quick":"q-a0ed798e96","rows":[["Belt, antennas","Look hard at them. The belt drives the alternator, and the antennas serve your radios."],["Static wicks","Replace a broken or missing one before IFR. Without them, static can spoil your radios in rain or snow."],["Gyro power","After start, check the suction gauge, or the electrical power for electric gyros."],["Navaids","Read the notices (NOTAMs) for each navaid you plan to use."],["VOR check","To use a VOR for IFR, it needs a check within 30 days. Lesson 3.5 shows how."]]}],"task":["IR.II.C","Instrument Flight Deck Check"],"title":"Required inspections and IFR equipment","trap":{"h":"A fresh annual covers everything","kind":"la_equip","p":"The annual was done last month, so you file IFR. But the altimeter and static test is 25 months old. The annual date tells you nothing about it.","rows":[["Check each clock","The annual, the 24-month tests, and the VOR check"],["The mistake","Reading one date and trusting the rest"]],"src":"Source: 14 CFR 91.409 and 91.411."},"why":[["On the checkride","The examiner opens the airplane’s records with you and asks if it’s legal for IFR today."],["In the airplane","An IFR flight leans on a few instruments and radios. You check them before the clouds do."]]},"lesson_count":6,"lesson_num":1,"mins":11,"mod_title":"An airplane ready for IFR","module":{"id":"i04-airplane","num":5,"slug":"airplane","title":"An airplane ready for IFR"},"next":null,"num":"5.1","r1":null,"rules":{"flight":{"r":[["Instrument ACS · Appendix 1: Practical Test Roles, Responsibilities, and Outcomes","https://www.faa.gov/training_testing/testing/acs/instrument_rating_airplane_acs_8.pdf#page=32","Opens at p. 26","Instrument ACS p. 26"]],"s":"The examiner tests each skill element by watching you perform it."},"oral":{"r":[["Instrument ACS · Use of the ACS During a Practical Test","https://www.faa.gov/training_testing/testing/acs/instrument_rating_airplane_acs_8.pdf#page=31","Opens at p. 25","Instrument ACS p. 25"]],"s":"The examiner tests every code you missed, plus at least one knowledge and one risk element per Task."},"test":{"r":[["Instrument ACS · Appendix 1: Practical Test Roles, Responsibilities, and Outcomes","https://www.faa.gov/training_testing/testing/acs/instrument_rating_airplane_acs_8.pdf#page=32","Opens at p. 26","Instrument ACS p. 26"],["Instrument ACS · Use of the ACS During a Practical Test","https://www.faa.gov/training_testing/testing/acs/instrument_rating_airplane_acs_8.pdf#page=31","Opens at p. 25","Instrument ACS p. 25"]],"s":"The knowledge test covers the knowledge (K) and risk (R) elements, and its report lists any codes you miss."}},"rv":{"c":["IR.II.C.K2","IR.II.C.S1"],"f":{"g":"airready","h":null,"w":[{"c":"IR.II.C.S1","m":"always","r":[["Instrument ACS · Task C. Instrument Flight Deck Check","https://www.faa.gov/training_testing/testing/acs/instrument_rating_airplane_acs_8.pdf#page=13","Opens at p. 7","Instrument ACS p. 7"],["Instrument ACS · Task C. Instrument Flight Deck Check","https://www.faa.gov/training_testing/testing/acs/instrument_rating_airplane_acs_8.pdf#page=13","Opens at p. 7","Instrument ACS p. 7"]],"s":"You follow the checklist on the walk-around and decide if the airplane is fit for IFR.","w":""}],"x":null},"k":"ir-ifr-equipment","o":{"a":false,"g":"airready","k":{"r":[["14 CFR 91.409(a) · Inspections","https://www.ecfr.gov/current/title-14/section-91.409#p-91.409(a):~:text=no%20person%20may%20operate,months%2C%20it%20has%20had","Opens at the cited lines in (a)","14 CFR 91.409(a)"],["14 CFR 91.409(b) · Inspections","https://www.ecfr.gov/current/title-14/section-91.409#p-91.409(b):~:text=carrying%20any%20person%20%28other,a%20crewmember%29%20for%20hire","Opens at the cited lines in (b)","14 CFR 91.409(b)"],["14 CFR 91.409(b) · Inspections","https://www.ecfr.gov/current/title-14/section-91.409#p-91.409(b):~:text=no%20person%20may%20give,which%20that%20person%20provides","Opens at the cited lines in (b)","14 CFR 91.409(b)"],["14 CFR 1.1 · General definitions","https://www.ecfr.gov/current/title-14/section-1.1#p-1.1:~:text=Person%20means%20an%20individual%2C,association%2C%20or%20governmental%20entity","Opens at the cited lines","14 CFR 1.1"],["14 CFR 91.411(a)(1) · Altimeter system and altitude reporting equipment tests and inspections","https://www.ecfr.gov/current/title-14/section-91.411#p-91.411(a)(1):~:text=Within%20the%20preceding%2024,been%20tested%20and%20inspected","Opens at the cited lines in (a)(1)","14 CFR 91.411(a)(1)"],["14 CFR 91.171(a)(2) · VOR equipment check for IFR operations","https://www.ecfr.gov/current/title-14/section-91.171#p-91.171(a)(2):~:text=Has%20been%20operationally%20checked,the%20preceding%2030%20days","Opens at the cited lines in (a)(2)","14 CFR 91.171(a)(2)"]],"s":"Draw four clocks: the annual, the 100-hour, the 24-month tests and the VOR check. Say who each one applies to."},"m":false,"q":[{"a":"Your alternator belt looks frayed. The checklist doesn’t mention it. Do you go IFR?","c":["IR.II.C.K2"],"r":[["14 CFR 91.205(d)(7) · Powered civil aircraft with standard U.S. airworthiness certificates: Instrument and equipment requirements","https://www.ecfr.gov/current/title-14/section-91.205#p-91.205(d)(7):~:text=Generator%20or%20alternator%20of%20adequate%20capacity","Opens at the cited lines in (d)(7)","14 CFR 91.205(d)(7)"],["IFH ch. 10 · Conducting an IFR Flight","https://www.faa.gov/sites/faa.gov/files/regulations_policies/handbooks_manuals/aviation/FAA-H-8083-15B.pdf#page=322","Opens at p. 10-31","IFH p. 10-31"]],"s":"No. IFR needs an alternator big enough for the load, and the belt drives it. I have it looked at first."},{"a":"Who keeps the airplane airworthy, and who decides about today’s flight?","c":["IR.II.C.K2"],"r":[["14 CFR 91.403(a) · General","https://www.ecfr.gov/current/title-14/section-91.403#p-91.403(a):~:text=The%20owner%20or%20operator,in%20an%20airworthy%20condition","Opens at the cited lines in (a)","14 CFR 91.403(a)"],["14 CFR 91.7(b) · Civil aircraft airworthiness","https://www.ecfr.gov/current/title-14/section-91.7#p-91.7(b):~:text=The%20pilot%20in%20command,condition%20for%20safe%20flight","Opens at the cited lines in (b)","14 CFR 91.7(b)"],["14 CFR 91.405(a) · Maintenance required","https://www.ecfr.gov/current/title-14/section-91.405#p-91.405(a):~:text=have%20discrepancies%20repaired%20as,43%20of%20this%20chapter","Opens at the cited lines in (a)","14 CFR 91.405(a)"]],"s":"The owner or operator keeps it airworthy. As pilot in command, I decide if it’s in condition for this flight."}]},"p":[{"f":[],"n":"The records","o":["IR.II.C.K2"],"r":[["14 CFR 91.409(a) · Inspections","https://www.ecfr.gov/current/title-14/section-91.409#p-91.409(a):~:text=no%20person%20may%20operate,months%2C%20it%20has%20had","Opens at the cited lines in (a)","14 CFR 91.409(a)"],["14 CFR 91.411(a)(1) · Altimeter system and altitude reporting equipment tests and inspections","https://www.ecfr.gov/current/title-14/section-91.411#p-91.411(a)(1):~:text=Within%20the%20preceding%2024,been%20tested%20and%20inspected","Opens at the cited lines in (a)(1)","14 CFR 91.411(a)(1)"],["IFH ch. 10 · Conducting an IFR Flight","https://www.faa.gov/sites/faa.gov/files/regulations_policies/handbooks_manuals/aviation/FAA-H-8083-15B.pdf#page=321","Opens at p. 10-30","IFH p. 10-30"],["14 CFR 91.411(b) · Altimeter system and altitude reporting equipment tests and inspections","https://www.ecfr.gov/current/title-14/section-91.411#p-91.411(b):~:text=The%20tests%20required%20by,must%20be%20conducted%20by","Opens at the cited lines in (b)","14 CFR 91.411(b)"],["14 CFR 91.411(b)(1) · Altimeter system and altitude reporting equipment tests and inspections","https://www.ecfr.gov/current/title-14/section-91.411#p-91.411(b)(1):~:text=The%20manufacturer%20of%20the,are%20to%20be%20performed","Opens at the cited lines in (b)(1)","14 CFR 91.411(b)(1)"],["14 CFR 91.411(b)(2) · Altimeter system and altitude reporting equipment tests and inspections","https://www.ecfr.gov/current/title-14/section-91.411#p-91.411(b)(2):~:text=A%20certificated%20repair%20station,to%20perform%20those%20functions","Opens at the cited lines in (b)(2)","14 CFR 91.411(b)(2)"],["14 CFR 91.411(b)(3) · Altimeter system and altitude reporting equipment tests and inspections","https://www.ecfr.gov/current/title-14/section-91.411#p-91.411(b)(3):~:text=A%20certificated%20mechanic%20with,tests%20and%20inspections%20only%29","Opens at the cited lines in (b)(3)","14 CFR 91.411(b)(3)"],["14 CFR 91.413(c) · ATC transponder tests and inspections","https://www.ecfr.gov/current/title-14/section-91.413#p-91.413(c):~:text=The%20tests%20and%20inspections,must%20be%20conducted%20by","Opens at the cited lines in (c)","14 CFR 91.413(c)"],["14 CFR 91.413(c)(1) · ATC transponder tests and inspections","https://www.ecfr.gov/current/title-14/section-91.413#p-91.413(c)(1):~:text=A%20certificated%20repair%20station,those%20functions%20and%20holding","Opens at the cited lines in (c)(1)","14 CFR 91.413(c)(1)"],["14 CFR 91.207(d) · Emergency locator transmitters","https://www.ecfr.gov/current/title-14/section-91.207#p-91.207(d):~:text=Each%20emergency%20locator%20transmitter,after%20the%20last%20inspection","Opens at the cited lines in (d)","14 CFR 91.207(d)"],["14 CFR 91.417(a)(2)(v) · Maintenance records","https://www.ecfr.gov/current/title-14/section-91.417#p-91.417(a)(2)(v):~:text=The%20current%20status%20of,number%20and%20revision%20date","Opens at the cited lines in (a)(2)(v)","14 CFR 91.417(a)(2)(v)"]],"s":"You find the annual and the 24-month test dates, and say what they allow.","t":["IR.II.C.K2"]},{"f":[["IR.II.C.S1","always",""]],"n":"The preflight","o":[],"r":[["Instrument ACS · Task C. Instrument Flight Deck Check","https://www.faa.gov/training_testing/testing/acs/instrument_rating_airplane_acs_8.pdf#page=13","Opens at p. 7","Instrument ACS p. 7"],["IFH ch. 5 · Systems Preflight Procedures","https://www.faa.gov/sites/faa.gov/files/regulations_policies/handbooks_manuals/aviation/FAA-H-8083-15B.pdf#page=131","Opens at p. 5-36","IFH p. 5-36"],["IFH ch. 10 · Conducting an IFR Flight","https://www.faa.gov/sites/faa.gov/files/regulations_policies/handbooks_manuals/aviation/FAA-H-8083-15B.pdf#page=322","Opens at p. 10-31","IFH p. 10-31"],["IFH ch. 5 · Systems Preflight Procedures","https://www.faa.gov/sites/faa.gov/files/regulations_policies/handbooks_manuals/aviation/FAA-H-8083-15B.pdf#page=131","Opens at p. 5-36","IFH p. 5-36"]],"s":"You follow the checklist and find anything that would stop an IFR flight.","t":[]}],"t":{"a":{"r":[["14 CFR 91.409(a) · Inspections","https://www.ecfr.gov/current/title-14/section-91.409#p-91.409(a):~:text=no%20person%20may%20operate,months%2C%20it%20has%20had","Opens at the cited lines in (a)","14 CFR 91.409(a)"],["14 CFR 91.409(b) · Inspections","https://www.ecfr.gov/current/title-14/section-91.409#p-91.409(b):~:text=within%20the%20preceding%20100,annual%20or%20100%2Dhour%20inspection","Opens at the cited lines in (b)","14 CFR 91.409(b)"],["14 CFR 91.411(a)(1) · Altimeter system and altitude reporting equipment tests and inspections","https://www.ecfr.gov/current/title-14/section-91.411#p-91.411(a)(1):~:text=Within%20the%20preceding%2024,been%20tested%20and%20inspected","Opens at the cited lines in (a)(1)","14 CFR 91.411(a)(1)"]],"s":"Expect questions on the annual, the 100-hour, and the 24-month tests."},"c":["IR.II.C.K2"],"q":{"k":1,"o":["The annual inspection","The altimeter and static system","The VOR receiver"],"r":[["14 CFR 91.411(a)(1) · Altimeter system and altitude reporting equipment tests and inspections","https://www.ecfr.gov/current/title-14/section-91.411#p-91.411(a)(1):~:text=Within%20the%20preceding%2024,been%20tested%20and%20inspected","Opens at the cited lines in (a)(1)","14 CFR 91.411(a)(1)"],["14 CFR 91.171(a)(2) · VOR equipment check for IFR operations","https://www.ecfr.gov/current/title-14/section-91.171#p-91.171(a)(2):~:text=Has%20been%20operationally%20checked,the%20preceding%2030%20days","Opens at the cited lines in (a)(2)","14 CFR 91.171(a)(2)"]],"s":"Which must be tested within the last 24 calendar months to fly IFR in controlled airspace?","w":"The annual runs 12 calendar months, and the VOR check 30 days."}}},"schema":1,"title":"Required inspections and IFR equipment","ui":{"card_eb":"Try one, test style","card_tag":"Not scored","flight_fig_cap":"The numbers match the list below. Each one is graded.","flight_fig_eb":"What the examiner watches","flight_fig_route":"Your route","flight_stand":"Your instructor signs off the flying.","mx_cols":["Point","Test","Oral","Flight"],"mx_legend":["Tested there","Flight: only if your route meets it","Not tested there"],"mx_vals":{"always":"Every flight","no":"No","route":"If your route meets it","yes":"Yes"},"oral_asks":"The examiner asks:","oral_fig_eb":"Be ready to sketch","oral_fig_note":"Draw it the way you would for the examiner","oral_hide":"Hide the strong answer","oral_main_eb":"The examiner's question","oral_more_eb":"More oral questions","oral_rate":["Nailed it","Partly","Missed it"],"oral_rate_eb":"How did you do?","oral_say_first":"Say your answer out loud first. Then compare.","oral_show":"Show a strong answer","rv_each_h":"Each place on its own","rv_eyebrow":"Test, oral and checkride","rv_h":"Where this is tested","rv_intro":"Points asked in more than one place come first, then each place on its own.","rv_mx_h":"Asked in more than one place","rv_tabs":["Knowledge test","Oral","Checkride flight"],"stand_eb":"Before the checkride","stand_oral":"Your test report lists the codes you missed. If one of them is in this lesson, go over it again before the oral.","stand_test_note":"This lesson’s questions cover these codes.","test_asks_eb":"What the test asks","test_fig_cap":"A code you miss on the test comes back on the oral.","test_fig_eb":"From the test to the oral","test_more":"The questions in Check yourself are test style too.","test_more_btn":"Go to Check yourself"},"where":"public"}</script>
+<script src="/assets/instrument-ground-school/v1/fig.js"></script>
+<script>
+/* The ground school's lesson page (src/school/page/lesson.js), inlined into every lesson page by src/school/build.py.
+   One renderer, three views of one lesson, chosen by the root's data-mode:
+     phone    the app's lesson body (the Learn tab's web view, or any browser): steps, Check yourself, flashcards;
+              "#sheet" in the address draws every figure in one column for the review sheet (light theme)
+     web      a free lesson in full on flightdecide.com, inside the site's own page
+     preview  a member lesson on flightdecide.com: why it matters, the objectives and where it is tested
+   Ported from the approved page (docs/ground-school/exp/experience_template.html, with the reviewed lesson's "Where
+   this is tested" from lesson-review/app/review_block.js), without the demo's chrome, readiness model and paywall.
+   The contract with the app (docs/school-lane.md section 7, tested by G2 in src/school/pagecheck.py):
+     - it posts {type, lesson, step, q, correct, pick, conf} to window.webkit.messageHandlers.fd when that exists,
+       and nothing otherwise: "lesson-open" once on load, "step" on every step change, "check-answer" when a question
+       is locked in, "lesson-done" once, when every question of Check yourself has an answer. step is the 0-based step
+       index; q (the question's id, made from its words), correct (true or false), pick (the 0-based option locked in)
+       and conf ("sure" or "guess", the button that locked it) are null except on "check-answer";
+     - window.FDSchool.setReader({size: 1..7, font: "system" | "serif" | "hyperlegible", theme: "auto" | "light" |
+       "paper" | "dark" | "night", spacing: 1..3}) restyles the page (defaults 4, system, auto, 1);
+     - "#step=N" (and size=, font=, theme=, spacing=) in the address opens the page there;
+     - with the bridge it keeps no state of its own; without it, the step is kept in localStorage, inside try/catch.
+   Figures come from fig.js (window.FDFig), loaded beside the page by relative path. */
+(function () {
+  'use strict';
+  const root = document.getElementById('gs');
+  const dataEl = document.getElementById('fd-lesson');
+  if (!root || !dataEl) return;
+  const D = JSON.parse(dataEl.textContent);
+  const L = D.lesson, U = D.ui || {}, RV = D.rv || null, KEY = D.id;
+  const F = window.FDFig || null;
+  const HP = {};
+  String(location.hash || '').replace(/^#/, '').split('&').forEach(kv => {
+    if (!kv) return;
+    const i = kv.indexOf('=');
+    try { if (i < 0) HP[decodeURIComponent(kv)] = '1'; else HP[decodeURIComponent(kv.slice(0, i))] = decodeURIComponent(kv.slice(i + 1)); } catch (e) { /* a malformed part is ignored */ }
+  });
+  const BASE = root.dataset.mode || 'phone';
+  const MODE = BASE === 'phone' && HP.sheet ? 'sheet' : BASE;
+  const APPLIKE = MODE === 'phone' || MODE === 'sheet';
+
+  /* ---------- helpers ---------- */
+  const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  const rich = s => esc(s).replace(/&lt;(\/?)b&gt;/g, '<$1b>');
+  const ABC = 'ABCDEF';
+  const NUMW = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve'];
+  const plural = (n, one, many) => n === 1 ? one : (many || one + 's');
+  const q2 = s => '“' + s + '”';
+  const f1 = v => String(Math.round(v * 10) / 10);
+  const $ = (s, r) => (r || document).querySelector(s);
+  const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+  const IC = {
+    chev: '<path d="M7.5 4.5 13 10l-5.5 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
+    check: '<path d="M4.5 10.5 8.5 14.5 15.5 6.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>',
+    eye: '<path d="M1.8 10S5 4.5 10 4.5 18.2 10 18.2 10 15 15.5 10 15.5 1.8 10 1.8 10Z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="10" cy="10" r="2.6" fill="currentColor"/>',
+    ok: '<circle cx="10" cy="10" r="9" fill="currentColor" opacity=".18"/><path d="M5.5 10.5 8.5 13.5 14.5 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>'
+  };
+  const ic = (n, cls) => `<svg viewBox="0 0 20 20"${cls ? ` class="${cls}"` : ''} aria-hidden="true" focusable="false">${IC[n]}</svg>`;
+  const later = e => { setTimeout(() => { throw e; }, 0); };   // a figure that throws still shows as a page error
+
+  /* ---------- the app's bridge, and the step kept without it ---------- */
+  const bridge = () => { try { const w = window.webkit; return w && w.messageHandlers && w.messageHandlers.fd ? w.messageHandlers.fd : null; } catch (e) { return null; } };
+  function post(type, extra) {
+    const b = bridge();
+    if (!b) return;
+    const m = { type: type, lesson: KEY, step: S.step, q: null, correct: null, pick: null, conf: null };
+    if (extra) Object.assign(m, extra);
+    try { b.postMessage(m); } catch (e) { /* the app went away: nothing to do */ }
+  }
+  const SKEY = 'fd-school-step:' + KEY;
+  function keptStep() {
+    if (bridge()) return null;
+    try { const v = window.localStorage.getItem(SKEY); return v == null ? null : parseInt(v, 10); } catch (e) { return null; }
+  }
+  function keepStep() {
+    if (bridge()) return;
+    try { window.localStorage.setItem(SKEY, String(S.step)); } catch (e) { /* storage blocked: the step lasts for this visit */ }
+  }
+
+  /* ---------- the reader's settings (the Learn tab's Aa panel) ---------- */
+  const READER = { size: 4, font: 'system', theme: 'auto', spacing: 1 };
+  const FONTS = ['system', 'serif', 'hyperlegible'], THEMES = ['auto', 'light', 'paper', 'dark', 'night'];
+  function applyReader() {
+    if (!APPLIKE) return;
+    const h = document.documentElement;
+    h.setAttribute('data-size', String(READER.size));
+    h.setAttribute('data-font', READER.font);
+    h.setAttribute('data-theme', READER.theme);
+    h.setAttribute('data-spacing', String(READER.spacing));
+  }
+  function setReader(o) {
+    o = o || {};
+    const int = (v, lo, hi) => { const n = Math.round(Number(v)); return n >= lo && n <= hi ? n : null; };
+    if (o.size != null && int(o.size, 1, 7) != null) READER.size = int(o.size, 1, 7);
+    if (FONTS.includes(o.font)) READER.font = o.font;
+    if (THEMES.includes(o.theme)) READER.theme = o.theme;
+    if (o.spacing != null && int(o.spacing, 1, 3) != null) READER.spacing = int(o.spacing, 1, 3);
+    applyReader();
+    return Object.assign({}, READER);
+  }
+
+  /* ---------- the lesson's parts ---------- */
+  const QBY = {};
+  (L.qs || []).forEach(q => { QBY[q.id] = q; });
+  const checkOf = () => (L.qs || []).filter(q => !q.quick);
+  const CARDS = (L.cards || []).map((c, i) => ({ id: 'c' + i, front: c[0], back: c[1] }));
+  const STEPS = (() => {
+    const s = [['why', 'What you’ll learn'], ['guess', 'Guess first']];
+    (L.segs || []).forEach((g, i) => s.push(['s' + i, g.h]));
+    s.push(['back', 'The answer'], ['trap', 'The trap']);
+    s.push(['keys', 'Key points']);
+    return s;
+  })();
+  const S = {
+    step: 0, tab: 'lesson', aq: null, sel: {}, ans: {}, conf: {}, guess: null, oral: false, foll: false, grade: null,
+    find: null, done: false, deck: CARDS.map(c => c.id), flip: false, known: {}, rv: { tab: 'test', card: null, open: {} }
+  };
+
+  /* ---------- figures ---------- */
+  function figHTML(spec, cap, fl) {
+    if (!spec || !F || !F.has(spec.kind)) return '';
+    if (F.FIG[spec.kind].ctl && MODE !== 'sheet') return playHTML(spec, fl, cap);
+    let r;
+    try { r = F.fig(spec, L, U); } catch (e) { later(e); return ''; }
+    if (!r) return '';
+    const capH = cap ? `<figcaption>${rich(cap)}</figcaption>` : '', lab = fl ? ` data-fl="${fl}"` : '';
+    if (r.html) return `<figure class="fx" data-kind="${esc(spec.kind)}"${lab}>${r.html}${capH}</figure>`;
+    return `<figure class="fx" data-kind="${esc(spec.kind)}"${lab}><svg viewBox="0 0 ${r.vb[0]} ${f1(r.vb[1])}" role="img" aria-label="${esc(r.alt)}">${r.body}</svg>${capH}</figure>`;
+  }
+  function rvFig(r, cap, eb, kind, fl) {
+    if (!r) return '';
+    return `<figure class="fx rvfig" data-kind="${esc(kind)}"${fl ? ` data-fl="${fl}"` : ''}>${eb ? `<p class="a-eyebrow grey">${esc(eb)}</p>` : ''}`
+      + `<svg class="rvf" viewBox="0 0 ${r.vb[0]} ${f1(r.vb[1])}" role="img" aria-label="${esc(r.alt)}">${r.body}</svg>${cap ? `<figcaption>${esc(cap)}</figcaption>` : ''}</figure>`;
+  }
+  const safe = fn => { try { return fn(); } catch (e) { later(e); return null; } };
+  const testFig = () => F ? safe(() => F.fig({ kind: 'rv_test', codes: RV.t.c }, L, U)) : null;
+  const sketchFig = () => F ? safe(() => F.sketch(RV.o.g, U)) : null;
+  const routeFig = () => F ? safe(() => F.route(RV.f.g, RV.f.w.map(w => w.m === 'always'), U)) : null;
+
+  /* ---------- questions ---------- */
+  const optBtn = (k, i, t, act) => `<button type="button" class="opt" data-act="${act || 'pick'}" data-q="${esc(k)}" data-i="${i}" aria-pressed="false"><span class="k" aria-hidden="true">${ABC[i]}</span><span><span class="sr">${ABC[i]}. </span>${esc(t)}</span></button>`;
+  function qHTML(q, label) {
+    const k = 'l:' + q.id;
+    return `<div class="q" data-q="${esc(k)}">${label ? `<p class="qlab">${esc(label)}</p>` : ''}<p class="stem" id="st-${esc(k)}">${esc(q.stem)}</p>`
+      + `<div class="opts" role="group" aria-labelledby="st-${esc(k)}">${q.opts.map((t, i) => optBtn(k, i, t)).join('')}</div>`
+      + `<div class="lockrow"><span class="lab">Lock it in</span><button type="button" class="btn small primary" data-act="lock" data-q="${esc(k)}" data-c="sure" disabled>Sure</button><button type="button" class="btn small" data-act="lock" data-q="${esc(k)}" data-c="guess" disabled>Guess</button></div>`
+      + `<div class="fb" tabindex="-1" hidden></div></div>`;
+  }
+  function paintOpts(host, chosen, ok, sel) {
+    $$('.opt', host).forEach((b, i) => {
+      b.classList.remove('sel', 'right', 'wrong', 'dim');
+      if (chosen == null) { b.disabled = false; b.classList.toggle('sel', sel === i); b.setAttribute('aria-pressed', sel === i ? 'true' : 'false'); return; }
+      b.disabled = true; b.removeAttribute('aria-pressed');
+      if (ok == null) { b.classList.add(i === chosen ? 'sel' : 'dim'); return; }
+      b.classList.add(i === ok ? 'right' : i === chosen ? 'wrong' : 'dim');
+    });
+  }
+  function paintQ(host) {
+    const k = host.dataset.q, id = k.slice(2), q = QBY[id];
+    if (!q) return;
+    const a = S.ans[id], sel = S.sel[k], done = a != null;
+    paintOpts(host, done ? a : null, done ? q.ok : null, done ? null : sel);
+    const lr = $('.lockrow', host);
+    if (lr) { lr.hidden = done; $$('[data-act="lock"]', lr).forEach(b => { b.disabled = sel == null; }); }
+    const fb = $('.fb', host);
+    if (!done) { fb.hidden = true; fb.innerHTML = ''; return; }
+    fb.hidden = false; fb.className = 'fb ' + (a === q.ok ? 'ok' : 'no'); fb.innerHTML = fbHTML(q, a);
+  }
+  function guessHTML() {
+    const k = 'g:' + KEY;
+    return `<div class="q guessbox" data-q="${esc(k)}"><p class="stem" id="st-${esc(k)}">${esc(L.guess.ask)}</p><div class="opts" role="group" aria-labelledby="st-${esc(k)}">${L.guess.opts.map((t, i) => optBtn(k, i, t)).join('')}</div>`
+      + `<div class="lockrow"><button type="button" class="btn small primary" data-act="guess" disabled>Lock in my guess</button></div><p class="note" data-gnote aria-live="polite"></p></div>`;
+  }
+  function paintGuess(host) {
+    const g = S.guess, sel = S.sel[host.dataset.q];
+    paintOpts(host, g != null ? g : null, null, sel);
+    const lr = $('.lockrow', host); lr.hidden = g != null; $('[data-act="guess"]', lr).disabled = sel == null;
+    $('[data-gnote]', host).textContent = g != null ? 'Locked in. You’ll see the answer at the end of the lesson.' : 'Not scored. A guess before the lesson, even a wrong one, helps the answer stick.';
+  }
+  function backHTML() {
+    const g = S.guess, b = L.back, ok = L.guess.ok, opts = L.guess.opts;
+    if (g == null) return `<div class="fb"><span class="h"><b>You didn’t lock in a guess.</b></span>The answer is ${esc(q2(opts[ok]))}.</div>`;
+    if (g === ok) return `<div class="fb ok"><span class="h"><b>You said ${esc(q2(opts[g]))}. Right.</b></span></div>`;
+    const why = b.nos && b.nos[g] ? esc(b.nos[g]) : `The answer is ${esc(q2(opts[ok]))}.`;
+    return `<div class="fb no"><span class="h"><b>You said ${esc(q2(opts[g]))}.</b></span>${why}</div>`;
+  }
+  function oralHTML() {
+    const o = L.oral, f = o.find, fk = 'f:' + KEY;
+    return `<div class="oral" data-oralbox><p class="say">The examiner asks:</p><p class="ask">${esc(q2(o.ask))}</p><p class="hint">Say your answer out loud first. Then compare.</p>`
+      + `<button type="button" class="btn" data-act="oral" aria-expanded="false" aria-controls="os-main">Show a strong answer</button>`
+      + `<div class="strong" id="os-main" hidden><p>${esc(q2(o.strong))}</p><p class="where">Where it’s written: ${esc(o.where)}</p></div>`
+      + `<div class="after" hidden><div class="foll"><p><b>The follow-up:</b> ${esc(q2(o.follow[0]))}</p><button type="button" class="btn small" data-act="foll" aria-expanded="false" aria-controls="of-main">Show the answer</button><div class="strong" id="of-main" hidden><p>${esc(q2(o.follow[1]))}</p></div></div>`
+      + `<div class="grade"><p id="gr-main">How did you do?</p><div class="seg3" role="group" aria-labelledby="gr-main">${[['nailed', 'Nailed it'], ['partly', 'Partly'], ['missed', 'Missed it']].map(([v, t]) => `<button type="button" class="btn small" data-act="grade" data-g="${v}" aria-pressed="false">${t}</button>`).join('')}</div></div>`
+      + (f ? `<div class="q findq" data-q="${esc(fk)}"><p class="qlab">Find it</p><p class="stem" id="st-${esc(fk)}">${esc(f.stem)}</p><div class="opts" role="group" aria-labelledby="st-${esc(fk)}">${f.opts.map((t, i) => optBtn(fk, i, t)).join('')}</div><div class="fb" tabindex="-1" hidden></div></div>` : '')
+      + '</div></div>';
+  }
+  function paintOral(box) {
+    const shown = S.oral, fo = S.foll, g = S.grade;
+    const b1 = $('[data-act="oral"]', box); b1.setAttribute('aria-expanded', String(shown)); b1.textContent = shown ? 'Hide the strong answer' : 'Show a strong answer';
+    $('#os-main', box).hidden = !shown;
+    $('.after', box).hidden = !shown && !fo && !g && S.find == null;
+    const b2 = $('[data-act="foll"]', box); b2.setAttribute('aria-expanded', String(fo)); b2.textContent = fo ? 'Hide the answer' : 'Show the answer';
+    $('#of-main', box).hidden = !fo;
+    $$('[data-act="grade"]', box).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.g === g)));
+  }
+  function paintFind(host) {
+    const f = L.oral.find, a = S.find;
+    paintOpts(host, a != null ? a : null, a != null ? f.ok : null, null);
+    const fb = $('.fb', host);
+    if (a == null) { fb.hidden = true; return; }
+    fb.hidden = false; fb.className = 'fb ' + (a === f.ok ? 'ok' : 'no');
+    fb.innerHTML = a === f.ok ? `<span class="h"><b>Right.</b></span>${esc(f.yes)}` : `<span class="h"><b>${esc(f.wrong || `Not quite. The answer is ${f.opts[f.ok]}.`)}</b></span>${esc((f.nos || [])[a] || '')}`;
+  }
+  function paintHost(h) { const t = h.dataset.q[0]; if (t === 'g') paintGuess(h); else if (t === 'f') paintFind(h); else paintQ(h); }
+  function scoreText(qs) {
+    const n = qs.length, done = qs.filter(q => S.ans[q.id] != null);
+    if (done.length < n) return `${done.length} of ${n} answered.`;
+    const right = done.filter(q => S.ans[q.id] === q.ok).length;
+    const sa = done.filter(q => S.conf[q.id] === 'sure'), sr = sa.filter(q => S.ans[q.id] === q.ok).length;
+    return `${right} of ${n} right.` + (sa.length >= 3 ? ` When you said Sure, you were right ${sr} of ${sa.length} times.` : '');
+  }
+
+  /* ---------- shared blocks ---------- */
+  function linkify(text, map) {
+    let h = esc(text);
+    if (map) Object.keys(map).forEach(k => { h = h.replace(esc(k), `<a href="${esc(map[k])}" target="_blank" rel="noopener">${esc(k)}</a>`); });
+    return h;
+  }
+  const deeperHTML = () => `<ul class="links">${(L.deeper || []).map(d => `<li><a href="${esc(d.url)}" target="_blank" rel="noopener">${esc(d.label)}</a><span class="what">${linkify([d.what, d.hint].filter(Boolean).join(' '), d.map)}</span></li>`).join('')}</ul>`;
+  const tableHTML = t => `<div class="tw minw"><table><thead><tr>${t.head.map(h => `<th scope="col">${esc(h)}</th>`).join('')}</tr></thead><tbody>${t.rows.map((r, i) => `<tr${(t.hl || []).includes(i) ? ' class="hl"' : ''}>${r.map((c, j) => `<td${j === 1 ? ' class="n"' : ''}>${Array.isArray(c) ? c.map(esc).join('<br>') : esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>${t.note ? `<p class="tnote">${esc(t.note)}</p>` : ''}`;
+  function trapExtra() {
+    const t = L.trap;
+    if (t.rows && t.kind !== 'readouts') return `<div class="tw rows2"><table><tbody>${t.rows.map(r => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join('')}</tbody></table></div>`;
+    if (t.cols && t.kind !== 'true_mag') return `<div class="why2 rows2">${t.cols.map(([h, items]) => `<div class="card"><h3>${esc(h)}</h3><ul class="small">${items.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>`).join('')}</div>`;
+    return '';
+  }
+  const calloutHTML = s => s.callout ? `<div class="gs-co"><h3>${esc(s.callout[0])}</h3><p>${rich(s.callout[1])}</p></div>` : '';
+  const acsTitle = c => (D.acs && D.acs[c]) || '';
+  const figNum = i => 'F' + (i + 2);                  // segment i (0-based): review.lesson_text's numbering
+  const nSegs = () => (L.segs || []).length;
+
+  /* ---------- "Where this is tested" ---------- */
+  const rvRows = (...xs) => { const seen = new Set(); return xs.flatMap(x => x ? x.r : []).filter(([a, u]) => { if (seen.has(a) || seen.has(u)) return false; seen.add(a); seen.add(u); return true; }); };
+  const rvLinks = r => r.length ? `<span class="dsrc"><span class="dl">${r.length === 1 ? 'Source' : 'Sources'}</span>${r.map(([a, u, h, s]) => `<a class="deep" href="${esc(u)}" target="_blank" rel="noopener" title="${esc(a)}">${esc(s || a)}</a>`).join(' · ')}</span>` : '';
+  const rvSrcP = (...xs) => { const r = rvRows(...xs); return r.length ? `<p class="rvsrc">${rvLinks(r)}</p>` : ''; };
+  const codes = xs => xs.map(c => `<code>${esc(c)}</code>`).join(' ');
+  function rvBadges(pt) {
+    const isS = c => /\.S\d+[a-z]?$/.test(c), out = [];
+    if (pt.t.length) out.push(`<span class="rvbad"><b>Test</b> ${codes(pt.t)}</span>`);
+    if (pt.o.length) {
+      const kr = pt.o.filter(c => !isS(c)), sk = pt.o.filter(isS);
+      out.push(`<span class="rvbad"><b>Oral</b> ${codes(kr)}${sk.length ? ` ${codes(sk)} shown on the ground` : ''}</span>`);
+    }
+    const by = new Map();
+    for (const [c, m, w] of pt.f) { const k = m === 'always' ? 'every flight' : w; if (!by.has(k)) by.set(k, []); if (!by.get(k).includes(c)) by.get(k).push(c); }
+    for (const [w, xs] of by) out.push(`<span class="rvbad"><b>Flight</b> ${codes(xs)} ${esc(w)}</span>`);
+    return `<p class="rvbads">${out.join('')}</p>`;
+  }
+  function rvMx() {
+    const V = U.mx_vals, C = U.mx_cols, G = U.mx_legend;
+    const mark = (k, v) => `<td class="m"><span class="rvm ${k}" aria-hidden="true"></span><span class="sr">${esc(v)}</span></td>`;
+    const rows = RV.p.map(pt => {
+      const f = pt.f.some(x => x[1] === 'always') ? mark('y', V.always) : pt.f.length ? mark('r', V.route) : mark('n', V.no);
+      return `<tr><th scope="row">${esc(pt.n)}</th>${mark(pt.t.length ? 'y' : 'n', pt.t.length ? V.yes : V.no)}${mark(pt.o.length ? 'y' : 'n', pt.o.length ? V.yes : V.no)}${f}</tr>`;
+    }).join('');
+    const route = RV.p.some(pt => pt.f.length && !pt.f.some(x => x[1] === 'always'));
+    return `<div class="rvmxw" data-fl="R1"><div class="tw rvtw"><table class="rvmx"><caption class="sr">Where each point is asked</caption><thead><tr><th scope="col">${esc(C[0])}</th><th scope="col" class="m">${esc(C[1])}</th><th scope="col" class="m">${esc(C[2])}</th><th scope="col" class="m">${esc(C[3])}</th></tr></thead><tbody>${rows}</tbody></table></div>`
+      + `<p class="legend"><span><i class="rvm y"></i>${esc(G[0])}</span>${route ? `<span><i class="rvm r"></i>${esc(G[1])}</span>` : ''}<span><i class="rvm n"></i>${esc(G[2])}</span></p></div>`;
+  }
+  const rvPts = () => `<ol class="rvpts">${RV.p.map(pt => `<li><p class="rvn">${esc(pt.n)}</p><p class="rvs">${esc(pt.s)}</p>${rvBadges(pt)}${rvSrcP(pt)}</li>`).join('')}</ol>`;
+  function rvTestP(view) {
+    const t = RV.t, q = t.q, rules = D.rules || {};
+    const card = `<div class="q rvcard" id="rv-card"><p class="qlab">${esc(U.card_eb)}<span class="qtag">${esc(U.card_tag)}</span></p><p class="stem" id="rv-stem">${esc(q.s)}</p>`
+      + `<div class="opts" role="group" aria-labelledby="rv-stem">${q.o.map((o, j) => `<button type="button" class="opt" data-act="rvcard" data-j="${j}"><span class="k" aria-hidden="true">${ABC[j]}</span><span><span class="sr">${ABC[j]}. </span>${esc(o)}</span></button>`).join('')}</div>`
+      + `<div class="fb" tabindex="-1" hidden><span class="h"><b class="rvv"></b></span>${esc(q.w)}${q.r.length ? `<span class="srcs">${rvLinks(q.r)}</span>` : ''}</div></div>`;
+    const stand = `<div class="rvst" id="rv-stand-test"><p class="a-eyebrow grey">${esc(U.stand_eb)}</p><p class="a-small">${codes(t.c)}</p><p class="a-small">${esc(U.stand_test_note)}</p></div>`;
+    const more = view === 'preview' ? '' : view === 'web'
+      ? `<div class="rvblk"><p class="a-small">${esc(U.test_more)}</p><div><a class="a-pill" href="#p-check">${esc(U.test_more_btn)}</a></div></div>`
+      : `<div class="rvblk"><p class="a-small">${esc(U.test_more)}</p><div><button type="button" class="a-pill" data-act="tab" data-v="check">${esc(U.test_more_btn)}</button></div></div>`;
+    return rvFig(testFig(), U.test_fig_cap, U.test_fig_eb, 'rv_test', 'R2')
+      + (rules.test ? `<p class="a-p">${esc(rules.test.s)}</p>${rvSrcP(rules.test)}` : '')
+      + (t.a ? `<div class="rvblk"><p class="a-eyebrow grey">${esc(U.test_asks_eb)}</p><p class="a-p">${esc(t.a.s)}</p>${rvSrcP(t.a)}</div>` : '')
+      + stand + card + more;
+  }
+  function rvOralP(view) {
+    const o = RV.o, rules = D.rules || {}, r1 = D.r1;
+    const qs = o.q.map((q, i) => {
+      const open = !!S.rv.open[i];
+      return `<div class="oral rvq"><p class="say">${esc(U.oral_asks)}<span class="tags">${q.c.map(c => `<code>${esc(c)}</code>`).join('')}</span></p><p class="ask">${esc(q2(q.a))}</p>`
+        + `<button type="button" class="btn" data-act="rvshow" data-i="${i}" aria-expanded="${open}" aria-controls="rv-oa-${i}">${esc(open ? U.oral_hide : U.oral_show)}</button>`
+        + `<div class="strong" id="rv-oa-${i}"${open ? '' : ' hidden'}><p>${esc(q2(q.s))}</p>${rvSrcP(q)}</div></div>`;
+    }).join('');
+    const main = view !== 'preview' && L.oral ? `<div class="rvblk"><p class="a-eyebrow grey">${esc(U.oral_main_eb)}</p>${oralHTML()}</div>` : '';
+    return rvFig(sketchFig(), o.k ? o.k.s : '', U.oral_fig_eb, 'sketch_' + o.g, 'R3') + rvSrcP(o.k)
+      + (rules.oral ? `<p class="a-p">${esc(rules.oral.s)}${o.a && r1 ? ' ' + esc(r1.s) : ''}</p>${rvSrcP(rules.oral, o.a ? r1 : null)}` : '')
+      + `<div class="rvst"><p class="a-eyebrow grey">${esc(U.stand_eb)}</p><p class="a-small">${esc(U.stand_oral)}</p></div>`
+      + main + (qs ? `<div class="rvblk"><p class="a-eyebrow grey">${esc(U.oral_more_eb)}</p>${qs}</div>` : '');
+  }
+  function rvFlightP() {
+    const f = RV.f, rules = D.rules || {};
+    const watch = f.w.length ? `<ol class="rvwatch">${f.w.map((w, i) => `<li><span class="rvnum${w.m === 'always' ? ' a' : ''}" aria-hidden="true">${i + 1}</span><div class="rvblk"><p class="a-small"><code>${esc(w.c)}</code> <b>${esc(w.m === 'always' ? U.mx_vals.always : w.w)}</b></p><p class="a-p">${esc(w.s)}</p>${rvSrcP(w)}</div></li>`).join('')}</ol>` : '';
+    return rvFig(routeFig(), U.flight_fig_cap, U.flight_fig_eb, 'route_' + f.g, 'R4')
+      + (rules.flight ? `<p class="a-p">${esc(rules.flight.s)}</p>${rvSrcP(rules.flight)}` : '') + watch
+      + (f.x ? `<p class="a-p">${esc(f.x.s)}</p>${rvSrcP(f.x)}` : '') + (f.h ? `<p class="a-p">${esc(f.h.s)}</p>${rvSrcP(f.h)}` : '')
+      + (f.w.length ? `<div class="rvst"><p class="a-eyebrow grey">${esc(U.stand_eb)}</p><p class="a-small">${esc(U.flight_stand)}</p></div>` : '');
+  }
+  const RV_TABS = () => [['test', U.rv_tabs[0]], ['oral', U.rv_tabs[1]], ['flight', U.rv_tabs[2]]];
+  function rvInner(view) {
+    const tab = S.rv.tab;
+    const tabs = `<div class="a-seg rvtabs" role="tablist" aria-label="${esc(U.rv_h)}">${RV_TABS().map(([k, t]) => `<button type="button" role="tab" id="rv-tab-${k}" aria-controls="rv-${k}" aria-selected="${k === tab}" data-act="rvtab" data-v="${k}">${esc(t)}</button>`).join('')}</div>`;
+    const panel = (k, body) => `<div class="rvp" role="tabpanel" id="rv-${k}" aria-labelledby="rv-tab-${k}"${k === tab ? '' : ' hidden'}>${k === tab ? body() : ''}</div>`;
+    return `<p class="a-small">${esc(U.rv_intro)}</p><h3 class="a-h3 rvh">${esc(U.rv_mx_h)}</h3>${rvMx()}${rvPts()}`
+      + `<h3 class="a-h3 rvh">${esc(U.rv_each_h)}</h3>${tabs}${panel('test', () => rvTestP(view))}${panel('oral', () => rvOralP(view))}${panel('flight', rvFlightP)}`;
+  }
+  const rvBlock = view => `<div class="rv" id="rvl" data-view="${view}">${rvInner(view)}</div>`;
+  function rvPaint() {
+    const card = $('#rv-card', root);
+    if (!card || !RV) return;
+    const a = S.rv.card, ok = RV.t.q.k, fb = $('.fb', card);
+    paintOpts(card, a, a == null ? null : ok, null);
+    fb.hidden = a == null;
+    if (a != null) { fb.className = 'fb ' + (a === ok ? 'ok' : 'no'); $('.rvv', fb).textContent = a === ok ? 'Right.' : `Not quite. The answer is ${ABC[ok]}.`; }
+  }
+  function repaintRv() {
+    const box = $('#rvl', root);
+    if (!box) return;
+    box.innerHTML = rvInner(box.dataset.view);
+    paintBlocks(box); rvPaint();
+  }
+  /* A lesson without "Where this is tested" data: its ACS elements, named. */
+  function acsWhere() {
+    const cs = [];
+    (L.objs || []).forEach(o => (o[2] || []).forEach(c => { if (!cs.includes(c)) cs.push(c); }));
+    const task = L.task || [];
+    return `<p>This lesson covers these elements of ACS task <code>${esc(task[0] || '')}</code>, ${esc(task[1] || '')}.</p>`
+      + `<ul class="acsl">${cs.map(c => `<li><code>${esc(c)}</code> <span>${esc(acsTitle(c))}</span></li>`).join('')}</ul>`;
+  }
+
+  /* ---------- the review sheet: every figure, labelled as review.lesson_text numbers them ---------- */
+  function sheetHTML() {
+    const it = [], n = nSegs();
+    const add = (lab, title, inner, cls) => { if (inner) it.push(`<div class="sh-it" data-sheet="${lab}"><p class="sh-l"><b>${lab}</b> ${esc(title)}</p><div class="${cls}">${inner}</div></div>`); };
+    add('F1', 'Guess first', figHTML(L.guess.fig, '', 'F1'), 'a-stage');
+    (L.segs || []).forEach((s, i) => add(figNum(i), s.h, figHTML(s.fig, s.cap, figNum(i)), 'a-body'));
+    add('F' + (n + 2), 'Back to your guess', figHTML(L.back.fig, L.back.cap, 'F' + (n + 2)), 'a-body');
+    add('F' + (n + 3), 'The trap', figHTML(L.trap, '', 'F' + (n + 3)), 'a-body');
+    if (RV) {
+      add('R1', U.rv_mx_h, `<div class="rv">${rvMx()}</div>`, 'a-body');
+      add('R2', U.test_fig_eb, `<div class="rv">${rvFig(testFig(), U.test_fig_cap, '', 'rv_test', 'R2')}</div>`, 'a-body');
+      add('R3', U.oral_fig_eb, `<div class="rv">${rvFig(sketchFig(), RV.o.k ? RV.o.k.s : '', '', 'sketch_' + RV.o.g, 'R3')}</div>`, 'a-body');
+      add('R4', U.flight_fig_eb, `<div class="rv">${rvFig(routeFig(), U.flight_fig_cap, '', 'route_' + RV.f.g, 'R4')}</div>`, 'a-body');
+    }
+    return `<div class="a-wrap sheet">${it.join('')}</div>`;
+  }
+
+  /* ---------- the website: a free lesson in full, or a member lesson's preview ---------- */
+  const sec = (id, inner) => `<section class="ls" id="p-${id}" aria-labelledby="h-${id}">${inner}</section>`;
+  const whySec = () => sec('why', `<h2 class="eyebrow" id="h-why">Why it matters</h2><div class="why2">${L.why.map(([h, t]) => `<div class="card"><h3>${esc(h)}</h3><p class="small">${rich(t)}</p></div>`).join('')}</div>`);
+  const objsSec = () => sec('objs', `<h2 class="eyebrow" id="h-objs">By the end you can</h2><ul class="objs">${L.objs.map(([v, rest, cs], i) => `<li><span class="on" aria-hidden="true">${i + 1}</span><span><b>${esc(v)}</b> ${esc(rest)}<span class="codes">${(cs || []).map(c => `<code title="${esc(acsTitle(c))}">${esc(c)}</code>`).join('')}</span></span></li>`).join('')}</ul>`);
+  const rvSec = view => sec('rv', `<h2 class="eyebrow" id="h-rv">Where this is tested</h2>${RV ? rvBlock(view) : acsWhere()}`);
+  function webHTML() {
+    const parts = [['why', 'Why it matters'], ['objs', 'By the end you can'], ['guess', 'Guess first']];
+    (L.segs || []).forEach((s, i) => parts.push(['s' + i, s.h]));
+    parts.push(['back', 'Back to your guess'], ['trap', 'The trap'], ['check', 'Check yourself'], RV ? ['rv', 'Where this is tested'] : ['oral', 'The examiner’s question'], ['deeper', 'Go deeper']);
+    if (CARDS.length) parts.push(['cards', 'Flashcards']);
+    parts.push(['keys', 'Key points']);
+    if ((L.cites || []).length) parts.push(['sources', 'Sources']);
+    let h = `<details class="contents"><summary>In this lesson</summary><ol class="olist">${parts.map(([id, t]) => `<li><a href="#p-${id}">${esc(t)}</a></li>`).join('')}</ol></details>`;
+    h += whySec() + objsSec();
+    h += sec('guess', `<h2 class="eyebrow" id="h-guess">Guess first</h2>${figHTML(L.guess.fig, L.guess.cap, 'F1')}<div style="height:14px"></div>${guessHTML()}`);
+    (L.segs || []).forEach((s, i) => {
+      h += sec('s' + i, `<div class="seghead"><span class="n" aria-hidden="true">${i + 1}</span><h2 id="h-s${i}">${esc(s.h)}</h2></div>${figHTML(s.fig, s.cap, figNum(i))}${leadHTML(s)}${factsHTML(s)}${s.quick && QBY[s.quick] ? qHTML(QBY[s.quick], 'Quick check') : ''}`);
+    });
+    h += sec('back', `<h2 class="eyebrow" id="h-back">Back to your guess</h2>${figHTML(L.back.fig, L.back.cap, 'F' + (nSegs() + 2))}<p class="stem" style="margin-top:16px">${esc(L.guess.ask)}</p><div data-backbox></div><p style="margin-top:14px">${rich(L.back.p)}</p>`);
+    h += sec('trap', `<p class="eyebrow">The trap</p><h2 id="h-trap">${esc(L.trap.h)}</h2><p>${rich(L.trap.p)}</p>${figHTML(L.trap, '', 'F' + (nSegs() + 3))}`);
+    const cq = checkOf(), ch = L.check || {};
+    h += sec('check', `<p class="eyebrow">Check yourself</p><h2 id="h-check">${esc(ch.h || `${NUMW[cq.length] || cq.length} questions, FAA style`)}</h2>${ch.p ? `<p class="small">${esc(ch.p)}</p>` : ''}${cq.map((q, i) => qHTML(q, `Question ${i + 1} of ${cq.length}`)).join('')}<p class="score" data-score aria-live="polite"></p><p data-over hidden><button type="button" class="btn small ghost" data-act="over">Clear my answers</button></p>`);
+    h += RV ? rvSec('web') : sec('oral', `<h2 class="eyebrow" id="h-oral">The examiner’s question</h2>${oralHTML()}`);
+    h += sec('deeper', `<h2 class="eyebrow" id="h-deeper">Go deeper</h2>${deeperHTML()}`);
+    if (CARDS.length) h += sec('cards', `<h2 class="eyebrow" id="h-cards">Flashcards</h2><div data-deck>${deckWeb()}</div>`);
+    h += sec('keys', `<h2 class="eyebrow" id="h-keys">Key points</h2><ul class="keys">${L.keys.map(k => `<li>${rich(k)}</li>`).join('')}</ul>`);
+    if ((L.cites || []).length) h += sec('sources', `<h2 class="eyebrow" id="h-sources">Sources</h2><ol class="srclist">${L.cites.map(c => `<li>${c.link ? `<a href="${esc(c.link)}" target="_blank" rel="noopener">${esc(c.cite)}</a>` : esc(c.cite)}</li>`).join('')}</ol>`);
+    return h;
+  }
+  function deckWeb() {
+    const n = CARDS.length, known = CARDS.filter(c => S.known[c.id]).length;
+    const top = `<div class="pbar"><span>${known} of ${n} known</span>${known ? '<button type="button" class="btn small ghost" data-act="dreset">Start the cards again</button>' : ''}</div>`;
+    if (!S.deck.length) return top + `<div class="fcard"><p class="ff">${n === 1 ? 'You know the card here.' : `You know all ${n} cards here.`}</p><p style="margin:0">Its questions are in Check yourself, above.</p></div>`;
+    const c = CARDS.find(x => x.id === S.deck[0]);
+    return top + `<div class="fcard" data-card="${esc(c.id)}"><p class="flab">${S.deck.length} ${plural(S.deck.length, 'card')} to go</p><p class="ff">${esc(c.front)}</p>${S.flip ? `<p class="fbk">${esc(c.back)}</p>` : ''}`
+      + `<div class="prow">${S.flip ? '<button type="button" class="btn" data-act="dmark" data-v="n">Not yet</button><button type="button" class="btn primary" data-act="dmark" data-v="k">Got it</button>' : '<button type="button" class="btn primary" data-act="dflip">Show the answer</button>'}</div></div>`;
+  }
+  const previewHTML = () => whySec() + objsSec() + rvSec('preview');
+
+  /* ---------- painting ---------- */
+  function paintBlocks(r) {
+    $$('.q[data-q]', r).forEach(paintHost);
+    $$('[data-oralbox]', r).forEach(paintOral);
+    $$('[data-backbox]', r).forEach(b => { b.innerHTML = backHTML(); });
+    $$('[data-score]', r).forEach(p => { p.textContent = scoreText(MODE === 'web' ? checkOf() : L.qs); });
+    $$('[data-need]', r).forEach(b => { b.disabled = S.ans[b.dataset.need] == null; });
+    $$('[data-qbars]', r).forEach(b => { b.innerHTML = qBars(); });
+  }
+  const refresh = () => { paintBlocks(root); rvPaint(); paintBar(); paintPlay(); };
+  function render() {
+    root.innerHTML = MODE === 'phone' ? phoneHTML() : MODE === 'web' ? webHTML() : MODE === 'preview' ? previewHTML() : sheetHTML();
+    refresh();
+  }
+  function repaintDeck() {
+    if (MODE === 'web') { const d = $('[data-deck]', root); if (d) d.innerHTML = deckWeb(); } else render();
+  }
+  const focusEl = el => { if (!el) return; if (!el.matches('button, a, [tabindex]')) el.setAttribute('tabindex', '-1'); try { el.focus({ preventScroll: true }); } catch (e) { /* focus is a nicety */ } };
+  const topOf = el => el.getBoundingClientRect().top + window.scrollY;
+  /* ---------- actions: one delegated handler ---------- */
+  const ACT = {
+    pick: t => {
+      const k = t.dataset.q, i = +t.dataset.i;
+      if (k[0] === 'f') { if (S.find != null) return; S.find = i; refresh(); focusEl($(`.q[data-q="${CSS.escape(k)}"] .fb`, root)); return; }
+      S.sel[k] = i; paintHost(t.closest('.q'));
+    },
+    lock: t => {
+      const k = t.dataset.q, id = k.slice(2), sel = S.sel[k], q = QBY[id];
+      if (sel == null || !q || S.ans[id] != null) return;
+      S.ans[id] = sel; S.conf[id] = t.dataset.c;
+      post('check-answer', { q: id, correct: sel === q.ok, pick: sel, conf: t.dataset.c === 'guess' ? 'guess' : 'sure' });
+      if (!S.done && L.qs.every(x => S.ans[x.id] != null)) { S.done = true; post('lesson-done'); }
+      refresh(); focusEl($(`.q[data-q="${CSS.escape(k)}"] .fb`, root));
+    },
+    guess: () => { const sel = S.sel['g:' + KEY]; if (sel == null) return; S.guess = sel; refresh(); focusEl($('[data-gnote]', root)); },
+    oral: () => { S.oral = !S.oral; refresh(); },
+    foll: () => { S.foll = !S.foll; refresh(); },
+    grade: t => { S.grade = t.dataset.g; refresh(); },
+    astep: t => goStep(S.step + (+t.dataset.d)),
+    tab: t => goTab(t.dataset.v),
+    aq: t => { S.aq = +t.dataset.i; render(); focusEl($('#a-panel .stem, #a-panel .a-done', root)); },
+    dflip: () => { S.flip = true; repaintDeck(); focusEl($('.a-ans, .fbk', root)); },
+    dmark: t => {
+      if (!S.deck.length) return;
+      const id = S.deck.shift(); S.flip = false;
+      if (t.dataset.v === 'k') S.known[id] = true; else S.deck.splice(Math.min(3, S.deck.length), 0, id);
+      repaintDeck(); focusEl($('[data-act="dflip"], .a-done', root));
+    },
+    dreset: () => { S.known = {}; S.deck = CARDS.map(c => c.id); S.flip = false; repaintDeck(); focusEl($('[data-act="dflip"]', root)); },
+    rvtab: t => { S.rv.tab = t.dataset.v; repaintRv(); focusEl($(`#rv-tab-${t.dataset.v}`, root)); },
+    rvcard: t => { if (S.rv.card != null) return; S.rv.card = +t.dataset.j; rvPaint(); focusEl($('#rv-card .fb', root)); },
+    rvshow: t => { const i = t.dataset.i; S.rv.open[i] = !S.rv.open[i]; repaintRv(); focusEl($(`[data-act="rvshow"][data-i="${i}"]`, root)); }
+  };
+  root.addEventListener('click', e => {
+    const t = e.target.closest('[data-act]');
+    if (!t || t.disabled || !root.contains(t)) return;
+    const f = ACT[t.dataset.act];
+    if (!f) return;
+    if (t.tagName === 'A') e.preventDefault();
+    f(t, e);
+  });
+
+  /* ---------- the lesson on a phone: a line at the top that names the step, the step, and a bar at the bottom that
+     always holds the next thing to do ---------- */
+  S.seen = {}; S.met = {}; S.play = {}; S.list = false; S.ret = null;
+  /* In a browser the guess, the answers and the steps seen are kept on the device. With the app's bridge the page keeps
+     nothing, as the contract says, and the app would have to hand them back. */
+  const AKEY = 'fd-school-answers:' + KEY;
+  if (!bridge()) try { const o = JSON.parse(window.localStorage.getItem(AKEY) || 'null'); if (o) { S.guess = o.guess; S.ans = o.ans || {}; S.conf = o.conf || {}; S.seen = o.seen || {}; } } catch (e) { /* storage blocked: this visit only */ }
+  function keep() { if (!bridge()) try { window.localStorage.setItem(AKEY, JSON.stringify({ guess: S.guess, ans: S.ans, conf: S.conf, seen: S.seen })); } catch (e) { /* storage blocked */ } }
+  const segOf = at => { const m = /^s(\d+)$/.exec(at || ''); return m ? +m[1] : -1; };
+  const nameOf = at => { const i = segOf(at); return i < 0 ? '' : L.segs[i].h; };
+  const nextHref = () => `${D.next.id}.html#` + Object.keys(READER).map(k => `${k}=${READER[k]}`).join('&');
+  const qBars = () => L.qs.map((q, j) => { const a = S.ans[q.id] != null; return `<button type="button" data-act="aq" data-i="${j}" aria-label="Question ${j + 1}${a ? ', answered' : ''}"${j === S.aq ? ' aria-current="step"' : ''}><i${a ? ' class="on"' : ''}></i></button>`; }).join('');
+
+  function fbHTML(q, a) {
+    const no = (q.no || [])[a], see = MODE === 'phone' && S.tab === 'check' && nameOf(q.at) ? `<button type="button" class="px-link" data-act="see" data-at="${esc(q.at)}">See it in the lesson${ic('chev')}</button>` : '';
+    return (a === q.ok ? `<span class="h"><b>Right.</b></span>${esc(q.why)}` : `<span class="h"><b>Not quite. The answer is ${ABC[q.ok]}.</b></span>${no ? esc(no) + ' ' : ''}${esc(q.why)}`) + see;
+  }
+
+  /* one line that stays at the top: the tiles, and a button that names the step and opens the list of all of them */
+  function topHTML(check) {
+    const n = L.qs.length, i = check ? S.aq : S.step, done = L.qs.filter(q => S.ans[q.id] != null).length;
+    const bars = check ? `<div class="a-bars go" role="group" aria-label="Questions" data-qbars>${qBars()}</div>`
+      : `<div class="a-bars go" role="group" aria-label="Lesson steps">${STEPS.map((s, j) => `<button type="button" data-act="gostep" data-i="${j}" aria-label="Step ${j + 1}: ${esc(s[1])}${S.seen[s[0]] ? ', seen' : ''}"${j === i ? ' aria-current="step"' : ''}><i${S.seen[s[0]] ? ' class="on"' : ''}></i></button>`).join('')}</div>`;
+    const lab = check ? (i >= n ? '<b>Your result</b>' : `<b>Question ${i + 1} of ${n}</b>`) : `<b>${i + 1} of ${STEPS.length}</b><span>${esc(STEPS[i][1])}</span>`;
+    const list = S.list ? `<ol class="px-list" id="px-list">${STEPS.map((s, j) => `<li><button type="button" data-act="gostep" data-i="${j}"${!check && j === i ? ' aria-current="step"' : ''}><span class="px-tick">${S.seen[s[0]] ? ic('check') : j + 1}</span>${esc(s[1])}</button></li>`).join('')}`
+      + `<li><button type="button" data-act="tab" data-v="check"${check ? ' aria-current="step"' : ''}><span class="px-tick">${done === n ? ic('check') : '?'}</span>Check yourself<small>${done} of ${n} answered</small></button></li></ol>` : '';
+    return `<div class="px-top">${bars}<button type="button" class="px-lab" data-act="list" aria-expanded="${S.list}" aria-controls="px-list">${lab}${ic('chev')}</button>${list}</div>`;
+  }
+
+  /* a drawing the student can change: sliders, choices, or an airplane to drag. The drawing says what the change does. */
+  const playV = k => S.play[k] || (S.play[k] = Object.assign({}, F.FIG[k].start));
+  function playHTML(spec, fl, cap) {
+    const k = spec.kind, K = F.FIG[k];
+    const ctl = (K.ctl || []).map((c, i) => c.opts
+      ? `<div class="px-pick${c.wide ? ' w' : ''}" role="group" aria-label="${esc(c.label)}"><span aria-hidden="true">${esc(c.label)}</span><div>${c.opts.map(([v, t]) => `<button type="button" data-act="play" data-k="${esc(k)}" data-i="${i}" data-v="${esc(v)}">${esc(t)}</button>`).join('')}</div></div>`
+      : `<label class="px-r"><span>${esc(c.label)}</span><b data-out="${i}"></b><input type="range" data-i="${i}" min="${c.min}" max="${c.max}" step="${c.step}"></label>`).join('');
+    const vb = F.fig({ kind: k }, L, U).vb;
+    return `<figure class="fx px-try" data-kind="${esc(k)}" data-play="${esc(k)}"${fl ? ` data-fl="${fl}"` : ''}><p class="px-do"><b>Try it.</b> ${esc(K.ask)}</p><svg viewBox="0 0 ${vb[0]} ${f1(vb[1])}" role="${K.move ? 'group' : 'img'}"></svg><p class="px-say" aria-live="polite"></p>${ctl}${cap ? `<figcaption>${rich(cap)}</figcaption>` : ''}</figure>`;
+  }
+  function paintPlay() {
+    $$('[data-play]', root).forEach(fig => {
+      const k = fig.dataset.play, v = playV(k), r = F.fig({ kind: k, v }, L, U), svg = $('svg', fig), say = $('.px-say', fig), held = svg.contains(document.activeElement);
+      svg.innerHTML = r.body; svg.setAttribute('aria-label', r.alt);
+      if (held) focusEl($('[data-plane]', svg));
+      if (say.textContent !== r.say) say.textContent = r.say;
+      say.dataset.on = r.on || 0;
+      F.FIG[k].ctl.forEach((c, i) => {
+        if (c.opts) { $$(`[data-act="play"][data-i="${i}"]`, fig).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === String(v[c.k])))); return; }
+        const el = $(`input[data-i="${i}"]`, fig), t = c.text(v[c.k]); el.value = v[c.k]; el.setAttribute('aria-valuetext', t); $(`[data-out="${i}"]`, fig).textContent = t;
+      });
+    });
+  }
+  root.addEventListener('input', e => {
+    const t = e.target, fig = t.closest('[data-play]'); if (!fig || t.type !== 'range') return;
+    const k = fig.dataset.play; playV(k)[F.FIG[k].ctl[+t.dataset.i].k] = +t.value; paintPlay();
+  });
+  /* dragging: the drawing is drawn again on every move, so the picture itself holds the pointer */
+  let drag = null;
+  const spot = (svg, e) => { const r = svg.getBoundingClientRect(), k = svg.viewBox.baseVal.width / r.width; return [(e.clientX - r.left) * k, (e.clientY - r.top) * k]; };
+  const moveTo = (k, x, y) => { Object.assign(playV(k), F.FIG[k].move(x, y)); paintPlay(); };
+  root.addEventListener('pointerdown', e => {
+    if (!e.target.closest('[data-plane]')) return;
+    const fig = e.target.closest('[data-play]'), svg = $('svg', fig), k = fig.dataset.play, [x, y] = spot(svg, e), p = F.FIG[k].at(playV(k));
+    drag = { k, svg, dx: p[0] - x, dy: p[1] - y }; try { svg.setPointerCapture(e.pointerId); } catch (x2) { /* not needed */ }
+    focusEl($('[data-plane]', svg)); e.preventDefault();
+  });
+  root.addEventListener('pointermove', e => { if (!drag) return; const [x, y] = spot(drag.svg, e); moveTo(drag.k, x + drag.dx, y + drag.dy); });
+  ['pointerup', 'pointercancel'].forEach(t => root.addEventListener(t, () => { setTimeout(() => { drag = null; }, 0); }));
+  /* a tap beside the airplane moves it there, for anyone who can't drag */
+  root.addEventListener('click', e => { const a = e.target.closest('[data-area]'); if (!a || drag) return; const fig = a.closest('[data-play]'), [x, y] = spot($('svg', fig), e); moveTo(fig.dataset.play, x, y); });
+  root.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && S.list) { S.list = false; render(); focusEl($('.px-lab', root)); return; }
+    const d = { ArrowLeft: [-7, 0], ArrowRight: [7, 0], ArrowUp: [0, -6], ArrowDown: [0, 6] }[e.key], g = e.target.closest('[data-plane]'); if (!d || !g) return;
+    e.preventDefault(); const k = g.closest('[data-play]').dataset.play, p = F.FIG[k].at(playV(k)); moveTo(k, p[0] + d[0], p[1] + d[1]);
+  });
+
+  const leadHTML = s => `<p class="px-lead">${esc(s.lead)}</p>`;
+  const factsHTML = s => (s.num ? `<ol class="px-num">${s.num.map(t => `<li><span>${esc(t)}</span></li>`).join('')}</ol>` : `<dl class="px-rows">${s.rows.map(([k, t]) => `<div><dt>${esc(k)}</dt><dd>${esc(t)}</dd></div>`).join('')}</dl>`)
+    + (s.table ? tableHTML(s.table) : '') + (s.note ? `<p class="px-note"><b>${esc(s.note[0])}</b> ${esc(s.note[1])}</p>` : '');
+  function stepBody(id) {
+    if (id === 'why') return `<div class="px-hero">${figHTML(L.guess.fig, '', 'F1')}</div><p class="a-eyebrow grey">${esc(D.mod_title)}</p><h1 class="a-title">${esc(L.title)}</h1><p class="a-meta">${esc(L.mins)} minutes · ${L.qs.length} questions</p><h2 class="a-h3">By the end you can</h2>${L.objs.map(([v, rest], i) => `<div class="a-obj"><span class="on" aria-hidden="true">${i + 1}</span><span><b>${esc(v)}</b> ${esc(rest)}</span></div>`).join('')}`
+      + L.why.map(([h, t]) => `<h3 class="a-h3 px-w">${esc(h)}</h3><p class="a-p">${rich(t)}</p>`).join('');
+    if (id === 'guess') return `<h2 class="a-h2">Guess first</h2>` + guessHTML().replace('<p class="stem"', () => figHTML(L.guess.fig, L.guess.cap, 'F1') + '<p class="stem"');
+    const i = segOf(id);
+    if (i >= 0) { const s = L.segs[i]; return `<h2 class="a-h2">${esc(s.h)}</h2>${leadHTML(s)}${figHTML(s.fig, '', figNum(i))}${factsHTML(s)}${s.quick && QBY[s.quick] ? qHTML(QBY[s.quick], 'Quick check') : ''}`; }
+    if (id === 'back') return `<h2 class="a-h2">The answer</h2><p class="a-p px-asked">${esc(L.guess.ask)}</p><div data-backbox></div>${figHTML(L.back.fig, '', 'F' + (nSegs() + 2))}<p class="a-p">${rich(L.back.p)}</p>`;
+    if (id === 'trap') return `<p class="a-eyebrow">The trap</p><h2 class="a-h2">${esc(L.trap.h)}</h2><p class="a-p">${rich(L.trap.p)}</p>${figHTML(L.trap, '', 'F' + (nSegs() + 3))}`;
+    if (id === 'keys') return `<h2 class="a-h2">Key points</h2><ul class="a-kp">${L.keys.map(k => `<li>${rich(k)}</li>`).join('')}</ul>`
+      + (RV ? `<details class="px-more"><summary><span><b>Where this is tested</b><small>Knowledge test, oral and checkride</small></span>${ic('chev')}</summary>${rvBlock('phone')}</details>` : '')
+      + `<details class="px-more"><summary><span><b>FAA sources</b><small>${L.deeper.length} links to the exact pages</small></span>${ic('chev')}</summary>${deeperHTML()}</details>`;
+    return '';
+  }
+  function stepHTML() { const id = STEPS[S.step][0]; S.seen[id] = 1; keep(); return topHTML(false) + `<div class="a-steps" id="a-steps" data-step="${esc(id)}">${stepBody(id)}</div>`; }
+  function checkHTML() {
+    const qs = L.qs, n = qs.length;
+    if (S.aq == null) { const f = qs.findIndex(q => S.ans[q.id] == null); S.aq = f < 0 ? n : f; }
+    S.aq = Math.max(0, Math.min(S.aq, n));
+    if (S.aq < n) return topHTML(true) + `<div class="px-q">${qHTML(qs[S.aq])}</div>`;
+    const right = qs.filter(q => S.ans[q.id] === q.ok).length, miss = qs.filter(q => S.ans[q.id] != null && S.ans[q.id] !== q.ok), left = qs.filter(q => S.ans[q.id] == null).length, sure = (scoreText(qs).match(/When you said.*$/) || [''])[0];
+    return topHTML(true) + `<div class="px-res a-done" tabindex="-1"><p class="px-big">${right}<small> of ${n}</small></p>${left || miss.length ? '' : '<p class="a-p">You got every one.</p>'}<p class="a-p">${left ? `${left} still to answer.` : sure || 'All answered.'}</p></div>`
+      + (miss.length ? `<h2 class="a-h3">Look at ${miss.length === 1 ? 'this one' : 'these'} again</h2><ul class="px-miss">${miss.map(q => `<li><button type="button" data-act="see" data-at="${esc(q.at)}"><span>${esc(q.stem)}<small>${esc(nameOf(q.at))}</small></span>${ic('chev')}</button></li>`).join('')}</ul>` : '')
+      + `<p class="px-over"><button type="button" class="px-link" data-act="over">Start this lesson over</button></p>`;
+  }
+  function phoneHTML() { return `<div class="a-wrap px-on"><div class="a-body" id="a-panel">${S.tab === 'check' ? checkHTML() : stepHTML()}</div></div><div class="px-bar" role="group" aria-label="Move through the lesson"></div>`; }
+
+  function barHTML() {
+    const back = (act, at, off) => `<button type="button" class="px-back" data-act="${act}" ${at} aria-label="Back"${off ? ' disabled' : ''}>${ic('chev')}</button>`;
+    const go = (act, at, t, off, dark) => `<button type="button" class="a-big ${dark ? 'dark' : 'green'}" data-act="${act}" ${at}${off ? ' disabled' : ''}>${t}</button>`;
+    const ask = k => `<p class="px-ask">How sure are you?</p><button type="button" class="a-big dark" data-act="lock" data-q="${esc(k)}" data-c="guess">I’m guessing</button><button type="button" class="a-big green" data-act="lock" data-q="${esc(k)}" data-c="sure">I’m sure</button>`;
+    if (S.tab === 'check') {
+      const n = L.qs.length, i = S.aq;
+      if (i >= n) {
+        const left = L.qs.findIndex(q => S.ans[q.id] == null), bk = back('aq', `data-i="${n - 1}"`);
+        if (left >= 0) return bk + go('aq', `data-i="${left}"`, 'Answer the rest');
+        /* the app has no message for the next lesson yet, and the last lesson has none after it */
+        return bk + (D.next && !bridge() ? `<a class="a-big green" data-next href="${esc(nextHref())}"><span class="px-two">Next lesson<small>${esc(D.next.num)} ${esc(D.next.title)}</small></span>${ic('chev')}</a>` : go('gostep', 'data-i="0"', 'Go over it again'));
+      }
+      const q = L.qs[i], k = 'l:' + q.id, done = S.ans[q.id] != null;
+      if (!done && S.sel[k] != null) return ask(k);
+      return back('aq', `data-i="${i - 1}"`, i === 0) + go('aq', `data-i="${i + 1}"`, done ? (i === n - 1 ? 'See your result' : 'Next question') + ic('chev') : 'Pick an answer', !done);
+    }
+    const id = STEPS[S.step][0], i = segOf(id), q = i >= 0 && QBY[L.segs[i].quick], bk = back('astep', 'data-d="-1"', S.step === 0);
+    if (id === 'guess' && S.guess == null && S.sel['g:' + KEY] != null) return bk + go('guess', '', 'Lock in my guess');
+    if (id === 'guess' && S.guess == null) return bk + go('astep', 'data-d="1"', 'Skip the guess', false, true);
+    if (q && S.ans[q.id] == null && S.sel['l:' + q.id] != null) return ask('l:' + q.id);
+    if (q && S.ans[q.id] == null && S.ret == null && !S.met[id]) return bk + go('tocheck', '', 'Quick check' + ic('chev'));
+    if (S.ret != null) return bk + go('ret', '', `Back to ${S.ret >= L.qs.length ? 'your result' : 'question ' + (S.ret + 1)}`);
+    return bk + (S.step === STEPS.length - 1 ? go('tab', 'data-v="check"', 'Check yourself' + ic('chev')) : go('astep', 'data-d="1"', (S.step === 0 ? 'Start' : 'Next') + ic('chev')));
+  }
+  function paintBar() { const b = $('.px-bar', root); if (b) { b.innerHTML = barHTML(); b.classList.toggle('two', !!$('.px-ask', b)); } const v = $('[data-over]', root); if (v) v.hidden = S.guess == null && !Object.keys(S.ans).length; }
+  const calm = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  /* once the quick check has been on screen, the button becomes Next */
+  function meet(sure) {
+    if (MODE !== 'phone' || S.tab !== 'lesson') return;
+    const id = STEPS[S.step][0], q = $('.a-steps .q', root), b = $('.px-bar', root); if (segOf(id) < 0 || S.met[id] || !q || !b) return;
+    if (sure || q.getBoundingClientRect().top + 150 < b.getBoundingClientRect().top) { S.met[id] = 1; paintBar(); }
+  }
+  window.addEventListener('scroll', () => meet(false), { passive: true });
+  function reveal(el) {
+    const b = $('.px-bar', root); if (!el || !b) return;
+    const over = el.getBoundingClientRect().bottom + 14 - b.getBoundingClientRect().top;
+    if (over > 0) window.scrollBy({ top: over, behavior: calm() ? 'auto' : 'smooth' });
+  }
+  function goStep(n) {
+    if (!Number.isInteger(n) || n < 0 || n >= STEPS.length || (n === S.step && S.tab === 'lesson' && !S.list)) return;   // FDSchool.go("x") is NaN: ignored
+    const same = n === S.step && S.tab === 'lesson';
+    S.step = n; S.tab = 'lesson'; S.list = false; keepStep(); render(); window.scrollTo(0, 0); focusEl($('#a-steps h2, #a-steps h1', root)); if (!same) post('step');
+  }
+  function goTab(v) {
+    if (MODE !== 'phone') { const el = document.getElementById('p-' + v); if (el) el.scrollIntoView(); return; }
+    if (!['lesson', 'check'].includes(v)) return;
+    S.tab = v; S.list = false; S.ret = null; if (v === 'check') S.aq = null; render(); window.scrollTo(0, 0); focusEl($('#a-panel .stem, #a-panel .a-done', root));
+  }
+  {
+    const pick = ACT.pick, lock = ACT.lock, guess = ACT.guess;
+    Object.assign(ACT, {
+      gostep: t => goStep(+t.dataset.i),
+      pick: t => { pick(t); paintBar(); },
+      lock: t => { const k = t.dataset.q; lock(t); keep(); reveal($(`.q[data-q="${CSS.escape(k)}"] .fb`, root)); },
+      guess: t => { guess(t); keep(); reveal($('[data-gnote]', root)); },
+      play: t => { const k = t.dataset.k; playV(k)[F.FIG[k].ctl[+t.dataset.i].k] = t.dataset.v; paintPlay(); },
+      aq: t => { S.aq = +t.dataset.i; S.list = false; render(); window.scrollTo(0, 0); focusEl($('#a-panel .stem, #a-panel .a-done', root)); },
+      list: () => { S.list = !S.list; const y = window.scrollY; render(); window.scrollTo(0, y); focusEl($('.px-lab', root)); },
+      see: t => { S.ret = S.aq; goStep(STEPS.findIndex(s => s[0] === t.dataset.at)); },
+      ret: () => { const i = S.ret; S.ret = null; S.tab = 'check'; S.aq = i; render(); window.scrollTo(0, 0); focusEl($('#a-panel .stem, #a-panel .a-done', root)); },
+      over: () => { S.guess = null; S.ans = {}; S.conf = {}; S.sel = {}; S.seen = {}; S.met = {}; S.play = {}; S.done = S.done && !!bridge(); /* the app hears lesson-done once */ S.aq = null; S.rv.card = null; keep(); S.step = -1; goStep(0); },
+      tocheck: () => { const q = $('.a-steps .q', root), top = $('.px-top', root).offsetHeight; if (q) window.scrollTo({ top: Math.max(0, topOf(q) - top - 8), behavior: calm() ? 'auto' : 'smooth' }); meet(true); focusEl($('.a-steps .stem', root)); }
+    });
+    root.addEventListener('click', e => { if (S.list && !e.target.closest('.px-top')) { S.list = false; render(); } });
+  }
+
+  /* ---------- start ---------- */
+  setReader(MODE === 'sheet' ? { theme: 'light' } : { size: HP.size, font: HP.font, theme: HP.theme, spacing: HP.spacing });
+  if (MODE === 'phone') {
+    const want = HP.step != null ? parseInt(HP.step, 10) : keptStep();
+    if (want != null && want >= 0 && want < STEPS.length) S.step = want;
+  }
+  render();
+  window.FDSchool = Object.freeze({
+    version: 1, lesson: KEY, mode: MODE,
+    setReader: setReader,
+    reader: () => Object.assign({}, READER),
+    steps: () => STEPS.map(s => s[0]),
+    go: n => { if (MODE === 'phone') goStep(Math.round(Number(n))); },
+    tab: v => goTab(v)
+  });
+  if (MODE === 'phone') post('lesson-open');
+})();
+</script>
+</body>
+</html>
